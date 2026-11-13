@@ -781,10 +781,9 @@ export function act(room: Room, token: unknown, raw: any): { ok: boolean; error?
   if (format === "mindlink" && raw.type === "vote" && (!Array.isArray(raw.picks) || raw.picks.length > Math.max(...ML_WORD_COUNTS))) return { ok: false, error: "Pick from the list" };
   // The seat decides who is acting; clients can't act for someone else, set the clock or pick RNG seeds.
   const { seed: _seed, at: _at, now: _now, ...rest } = raw;
-  // The engine only lets players skip Mafia's talk; the screen host is no player, so its skip goes in under the first player's name.
-  // A dig's host skip from the screen goes in the same way (the dig's `next` doesn't care who sends it).
-  const asFirst = raw.type === "skipTalk" || (raw.type === "next" && (npatIsDig(room.setup) || format === "dodge" || format === "toprung" || format === "mindlink"));
-  const by = asFirst && !room.setup.players.includes(seat.name) ? room.setup.players[0] ?? seat.name : seat.name;
+  // The engine ignores actions from non-players. Host actions (Mafia's skipTalk, moving on from a reveal, a dig's skip) don't depend on
+  // who sends them, so the screen host's go in under the first player's name.
+  const by = HOST_ACTIONS.includes(raw.type) && !room.setup.players.includes(seat.name) ? room.setup.players[0] ?? seat.name : seat.name;
   const action = { ...rest, by } as Action;
   const now = gameNow(room);
   // Spelling help: the engine refuses a near miss at no cost and notes it, and the suggestion goes back in this reply only

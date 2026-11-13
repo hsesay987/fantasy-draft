@@ -1805,16 +1805,24 @@ describe("screen host", () => {
     it("accepts next on a reveal", () => {
       const { r, toks } = withScreen(party("vote", "icks"), names(3));
       startRoom(r, toks.TV);
-      for (const p of names(3)) act(r, toks[p], { type: "vote", side: "a" });
+      for (const p of names(3)) expect(act(r, toks[p], { type: "vote", side: "a" })).toEqual({ ok: true });
+      expect(r.state.phase).toBe("guess");
+      for (const p of names(3)) for (const target of r.state.targets[p] ?? []) expect(act(r, toks[p], { type: "guessVote", target, side: "a" })).toEqual({ ok: true });
+      expect(r.state.phase).toBe("reveal");
       expect(HOST_ACTIONS).toContain("next");
-      expect(r.state.phase).not.toBe("vote");
-      for (let i = 0; i < 20 && r.state.phase !== "vote" && !r.state.done; i++) {
-        const phase = r.state.phase;
-        const res = act(r, toks.TV, { type: "next" });
-        if (!res.ok) break;
-        expect(r.state.phase === phase && !r.state.done).toBe(false);
-        break;
-      }
+      const before = r.state;
+      expect(act(r, toks.TV, { type: "next" })).toEqual({ ok: true });
+      expect(r.state).not.toBe(before);
+      expect(r.state.done || r.state.phase === "vote").toBe(true);
+    });
+    it.each([["insync", "friends"], ["partytrivia", "superheroes"]])("accepts next on a %s reveal", (format, pool) => {
+      const { r, toks } = withScreen(party(format, pool), names(3));
+      startRoom(r, toks.TV);
+      r.state = { ...r.state, phase: "reveal" };
+      const before = r.state;
+      expect(act(r, toks.TV, { type: "next" })).toEqual({ ok: true });
+      expect(r.state).not.toBe(before);
+      expect(r.state.done || r.state.phase !== "reveal" || r.state.round !== before.round).toBe(true);
     });
     it.each([["imposter", "superheroes"], ["vowelplay", "food"], ["vote", "icks"]])("refuses next in %s from an ex-screen seat that no longer hosts", (format, pool) => {
       const { r, toks } = exScreen(party(format, pool));
