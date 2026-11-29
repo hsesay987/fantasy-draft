@@ -133,7 +133,9 @@ export function setNpatHistory(h: NpatHistoryStore | null) {
 }
 
 /** What the room asks about dig answers not on the lists: verdicts in input order. The server sets the real one at start. */
-export type NpatRoomJudge = { judge(items: { category: string; letter: string; text: string }[]): Promise<{ ok: boolean; niche: number; reason?: string }[]> };
+export type NpatRoomJudge = { judge(items: { category: string; letter: string; text: string }[], opts?: { timeoutMs?: number }): Promise<{ ok: boolean; niche: number; reason?: string }[]> };
+/** Question rounds: the judge decides every answer, so the model gets this long (under the round's own 12 s wait). */
+const QUESTION_MODEL_MS = 10_000;
 /** Null asks nothing: every unknown waits for the engine's own timeout (accepted unchecked). */
 let npatJudge: NpatRoomJudge | null = null;
 export function setNpatJudge(j: NpatRoomJudge | null) {
@@ -887,7 +889,7 @@ function askNpatJudge(room: Room) {
   recent.push(nowMs);
   let call: Promise<unknown>;
   try {
-    call = Promise.resolve(j.judge(pending.map(({ category, letter, text }) => ({ category, letter, text }))));
+    call = Promise.resolve(j.judge(pending.map(({ category, letter, text }) => ({ category, letter, text })), question ? { timeoutMs: QUESTION_MODEL_MS } : undefined));
   } catch (e) {
     console.error("NPAT room judge failed", e);
     return;

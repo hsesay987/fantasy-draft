@@ -14,6 +14,7 @@ export const DODGE_DECKS: DodgeDeck[] = [
       "Movie theater snacks", "Spices", "Things at a barbecue", "Herbs", "Juice flavors", "Donut toppings",
       "Kinds of bread", "Potato chip flavors", "Pies", "Seafood", "Cake flavors", "Berries", "Things in a lunchbox",
       "Pizza chains",
+      "Hot dog toppings", "Things you dip in salsa", "Taco fillings", "Sushi rolls", "Breakfast sandwich fillings", "Smoothie ingredients", "Kinds of apples", "Kinds of pasta sauce", "Things in trail mix", "Gum flavors", "Pancake toppings",
     ],
   },
   {
@@ -26,6 +27,7 @@ export const DODGE_DECKS: DodgeDeck[] = [
       "Things you hang on a wall", "Things in a toolbox", "Things on a bed", "Things people always lose",
       "Things in a junk drawer", "Things you recycle", "Things in a laundry basket", "Things in a pantry",
       "Things on a kitchen counter", "Things in a freezer", "Things in a living room",
+      "Things in a shower", "Things in a nightstand drawer", "Things on a bathroom sink", "Things in a sewing kit", "Things you plug into a wall", "Things in a dishwasher", "Things in a glove compartment", "Things in a closet", "Things on a fridge door",
     ],
   },
   {
@@ -39,6 +41,7 @@ export const DODGE_DECKS: DodgeDeck[] = [
       "Things people are scared of", "Things at a wedding", "Things in a pencil case", "Clothes", "Jewelry",
       "Things in a makeup bag", "Car brands", "Things with a screen", "Things in an office", "Holidays",
       "Things at a doctor's office", "Things with keys", "Phone brands",
+      "Things in a backpack", "Things you wear in the rain", "Things on a school bus", "Things in a doctor's office", "Kinds of jackets", "Things you wear on your wrist",
     ],
   },
   {
@@ -51,6 +54,7 @@ export const DODGE_DECKS: DodgeDeck[] = [
       "Things a superhero wears", "Famous detectives", "Toys", "Fictional bears", "Mario characters", "Pokémon",
       "Famous robots", "Christmas songs", "Famous mice", "Halloween costumes", "Simpsons characters",
       "Sesame Street characters", "Shrek characters", "Cartoon cats",
+      "Famous talking animals", "Friends characters", "Video game consoles", "Things in a superhero costume",
     ],
   },
   {
@@ -61,6 +65,7 @@ export const DODGE_DECKS: DodgeDeck[] = [
       "Things in a forest", "Things that fly", "Things that sting", "Things in space", "Planets", "Slow animals",
       "Pink animals", "Animals with shells", "Things in a pond", "Things that bite", "Dog breeds", "Reptiles",
       "Australian animals", "Jungle animals", "Desert animals", "Nocturnal animals", "Kinds of fish", "Gemstones",
+      "Birds you see in a city", "Animals in Australia", "Bugs in a garden", "Kinds of trees", "Things in a fish tank", "Animals that hibernate",
     ],
   },
   {
@@ -71,6 +76,7 @@ export const DODGE_DECKS: DodgeDeck[] = [
       "Things at a carnival", "Camping gear", "Things in a gym bag", "Lawn games", "Things you can ride", "Board games",
       "Card games", "Monopoly pieces", "Chess pieces", "Martial arts", "Gym exercises", "Track and field events",
       "Things at a stadium", "Things at a bowling alley",
+      "Things in a golf bag", "Positions in baseball", "Things at a swimming pool", "Things in a tennis bag", "Pieces of gym equipment", "Things at a skate park",
     ],
   },
   {
@@ -82,6 +88,7 @@ export const DODGE_DECKS: DodgeDeck[] = [
       "Places you have to be quiet", "Things at a movie theater", "Islands", "Things you pack in a suitcase", "US states",
       "Countries in Asia", "Countries in South America", "Things in a park", "Things in a library",
       "Things at a restaurant", "Big US cities",
+      "Stores in a mall", "Things at a zoo", "Things in a train station", "Rides at an amusement park", "Things at a car wash",
     ],
   },
 ];

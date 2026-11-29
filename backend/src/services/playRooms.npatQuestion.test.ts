@@ -69,7 +69,7 @@ describe("NPAT question setup", () => {
 });
 
 describe("NPAT question rounds", () => {
-  it("asks the judge with the question as the category, and scores 10 unique, 5 shared, 0 rejected", async () => {
+  it("asks the judge with the question as the category, and scores by rarity: shared halves, rejected 0", async () => {
     const { j, calls } = fakeJudge();
     setNpatJudge(j);
     const { r, toks } = running(["Ann", "Bob", "Cy", "Dee"]);
@@ -82,7 +82,7 @@ describe("NPAT question rounds", () => {
     calls[0]!.resolve([{ ok: true, niche: 90, source: "ai" }, { ok: true, niche: 90, source: "ai" }, { ok: true, niche: 0, source: "ai" }, { ok: false, niche: 0, source: "ai" }]);
     await flush();
     expect(state(r).phase).toBe("verdict");
-    expect(state(r).points).toEqual({ Ann: 5, Bob: 5, Cy: 10, Dee: 0 });
+    expect(state(r).points).toEqual({ Ann: 30, Bob: 30, Cy: 10, Dee: 0 }); // a rare shared answer: 60 halved
     act(r, toks.Ann!, { type: "next" });
     expect(state(r)).toMatchObject({ phase: "reel", cat: 1, letter: state(r).letters![1] });
   });

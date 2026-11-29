@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { answer, judged, lock, next, pendingUnknowns, redactFor, reviewItems, settle, tick, winners, type DigState } from "./npatDig";
 import { init, seenKeys } from "./npatQuestion";
-import { DIG_ANSWER_MS, JUDGE_MS, QUESTION_LETTERS, QUESTION_MAX_ROUNDS, QUESTION_MIN_ROUNDS, REEL_MS, VERDICT_MS, WRITE_GRACE_MS } from "../npat/rules";
+import { DIG_ANSWER_MS, JUDGE_MS, QUESTION_JUDGE_MS, QUESTION_LETTERS, QUESTION_MAX_ROUNDS, QUESTION_MIN_ROUNDS, REEL_MS, VERDICT_MS, WRITE_GRACE_MS } from "../npat/rules";
 import { NPAT_QUESTIONS, questionByText, questionOf } from "../npat/questions";
 
 // No list source is set here on purpose: question style never looks anything up, so it must not need the lists.
@@ -96,19 +96,26 @@ describe("judging and scoring", () => {
     expect(pendingUnknowns(s)).toEqual([{ player: "Ann", category: NPAT_QUESTIONS[0]!.text, letter: "B", text: "Bucket" }]);
   });
 
-  it("10 for a unique valid answer, 5 each when shared, 0 when invalid; niche never matters", () => {
+  it("rarity counts: a rare answer scores 60 (30 each shared), a common one 10, an invalid one 0", () => {
     let s = play(withB({ players: ["Ann", "Bob", "Cy", "Dee"] }), { Ann: "Bucket", Bob: "bucket", Cy: "Bikini", Dee: "Banana phone" });
     s = judged(s, [
       { player: "Ann", ok: true, niche: 90 }, { player: "Bob", ok: true, niche: 90 },
       { player: "Cy", ok: true, niche: 80, reason: "fits" }, { player: "Dee", ok: false, niche: 0, reason: "not a thing" },
     ], s.phaseAt + 1);
     expect(s.phase).toBe("verdict");
-    expect(a(s, "Ann")).toMatchObject({ status: "ai-ok", points: 5, shared: true });
-    expect(a(s, "Bob")).toMatchObject({ points: 5, shared: true });
-    expect(a(s, "Cy")).toMatchObject({ status: "ai-ok", points: 10, shared: false, reason: "fits" });
+    expect(a(s, "Ann")).toMatchObject({ status: "ai-ok", tier: "rare", points: 30, shared: true });
+    expect(a(s, "Bob")).toMatchObject({ points: 30, shared: true });
+    expect(a(s, "Cy")).toMatchObject({ status: "ai-ok", tier: "rare", points: 60, shared: false, reason: "fits" });
     expect(a(s, "Dee")).toMatchObject({ status: "ai-no", points: 0 });
-    expect(s.points).toEqual({ Ann: 5, Bob: 5, Cy: 10, Dee: 0 });
+    expect(s.points).toEqual({ Ann: 30, Bob: 30, Cy: 60, Dee: 0 });
     expect(winners(s)).toEqual(["Cy"]);
+  });
+
+  it("an obvious answer is common (10) and a fairly unusual one solid (30)", () => {
+    let s = play(withB({ players: ["Ann", "Bob"] }), { Ann: "Bucket", Bob: "Bikini" });
+    s = judged(s, [{ player: "Ann", ok: true, niche: 5 }, { player: "Bob", ok: true, niche: 30 }], s.phaseAt + 1);
+    expect(a(s, "Ann")).toMatchObject({ tier: "common", points: 10 });
+    expect(a(s, "Bob")).toMatchObject({ tier: "solid", points: 30 });
   });
 
   it("a leading a, an, the or some is dropped before the letter check", () => {
@@ -125,9 +132,10 @@ describe("judging and scoring", () => {
     expect(s.points).toEqual({ Ann: 5, Bob: 5, Cy: 5 });
   });
 
-  it("a judge that never answers accepts right-letter answers unchecked, for 10", () => {
+  it("the judge gets longer for questions; one that never answers accepts right-letter answers unchecked, for 10", () => {
     let s = play(withB(), { Ann: "Bucket" });
-    s = tick(s, s.phaseAt + JUDGE_MS);
+    expect(tick(s, s.phaseAt + JUDGE_MS).phase).toBe("judge"); // the plain 5 s isn't enough for a question
+    s = tick(s, s.phaseAt + QUESTION_JUDGE_MS);
     expect(a(s, "Ann")).toMatchObject({ status: "ai-ok", points: 10, reason: "unchecked" });
   });
 

@@ -9,7 +9,8 @@ import { PixelButton, PixelShell } from "../../components/pixel/PixelUI";
 import { useSound } from "../../components/SoundProvider";
 import SlotReel from "../../npat/dig/SlotReel";
 import type { DigAnswer, DigView } from "../../topicDraft/formats/npatDig";
-import { DIG_ANSWER_MS } from "../../topicDraft/npat/rules";
+import { DIG_ANSWER_MS, TIER_NAMES } from "../../topicDraft/npat/rules";
+import GemIcon from "../../npat/dig/GemIcon";
 import { own } from "../../topicDraft/party/own";
 import { teamName } from "../teamMoves";
 import type { GameCtl } from "../useGame";
@@ -74,7 +75,7 @@ export function NpatQuestionView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
         {s.phase === "judge" && (
           <section className="px-box np-card np-winner" aria-label="Judging">
             <p className="np-eyebrow">{question} · {s.letter}</p>
-            <h2 className="np-title" role="status">Judging…</h2>
+            <h2 className="np-title nq-judging" role="status">Judging<span aria-hidden>.</span><span aria-hidden>.</span><span aria-hidden>.</span></h2>
             <p className="np-msg">Checking that every answer fits the question.</p>
           </section>
         )}
@@ -103,8 +104,9 @@ function MyAnswer({ a, letter, question }: { a: DigAnswer; letter: string; quest
   return (
     <section className="px-box np-card np-winner" aria-label="Your answer" role="status">
       <p className="np-eyebrow">{question}</p>
-      <h2 className="np-title">{ok ? `+${a.points}` : "No points"}</h2>
+      <h2 className="np-title nq-pop">{ok ? `+${a.points}` : "No points"}</h2>
       {a.text && <p className="np-msg">You said <b>{a.text}</b></p>}
+      {ok && a.tier && <p className={`np-msg nq-tier t-${a.tier}`}><GemIcon tier={a.tier} size={20} /> <b>{TIER_NAMES[a.tier]}</b>{a.tier === "rare" ? ": few would think of that!" : a.tier === "solid" ? ": a good one." : ": the one everyone thinks of."}</p>}
       {ok && <p className="np-msg">{a.shared ? "Someone else said it too, so it's shared." : "Nobody else said it."}{a.reason === "unchecked" ? " Accepted without a check." : ""}</p>}
       {!ok && <p className="np-msg">{missNote(a, letter)}.</p>}
     </section>
@@ -118,13 +120,14 @@ function AnswerList({ s, me }: { s: DigView; me: string }) {
     <section className="px-box np-card" aria-label="Everyone's answers">
       <h3 className="np-sub">Everyone</h3>
       <ul className="np-groups">
-        {rows.map(({ p, a }) => (
-          <li key={p} className={scored(a) ? "k-ok" : a?.status === "blank" || !a ? "k-blank" : "k-voted-out"}>
+        {/* Cards flip over one by one, best last for a little drama. */}
+        {rows.map(({ p, a }, i) => (
+          <li key={p} className={`nq-card ${scored(a) ? "k-ok" : a?.status === "blank" || !a ? "k-blank" : "k-voted-out"} ${a?.tier ? `t-${a.tier}` : ""}`} style={{ animationDelay: `${(rows.length - 1 - i) * 220}ms` }}>
             <p className="as">{p}{p === me ? " (you)" : ""}</p>
             <div className="top">
               <span className="txt">{a?.text || "—"}</span>
               {scored(a)
-                ? <span className="np-badge"><b>+{a!.points}</b>{a!.shared ? " shared" : ""}{a!.reason === "unchecked" ? " · unchecked" : ""}</span>
+                ? <span className="np-badge">{a!.tier && <GemIcon tier={a!.tier} size={14} />}<b>+{a!.points}</b>{a!.tier ? ` ${TIER_NAMES[a!.tier]}` : ""}{a!.shared ? " · shared" : ""}{a!.reason === "unchecked" ? " · unchecked" : ""}</span>
                 : <span className="np-badge miss">{a?.status === "wrong-letter" ? "wrong letter" : a?.status === "ai-no" ? "not accepted" : "no answer"}</span>}
             </div>
           </li>

@@ -1535,6 +1535,20 @@ button.tn-slot:hover { background: var(--px-rose); }
 .np-groups { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; min-width: 0; }
 .np-groups li { display: grid; gap: 2px; padding: 6px 10px; background: var(--np-paper); color: var(--np-paper-ink); box-shadow: 0 0 0 3px var(--px-ink); animation: px-flip .4s steps(4); min-width: 0; }
 .np-groups li.me { box-shadow: 0 0 0 3px var(--px-gold); }
+/* NPAT questions: answers flip over one by one; rare ones glow; the score pops; the judging dots pulse. */
+.np-groups li.nq-card { animation: nq-flip .5s steps(5) both; }
+.np-groups li.nq-card.t-rare { box-shadow: 0 0 0 3px var(--px-gold), 0 0 14px 2px rgba(255, 210, 63, .55); }
+.np-groups li.nq-card.t-solid { box-shadow: 0 0 0 3px var(--px-sky); }
+.np-badge svg { vertical-align: -2px; margin-right: 4px; }
+.nq-pop { animation: nq-pop .45s steps(4) both; }
+.nq-tier.t-rare b { color: var(--px-gold); }
+.nq-judging span { animation: nq-dot 1s steps(2) infinite; }
+.nq-judging span:nth-child(2) { animation-delay: .2s; }
+.nq-judging span:nth-child(3) { animation-delay: .4s; }
+@keyframes nq-flip { 0% { transform: rotateX(90deg); opacity: 0; } 60% { transform: rotateX(-12deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes nq-pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: none; } }
+@keyframes nq-dot { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .np-groups li.nq-card, .nq-pop, .nq-judging span { animation: none; } }
 .np-groups li.k-voted-out, .np-groups li.k-wrong-letter, .np-groups li.k-blank { background: #d9d3c2; }
 .np-groups li.k-voted-out .txt, .np-groups li.k-wrong-letter .txt { text-decoration: line-through; text-decoration-color: var(--np-margin); }
 .np-groups .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; min-width: 0; }
