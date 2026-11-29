@@ -271,7 +271,7 @@ describe("Say Less spelling help", () => {
     expect(res).toEqual({ ok: false, error: `Did you mean ${w}?`, suggest: w });
     expect(state(r).points).toEqual(before);
     expect(state(r).phase).toBe("clue");
-    for (const n of ["Ann", "Bo", "Cy"].filter((n) => n !== describer(r))) expect(JSON.stringify(snapshot(r, toks[n]!))).not.toContain(JSON.stringify(w)); // as a value: "hand" is also inside "handExtra"
+    for (const n of ["Ann", "Bo", "Cy"].filter((n) => n !== describer(r))) expect(JSON.stringify(snapshot(r, toks[n]!).state)).not.toContain(JSON.stringify(w)); // the game state only: setup values like order "snake" are not the word
     // A second near miss from the same guesser gets nothing more: an ordinary wrong guess.
     r.guessAt = undefined;
     expect(act(r, toks[g]!, { type: "guess", text: nearly(w) })).toEqual({ ok: false, error: "Not allowed right now" });
