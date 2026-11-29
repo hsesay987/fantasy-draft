@@ -147,6 +147,8 @@ describe("story frames: the topic decides the event", () => {
     expect(system).toMatch(/an NBA game/);
     expect(system).toMatch(/This is not a fight/);
     expect(system).toMatch(/Tip-Off/);
+    expect(system).not.toMatch(/Dream Shake/); // no example moves the model could hand to the wrong player
+    expect(system).toMatch(/really known for/);
     const action = storyPrompt({ ...input, topic: "superheroes" }, { setting: "x", condition: "y", twist: "z" }, []).system;
     expect(action).not.toMatch(/This is not a fight/);
   });

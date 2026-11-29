@@ -55,7 +55,7 @@ export function DodgeView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
       <div className={`party-page dg-page ${tv ? "tv" : ""}`}>
         <header className="party-sign dg-sign">
           <div>
-            <p className="eyebrow">Dodge · Round {s.number} of {s.total}</p>
+            <p className="eyebrow">Miss Me With That… · Round {s.number} of {s.total}</p>
             <h1>{category}</h1>
           </div>
           {s.phase === "answer" && <PartyClock deadline={s.phaseAt + ANSWER_MS} offset={ctl.offset} total={ANSWER_MS} />}
@@ -278,7 +278,7 @@ export function DodgeResults({ ctl, onAgain, onRematch }: { setup: GameSetup; ct
     <PixelShell world="arcade">
       <div className="party-page dg-page">
         <section className={`px-box dg-card dg-winner ${won.length === 1 ? "px-confetti" : ""}`}>
-          <p className="dg-eyebrow">Dodge · final scores</p>
+          <p className="dg-eyebrow">Miss Me With That… · final scores</p>
           <h2 role="status">{headline}</h2>
           <p className="dg-msg">{won.length === 1 ? `${top} points` : `${won.map((r) => r.name).join(" and ")} on ${top}`}</p>
         </section>
