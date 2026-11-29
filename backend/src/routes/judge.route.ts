@@ -49,7 +49,7 @@ router.post("/story", async (req: AuthedRequest, res) => {
   })) }));
   const mod = await moderate([b.scenario?.title, b.scenario?.blurb, ...teams.flatMap((t: any) => [t.player, ...t.items.flatMap((i: any) => [i.name, i.archetype, i.universe])])].filter(Boolean));
   if (!mod.ok) return res.status(400).json({ error: mod.reason });
-  const story = await writeStory({ scenario: { title: String(b.scenario.title ?? "").slice(0, 80), blurb: String(b.scenario.blurb ?? "").slice(0, 200) }, teams, verdict: { winner: String(b.verdict.winner).slice(0, 40), teams: b.verdict.teams.slice(0, 12), statsTable: Array.isArray(b.verdict.statsTable) ? b.verdict.statsTable.slice(0, 8) : [] } });
+  const story = await writeStory({ scenario: { title: String(b.scenario.title ?? "").slice(0, 80), blurb: String(b.scenario.blurb ?? "").slice(0, 200) }, teams, verdict: { winner: String(b.verdict.winner).slice(0, 40), teams: b.verdict.teams.slice(0, 12), statsTable: Array.isArray(b.verdict.statsTable) ? b.verdict.statsTable.slice(0, 8) : [] }, ...(typeof b.topic === "string" ? { topic: b.topic.slice(0, 30) } : {}) });
   if (!story) return res.status(204).end();
   res.json(story);
 });

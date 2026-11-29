@@ -110,7 +110,7 @@ export const CATALOG_META: CatalogMeta[] = [
   { id: "football", title: "International Football", blurb: "World Cup legends and today\u2019s stars.", statKeys: keysOf("football"), kind: "character" },
   { id: "films", title: "Films", blurb: "Classics, blockbusters and cult hits.", statKeys: keysOf("films"), kind: "character" },
   { id: "shows", title: "TV Shows", blurb: "Binge-worthy series, all genres.", statKeys: keysOf("shows"), kind: "character" },
-  { id: "nba", title: "NBA Legends", blurb: "All-time greats with real heights, teams and best seasons.", statKeys: keysOf("nba"), kind: "character" },
+  { id: "nba", title: "NBA", blurb: "All-time greats with real heights, teams and best seasons.", statKeys: keysOf("nba"), kind: "character" },
   { id: "food", title: "Food", blurb: "Dishes from every kitchen in the world.", statKeys: keysOf("food"), kind: "character" },
   { id: "geography", title: "Geography", blurb: "Countries, from superpowers to island hideaways.", statKeys: keysOf("geography"), kind: "character" },
   { id: "flags", title: "Flags", blurb: "The world\u2019s flags, judged on design.", statKeys: keysOf("flags"), kind: "character" },

@@ -129,3 +129,30 @@ describe("draft story", () => {
     expect(c.complete).toHaveBeenCalledTimes(1);
   });
 });
+
+import { frameFor } from "./storyFrames";
+describe("story frames: the topic decides the event", () => {
+  it("NBA is a basketball game, football a match, food a cook-off, music a battle of the bands", () => {
+    expect(frameFor("nba").event).toMatch(/NBA game/);
+    expect(frameFor("football").event).toMatch(/football \(soccer\) match/);
+    expect(frameFor("food").event).toMatch(/cooking competition/);
+    expect(frameFor("music").event).toMatch(/battle of the bands/);
+    expect(frameFor("superheroes").combat).toBe(true);
+    expect(frameFor("nba").combat).toBe(false);
+    expect(frameFor(undefined).combat).toBe(true);
+  });
+  it("tells the model the event, the narrator and no fighting for an NBA draft", () => {
+    const { system } = storyPrompt({ ...input, topic: "nba", scenario: { title: "Bucket Getters" } }, { setting: "Game 7", condition: "loud crowd", twist: "buzzer-beater" }, []);
+    expect(system).toMatch(/NBA play-by-play announcer/);
+    expect(system).toMatch(/an NBA game/);
+    expect(system).toMatch(/This is not a fight/);
+    expect(system).toMatch(/Tip-Off/);
+    const action = storyPrompt({ ...input, topic: "superheroes" }, { setting: "x", condition: "y", twist: "z" }, []).system;
+    expect(action).not.toMatch(/This is not a fight/);
+  });
+  it("draws the setting from the topic's own venues", async () => {
+    const c = { complete: vi.fn(async () => JSON.stringify(good)) };
+    await writeStory({ ...input, topic: "nba" }, c, () => 0);
+    expect((c.complete.mock.calls[0] as unknown as [string, string])[1]).toContain("Madison Square Garden");
+  });
+});

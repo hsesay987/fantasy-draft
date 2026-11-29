@@ -2,28 +2,19 @@
 // so the story can never change who won. One AI call per result, on its own daily budget; any failure means no story.
 import { defaultClient, extractJson, type JudgeReq, type LLM, type Verdict } from "./judge.service";
 import { trackServer } from "../lib/monitoring";
+import { frameFor } from "./storyFrames";
 
 /** `side`: the team that drives this beat (the other side resists or takes the hit). */
 export type StoryBeat = { label: string; text: string; side?: string };
 export type Story = { title: string; setting: string; beats: StoryBeat[]; why: string };
-export type StoryInput = Pick<JudgeReq, "scenario" | "teams"> & { verdict: Pick<Verdict, "winner" | "teams" | "statsTable"> };
+/** `topic` is the draft's pool (nba, food, superheroes...): it decides what kind of event the story is. */
+export type StoryInput = Pick<JudgeReq, "scenario" | "teams"> & { verdict: Pick<Verdict, "winner" | "teams" | "statsTable">; topic?: string };
 
 const TIMEOUT_MS = Number(process.env.STORY_TIMEOUT_MS) || 25_000;
 const DEFAULT_DAILY = 1000;
 
 /** Words that start or end a lot of names, so they don't count as naming that one pick on their own. */
 const TITLE_WORDS = new Set(["the", "king", "queen", "lord", "lady", "captain", "doctor", "prince", "princess", "general", "black", "green", "iron", "super", "mister", "great", "saint", "dark", "red", "white", "blue", "young", "little", "big", "woman", "girl", "team", "the"]);
-
-/** Story seeds: picked at random, so the same mission and teams still get a new story. */
-export const SETTINGS = [
-  "a fog-bound harbor at midnight", "a collapsing space station", "a desert canyon at high noon", "a flooded subway system",
-  "a frozen mountain pass", "a neon city rooftop in the rain", "an abandoned theme park", "a jungle temple at dusk",
-  "a sinking cruise ship", "a volcanic island", "a haunted opera house", "a stadium during a blackout",
-  "a floating sky fortress", "a sandstorm-swept oil rig", "a medieval castle siege", "a hall of mirrors",
-  "a train racing across a bridge", "an underwater research base", "a city during a solar eclipse", "a skyscraper under construction",
-];
-export const CONDITIONS = ["thick fog", "a thunderstorm", "a total blackout", "blinding sun", "a blizzard", "an earthquake mid-fight", "a ticking clock", "a crowd of millions watching", "zero gravity for one minute", "rising floodwater"];
-export const TWISTS = ["a surprise ambush", "a betrayal that backfires", "a last-second comeback attempt", "an unlikely team-up", "a trap that springs early", "a hidden weakness exposed", "a power outage at the worst moment", "a ref who stops the clock", "a sudden change of terrain", "a bluff that almost works"];
 
 const clean = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 const fold = (t: string) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -52,27 +43,30 @@ function pickLine(i: StoryInput["teams"][number]["items"][number]): string {
 }
 
 export function storyPrompt(input: StoryInput, seeds: { setting: string; condition: string; twist: string }, avoid: string[]): { system: string; user: string } {
+  const f = frameFor(input.topic);
   const system = [
-    "You are a hype sports-and-action commentator narrating a fantasy matchup for a party game, as a vivid play-by-play. Reply with JSON only.",
+    `You are ${f.narrator}, telling a draft matchup for a party game as a vivid play-by-play. Reply with JSON only.`,
     'Shape: {"title": string, "setting": string, "beats": [{"label": string, "side": string, "text": string}], "why": string}.',
-    "Each beat has a `side`: the exact team name (from the Teams list) whose characters drive that beat, attacking the other team.",
-    "Write it like the best fight commentary: concrete, specific, high stakes. Never vague, never generic.",
+    "Each beat has a `side`: the exact team name (from the Teams list) whose picks drive that beat, against the other team.",
+    `The story is ${f.event}. Build it around the mission: the mission says what the teams are competing to do.`,
+    f.combat ? "" : "This is not a fight: nobody attacks, injures or battles anyone. Tell it as this kind of event, in its own language.",
+    "Write it like the best live commentary for this kind of event: concrete, specific, high stakes. Never vague, never generic.",
     "Rules:",
-    "- 5 to 7 beats. Each beat is 2 to 4 sentences (about 250-400 characters) and names the characters involved.",
-    "- Use each character's real signature moves, powers, weapons, skills, catchphrases or play style from their own story or career. Name the move.",
-    "- Stage head-to-head duels: pair specific characters from opposite teams, show who gets the upper hand and how.",
-    "- Never write numbers or stat values anywhere (no \"speed 95\", no scores). Show strengths through the action instead: the faster side gets there first, the stronger hits harder.",
+    "- 5 to 7 beats. Each beat is 2 to 4 sentences (about 250-400 characters) and names the picks involved.",
+    `- Use each pick's ${f.signature}.`,
+    `- Stage ${f.matchups}: show who gets the upper hand and how.`,
+    "- Never write numbers or stat values anywhere (no \"speed 95\", no scores, no stats). Show strengths through what happens instead.",
     "- Use the setting, the condition and the twist so they change what happens, not just decoration.",
     "- Give the losing side a real moment: a lead, a near win or a scare for the winner. Then the turning point flips it.",
-    "- Use as many characters as you can, from both teams. Only characters from the teams; no new ones.",
-    "- In a beat, characters from `side` act and characters from the other team only resist, fall back or get hit. Alternate sides across beats; the last beat's side is the winner.",
-    "- Every character fights only for their own team, start to finish. Nobody helps, saves or joins the other side, even when mind control or a twist is involved: a twist can hurt a team, never switch someone's side.",
-    "- Each move must belong to the character who uses it (no borrowing another character's signature move).",
+    "- In a beat, picks from `side` drive it and picks from the other team only respond, fall behind or come up short. Alternate sides across beats; the last beat's side is the winner.",
+    "- Every pick plays only for their own team, start to finish. Nobody helps or joins the other side; a twist can hurt a team, never switch someone's side.",
+    "- Each signature move, dish, song or trait must belong to the pick who uses it.",
+    "- Use as many picks as you can, from both teams. Only picks from the teams; no new ones.",
     "- The given winner must win; nothing may suggest otherwise. No gore, no slurs, no real-world politics.",
     "- `setting` is 1-2 sentences that set the scene and the stakes. `title` is punchy, 2-6 words.",
     "- `why` is 1-2 sentences on why the winner won, in words, tied to where the teams differ and the key picks. No numbers.",
-    "- Labels are short and dramatic, like Opening Bell, First Blood, Momentum Swing, The Scare, Turning Point, Final Blow.",
-  ].join("\n");
+    `- Labels are short and fit the event, like ${f.labels.join(", ")}.`,
+  ].filter(Boolean).join("\n");
   const teams = input.teams.map((t) => `${t.player}:\n${t.items.map((i) => `  - ${pickLine(i)}`).join("\n")}`).join("\n");
   const scores = input.verdict.teams.map((t) => `${t.player} ${t.score}`).join(", ");
   // The deciding stats in words: who leads each one, and by how much.
@@ -145,7 +139,8 @@ export async function writeStory(input: StoryInput, client: LLM | null = default
   // Two tries at most: a reply that fails the checks gets one more go with fresh seeds.
   for (let attempt = 0; attempt < 2; attempt++) {
     if (!takeBudget()) { trackServer("story_call", { source: "budget" }); return null; }
-    const seeds = { setting: pick(SETTINGS, rand), condition: pick(CONDITIONS, rand), twist: pick(TWISTS, rand) };
+    const f = frameFor(input.topic);
+    const seeds = { setting: pick(f.settings, rand), condition: pick(f.conditions, rand), twist: pick(f.twists, rand) };
     const { system, user } = storyPrompt(input, seeds, recent.slice(-30));
     const t0 = Date.now();
     try {

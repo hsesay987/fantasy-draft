@@ -88,7 +88,7 @@ export const CATEGORIES: Category[] = [
     defaults: { teamSize: 5, missionId: "rewatch-king", rankSize: 8, timerSeconds: 25, budget: 25 },
   },
   {
-    id: "nba", title: "NBA Legends", blurb: "All-time greats with real heights, teams and best seasons.",
+    id: "nba", title: "NBA", blurb: "All-time greats with real heights, teams and best seasons.",
     recommended: [{ format: "auction", why: "Bid blind on clues: height, team colours, best season" }, { format: "snake", why: "Draft your all-time starting five" }],
     defaults: { teamSize: 5, missionId: "all-around-basketball", rankSize: 8, timerSeconds: 25, budget: 25 },
   },
