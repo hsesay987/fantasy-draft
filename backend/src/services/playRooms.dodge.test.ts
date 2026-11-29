@@ -50,7 +50,7 @@ afterEach(() => vi.restoreAllMocks());
 describe("Dodge setup", () => {
   it("takes known decks, mixes them and clamps the laps", () => {
     const one = sanitizeSetup(dodge())!;
-    expect(one.mission.title).toBe("Dodge: Food and drink");
+    expect(one.mission.title).toBe("Miss Me With That… Food and drink");
     expect(one.opts.dodgeLaps).toBe(1);
     expect(sanitizeSetup(dodge({ dodgeLaps: 3 }, ["food", "sport"]))!.opts.dodgeLaps).toBe(3);
     expect(sanitizeSetup(dodge({ dodgeLaps: 9 }))!.opts.dodgeLaps).toBe(3);

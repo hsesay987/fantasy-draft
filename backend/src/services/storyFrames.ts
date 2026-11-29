@@ -42,7 +42,7 @@ const FRAMES: Record<string, StoryFrame> = {
   basketball: {
     event: "an NBA game, five on five, played to the final buzzer",
     narrator: "an NBA play-by-play announcer",
-    signature: "each player's real signature moves and plays (Dream Shake, skyhook, step-back three, fadeaway, chase-down block), named",
+    signature: "each player's own real signature moves and plays, the ones that player is actually famous for, named",
     matchups: "one-on-one matchups and defensive assignments between players from opposite teams",
     labels: ["Tip-Off", "First Quarter", "Second Quarter", "Halftime Adjustments", "Third Quarter", "Clutch Time", "Final Buzzer"],
     settings: ["Game 7 of the NBA Finals at Madison Square Garden", "a sold-out Christmas Day game", "an outdoor court at Rucker Park", "the All-Star Game in a packed arena", "an Olympic gold medal game", "a playoff game in a hostile road arena", "the old Boston Garden with its dead spots", "a Western Conference Finals Game 6"],
@@ -53,7 +53,7 @@ const FRAMES: Record<string, StoryFrame> = {
   football: {
     event: "a football (soccer) match, eleven on eleven, to the final whistle",
     narrator: "a football match commentator",
-    signature: "each player's real trademark skills (the Cruyff turn, free kicks, long-range strikes, last-ditch tackles, saves), named",
+    signature: "each player's own real trademark skills, the ones that player is actually famous for, named",
     matchups: "duels between players from opposite teams: winger against full-back, striker against centre-back",
     labels: ["Kick-Off", "Early Pressure", "First Goal", "Half-Time", "Second Half", "Stoppage Time", "Final Whistle"],
     settings: ["a World Cup final at the Maracanã", "a Champions League night at the Bernabéu", "a rain-soaked derby at Anfield", "a cup final at Wembley", "a summer friendly in a packed stadium", "a title decider on the last day of the season"],
