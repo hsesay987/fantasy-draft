@@ -98,7 +98,7 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
     let live = true;
     setStoryAsked("waiting");
     const { teams } = buildTeams(setup, ctl.state);
-    fetchStory(API_URL, token ?? null, { title: setup.mission.title, blurb: setup.mission.blurb }, teams, verdict).then((s) => {
+    fetchStory(API_URL, token ?? null, { title: setup.mission.title, blurb: setup.mission.blurb }, teams, verdict, setup.pool).then((s) => {
       if (!live) return;
       setStory(s);
       setStoryAsked("done");

@@ -1054,7 +1054,7 @@ function finish(room: Room) {
       room.verdict = v;
       bump(room);
       // The play-by-play comes after the result, so the result never waits for it.
-      if (v) void writeStory({ scenario: { title: m.title, blurb: m.blurb }, teams: teams as any, verdict: v }).then((story) => {
+      if (v) void writeStory({ scenario: { title: m.title, blurb: m.blurb }, teams: teams as any, verdict: v, topic: setup.pool }).then((story) => {
         if (!story || room.state !== state) return;
         room.story = story;
         bump(room);

@@ -12,7 +12,7 @@ export const VOWEL_TOPICS: { id: string; title: string }[] = [
   { id: "football", title: "International Football" },
   { id: "films", title: "Films" },
   { id: "shows", title: "TV Shows" },
-  { id: "nba", title: "NBA Legends" },
+  { id: "nba", title: "NBA" },
   { id: "food", title: "Food" },
   { id: "geography", title: "Geography" },
   { id: "flags", title: "Flags" },
