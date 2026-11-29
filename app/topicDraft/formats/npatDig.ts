@@ -8,7 +8,7 @@ import { has, own } from "../party/own";
 import { buildTeams, TEAM_MIN_PLAYERS } from "../party/teams";
 import { shuffle } from "../rng";
 import {
-  aiTier, ANSWER_MAX, questionAnswer, QUESTION_TIER, DIG_ANSWER_MS, DIG_CATEGORIES, DIG_MAX_CATEGORIES, digCountOk, JUDGE_MS, normAnswer, REEL_MS, sharedPoints, startsWith, TIER_POINTS,
+  aiTier, ANSWER_MAX, questionAnswer, QUESTION_JUDGE_MS, QUESTION_TIER, DIG_ANSWER_MS, DIG_CATEGORIES, DIG_MAX_CATEGORIES, digCountOk, JUDGE_MS, normAnswer, REEL_MS, sharedPoints, startsWith, TIER_POINTS,
   VERDICT_MS, WRITE_GRACE_MS, type Tier,
 } from "../npat/rules";
 import { lettersAvailable, lookup, tierOf } from "../npat/source";
@@ -158,10 +158,10 @@ export function judged(s: DigState, verdicts: DigVerdict[], now: number): DigSta
     if (!v || typeof v.player !== "string" || typeof v.ok !== "boolean" || !t.players.includes(v.player)) continue;
     if (answerAt(t, v.player).status !== "unknown") continue;
     const reason = typeof v.reason === "string" ? v.reason.slice(0, 200) : undefined;
-    // Question style has no lists to grow, so nothing is queued for review and rarity doesn't count.
+    // Question style has no lists to grow, so nothing is queued for review; rarity counts from the judge's niche estimate.
     t = setAnswer(t, v.player, (a) => v.ok
       ? t.letters
-        ? { ...a, status: "ai-ok", tier: QUESTION_TIER, ...(reason ? { reason } : {}) }
+        ? { ...a, status: "ai-ok", tier: aiTier(v.niche), ...(reason ? { reason } : {}) }
         : { ...a, status: "ai-ok", tier: aiTier(v.niche), review: true as const, ...(reason ? { reason } : {}) }
       : { ...a, status: "ai-no", tier: null, ...(reason ? { reason } : {}) });
   }
@@ -249,7 +249,7 @@ export function tick(s: DigState, now: number): DigState {
   switch (s.phase) {
     case "reel": return t >= REEL_MS ? next(s, now) : s;
     case "ask": return t >= DIG_ANSWER_MS + WRITE_GRACE_MS ? closeAsk(s, now) : s;
-    case "judge": return t >= JUDGE_MS ? fallback(s, now) : s;
+    case "judge": return t >= (s.letters ? QUESTION_JUDGE_MS : JUDGE_MS) ? fallback(s, now) : s; // the judge decides every question answer, so it gets longer
     default: return t >= VERDICT_MS ? advance(s, now) : s;
   }
 }

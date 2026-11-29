@@ -5,7 +5,7 @@
 // ("peperoni" for "pepperoni") wait for a short judge phase that the server feeds with `judged`, the way NPAT dig does.
 // Pure: the server runs it for rooms.
 import { categoryKey } from "../dodge/decks";
-import { ANSWER_MAX, ANSWER_MS, JUDGE_MS, REVEAL_MS, WRITE_GRACE_MS, close, matchKey } from "../dodge/rules";
+import { ANSWER_MAX, ANSWER_MS, JUDGE_MS, REVEAL_MS, WRITE_GRACE_MS, close, matchKey, sameThing } from "../dodge/rules";
 import { addCalls, initDrinks, type DrinkCall, type DrinkState } from "../party/drinks";
 import { has, own } from "../party/own";
 import { shuffle } from "../rng";
@@ -108,7 +108,7 @@ function close_(s: DodgeState, now: number): DodgeState {
   const answers = Object.fromEntries(s.players.map((p) => [p, s.gone.includes(p) ? "" : (own(s.typed, p) ?? "").trim()]));
   const target = matchKey(answers[c]!);
   const others = s.players.filter((p) => p !== c && matchKey(answers[p]!));
-  const matched = target ? others.filter((p) => matchKey(answers[p]!) === target) : [];
+  const matched = target ? others.filter((p) => matchKey(answers[p]!) === target || sameThing(answers[p]!, answers[c]!)) : [];
   const pending = target ? others.filter((p) => !matched.includes(p) && close(answers[p]!, answers[c]!)) : [];
   const t: DodgeState = { ...s, typed: {}, locked: [], closing: { answers, matched, judged: [], pending } };
   return pending.length ? { ...t, phase: "judge", phaseAt: now } : reveal(t, now);

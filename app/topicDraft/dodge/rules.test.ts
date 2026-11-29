@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { close, matchKey } from "./rules";
+import { close, matchKey, sameThing } from "./rules";
 import { DODGE_DECKS, DODGE_DECK_IDS } from "./decks";
 
 describe("matchKey", () => {
@@ -106,5 +106,20 @@ describe("short plurals", () => {
   it("leaves vowel-y short words alone", () => {
     expect(matchKey("toy")).toBe("toy");
     expect(matchKey("toys")).toBe("toy");
+  });
+});
+
+describe("same thing, more specific", () => {
+  it("matches when the extra words only describe it", () => {
+    expect(sameThing("toothbrush", "Electric toothbrush")).toBe(true);
+    expect(sameThing("Diet Coke", "coke")).toBe(true);
+    expect(sameThing("blood orange", "Oranges")).toBe(true);
+    expect(sameThing("pepperoni", "pepperoni")).toBe(true);
+  });
+  it("doesn't match a different thing that only starts the same, or tiny words", () => {
+    expect(sameThing("toothbrush", "toothbrush holder")).toBe(false);
+    expect(sameThing("ham", "graham")).toBe(false);
+    expect(sameThing("an", "bran")).toBe(false);
+    expect(sameThing("apple", "pineapple")).toBe(false);
   });
 });

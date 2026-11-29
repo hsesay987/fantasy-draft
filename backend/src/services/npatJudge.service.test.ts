@@ -94,6 +94,24 @@ describe("createNpatJudge", () => {
     }
   });
 
+  it("waits longer when asked to (question rounds), and still falls back after that", async () => {
+    vi.useFakeTimers();
+    try {
+      let reply: (v: unknown) => void = () => {};
+      const slow: VerdictLlm = { verdict: () => new Promise((r) => { reply = r; }) };
+      const judge = createNpatJudge({ llm: slow, cache: memoryVerdictCache(), timeoutMs: 100 });
+      const p = judge.judge([item("zebu")], { timeoutMs: 1000 });
+      await vi.advanceTimersByTimeAsync(500); // past the usual wait, inside the longer one
+      reply({ results: [{ i: 0, real: true, fits: true, startsWithLetter: true, niche: 70, reason: "a cattle breed" }] });
+      expect((await p)[0]).toMatchObject({ ok: true, niche: 70, source: "ai" });
+      const q = judge.judge([item("zebra")], { timeoutMs: 1000 });
+      await vi.advanceTimersByTimeAsync(1100);
+      expect((await q)[0]).toMatchObject({ reason: "unchecked", source: "fallback" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("falls back with no model, and does not cache the fallback", async () => {
     const cache = memoryVerdictCache();
     const out = await createNpatJudge({ llm: null, cache }).judge([item("zebu"), item("horse")]);
@@ -134,7 +152,8 @@ describe("createNpatJudge", () => {
 
   it("the prompt explains question-style rounds", () => {
     expect(SYSTEM_PROMPT).toMatch(/question/i);
-    expect(SYSTEM_PROMPT).toMatch(/sensible answer/i);
+    expect(SYSTEM_PROMPT).toMatch(/sensible, specific answer/i);
+    expect(SYSTEM_PROMPT).toMatch(/how unexpected the answer is/i);
   });
 
   it("trims long answers before they reach the model", async () => {

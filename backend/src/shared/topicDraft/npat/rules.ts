@@ -98,8 +98,10 @@ export const QUESTION_MAX_ROUNDS = 12;
 export const QUESTION_DEFAULT_ROUNDS = 8;
 /** Letters a question round can draw: the hard four plus U and V leave too few answers for an open question. */
 export const QUESTION_LETTERS = lettersFor(false).filter((l) => l !== "U" && l !== "V");
-/** Every accepted answer is worth the same: 10, or 5 when someone else gave it too (TIER_POINTS.common, halved). */
+/** What an answer counts as when the judge never answered (the fallback): common. Judged answers get a tier from rarity. */
 export const QUESTION_TIER: Tier = "common";
+/** The judge decides every question answer (there are no lists), so it gets longer before the fallback accepts unchecked. */
+export const QUESTION_JUDGE_MS = 12_000;
 
 /**
  * A question-style answer as the letter check and the grouping see it. `text` drops a leading "a", "an", "the" or

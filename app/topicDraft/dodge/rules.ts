@@ -67,6 +67,20 @@ function distance(a: string, b: string): number {
   return row[b.length]!;
 }
 
+/**
+ * The same thing, one more specific: the shorter answer is the longer one's last words, so the extra words only
+ * describe it. "Toothbrush" and "Electric toothbrush", "Coke" and "Diet Coke", "Orange" and "Blood orange" match.
+ * The other way round ("Toothbrush holder") is a different thing, so it goes to the judge instead.
+ */
+export function sameThing(a: string, b: string): boolean {
+  const x = stems(a), y = stems(b);
+  if (!x.length || !y.length) return false;
+  if (x.join("") === y.join("")) return true;
+  const [short, long] = x.length <= y.length ? [x, y] : [y, x];
+  if (short.length === long.length || short.join("").length < 3) return false;
+  return long.slice(long.length - short.length).join(" ") === short.join(" ");
+}
+
 /** Typos allowed for a key this long: short words must match exactly. */
 const slack = (n: number) => (n < 4 ? 0 : n <= 6 ? 1 : 2);
 
