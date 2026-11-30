@@ -2,6 +2,7 @@
  {
   "id": "goku",
   "name": "Goku",
+  "q": "#246",
   "universe": "Dragon Ball",
   "archetype": "Powerhouse",
   "stats": {
@@ -39,6 +40,7 @@
  {
   "id": "gohan",
   "name": "Gohan",
+  "q": "#2093",
   "universe": "Dragon Ball",
   "archetype": "Powerhouse",
   "stats": {
@@ -197,6 +199,7 @@
  {
   "id": "nami",
   "name": "Nami",
+  "q": "#723",
   "universe": "One Piece",
   "archetype": "Strategist",
   "stats": {

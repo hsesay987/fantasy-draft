@@ -20,6 +20,7 @@
  {
   "id": "batman",
   "name": "Batman",
+  "q": "#70",
   "universe": "DC",
   "archetype": "Strategist",
   "stats": {
@@ -56,6 +57,7 @@
  {
   "id": "the-flash",
   "name": "The Flash",
+  "q": "#265",
   "universe": "DC",
   "archetype": "Speedster",
   "stats": {
@@ -144,6 +146,7 @@
  {
   "id": "shazam",
   "name": "Shazam",
+  "q": "#156",
   "universe": "DC",
   "archetype": "Powerhouse",
   "stats": {
@@ -807,6 +810,7 @@
  {
   "id": "captain-marvel",
   "name": "Captain Marvel",
+  "q": "#157",
   "universe": "Marvel",
   "archetype": "Powerhouse",
   "stats": {
@@ -1267,6 +1271,7 @@
  {
   "id": "the-thing",
   "name": "The Thing",
+  "q": "#658",
   "universe": "Marvel",
   "archetype": "Tank",
   "stats": {
@@ -1371,6 +1376,7 @@
  {
   "id": "drax",
   "name": "Drax",
+  "q": "#234",
   "universe": "Marvel",
   "archetype": "Brawler",
   "stats": {
