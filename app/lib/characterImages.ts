@@ -71,15 +71,23 @@ async function pokeImage(name: string): Promise<string | null> {
   return d?.sprites?.other?.["official-artwork"]?.front_default ?? d?.sprites?.front_default ?? null;
 }
 
+/** A catalog row can name an exact character as "#<id>" when the search would rank someone else first. */
+const exactId = (name: string): number | null => (/^#\d+$/.test(name) ? Number(name.slice(1)) : null);
+
 async function aniImage(name: string): Promise<string | null> {
+  const id = exactId(name);
   const res = await fetch("https://graphql.anilist.co", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ query: "query($s:String){Page(perPage:1){characters(search:$s,sort:FAVOURITES_DESC){image{large}}}}", variables: { s: name } }),
+    body: JSON.stringify(
+      id
+        ? { query: "query($id:Int){Character(id:$id){image{large}}}", variables: { id } }
+        : { query: "query($s:String){Page(perPage:1){characters(search:$s,sort:FAVOURITES_DESC){image{large}}}}", variables: { s: name } },
+    ),
   });
   if (!res.ok) throw new Error(String(res.status));
   const d = await res.json();
-  return d?.data?.Page?.characters?.[0]?.image?.large ?? null;
+  return (id ? d?.data?.Character?.image?.large : d?.data?.Page?.characters?.[0]?.image?.large) ?? null;
 }
 
 let heroIndex: Promise<Map<string, string>> | null = null;
@@ -87,9 +95,13 @@ const norm = (n: string) => n.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a
 async function heroImage(name: string): Promise<string | null> {
   heroIndex ??= fetch("https://akabab.github.io/superhero-api/api/all.json")
     .then((r) => r.json())
-    .then((all: { name: string; images?: { sm?: string; md?: string } }[]) => {
+    .then((all: { id: number; name: string; images?: { sm?: string; md?: string } }[]) => {
       const m = new Map<string, string>();
-      for (const h of all) if (!m.has(norm(h.name))) m.set(norm(h.name), h.images?.md ?? h.images?.sm ?? "");
+      for (const h of all) {
+        const src = h.images?.md ?? h.images?.sm ?? "";
+        m.set(`#${h.id}`, src);
+        if (!m.has(norm(h.name))) m.set(norm(h.name), src);
+      }
       return m;
     })
     .catch(() => {
@@ -97,14 +109,14 @@ async function heroImage(name: string): Promise<string | null> {
       return new Map<string, string>();
     });
   const idx = await heroIndex;
-  return idx.get(norm(name)) || null;
+  return idx.get(exactId(name) ? name : norm(name)) || null;
 }
 
 /** Flags come straight from flagcdn by ISO code (Wikipedia flag images are filtered out above). */
 const flagImage = async (code: string) => (/^[a-z]{2}(-[a-z]{3})?$/.test(code) ? `https://flagcdn.com/w320/${code}.png` : null);
 
 /** For hero lists wider than the hero dataset: its picture when it has one, else Wikipedia's. */
-const heroThenWiki = async (name: string) => (await heroImage(name)) ?? wikiImage(name);
+const heroThenWiki = async (name: string) => (await heroImage(name)) ?? (exactId(name) ? null : wikiImage(name));
 
 const PROVIDERS: Record<string, (name: string) => Promise<string | null>> = { wiki: wikiImage, poke: pokeImage, anilist: aniImage, hero: heroImage, herowiki: heroThenWiki, flag: flagImage };
 export const imagesEnabled = () => process.env.NEXT_PUBLIC_CHARACTER_IMAGES !== "off";
