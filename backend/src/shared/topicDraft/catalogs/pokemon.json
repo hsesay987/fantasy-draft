@@ -587,6 +587,7 @@
  {
   "id": "mimikyu",
   "name": "Mimikyu",
+  "q": "Mimikyu-disguised",
   "universe": "Ghost",
   "archetype": "Trickster",
   "stats": {

@@ -337,6 +337,7 @@
  {
   "id": "levi-ackerman",
   "name": "Levi Ackerman",
+  "q": "Levi",
   "universe": "Attack on Titan",
   "archetype": "Warrior",
   "stats": {
@@ -372,6 +373,7 @@
  {
   "id": "deku-izuku-midoriya",
   "name": "Deku (Izuku Midoriya)",
+  "q": "Izuku Midoriya",
   "universe": "My Hero Academia",
   "archetype": "Powerhouse",
   "stats": {
@@ -443,6 +445,7 @@
  {
   "id": "tanjiro-kamado",
   "name": "Tanjiro Kamado",
+  "q": "Tanjirou Kamado",
   "universe": "Demon Slayer",
   "archetype": "Warrior",
   "stats": {
@@ -479,6 +482,7 @@
  {
   "id": "giyu-tomioka",
   "name": "Giyu Tomioka",
+  "q": "Giyuu Tomioka",
   "universe": "Demon Slayer",
   "archetype": "Warrior",
   "stats": {
@@ -515,6 +519,7 @@
  {
   "id": "yuji-itadori",
   "name": "Yuji Itadori",
+  "q": "Yuuji Itadori",
   "universe": "Jujutsu Kaisen",
   "archetype": "Brawler",
   "stats": {
@@ -532,6 +537,7 @@
  {
   "id": "sukuna",
   "name": "Sukuna",
+  "q": "Ryoumen Sukuna",
   "universe": "Jujutsu Kaisen",
   "archetype": "Tyrant",
   "stats": {

@@ -142,6 +142,7 @@
  {
   "id": "maximus",
   "name": "Maximus",
+  "q": "Maximus Decimus Meridius",
   "universe": "Epic",
   "archetype": "Gladiator",
   "stats": {
