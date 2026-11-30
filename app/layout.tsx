@@ -8,10 +8,17 @@ import SiteFooter from "./components/SiteFooter";
 import FeedbackWidget from "./components/FeedbackWidget";
 import AdShell from "./components/AdShell";
 import Script from "next/script";
-import { Outfit, Inter, Press_Start_2P, VT323, Pixelify_Sans } from "next/font/google";
+import { Inter, Press_Start_2P, VT323, Pixelify_Sans } from "next/font/google";
+import localFont from "next/font/local";
 
 // Two typefaces for the whole app: Outfit for headings, Inter for everything read. The pixel faces below belong to the in-game pixel worlds only.
-const outfit = Outfit({ weight: ["600", "700"], subsets: ["latin"], variable: "--font-outfit", display: "swap" });
+// Outfit is served from app/fonts (OFL, from @fontsource/outfit): Google now serves it from a URL with a query string
+// that the Turbopack build can't resolve, which fails the whole build.
+const outfit = localFont({
+  src: [{ path: "./fonts/outfit-latin-600-normal.woff2", weight: "600" }, { path: "./fonts/outfit-latin-700-normal.woff2", weight: "700" }],
+  variable: "--font-outfit",
+  display: "swap",
+});
 const press = Press_Start_2P({ weight: "400", subsets: ["latin"], variable: "--font-press", display: "swap" });
 const pixelify = Pixelify_Sans({ weight: ["500", "700"], subsets: ["latin"], variable: "--font-pixelify", display: "swap" });
 const vt = VT323({ weight: "400", subsets: ["latin"], variable: "--font-vt", display: "swap" });
