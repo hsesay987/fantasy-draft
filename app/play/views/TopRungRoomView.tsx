@@ -120,8 +120,13 @@ function ClimbDesk({ s, c, me, ctl, play }: { s: TRView; c: Climber; me: string;
   // latest offset, so a pause (the server clock stands still) or an offset correction never closes them early.
   const [now, setNow] = useState(() => Date.now() + ctl.offset);
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now() + ctl.offset), 250);
-    return () => clearInterval(id);
+    const tick = () => setNow(Date.now() + ctl.offset);
+    const first = setTimeout(tick, 0); // read the new offset at once, not 250 ms later
+    const id = setInterval(tick, 250);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
   }, [ctl.offset]);
   const outOfTime = timeUp(deadline, now, !!ctl.paused);
 

@@ -69,8 +69,8 @@ export function init(o: { players: string[]; topic: string; categories: TriviaCa
     seen.add(q.q);
     return true;
   })).map((pool) => {
-    const fresh = pool.filter((q) => !avoid.has(`tr:${q.q}`));
-    return fresh.length >= PER_TIER ? fresh : [...fresh, ...pool.filter((q) => avoid.has(`tr:${q.q}`))];
+    const unseen = pool.filter((q) => !avoid.has(`tr:${q.q}`));
+    return unseen.length >= PER_TIER ? unseen : [...unseen, ...pool.filter((q) => avoid.has(`tr:${q.q}`))];
   });
   const questions = usable.flatMap((pool) => pool.slice(0, PER_TIER));
   const full = questions.length === PER_TIER * usable.length;
