@@ -157,7 +157,7 @@ function initBase(setup: GameSetup, now: number): GameState {
       return DG.init({ players: setup.players, decks: poolsOf(setup), categories: poolsOf(setup).flatMap((id) => dodgeDeckOf(id)?.categories ?? []), laps: o.dodgeLaps ?? 1, avoid: o.avoid, drinking: o.drinking, seed: setup.seed, now });
     case "toprung":
       // One shared climb; the topic reads as its topics' titles. Bots never act: a seat that leaves walks (settle).
-      return TR.init({ players: setup.players, topic: mixTitle(poolsOf(setup).map((id) => catalogMeta(id)?.title ?? id)), categories: setup.quiz?.categories?.length ? setup.quiz.categories : bundledMix(setup), seed: setup.seed, now });
+      return TR.init({ players: setup.players, topic: mixTitle(poolsOf(setup).map((id) => catalogMeta(id)?.title ?? id)), categories: setup.quiz?.categories?.length ? setup.quiz.categories : bundledMix(setup), avoid: o.avoid, seed: setup.seed, now });
     case "npat": {
       if (npatIsQuestion(setup)) {
         return NQ.init({ players: setup.players, rounds: o.npatRounds ?? QUESTION_DEFAULT_ROUNDS, teams: o.teams, teamMap: o.teamMap, avoid: o.avoid, drinking: o.drinking, seed: setup.seed, now });

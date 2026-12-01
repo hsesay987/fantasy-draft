@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Climber, TRView } from "../../topicDraft/formats/toprung";
 import { LADDER } from "../../topicDraft/toprung/ladder";
-import { ladderRows, rungOutcome, trHeadline, trPhase } from "./toprungBoard";
+import { ladderRows, mineThisRung, rungOutcome, timeUp, trHeadline, trPhase } from "./toprungBoard";
 
 const climber = (status: Climber["status"], pick: string | null = null): Climber => ({ status, used: [], hidden: [], poll: null, swapped: false, pick });
 
@@ -44,6 +44,14 @@ describe("ladderRows", () => {
     expect(at(12)).toEqual(["Di"]);
   });
 
+  it("draws only the rungs a short ladder has, plus the ground", () => {
+    const s = view({ total: 6, rung: 2, climbers: { Ann: climber("climbing"), Bob: climber("climbing"), Cy: climber("climbing"), Di: climber("top") }, history: [] });
+    const rows = ladderRows(s);
+    expect(rows.map((r) => r.rung)).toEqual([6, 5, 4, 3, 2, 1, 0]);
+    expect(rows.filter((r) => r.ledge).map((r) => r.rung)).toEqual([4]);
+    expect(rows[0]!.here).toEqual(["Di"]);
+  });
+
   it("drops a faller with no ledge to the ground, and a walker on this rung one below it", () => {
     const s = view({
       rung: 3,
@@ -76,5 +84,24 @@ describe("trHeadline", () => {
   it("names a single winner, or calls a tie", () => {
     expect(trHeadline(view({ done: true }))).toBe("Di wins!");
     expect(trHeadline(view({ done: true, points: { Ann: 500, Bob: 500, Cy: 0, Di: 0 } }))).toBe("It's a tie!");
+  });
+});
+
+describe("timeUp", () => {
+  it("is up at the deadline on the server clock, never while the host has the game paused", () => {
+    expect(timeUp(20_000, 19_999, false)).toBe(false);
+    expect(timeUp(20_000, 20_000, false)).toBe(true);
+    expect(timeUp(20_000, 25_000, true)).toBe(false);
+  });
+});
+
+describe("mineThisRung", () => {
+  it("is true only when this rung's outcome names the player", () => {
+    const o = rungOutcome(view({ phase: "reveal" }))!; // rung 6: Cy climbed, Ann fell
+    expect(mineThisRung(o, "Cy")).toBe(true);
+    expect(mineThisRung(o, "Ann")).toBe(true);
+    expect(mineThisRung(o, "Bob")).toBe(false); // walked on rung 3
+    expect(mineThisRung({ ...o, walked: ["Bob"] }, "Bob")).toBe(true);
+    expect(mineThisRung(null, "Cy")).toBe(false);
   });
 });

@@ -13,7 +13,7 @@ import { own } from "../../topicDraft/party/own";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 import { canMoveOn, LeaveGame, PartyActions, PartyClock, playerSprite, WaitingForHost } from "./partyBits";
-import { rungOutcome, trHeadline, trRanked } from "./toprungBoard";
+import { mineThisRung, rungOutcome, timeUp, trHeadline, trRanked } from "./toprungBoard";
 import { TrLadder, TrLifelines, TrOutcome, TrQuestion } from "./toprungParts";
 
 const pts = (n: number) => n.toLocaleString("en-US");
@@ -57,7 +57,7 @@ export function TopRungRoomView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
             <p className="eyebrow">Top Rung · {s.topic}</p>
             <h1>{asking ? `Rung ${s.rung} of ${s.total}` : `Rung ${s.rung} · Reveal`}</h1>
           </div>
-          {seated && <p className="tr-score m-0"><b>{pts(s.points[me] ?? 0)}</b><span>points</span></p>}
+          {seated && <p className="tr-score m-0"><b>{pts(own(s.points, me) ?? 0)}</b><span>points</span></p>}
           <PartyClock deadline={deadline} offset={ctl.offset} total={phaseMs} />
         </header>
 
@@ -65,7 +65,7 @@ export function TopRungRoomView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
           ? <ClimbDesk key={`${s.startedAt}.${s.rung}`} s={s} c={mine} me={me} ctl={ctl} play={play} />
           : (
             <>
-              {seated && mine && <OutCard c={mine} points={s.points[me] ?? 0} />}
+              {seated && mine && <OutCard c={mine} points={own(s.points, me) ?? 0} />}
               {s.question && <TrQuestion q={s.question} pick={null} disabled big={tv} />}
               <p className="party-status" role="status">{s.answeredCount} of {climbingNow} locked in</p>
             </>
@@ -74,7 +74,9 @@ export function TopRungRoomView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
         {!asking && s.question && (
           <>
             <TrQuestion q={s.question} pick={mine?.pick ?? null} hidden={mine?.hidden} poll={mine?.poll} disabled big={tv} />
-            {seated && mine && <MyReveal c={mine} fell={!!outcome?.fell.includes(me)} points={s.points[me] ?? 0} />}
+            {seated && mine && (mineThisRung(outcome, me)
+              ? <MyReveal c={mine} fell={!!outcome?.fell.includes(me)} points={own(s.points, me) ?? 0} />
+              : mine.status !== "climbing" && <OutCard c={mine} points={own(s.points, me) ?? 0} />)}
             {outcome && <TrOutcome o={outcome} />}
             {mine?.swapped && <p className="party-status">You swapped, so this was your own question.</p>}
           </>
@@ -114,14 +116,14 @@ function ClimbDesk({ s, c, me, ctl, play }: { s: TRView; c: Climber; me: string;
     return () => clearTimeout(id);
   }, [tap, c.pick]);
 
-  // The controls close when the clock runs out, a moment before the server closes the rung.
-  const offset = useRef(ctl.offset);
-  useEffect(() => { offset.current = ctl.offset; }, [ctl.offset]);
-  const [outOfTime, setOutOfTime] = useState(false);
+  // The controls close when the clock runs out, a moment before the server closes the rung. The clock ticks from the
+  // latest offset, so a pause (the server clock stands still) or an offset correction never closes them early.
+  const [now, setNow] = useState(() => Date.now() + ctl.offset);
   useEffect(() => {
-    const id = setTimeout(() => setOutOfTime(true), Math.max(0, deadline - (Date.now() + offset.current)));
-    return () => clearTimeout(id);
-  }, [deadline]);
+    const id = setInterval(() => setNow(Date.now() + ctl.offset), 250);
+    return () => clearInterval(id);
+  }, [ctl.offset]);
+  const outOfTime = timeUp(deadline, now, !!ctl.paused);
 
   const open = pick === null && !outOfTime && !isGone(ctl, me);
   const send = async (a: Parameters<GameCtl["dispatch"]>[0]) => {

@@ -56,16 +56,22 @@ const fresh = (): Climber => ({ status: "climbing", used: [], hidden: [], poll: 
 /**
  * Questions drawn like the solo climb: tier pools, de-duplicated by text, four distinct options. Each tier gives three
  * rungs, then three spares for those rungs (a tier without three to spare gives none). A short ladder gets no spares,
- * since its rungs no longer match the tiers.
+ * since its rungs no longer match the tiers. Questions keyed `tr:<text>` in `avoid` (played already in this room) are left
+ * out of a tier while it still has three others; a tier without three goes back to its whole pool, fresh ones first, so
+ * a game always starts.
  */
-export function init(o: { players: string[]; topic: string; categories: TriviaCategory[]; seed: number; now: number }): TRState {
+export function init(o: { players: string[]; topic: string; categories: TriviaCategory[]; seed: number; now: number; avoid?: string[] }): TRState {
   const seed = Number.isFinite(o.seed) ? o.seed | 0 : 0;
   const seen = new Set<string>();
+  const avoid = new Set(o.avoid ?? []);
   const usable = tierPools(o.categories, seed).map((pool) => pool.filter((q) => {
     if (seen.has(q.q) || q.options.length !== 4 || new Set(q.options).size !== 4) return false;
     seen.add(q.q);
     return true;
-  }));
+  })).map((pool) => {
+    const fresh = pool.filter((q) => !avoid.has(`tr:${q.q}`));
+    return fresh.length >= PER_TIER ? fresh : [...fresh, ...pool.filter((q) => avoid.has(`tr:${q.q}`))];
+  });
   const questions = usable.flatMap((pool) => pool.slice(0, PER_TIER));
   const full = questions.length === PER_TIER * usable.length;
   // A tier has spares only if it can spare one for each of its rungs, so either every player on a tier's rung can swap or none can.

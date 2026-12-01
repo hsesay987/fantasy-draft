@@ -18,11 +18,12 @@ export function standingOf(s: TRView, p: string): number {
   return c.status === "fell" ? ledgeBelow(at - 1) : at - 1;
 }
 
-/** Rung 12 down to 1, then the ground (rung 0), each with who stands there. */
+/** The top rung (12, or fewer on a short bank) down to 1, then the ground (rung 0), each with who stands there. */
 export function ladderRows(s: TRView): LadderRow[] {
   const at = new Map(s.players.map((p) => [p, standingOf(s, p)]));
-  return Array.from({ length: RUNGS + 1 }, (_, i) => {
-    const rung = RUNGS - i;
+  const top = s.total || RUNGS;
+  return Array.from({ length: top + 1 }, (_, i) => {
+    const rung = top - i;
     return { rung, points: pointsAt(rung), ledge: LEDGES.includes(rung), here: s.players.filter((p) => at.get(p) === rung) };
   });
 }
@@ -40,6 +41,13 @@ export function rungOutcome(s: TRView): { rung: number; answer: string; climbed:
   const climbed = Object.keys(h.picks).filter((p) => !h.fell.includes(p));
   return { rung: h.rung, answer: h.answer, climbed, fell: h.fell, walked: h.walked };
 }
+
+/** This rung's outcome names `me`: they climbed, fell or walked on it (not on an earlier rung). */
+export const mineThisRung = (o: ReturnType<typeof rungOutcome>, me: string): boolean =>
+  !!o && (o.climbed.includes(me) || o.fell.includes(me) || o.walked.includes(me));
+
+/** A climber's controls close at the deadline on the server clock; never while the game is paused, as that clock stands still. */
+export const timeUp = (deadline: number, serverNow: number, paused: boolean): boolean => !paused && serverNow >= deadline;
 
 /** Final standings. `ranked` reads only players, points and climbers, which a seat's view carries. */
 export const trRanked = (s: TRView) => ranked(s as unknown as TRState);

@@ -59,6 +59,21 @@ describe("toprung room engine", () => {
     expect(s.spares.every((q) => q === null)).toBe(true);
   });
 
+  it("init skips avoided questions while the bank has enough others", () => {
+    const first = make(PLAYERS, 12);
+    const avoid = first.questions.map((q) => `tr:${q.q}`);
+    const s = init({ players: PLAYERS, topic: "general", categories: bank(12), seed: 42, now: T0, avoid });
+    expect(s.questions).toHaveLength(12);
+    for (const q of s.questions) expect(avoid).not.toContain(`tr:${q.q}`);
+  });
+
+  it("init ignores avoid for a tier it would empty, so a game always starts", () => {
+    const avoid = bank(8).flatMap((c) => c.clues.map((cl) => `tr:${cl.q}`));
+    const s = init({ players: PLAYERS, topic: "general", categories: bank(8), seed: 42, now: T0, avoid });
+    expect(s.questions).toHaveLength(12);
+    expect(s.done).toBe(false);
+  });
+
   it("all right on rung 1 gives rung 2, 100 points each, and stays in reveal until next", () => {
     let s = make();
     for (const p of PLAYERS) s = answer(s, p, right(s, p), T0 + 1);
