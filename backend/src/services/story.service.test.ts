@@ -157,4 +157,11 @@ describe("story frames: the topic decides the event", () => {
     await writeStory({ ...input, topic: "nba" }, c, () => 0);
     expect((c.complete.mock.calls[0] as unknown as [string, string])[1]).toContain("Madison Square Garden");
   });
+  it("keeps the story on the mission, the picks' real gear and the exact team names, with no side-switching twists", () => {
+    const { system } = storyPrompt({ ...input, topic: "fictional" }, { setting: "a train racing across a bridge", condition: "y", twist: "z" }, []);
+    expect(system).toMatch(/The mission comes first/);
+    expect(system).toMatch(/Never invent equipment/);
+    expect(system).toMatch(/Name teams exactly as written/);
+    for (const t of frameFor("fictional").twists) expect(t).not.toMatch(/betray|team-up|switch/i);
+  });
 });

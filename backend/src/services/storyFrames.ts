@@ -34,7 +34,7 @@ const ACTION: StoryFrame = {
     "a train racing across a bridge", "an underwater research base", "a city during a solar eclipse", "a skyscraper under construction",
   ],
   conditions: ["thick fog", "a thunderstorm", "a total blackout", "blinding sun", "a blizzard", "an earthquake mid-fight", "a ticking clock", "a crowd of millions watching", "zero gravity for one minute", "rising floodwater"],
-  twists: ["a surprise ambush", "a betrayal that backfires", "a last-second comeback attempt", "an unlikely team-up", "a trap that springs early", "a hidden weakness exposed", "a power outage at the worst moment", "a sudden change of terrain", "a bluff that almost works"],
+  twists: ["a surprise ambush", "a decoy that buys a few seconds", "a last-second comeback attempt", "a plan that falls apart mid-move", "a trap that springs early", "a hidden weakness exposed", "a power outage at the worst moment", "a sudden change of terrain", "a bluff that almost works"],
   combat: true,
 };
 
