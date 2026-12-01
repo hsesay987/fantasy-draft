@@ -37,14 +37,14 @@ function ranked(groups: Group[]): number[] {
 }
 
 /**
- * Joins groups that `joins(root, other)` says belong together. Each group, biggest first, joins the first bigger
- * root it matches, else becomes a root itself. A root keeps its lead, and a group that joined is never matched
- * against again, so matches never chain.
+ * Joins groups that `joins(root, other)` says belong together. Each group, in `order` (biggest first by default),
+ * joins the first root it matches, else becomes a root itself. A root keeps its lead, and a group that joined is never
+ * matched against again, so matches never chain. The result is biggest first, then in the groups' original order.
  */
-function fold(groups: Group[], joins: (root: number, other: number) => boolean): Group[] {
+function fold(groups: Group[], joins: (root: number, other: number) => boolean, order = ranked(groups)): Group[] {
   const roots: number[] = [];
   const merged = new Map<number, Group>();
-  for (const i of ranked(groups)) {
+  for (const i of order) {
     const root = roots.find((r) => joins(r, i));
     if (root === undefined) {
       roots.push(i);
@@ -55,8 +55,7 @@ function fold(groups: Group[], joins: (root: number, other: number) => boolean):
     for (const s of groups[i]!.spellings) if (!into.spellings.includes(s)) into.spellings.push(s);
     into.members.push(...groups[i]!.members);
   }
-  const out = roots.map((r) => merged.get(r)!);
-  return ranked(out).map((i) => out[i]!);
+  return roots.sort((a, b) => merged.get(b)!.members.length - merged.get(a)!.members.length || a - b).map((r) => merged.get(r)!);
 }
 
 /**
@@ -65,7 +64,7 @@ function fold(groups: Group[], joins: (root: number, other: number) => boolean):
  * "first typed".
  */
 export function groupAnswers(answers: Record<string, string>, order: string[], used: string[]): { groups: Group[]; echo: string[]; blank: string[] } {
-  const players = [...order.filter((p) => p in answers), ...Object.keys(answers).filter((p) => !order.includes(p))];
+  const players = [...order.filter((p) => Object.hasOwn(answers, p)), ...Object.keys(answers).filter((p) => !order.includes(p))];
   const echo: string[] = [], blank: string[] = [];
   const byKey = new Map<string, { counts: Map<string, number>; members: string[] }>();
   for (const p of players) {
@@ -83,7 +82,10 @@ export function groupAnswers(answers: Record<string, string>, order: string[], u
     const lead = spellings.reduce((best, s) => (counts.get(s)! > counts.get(best)! ? s : best));
     return { lead, spellings, members };
   });
-  const groups = fold(exact, (r, i) => sameThing(exact[r]!.lead, exact[i]!.lead));
+  // On a size tie the shorter (more general) lead is the root, so "Coke" leads "Diet Coke" whoever typed first.
+  const rootFirst = exact.map((_, i) => i).sort((a, b) => exact[b]!.members.length - exact[a]!.members.length
+    || matchKey(exact[a]!.lead).length - matchKey(exact[b]!.lead).length || a - b);
+  const groups = fold(exact, (r, i) => sameThing(exact[r]!.lead, exact[i]!.lead), rootFirst);
   return { groups, echo, blank };
 }
 

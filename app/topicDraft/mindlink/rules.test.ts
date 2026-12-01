@@ -35,6 +35,29 @@ describe("groupAnswers", () => {
     expect(r.groups[0]!.members.sort()).toEqual(["Ann", "Bob", "Dee"]);
     expect(r.groups[1]).toEqual(g("Coke Zero", ["Cy"]));
   });
+  it("leads a same-size merge with the shorter, more general spelling, whatever the typing order", () => {
+    for (const answers of [{ Ann: "Diet Coke", Bob: "Coke" }, { Ann: "Coke", Bob: "Diet Coke" }]) {
+      const r = groupAnswers(answers, ["Ann", "Bob"], []);
+      expect(r.groups).toHaveLength(1);
+      expect(r.groups[0]!.lead).toBe("Coke");
+    }
+    // With "Coke" as the root either way, "Coke Zero" (not the same thing as "Coke") stays apart.
+    for (const answers of [{ Ann: "Diet Coke", Bob: "Coke", Cy: "Coke Zero" }, { Ann: "Coke Zero", Bob: "Diet Coke", Cy: "Coke" }]) {
+      const r = groupAnswers(answers, ["Ann", "Bob", "Cy"], []);
+      expect(r.groups.map((x) => x.lead).sort()).toEqual(["Coke", "Coke Zero"]);
+    }
+  });
+  it("keeps unrelated same-size groups in typing order", () => {
+    const r = groupAnswers({ Ann: "Strawberry", Bob: "Fig" }, ["Ann", "Bob"], []);
+    expect(r.groups.map((x) => x.lead)).toEqual(["Strawberry", "Fig"]);
+  });
+  it("only counts a player's own answer, never an inherited key", () => {
+    const answers = Object.create({ Bob: "Blue" }) as Record<string, string>;
+    answers.Ann = "Blue";
+    const r = groupAnswers(answers, ["Ann", "Bob"], []);
+    expect(r.groups).toEqual([g("Blue", ["Ann"])]);
+    expect(r.blank).toEqual([]);
+  });
   it("does not chain through a group that already joined another", () => {
     // "Big red apple" matches "Red apple" (which joined "Apple"), and also "Apple" itself; it joins the root only.
     const r = groupAnswers({ Ann: "Apple", Bob: "apple", Cy: "Red apple", Dee: "Big red apple" }, order, []);
