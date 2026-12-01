@@ -20,4 +20,10 @@ describe("game library", () => {
     expect(landingFor("toprung-solo")).toBe(l);
     expect(landingGames(l).map((g) => [g.id, g.kind])).toEqual([["toprung-solo", "quiz"], ["toprung", "party"]]);
   });
+
+  it("lists Mind Link as a room game for 2 or more players", () => {
+    const party = gamesOf("party").find((g) => g.id === "mindlink");
+    expect(party).toMatchObject({ title: "Mind Link", href: "/online", players: "2 to 12 players" });
+    expect(party!.daily).toBeUndefined();
+  });
 });

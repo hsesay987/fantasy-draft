@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./judge.service", () => ({ judge: vi.fn(() => new Promise(() => {})) }));
 
-import { _rooms, act, createRoom, joinRoom, leaveRoom, sanitizeSetup, setDodgeJudge, setScreen, snapshot, startRoom, startTournament, tickRooms, type DodgeRoomJudge } from "./playRooms";
+import { _rooms, act, createRoom, joinRoom, leaveRoom, sanitizeSetup, setRoomJudge, setScreen, snapshot, startRoom, startTournament, tickRooms, type RoomJudge } from "./playRooms";
 import type { DodgeState, DodgeView } from "../shared/topicDraft/formats/dodge";
 import { ANSWER_MS, JUDGE_MS, REVEAL_MS, WRITE_GRACE_MS } from "../shared/topicDraft/dodge/rules";
 import { dodgeDeckOf } from "../shared/topicDraft/dodge/decks";
@@ -36,14 +36,14 @@ function round(r: Room, toks: Record<string, string>, answers: Record<string, st
 
 function fakeJudge() {
   const calls: { items: { category: string; a: string; b: string }[]; resolve: (v: { same: boolean }[]) => void; reject: (e: unknown) => void }[] = [];
-  const j: DodgeRoomJudge = { judge: (items) => new Promise((resolve, reject) => { calls.push({ items, resolve, reject }); }) };
+  const j: RoomJudge = { judge: (items) => new Promise((resolve, reject) => { calls.push({ items, resolve, reject }); }) };
   return { j, calls };
 }
 const flush = () => new Promise((res) => setTimeout(res, 0));
 
 beforeEach(() => {
   _rooms.clear();
-  setDodgeJudge(null);
+  setRoomJudge(null);
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -135,7 +135,7 @@ describe("Dodge actions", () => {
 describe("Dodge judge", () => {
   it("asks once about close calls and its verdict lands", async () => {
     const { j, calls } = fakeJudge();
-    setDodgeJudge(j);
+    setRoomJudge(j);
     const { r, toks } = running(["Ann", "Bob", "Cy"]);
     round(r, toks, { Ann: "pepperoni", Bob: "peperoni", Cy: "ham" });
     expect(state(r).phase).toBe("judge");
@@ -150,7 +150,7 @@ describe("Dodge judge", () => {
     expect(state(r).points).toEqual({ Ann: 1, Bob: -1, Cy: 1 });
   });
   it("a judge that fails ends the check at once, exact matches only", async () => {
-    setDodgeJudge({ judge: () => Promise.reject(new Error("down")) });
+    setRoomJudge({ judge: () => Promise.reject(new Error("down")) });
     const { r, toks } = running(["Ann", "Bob", "Cy"]);
     round(r, toks, { Ann: "pepperoni", Bob: "peperoni" });
     await flush();
@@ -164,7 +164,7 @@ describe("Dodge judge", () => {
     expect(state(r).phase).toBe("reveal");
     expect(state(r).history[0]!.unchecked).toBe(true);
     const { j, calls } = fakeJudge();
-    setDodgeJudge(j);
+    setRoomJudge(j);
     act(r, toks.Ann!, { type: "next" });
     r.judgeAt = Array.from({ length: 60 }, () => Date.now());
     round(r, toks, { Bob: "pepperoni", Cy: "peperoni" });
@@ -174,7 +174,7 @@ describe("Dodge judge", () => {
   });
   it("a judge that never answers leaves exact matches only once its time is up", async () => {
     const { j } = fakeJudge();
-    setDodgeJudge(j);
+    setRoomJudge(j);
     const { r, toks } = running(["Ann", "Bob", "Cy"]);
     const t0 = Date.now();
     round(r, toks, { Ann: "pepperoni", Bob: "peperoni" });
@@ -186,7 +186,7 @@ describe("Dodge judge", () => {
     expect(state(r).history[0]!.unchecked).toBe(true);
   });
   it("a judge with no model ends the check at once, marked unchecked", async () => {
-    setDodgeJudge({ judge: async (items) => items.map(() => ({ same: false, source: "fallback" })) });
+    setRoomJudge({ judge: async (items) => items.map(() => ({ same: false, source: "fallback" })) });
     const { r, toks } = running(["Ann", "Bob", "Cy"]);
     round(r, toks, { Ann: "pepperoni", Bob: "peperoni" });
     await flush();
@@ -195,7 +195,7 @@ describe("Dodge judge", () => {
   });
   it("a verdict that arrives while paused lands on resume", async () => {
     const { j, calls } = fakeJudge();
-    setDodgeJudge(j);
+    setRoomJudge(j);
     const { r, toks } = running(["Ann", "Bob", "Cy"]);
     round(r, toks, { Ann: "pepperoni", Bob: "peperoni" });
     expect(act(r, toks.Ann!, { type: "pause" })).toEqual({ ok: true });
@@ -209,7 +209,7 @@ describe("Dodge judge", () => {
   });
   it("a late verdict for an earlier round is dropped", async () => {
     const { j, calls } = fakeJudge();
-    setDodgeJudge(j);
+    setRoomJudge(j);
     const { r, toks } = running(["Ann", "Bob", "Cy"]);
     round(r, toks, { Ann: "pepperoni", Bob: "peperoni" });
     act(r, toks.Ann!, { type: "next" }); // host skips the check

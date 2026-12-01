@@ -207,6 +207,7 @@ export const FORMAT_WHY: Record<FormatId, string> = {
   npat: "Fill in a name, place, animal and thing for a letter",
   dodge: "Guess what they will say, then don't say it",
   toprung: "Climb 12 rungs together; one wrong answer and you fall",
+  mindlink: "Type one word that links them all, until the room thinks alike",
 };
 
 /** Formats that make sense for a category (Loadout needs hero-ish items). */

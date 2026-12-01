@@ -27,6 +27,7 @@ import * as NP from "./formats/npat";
 import * as DIG from "./formats/npatDig";
 import * as DG from "./formats/dodge";
 import * as TR from "./formats/toprung";
+import * as ML from "./formats/mindlink";
 import { mixTitle } from "./party/mixTitle";
 import { dodgeDeckOf } from "./dodge/decks";
 import * as NQ from "./formats/npatQuestion";
@@ -42,7 +43,7 @@ import type { Item, State } from "./types";
 import { battle } from "./battle";
 
 export type SnakeRun = { kind: "snake"; draft: State } | { kind: "spin"; spin: spin.SpinState };
-export type GameState = SnakeRun | A.AuctionState | L.LoadoutState | P.PositionState | B.BlindState | K.KeepState | FD.FeudState | J.JeopardyState | IM.ImposterState | V.VoteState | IS.InSyncState | PT.PTState | MF.MafiaState | VP.VPState | PK.PeckState | SL.SLState | NP.NPState | DIG.DigState | DG.DodgeState | TR.TRState;
+export type GameState = SnakeRun | A.AuctionState | L.LoadoutState | P.PositionState | B.BlindState | K.KeepState | FD.FeudState | J.JeopardyState | IM.ImposterState | V.VoteState | IS.InSyncState | PT.PTState | MF.MafiaState | VP.VPState | PK.PeckState | SL.SLState | NP.NPState | DIG.DigState | DG.DodgeState | TR.TRState | ML.MLState;
 
 /** Every action says who is acting; the server checks that against the seat's token. */
 export type Action =
@@ -66,7 +67,7 @@ export type Action =
   | { type: "clue"; by: string; text: string }
   | { type: "accuse"; by: string; target: string }
   | { type: "guess"; by: string; name?: string; text?: string }
-  | { type: "vote"; by: string; side?: string; ok?: boolean }
+  | { type: "vote"; by: string; side?: string; ok?: boolean; picks?: string[] }
   | { type: "guessVote"; by: string; target: string; side: string }
   | { type: "move"; by: string; pos: number }
   | { type: "next"; by: string }
@@ -156,6 +157,9 @@ function initBase(setup: GameSetup, now: number): GameState {
     case "toprung":
       // One shared climb; the topic reads as its topics' titles. Bots never act: a seat that leaves walks (settle).
       return TR.init({ players: setup.players, topic: mixTitle(poolsOf(setup).map((id) => catalogMeta(id)?.title ?? id)), categories: setup.quiz?.categories?.length ? setup.quiz.categories : bundledMix(setup), avoid: o.avoid, seed: setup.seed, now });
+    case "mindlink":
+      // No topic: words come from the Say Less easy and medium decks. Bots never act: a seat that leaves answers blank (settle).
+      return ML.init({ players: setup.players, mode: o.mlMode ?? "team", count: o.mlWords ?? 2, start: o.mlStart ?? "random", avoid: o.avoid, seed: setup.seed, now });
     case "npat": {
       if (npatIsQuestion(setup)) {
         return NQ.init({ players: setup.players, rounds: o.npatRounds ?? QUESTION_DEFAULT_ROUNDS, teams: o.teams, teamMap: o.teamMap, avoid: o.avoid, drinking: o.drinking, seed: setup.seed, now });
@@ -418,6 +422,15 @@ function applyBase(setup: GameSetup, s: GameState, a: Action, now: number): Game
       if (a.type === "tick") return DG.tick(x, now);
       return s;
     }
+    case "mindlink": {
+      const x = s as ML.MLState;
+      if (a.type === "answer") return ML.answer(x, a.by, a.text, now);
+      if (a.type === "lock") return ML.lock(x, a.by, now);
+      if (a.type === "vote") return ML.vote(x, a.by, a.picks, now);
+      if (a.type === "next") return ML.next(x, now);
+      if (a.type === "tick") return ML.tick(x, now);
+      return s;
+    }
     case "toprung": {
       const x = s as TR.TRState;
       if (a.type === "answer") return TR.answer(x, a.by, a.choice, now);
@@ -606,6 +619,7 @@ function buildTeamsBase(setup: GameSetup, s: GameState): { teams: JudgeTeamInput
     case "npat":
     case "dodge":
     case "toprung":
+    case "mindlink":
     case "vote": {
       const pts = (s as { points: Record<string, number> }).points;
       return { extra: null, teams: setup.players.map((player) => ({ player, baseline: pts[player] ?? 0, items: [] })) };

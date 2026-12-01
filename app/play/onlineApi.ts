@@ -30,7 +30,8 @@ export type RoomSnapshot = {
   verdict: Verdict | null;
   /** Drafts: the play-by-play under the result, once written. Missing from older servers. */
   story?: Story | null;
-  played: { format: string; pool: string; title?: string; winner: string | null }[];
+  /** `linked`: a one-team Mind Link game, and whether the room linked. */
+  played: { format: string; pool: string; title?: string; winner: string | null; linked?: boolean }[];
   /** An NBA, NFL or Cartoon stat draft room the host opened for the group. */
   statLink: { code: string; league: "NBA" | "NFL" | "CARTOON" } | null;
   /** Elimination mode: who is out of the current game, in order. Missing from older servers. */

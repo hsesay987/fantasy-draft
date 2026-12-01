@@ -21,6 +21,8 @@ import { chosen as dodgeChosen, type DodgeView } from "../topicDraft/formats/dod
 import { dodgeClock, dodgePhase } from "./views/dodgeBoard";
 import * as TR from "../topicDraft/formats/toprung";
 import { trPhase } from "./views/toprungBoard";
+import type { MLView } from "../topicDraft/formats/mindlink";
+import { mlClock, mlPhase } from "./views/mindBoard";
 
 /** What the big screen says above the board: whose turn it is (null when nobody's in particular) and the phase. */
 export type ScreenInfo = { turn: string | null; phase: string };
@@ -84,6 +86,8 @@ export function screenInfo(setup: GameSetup, state: GameState): ScreenInfo {
     }
     case "toprung":
       return { turn: null, phase: trPhase(state as unknown as TR.TRView) };
+    case "mindlink":
+      return { turn: null, phase: mlPhase(state as unknown as MLView) };
     case "mafia": {
       const s = state as MF.MafiaState;
       if (done) return { turn: null, phase: "The case is closed" };
@@ -142,6 +146,8 @@ export function screenClock(setup: GameSetup, state: GameState): { deadline: num
       const s = state as unknown as TR.TRView;
       return at(s.phase === "reveal" ? TR.REVEAL_MS : TR.ANSWER_MS, s.phaseAt);
     }
+    case "mindlink":
+      return mlClock(state as unknown as MLView);
     case "npat":
       return npatIsDig(setup) ? digClock(state as unknown as DigView) : npatClock(state as unknown as NPView);
     default:
@@ -249,6 +255,14 @@ export function screenBoard(setup: GameSetup, state: GameState, gone: string[] =
     case "toprung": {
       const s = state as unknown as TR.TRView;
       return { rows: rowsFor(s.players, (p) => own(s.points, p) ?? 0) };
+    }
+    case "mindlink": {
+      // Points mode only: one team has no per-player score. During a vote the view already holds back the round's points.
+      const s = state as unknown as MLView;
+      if (s.mode !== "points") return null;
+      const h = s.phase === "reveal" && !done ? s.history[s.history.length - 1] : undefined;
+      const gain = (p: string) => { const n = h ? own(h.gained, p) : undefined; return n && n > 0 ? n : undefined; };
+      return { rows: rowsFor(s.players, (p) => own(s.points, p) ?? 0, h ? gain : undefined) };
     }
     case "vowelplay":
     case "vowelparty": {
