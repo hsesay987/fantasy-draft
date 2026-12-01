@@ -146,11 +146,11 @@ export function setNpatJudge(j: NpatRoomJudge | null) {
 }
 
 /** What the room asks about close calls (Dodge, Mind Link): one verdict per pair, in input order. The server sets the real one at start. */
-export type DodgeRoomJudge = { judge(items: { category: string; a: string; b: string }[]): Promise<{ same: boolean; source?: string }[]> };
-/** Null asks nothing: close calls wait for the engine's own timeout and count as dodges. */
-let dodgeJudge: DodgeRoomJudge | null = null;
-export function setDodgeJudge(j: DodgeRoomJudge | null) {
-  dodgeJudge = j;
+export type RoomJudge = { judge(items: { category: string; a: string; b: string }[]): Promise<{ same: boolean; source?: string }[]> };
+/** Null asks nothing: close calls count as different (exact matches only) and the judge phase ends at once. */
+let roomJudge: RoomJudge | null = null;
+export function setRoomJudge(j: RoomJudge | null) {
+  roomJudge = j;
 }
 
 const clean = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001f\u007f<>]/g, " ").trim().slice(0, max);
@@ -958,7 +958,7 @@ function askRoomJudge(room: Room, key: string, items: { category: string; a: str
     land(same);
   };
   const none = () => settle(items.map(() => null));
-  const j = dodgeJudge;
+  const j = roomJudge;
   const nowMs = Date.now();
   const recent = (room.judgeAt ?? []).filter((t) => nowMs - t < 3_600_000);
   room.judgeAt = recent;
@@ -1004,7 +1004,8 @@ function askDodgeJudge(room: Room) {
 
 /**
  * Mind Link: ask about a round's close calls between group leads once, with the words in play as the judge's category.
- * Verdicts land by key; a pair nobody checked stays apart once the engine's tick ends the phase at JUDGE_MS.
+ * Verdicts land by key and end the phase there and then; a pair nobody checked (no judge, over the cap, a failed call or
+ * a fallback) stays apart, as Dodge's exact-match-only calls do. A judge that never answers is cut off at JUDGE_MS.
  */
 function askMindLinkJudge(room: Room) {
   if (room.status !== "playing" || room.setup?.format !== "mindlink") return;
@@ -1014,7 +1015,8 @@ function askMindLinkJudge(room: Room) {
   askRoomJudge(room, mindLinkKeyOf(s), pending.map((p) => ({ category: p.context, a: p.a, b: p.b })), (same) => {
     const cur = room.state as ML.MLState;
     const now = gameNow(room);
-    const next = ML.judged(cur, pending.flatMap((p, i) => (same[i] == null ? [] : [{ key: p.key, same: same[i]! }])), now);
+    // Nothing more is coming: an unchecked pair counts as different, so the phase ends now (the tick at JUDGE_MS is the safety net).
+    const next = ML.judged(cur, pending.map((p, i) => ({ key: p.key, same: same[i] === true })), now);
     if (next !== cur) commit(room, settleParty(room, next, now));
   });
 }

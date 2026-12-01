@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./judge.service", () => ({ judge: vi.fn(() => new Promise(() => {})) }));
 
-import { _rooms, act, createRoom, joinRoom, leaveRoom, sanitizeSetup, setDodgeJudge, setScreen, snapshot, startRoom, startTournament, tickRooms, type DodgeRoomJudge } from "./playRooms";
+import { _rooms, act, createRoom, joinRoom, leaveRoom, sanitizeSetup, setRoomJudge, setScreen, snapshot, startRoom, startTournament, tickRooms, type RoomJudge } from "./playRooms";
 import { seenKeys, type MLState, type MLView } from "../shared/topicDraft/formats/mindlink";
 import { JUDGE_MS } from "../shared/topicDraft/mindlink/rules";
 
@@ -39,14 +39,14 @@ function round(r: Room, toks: Record<string, string>, answers: Record<string, st
 
 function fakeJudge() {
   const calls: { items: { category: string; a: string; b: string }[]; resolve: (v: { same: boolean; source?: string }[]) => void }[] = [];
-  const j: DodgeRoomJudge = { judge: (items) => new Promise((resolve) => { calls.push({ items, resolve }); }) };
+  const j: RoomJudge = { judge: (items) => new Promise((resolve) => { calls.push({ items, resolve }); }) };
   return { j, calls };
 }
 const flush = () => new Promise((res) => setTimeout(res, 0));
 
 beforeEach(() => {
   _rooms.clear();
-  setDodgeJudge(null);
+  setRoomJudge(null);
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -191,7 +191,7 @@ describe("Mind Link actions", () => {
 describe("Mind Link judge", () => {
   it("asks about close calls between group leads; a same verdict merges them", async () => {
     const { j, calls } = fakeJudge();
-    setDodgeJudge(j);
+    setRoomJudge(j);
     const { r, toks } = running(["Ann", "Bob"]);
     known(r);
     round(r, toks, { Ann: "Blue", Bob: "Bluue" });
@@ -205,37 +205,59 @@ describe("Mind Link judge", () => {
     expect(state(r).history[0]!.groups).toHaveLength(1);
     expect(state(r).won).toBe(true);
   });
-  it("with no judge, the round still reveals after JUDGE_MS", () => {
+  it("with no judge, the round reveals at once, the close call kept apart", () => {
+    const { r, toks } = running(["Ann", "Bob"]);
+    known(r);
+    round(r, toks, { Ann: "Blue", Bob: "Bluue" });
+    expect(state(r).phase).toBe("reveal"); // no tick: nothing waited for JUDGE_MS
+    expect(state(r).history[0]!.groups).toHaveLength(2);
+    expect(state(r).won).toBe(false);
+  });
+  it("a judge that never answers is cut off at JUDGE_MS", async () => {
+    const { j } = fakeJudge();
+    setRoomJudge(j);
     const { r, toks } = running(["Ann", "Bob"]);
     known(r);
     const t0 = Date.now();
     round(r, toks, { Ann: "Blue", Bob: "Bluue" });
+    await flush();
     expect(state(r).phase).toBe("judge");
     tickRooms(t0 + JUDGE_MS + 200);
     expect(state(r).phase).toBe("reveal");
     expect(state(r).history[0]!.groups).toHaveLength(2);
   });
-  it("a fallback verdict counts as unchecked: the clock decides", async () => {
-    setDodgeJudge({ judge: async (items) => items.map(() => ({ same: true, source: "fallback" })) });
+  it("a fallback verdict counts as different and ends the phase at once", async () => {
+    setRoomJudge({ judge: async (items) => items.map(() => ({ same: true, source: "fallback" })) });
     const { r, toks } = running(["Ann", "Bob"]);
     known(r);
     round(r, toks, { Ann: "Blue", Bob: "Bluue" });
     await flush();
-    expect(state(r).phase).toBe("judge");
+    expect(state(r).phase).toBe("reveal");
+    expect(state(r).history[0]!.groups).toHaveLength(2);
   });
-  it("shares the room's hourly cap", () => {
+  it("a judge that fails ends the phase at once", async () => {
+    setRoomJudge({ judge: () => Promise.reject(new Error("down")) });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { r, toks } = running(["Ann", "Bob"]);
+    known(r);
+    round(r, toks, { Ann: "Blue", Bob: "Bluue" });
+    await flush();
+    expect(state(r).phase).toBe("reveal");
+    expect(state(r).history[0]!.groups).toHaveLength(2);
+  });
+  it("shares the room's hourly cap: over it, nothing is asked and the phase ends at once", () => {
     const { j, calls } = fakeJudge();
-    setDodgeJudge(j);
+    setRoomJudge(j);
     const { r, toks } = running(["Ann", "Bob"]);
     known(r);
     r.judgeAt = Array.from({ length: 60 }, () => Date.now());
     round(r, toks, { Ann: "Blue", Bob: "Bluue" });
     expect(calls).toHaveLength(0);
-    expect(state(r).phase).toBe("judge");
+    expect(state(r).phase).toBe("reveal");
   });
   it("a verdict that arrives while paused lands on resume", async () => {
     const { j, calls } = fakeJudge();
-    setDodgeJudge(j);
+    setRoomJudge(j);
     const { r, toks } = running(["Ann", "Bob"]);
     known(r);
     round(r, toks, { Ann: "Blue", Bob: "Bluue" });
@@ -249,7 +271,7 @@ describe("Mind Link judge", () => {
   });
   it("a late verdict after the clock ended the phase is dropped", async () => {
     const { j, calls } = fakeJudge();
-    setDodgeJudge(j);
+    setRoomJudge(j);
     const { r, toks } = running(["Ann", "Bob"]);
     known(r);
     const t0 = Date.now();
