@@ -65,7 +65,7 @@ describe("a round", () => {
   it("more groups than count go to a vote; the picks become next round's words", () => {
     let s = play(game(), { Ann: "Fish", Bob: "Cloud", Cy: "Wave" });
     expect(s.phase).toBe("vote");
-    expect(s.candidates).toEqual(["Fish", "Cloud", "Wave"]);
+    expect([...s.candidates].sort()).toEqual(["Cloud", "Fish", "Wave"]);
     s = vote(s, "Ann", ["Fish", "Cloud"], 2);
     s = vote(s, "Bob", ["Fish", "Cloud"], 2);
     expect(s.phase).toBe("vote");
@@ -131,7 +131,7 @@ describe("judge", () => {
   });
   it("a same verdict merges the groups and scores them", () => {
     const s0 = play(game({ mode: "points" }), close3);
-    const s = judged(s0, [{ pair: pendingPairs(s0)[0]!.pair, same: true }], 2);
+    const s = judged(s0, [{ key: pendingPairs(s0)[0]!.key, same: true }], 2);
     expect(s.phase).toBe("reveal");
     expect(s.points).toEqual({ Ann: 2, Bob: 2, Cy: 2 });
     expect(s.history[0]!.judged).toEqual(["Cy"]);
@@ -149,15 +149,85 @@ describe("judge", () => {
   });
   it("a verdict after the phase moved on changes nothing", () => {
     const s0 = play(game(), close3, 1);
-    const pair = pendingPairs(s0)[0]!.pair;
+    const key = pendingPairs(s0)[0]!.key;
     const s = tick(s0, 1 + JUDGE_MS);
-    expect(judged(s, [{ pair, same: true }], JUDGE_MS + 2)).toBe(s);
+    expect(judged(s, [{ key, same: true }], JUDGE_MS + 2)).toBe(s);
     expect(pendingPairs(s)).toEqual([]);
   });
   it("ignores verdicts for pairs that are not pending", () => {
     const s = play(game(), close3);
-    expect(judged(s, [{ pair: [0, 5], same: true }], 2)).toBe(s);
+    expect(judged(s, [{ key: "Link for: Ocean, Sky|Red|Blue", same: true }], 2)).toBe(s);
+    expect(judged(s, [{ pair: [0, 1], same: true } as never], 2)).toBe(s);
     expect(judged(s, "nope" as never, 2)).toBe(s);
+  });
+});
+
+describe("judge verdicts by key", () => {
+  it("a verdict carrying an earlier round's key does nothing in a later judge phase", () => {
+    let s = play(game(), { Ann: "Purple", Bob: "Purple", Cy: "Purpl" }, 1);
+    const old = pendingPairs(s)[0]!.key;
+    s = tick(s, 1 + JUDGE_MS);
+    s = next(s, 2 + JUDGE_MS);
+    expect(s.round).toBe(1);
+    s = play(s, { Ann: "Lavender", Bob: "Lavender", Cy: "Lavendr" }, 3 + JUDGE_MS);
+    expect(s.phase).toBe("judge");
+    expect(pendingPairs(s)[0]!.pair).toEqual([0, 1]);
+    expect(judged(s, [{ key: old, same: true }], 4 + JUDGE_MS)).toBe(s);
+  });
+  it("a second batch after a partial merge still lands on the right leads", () => {
+    const six = ["Ann", "Bob", "Cy", "Dee", "Eve", "Fay"];
+    let s = play(game({ players: six, count: 3 }), { Ann: "Purple", Bob: "Purple", Cy: "Purple", Dee: "Purpl", Eve: "Purpl", Fay: "Purplle" });
+    const pairs = pendingPairs(s);
+    expect(pairs.map((p) => [p.a, p.b])).toEqual([["Purple", "Purpl"], ["Purple", "Purplle"]]);
+    s = judged(s, [{ key: pairs[0]!.key, same: true }], 2);
+    expect(s.phase).toBe("judge");
+    // "Purplle" was group 2 and is group 1 now; its key is unchanged.
+    expect(pendingPairs(s).map((p) => [p.key, p.pair])).toEqual([[pairs[1]!.key, [0, 1]]]);
+    s = judged(s, [{ key: pairs[1]!.key, same: true }], 3);
+    expect(s.phase).toBe("reveal");
+    expect(s.won).toBe(true);
+    expect(s.history[0]!.judged).toEqual(["Dee", "Eve", "Fay"]);
+  });
+});
+
+describe("vote candidates (no seat order)", () => {
+  const five = ["Ann", "Bob", "Cy", "Dee", "Eve"];
+  const answers = { Ann: "Fish", Bob: "Cloud", Cy: "Wave", Dee: "Rain", Eve: "Snow" };
+  const seated = ["Fish", "Cloud", "Wave", "Rain", "Snow"];
+  it("are shuffled with the seed, the same way for the same seed", () => {
+    const order = (seed: number) => play(game({ players: five, seed }), answers).candidates;
+    expect(order(3)).toEqual(order(3));
+    expect([...order(3)].sort()).toEqual([...seated].sort());
+    expect(Array.from({ length: 10 }, (_, i) => order(i)).some((c) => c.join() !== seated.join())).toBe(true);
+  });
+  it("the start vote is shuffled too", () => {
+    const order = (seed: number) => play(init({ players: five, mode: "team", count: 2, start: "typed", seed, now: 0 }), answers).candidates;
+    expect(order(4)).toEqual(order(4));
+    expect(Array.from({ length: 10 }, (_, i) => order(i)).some((c) => c.join() !== seated.join())).toBe(true);
+  });
+});
+
+describe("an exhausted deck", () => {
+  it("ends the game instead of starting a round with one word", () => {
+    let s: MLState = { ...game(), deck: [] };
+    s = play(s, { Ann: "Fish", Bob: "Fish", Cy: "" });
+    expect(s.history[0]!.next).toEqual(["Fish"]);
+    s = next(s, 2);
+    expect(s.done).toBe(true);
+    expect(s.round).toBe(0);
+  });
+  it("ends a typed start with too few words and no deck", () => {
+    const s0 = init({ players: P, mode: "team", count: 2, start: "typed", seed: 1, now: 0 });
+    const s = play({ ...s0, deck: [] }, { Ann: "Moon", Bob: "", Cy: "" });
+    expect(s.done).toBe(true);
+  });
+});
+
+describe("answered", () => {
+  it("counts only seated players", () => {
+    let s = answer(answer(game(), "Ann", "Blue", 1), "Cy", "Red", 1);
+    s = settle(s, ["Cy"], 2);
+    expect(redactFor(s, null).answered).toBe(1);
   });
 });
 
@@ -205,7 +275,7 @@ describe("redactFor (Review Focus 1)", () => {
     expect(s.phase).toBe("vote");
     s = vote(s, "Ann", ["Wave"], 2);
     const v = redactFor(s, "Bob");
-    expect(v.candidates).toEqual(["Fish", "Cloud", "Wave"]);
+    expect([...v.candidates].sort()).toEqual(["Cloud", "Fish", "Wave"]);
     expect(v.history).toEqual([]);
     expect(v.points).toEqual({ Ann: 0, Bob: 0, Cy: 0, Dee: 0 });
     expect(v).not.toHaveProperty("votes");
@@ -305,14 +375,14 @@ describe("typed start", () => {
   it("more typed words than count go to an anonymous start vote", () => {
     let s = play(typed(), { Ann: "Moon", Bob: "Star", Cy: "Sun", Dee: "Tree" });
     expect(s.phase).toBe("vote");
-    expect(s.candidates).toEqual(["Moon", "Star", "Sun", "Tree"]);
+    expect([...s.candidates].sort()).toEqual(["Moon", "Star", "Sun", "Tree"]);
     const v = redactFor(s, null);
     expect(JSON.stringify({ ...v, candidates: [] })).not.toContain("Moon");
     for (const p of four) s = vote(s, p, ["Sun", "Tree"], 2);
     expect(s.phase).toBe("answer");
     expect(s.round).toBe(0);
-    expect(s.words).toEqual(["Sun", "Tree"]);
-    expect(s.used).toEqual(["Sun", "Tree"]);
+    expect([...s.words].sort()).toEqual(["Sun", "Tree"]);
+    expect(s.used).toEqual(s.words);
     expect(s.history).toEqual([]);
   });
   it("de-duplicates by matchKey, drops blanks and fills from the deck", () => {

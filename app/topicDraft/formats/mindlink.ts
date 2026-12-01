@@ -88,7 +88,7 @@ export function init(o: { players: string[]; mode: MLMode; count: number; start:
   };
   if (start === "typed") return base;
   const [words, rest] = deal(base, [], count);
-  return { ...base, words, used: words, deck: rest };
+  return { ...base, words, used: words, deck: rest, done: words.length < 2 };
 }
 
 /** Tops `words` up to `upTo` from the deck, never with a word the chain (or `words`) already has. */
@@ -129,6 +129,14 @@ const closeWriting = (s: MLState, now: number) => (s.phase === "start" ? closeSt
 /** What each seated player typed, trimmed. */
 const frozen = (s: MLState) => Object.fromEntries(here(s).map((p) => [p, (own(s.typed, p) ?? "").trim()]));
 
+/**
+ * Vote candidates in a seeded random order. Groups come in seat order (start) or size order (rounds), so showing them
+ * as they are would tell the room who typed what. The order never changes the result: `tally` breaks ties itself.
+ */
+function shuffled(groups: Group[], seed: number): [string[], number] {
+  return shuffle(groups.map((g) => g.lead), seed);
+}
+
 /** Typed start words, one per `matchKey`, blanks dropped. More than count go to a vote; fewer are filled from the deck. */
 function closeStart(s: MLState, now: number): MLState {
   const answers = frozen(s);
@@ -143,10 +151,11 @@ function closeStart(s: MLState, now: number): MLState {
   const groups = [...byKey.values()];
   const t: MLState = { ...s, typed: {}, locked: [], phaseAt: now };
   if (groups.length > s.count) {
-    return { ...t, phase: "vote", candidates: groups.map((g) => g.lead), votes: {}, closing: { answers, groups, echo: [], blank: [], pending: [], judged: [] } };
+    const [candidates, seed] = shuffled(groups, s.seed);
+    return { ...t, seed, phase: "vote", candidates, votes: {}, closing: { answers, groups, echo: [], blank: [], pending: [], judged: [] } };
   }
   const [words, deck] = deal(t, groups.map((g) => g.lead), s.count);
-  return { ...t, phase: "answer", words, used: words, deck };
+  return { ...t, phase: "answer", words, used: words, deck, done: words.length < 2 };
 }
 
 /** Answers freeze and group; close calls between group leads go to the judge, else the round scores now. */
@@ -160,26 +169,32 @@ function closeAnswers(s: MLState, now: number): MLState {
 
 const pairKey = ([a, b]: [number, number]) => `${Math.min(a, b)}:${Math.max(a, b)}`;
 
+/** A close call's key: the words in play and both leads, so a verdict can't land on another round or another pair. */
+const verdictKey = (s: MLState, c: MLClosing, [a, b]: [number, number]) => `${judgeContext(s)}|${c.groups[a]!.lead}|${c.groups[b]!.lead}`;
+const judgeContext = (s: MLState) => `Link for: ${s.words.join(", ")}`;
+
+export type MLVerdict = { key: string; same: boolean };
+
 /** The close calls still waiting for the judge. `context` (the words in play) is also the judge's cache line. */
 export function pendingPairs(s: MLState): { key: string; context: string; a: string; b: string; pair: [number, number] }[] {
   if (s.done || s.phase !== "judge" || !s.closing) return [];
   const c = s.closing;
-  const context = `Link for: ${s.words.join(", ")}`;
-  return c.pending.map((pair) => {
-    const a = c.groups[pair[0]]!.lead, b = c.groups[pair[1]]!.lead;
-    return { key: `${context}|${a}|${b}`, context, a, b, pair };
-  });
+  const context = judgeContext(s);
+  return c.pending.map((pair) => ({ key: verdictKey(s, c, pair), context, a: c.groups[pair[0]]!.lead, b: c.groups[pair[1]]!.lead, pair }));
 }
 
-/** Applies the judge's verdicts to pending pairs; "same" merges the two groups. Scores once nothing is pending. */
-export function judged(s: MLState, verdicts: { pair: [number, number]; same: boolean }[], now: number): MLState {
+/**
+ * Applies the judge's verdicts, matched by `key` from `pendingPairs`; a key not pending now is ignored. "Same" merges
+ * the two groups. Scores once nothing is pending.
+ */
+export function judged(s: MLState, verdicts: MLVerdict[], now: number): MLState {
   if (s.done || s.phase !== "judge" || !s.closing || !Array.isArray(verdicts)) return s;
   const c = s.closing;
-  const open = new Map(c.pending.map((p) => [pairKey(p), p]));
+  const open = new Map(c.pending.map((p) => [verdictKey(s, c, p), p]));
   const same: [number, number][] = [];
   for (const v of verdicts) {
-    if (!v || !Array.isArray(v.pair) || v.pair.length !== 2 || typeof v.same !== "boolean") continue;
-    const k = pairKey(v.pair as [number, number]);
+    if (!v || typeof v.key !== "string" || typeof v.same !== "boolean") continue;
+    const k = v.key;
     const p = open.get(k);
     if (!p) continue;
     open.delete(k);
@@ -187,12 +202,15 @@ export function judged(s: MLState, verdicts: { pair: [number, number]; same: boo
   }
   if (open.size === c.pending.length) return s;
   const groups = mergeGroups(c.groups, same);
-  // Old index -> new index, found through any member; pairs now inside one group are settled.
+  // Old index -> new index, found through any member. A pair still pending keeps its question only while both of its
+  // groups keep their lead: one that joined another group now has a different lead, a call the judge was never asked,
+  // so that pair is dropped (counted as different).
   const at = c.groups.map((g) => groups.findIndex((n) => n.members.includes(g.members[0]!)));
   const pending: [number, number][] = [];
   for (const [a, b] of open.values()) {
     const x = at[a]!, y = at[b]!;
-    if (x !== y && !pending.some((p) => pairKey(p) === pairKey([x, y]))) pending.push([x, y]);
+    if (x === y || groups[x]!.lead !== c.groups[a]!.lead || groups[y]!.lead !== c.groups[b]!.lead) continue;
+    if (!pending.some((p) => pairKey(p) === pairKey([x, y]))) pending.push([x, y]);
   }
   const joined = c.groups.flatMap((g, i) => (groups[at[i]!]!.lead !== g.lead ? g.members : []));
   const t: MLState = { ...s, closing: { ...c, groups, pending, judged: [...c.judged, ...joined] } };
@@ -213,7 +231,10 @@ function score(s: MLState, now: number): MLState {
   const round: MLRound = { words: s.words, answers: c.answers, groups: c.groups, echo: c.echo, blank: c.blank, judged: c.judged, gained, linked: isLinked, next: [], voted: false };
   const t: MLState = { ...s, points, history: [...s.history, round], won: s.won || (s.mode === "team" && isLinked), phaseAt: now };
   if (lastRound(s, isLinked)) return { ...t, phase: "reveal", closing: null };
-  if (c.groups.length > s.count) return { ...t, phase: "vote", candidates: c.groups.map((g) => g.lead), votes: {} };
+  if (c.groups.length > s.count) {
+    const [candidates, seed] = shuffled(c.groups, s.seed);
+    return { ...t, seed, phase: "vote", candidates, votes: {} };
+  }
   const [next, deck] = deal(t, c.groups.map((g) => g.lead), 2);
   return reveal(t, next, deck, false, now);
 }
@@ -237,6 +258,7 @@ function closeVote(s: MLState, now: number): MLState {
   const typers = Object.fromEntries(groups.map((g) => [g.lead, g.members.length]));
   const picked = tally(s.candidates, s.votes, typers, s.count, s.seed);
   const seed = draw(s.seed)[1];
+  // The start vote (typed start words) has no words in play yet: its picks start round 1 instead of a reveal.
   if (startVote(s)) {
     return { ...s, seed, phase: "answer", words: picked, used: picked, closing: null, candidates: [], votes: {}, phaseAt: now };
   }
@@ -244,10 +266,10 @@ function closeVote(s: MLState, now: number): MLState {
   return reveal({ ...s, seed }, next, deck, true, now);
 }
 
-/** The next round, or done after a link, the last round, or with fewer than two players left. */
+/** The next round, or done after a link, the last round, fewer than two players left, or too few words (deck ran out). */
 function advance(s: MLState, now: number): MLState {
   const last = s.history[s.history.length - 1];
-  if (!last || lastRound(s, last.linked) || here(s).length < 2 || last.next.length === 0) return { ...s, done: true, phaseAt: now };
+  if (!last || lastRound(s, last.linked) || here(s).length < 2 || last.next.length < 2) return { ...s, done: true, phaseAt: now };
   return { ...s, round: s.round + 1, phase: "answer", words: last.next, used: [...s.used, ...last.next], typed: {}, locked: [], phaseAt: now };
 }
 
@@ -267,7 +289,7 @@ export function tick(s: MLState, now: number): MLState {
   return t >= REVEAL_MS ? advance(s, now) : s;
 }
 
-/** Records who has left. Ends the game under two players; closes a phase only waiting on the leavers. */
+/** `gone` is the full list of players who have left (or turned into bots), not just the new ones. Records who has left. Ends the game under two players; closes a phase only waiting on the leavers. */
 export function settle(s: MLState, gone: string[], now: number): MLState {
   if (s.done) return s;
   const g = s.players.filter((p) => gone.includes(p));
@@ -298,7 +320,7 @@ export function redactFor(s: MLState, me: string | null): MLView {
   const { typed, votes } = s;
   const writingNow = !s.done && (s.phase === "start" || s.phase === "answer");
   const mine = writingNow && me !== null ? own(typed, me) ?? "" : "";
-  const answered = writingNow ? Object.values(typed).filter((t) => matchKey(t)).length : 0;
+  const answered = writingNow ? here(s).filter((p) => matchKey(own(typed, p) ?? "")).length : 0;
   const myVote = me !== null ? own(votes, me) ?? [] : [];
   const voted = s.phase === "vote" ? Object.keys(votes).length : 0;
   let { history, points } = s;
