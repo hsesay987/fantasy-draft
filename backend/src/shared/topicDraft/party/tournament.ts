@@ -112,6 +112,7 @@ export function awardsFor(setup: GameSetup, state: GameState, seated: string[], 
       return byPoints(points(), seated);
     }
     case "dodge":
+    case "toprung":
     case "jeopardy":
     case "feud":
       return byPoints(points(), seated);

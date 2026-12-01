@@ -190,8 +190,12 @@ export function tick(s: TRState, now: number): TRState {
   return s;
 }
 
-/** Players in `gone` who are still climbing without a pick walk away; the rung closes if everyone left has picked. */
+/**
+ * Players in `gone` who are still climbing without a pick walk away; the rung closes if everyone left has picked. Past the
+ * deadline the rung closes first, so a leaver who ran out of time falls like anyone else.
+ */
 export function settle(s: TRState, gone: string[], now: number): TRState {
+  if (!s.done && s.phase === "ask" && now >= s.phaseAt + ANSWER_MS) return tick(s, now);
   if (s.done || s.phase !== "ask") return s;
   let out = s;
   for (const p of gone) {

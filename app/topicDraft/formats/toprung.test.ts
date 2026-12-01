@@ -278,6 +278,19 @@ describe("toprung room engine", () => {
     expect(settle(s, ["Ann"], T0)).toBe(s);
   });
 
+  it("settle after the deadline closes the rung first: an unanswered leaver falls to the ledge, not walks", () => {
+    let s = make();
+    for (let i = 0; i < 5; i++) s = clearRung(s);
+    expect(s.rung).toBe(6);
+    s = answer(s, "Ann", right(s, "Ann"), T0);
+    s = answer(s, "Bob", right(s, "Bob"), T0);
+    expect(s.phase).toBe("ask");
+    s = settle(s, ["Cy"], T0 + ANSWER_MS);
+    expect(s.climbers.Cy!.status).toBe("fell");
+    expect(s.points.Cy).toBe(500); // the ledge at rung 4, not the 800 a walk would bank
+    expect(s.phase).toBe("reveal");
+  });
+
   it("each lifeline works once; swap is refused without a spare; a cut hides two wrong options", () => {
     let s = make();
     s = lifeline(s, "Ann", "cut", T0);
