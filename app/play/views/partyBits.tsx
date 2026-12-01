@@ -191,7 +191,7 @@ export function VoteBooths({ players, voted, reveal, labels, gone = [] }: { play
 }
 
 /** Only the host ends a reveal early (the server checks it too). A game on one device has no host to wait for. */
-export const canMoveOn = (ctl: GameCtl) => !ctl.online || (!!ctl.me && ctl.host === ctl.me);
+export const canMoveOn = (ctl: GameCtl) => !ctl.online || (!!(ctl.seat ?? ctl.me) && ctl.host === (ctl.seat ?? ctl.me)); // an out host still moves on
 
 /** Instead of the Next button, for everyone but the host. */
 export const WaitingForHost = ({ ctl }: { ctl: GameCtl }) => <p className="party-status">{ctl.host ?? "The host"} moves on when ready.</p>;
@@ -208,6 +208,21 @@ export function LeaveGame({ onLeave }: { onLeave: () => void }) {
         <PixelButton variant="alt" onClick={() => setAsking(false)}>Stay</PixelButton>
         <PixelButton disabled={leaving} onClick={() => { setLeaving(true); onLeave(); }}>Leave</PixelButton>
       </div>
+    </div>
+  );
+}
+
+/**
+ * A party game's results buttons, for the host only (a guest gets neither). "Pick another game" takes the room back to
+ * the lobby and is always there for the host, also mid-tournament when the next planned game is a different one and a
+ * rematch is not offered.
+ */
+export function PartyActions({ onAgain, onRematch, again = "Play again", className = "party-actions" }: { onAgain?: () => void; onRematch?: () => void; again?: string; className?: string }) {
+  if (!onAgain && !onRematch) return null;
+  return (
+    <div className={className}>
+      {onRematch && <PixelButton variant="gold" onClick={onRematch}>{again}</PixelButton>}
+      {onAgain && <PixelButton variant={onRematch ? "alt" : "gold"} onClick={onAgain}>Pick another game</PixelButton>}
     </div>
   );
 }

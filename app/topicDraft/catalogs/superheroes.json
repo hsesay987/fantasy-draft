@@ -9,8 +9,7 @@
    "intellect": 80,
    "speed": 95,
    "durability": 95,
-   "combat": 80,
-   "teamwork": 80
+   "combat": 80
   },
   "tags": [
    "hero",
@@ -21,6 +20,7 @@
  {
   "id": "batman",
   "name": "Batman",
+  "q": "#70",
   "universe": "DC",
   "archetype": "Strategist",
   "stats": {
@@ -28,8 +28,7 @@
    "intellect": 100,
    "speed": 30,
    "durability": 30,
-   "combat": 95,
-   "teamwork": 70
+   "combat": 95
   },
   "tags": [
    "hero",
@@ -47,8 +46,7 @@
    "intellect": 80,
    "speed": 80,
    "durability": 90,
-   "combat": 95,
-   "teamwork": 85
+   "combat": 95
   },
   "tags": [
    "hero",
@@ -59,6 +57,7 @@
  {
   "id": "the-flash",
   "name": "The Flash",
+  "q": "#265",
   "universe": "DC",
   "archetype": "Speedster",
   "stats": {
@@ -66,8 +65,7 @@
    "intellect": 75,
    "speed": 100,
    "durability": 60,
-   "combat": 70,
-   "teamwork": 80
+   "combat": 70
   },
   "tags": [
    "hero",
@@ -84,8 +82,7 @@
    "intellect": 65,
    "speed": 70,
    "durability": 60,
-   "combat": 70,
-   "teamwork": 75
+   "combat": 70
   },
   "tags": [
    "hero",
@@ -103,8 +100,7 @@
    "intellect": 65,
    "speed": 70,
    "durability": 85,
-   "combat": 80,
-   "teamwork": 75
+   "combat": 80
   },
   "tags": [
    "hero",
@@ -121,8 +117,7 @@
    "intellect": 80,
    "speed": 50,
    "durability": 75,
-   "combat": 65,
-   "teamwork": 80
+   "combat": 65
   },
   "tags": [
    "hero",
@@ -139,8 +134,7 @@
    "intellect": 80,
    "speed": 80,
    "durability": 90,
-   "combat": 80,
-   "teamwork": 85
+   "combat": 80
   },
   "tags": [
    "hero",
@@ -152,6 +146,7 @@
  {
   "id": "shazam",
   "name": "Shazam",
+  "q": "#156",
   "universe": "DC",
   "archetype": "Powerhouse",
   "stats": {
@@ -159,8 +154,7 @@
    "intellect": 50,
    "speed": 85,
    "durability": 90,
-   "combat": 70,
-   "teamwork": 70
+   "combat": 70
   },
   "tags": [
    "hero",
@@ -178,8 +172,7 @@
    "intellect": 70,
    "speed": 50,
    "durability": 30,
-   "combat": 80,
-   "teamwork": 70
+   "combat": 80
   },
   "tags": [
    "hero",
@@ -196,8 +189,7 @@
    "intellect": 60,
    "speed": 55,
    "durability": 35,
-   "combat": 85,
-   "teamwork": 75
+   "combat": 85
   },
   "tags": [
    "hero",
@@ -214,8 +206,7 @@
    "intellect": 75,
    "speed": 60,
    "durability": 35,
-   "combat": 90,
-   "teamwork": 90
+   "combat": 90
   },
   "tags": [
    "hero",
@@ -232,8 +223,7 @@
    "intellect": 70,
    "speed": 60,
    "durability": 30,
-   "combat": 85,
-   "teamwork": 50
+   "combat": 85
   },
   "tags": [
    "hero",
@@ -250,8 +240,7 @@
    "intellect": 70,
    "speed": 90,
    "durability": 90,
-   "combat": 70,
-   "teamwork": 75
+   "combat": 70
   },
   "tags": [
    "hero",
@@ -269,8 +258,7 @@
    "intellect": 80,
    "speed": 50,
    "durability": 30,
-   "combat": 75,
-   "teamwork": 90
+   "combat": 75
   },
   "tags": [
    "hero",
@@ -288,8 +276,7 @@
    "intellect": 75,
    "speed": 40,
    "durability": 50,
-   "combat": 40,
-   "teamwork": 70
+   "combat": 40
   },
   "tags": [
    "hero",
@@ -307,8 +294,7 @@
    "intellect": 45,
    "speed": 70,
    "durability": 80,
-   "combat": 70,
-   "teamwork": 80
+   "combat": 70
   },
   "tags": [
    "hero",
@@ -326,8 +312,7 @@
    "intellect": 50,
    "speed": 60,
    "durability": 60,
-   "combat": 50,
-   "teamwork": 90
+   "combat": 50
   },
   "tags": [
    "hero",
@@ -344,8 +329,7 @@
    "intellect": 70,
    "speed": 40,
    "durability": 30,
-   "combat": 40,
-   "teamwork": 75
+   "combat": 40
   },
   "tags": [
    "hero",
@@ -362,8 +346,7 @@
    "intellect": 90,
    "speed": 50,
    "durability": 90,
-   "combat": 40,
-   "teamwork": 60
+   "combat": 40
   },
   "tags": [
    "hero",
@@ -380,8 +363,7 @@
    "intellect": 50,
    "speed": 70,
    "durability": 70,
-   "combat": 80,
-   "teamwork": 80
+   "combat": 80
   },
   "tags": [
    "hero",
@@ -398,8 +380,7 @@
    "intellect": 60,
    "speed": 60,
    "durability": 75,
-   "combat": 50,
-   "teamwork": 80
+   "combat": 50
   },
   "tags": [
    "hero",
@@ -417,8 +398,7 @@
    "intellect": 50,
    "speed": 60,
    "durability": 60,
-   "combat": 50,
-   "teamwork": 50
+   "combat": 50
   },
   "tags": [
    "hero",
@@ -436,8 +416,7 @@
    "intellect": 70,
    "speed": 25,
    "durability": 90,
-   "combat": 50,
-   "teamwork": 50
+   "combat": 50
   },
   "tags": [
    "hero",
@@ -454,13 +433,13 @@
    "intellect": 80,
    "speed": 30,
    "durability": 30,
-   "combat": 50,
-   "teamwork": 35
+   "combat": 50
   },
   "tags": [
    "antihero",
    "magic"
-  ]
+  ],
+  "q": "John Constantine"
  },
  {
   "id": "plastic-man",
@@ -472,8 +451,7 @@
    "intellect": 50,
    "speed": 45,
    "durability": 80,
-   "combat": 60,
-   "teamwork": 60
+   "combat": 60
   },
   "tags": [
    "hero",
@@ -490,8 +468,7 @@
    "intellect": 70,
    "speed": 60,
    "durability": 40,
-   "combat": 50,
-   "teamwork": 75
+   "combat": 50
   },
   "tags": [
    "hero",
@@ -508,8 +485,7 @@
    "intellect": 95,
    "speed": 50,
    "durability": 35,
-   "combat": 45,
-   "teamwork": 75
+   "combat": 45
   },
   "tags": [
    "hero",
@@ -527,8 +503,7 @@
    "intellect": 80,
    "speed": 80,
    "durability": 85,
-   "combat": 60,
-   "teamwork": 65
+   "combat": 60
   },
   "tags": [
    "hero",
@@ -545,8 +520,7 @@
    "intellect": 60,
    "speed": 50,
    "durability": 30,
-   "combat": 80,
-   "teamwork": 45
+   "combat": 80
   },
   "tags": [
    "antihero",
@@ -563,8 +537,7 @@
    "intellect": 65,
    "speed": 50,
    "durability": 40,
-   "combat": 85,
-   "teamwork": 45
+   "combat": 85
   },
   "tags": [
    "antihero",
@@ -581,8 +554,7 @@
    "intellect": 70,
    "speed": 65,
    "durability": 30,
-   "combat": 80,
-   "teamwork": 30
+   "combat": 80
   },
   "tags": [
    "antihero",
@@ -599,8 +571,7 @@
    "intellect": 85,
    "speed": 80,
    "durability": 65,
-   "combat": 80,
-   "teamwork": 85
+   "combat": 80
   },
   "tags": [
    "hero",
@@ -617,8 +588,7 @@
    "intellect": 75,
    "speed": 75,
    "durability": 60,
-   "combat": 75,
-   "teamwork": 80
+   "combat": 75
   },
   "tags": [
    "hero",
@@ -635,8 +605,7 @@
    "intellect": 95,
    "speed": 65,
    "durability": 75,
-   "combat": 65,
-   "teamwork": 75
+   "combat": 65
   },
   "tags": [
    "hero",
@@ -654,8 +623,7 @@
    "intellect": 70,
    "speed": 55,
    "durability": 60,
-   "combat": 95,
-   "teamwork": 95
+   "combat": 95
   },
   "tags": [
    "hero",
@@ -673,8 +641,7 @@
    "intellect": 60,
    "speed": 85,
    "durability": 95,
-   "combat": 90,
-   "teamwork": 80
+   "combat": 90
   },
   "tags": [
    "hero",
@@ -692,8 +659,7 @@
    "intellect": 35,
    "speed": 55,
    "durability": 100,
-   "combat": 80,
-   "teamwork": 40
+   "combat": 80
   },
   "tags": [
    "hero",
@@ -710,8 +676,7 @@
    "intellect": 75,
    "speed": 60,
    "durability": 35,
-   "combat": 90,
-   "teamwork": 85
+   "combat": 90
   },
   "tags": [
    "hero",
@@ -729,8 +694,7 @@
    "intellect": 60,
    "speed": 55,
    "durability": 30,
-   "combat": 80,
-   "teamwork": 80
+   "combat": 80
   },
   "tags": [
    "hero",
@@ -747,8 +711,7 @@
    "intellect": 90,
    "speed": 50,
    "durability": 55,
-   "combat": 60,
-   "teamwork": 70
+   "combat": 60
   },
   "tags": [
    "hero",
@@ -765,8 +728,7 @@
    "intellect": 90,
    "speed": 65,
    "durability": 60,
-   "combat": 90,
-   "teamwork": 85
+   "combat": 90
   },
   "tags": [
    "hero",
@@ -784,8 +746,7 @@
    "intellect": 60,
    "speed": 50,
    "durability": 55,
-   "combat": 45,
-   "teamwork": 65
+   "combat": 45
   },
   "tags": [
    "hero",
@@ -802,8 +763,7 @@
    "intellect": 95,
    "speed": 70,
    "durability": 85,
-   "combat": 65,
-   "teamwork": 80
+   "combat": 65
   },
   "tags": [
    "hero",
@@ -821,8 +781,7 @@
    "intellect": 85,
    "speed": 40,
    "durability": 35,
-   "combat": 50,
-   "teamwork": 75
+   "combat": 50
   },
   "tags": [
    "hero",
@@ -840,8 +799,7 @@
    "intellect": 65,
    "speed": 70,
    "durability": 40,
-   "combat": 55,
-   "teamwork": 80
+   "combat": 55
   },
   "tags": [
    "hero",
@@ -852,6 +810,7 @@
  {
   "id": "captain-marvel",
   "name": "Captain Marvel",
+  "q": "#157",
   "universe": "Marvel",
   "archetype": "Powerhouse",
   "stats": {
@@ -859,8 +818,7 @@
    "intellect": 60,
    "speed": 90,
    "durability": 85,
-   "combat": 75,
-   "teamwork": 70
+   "combat": 75
   },
   "tags": [
    "hero",
@@ -878,8 +836,7 @@
    "intellect": 50,
    "speed": 70,
    "durability": 40,
-   "combat": 65,
-   "teamwork": 85
+   "combat": 65
   },
   "tags": [
    "hero",
@@ -897,8 +854,7 @@
    "intellect": 60,
    "speed": 60,
    "durability": 60,
-   "combat": 90,
-   "teamwork": 50
+   "combat": 90
   },
   "tags": [
    "antihero",
@@ -915,8 +871,7 @@
    "intellect": 65,
    "speed": 60,
    "durability": 75,
-   "combat": 70,
-   "teamwork": 80
+   "combat": 70
   },
   "tags": [
    "hero",
@@ -934,8 +889,7 @@
    "intellect": 60,
    "speed": 60,
    "durability": 85,
-   "combat": 95,
-   "teamwork": 60
+   "combat": 95
   },
   "tags": [
    "antihero",
@@ -953,8 +907,7 @@
    "intellect": 70,
    "speed": 70,
    "durability": 50,
-   "combat": 70,
-   "teamwork": 80
+   "combat": 70
   },
   "tags": [
    "hero",
@@ -973,8 +926,7 @@
    "intellect": 75,
    "speed": 45,
    "durability": 45,
-   "combat": 75,
-   "teamwork": 90
+   "combat": 75
   },
   "tags": [
    "hero",
@@ -992,8 +944,7 @@
    "intellect": 80,
    "speed": 50,
    "durability": 50,
-   "combat": 50,
-   "teamwork": 75
+   "combat": 50
   },
   "tags": [
    "hero",
@@ -1011,8 +962,7 @@
    "intellect": 100,
    "speed": 20,
    "durability": 20,
-   "combat": 30,
-   "teamwork": 85
+   "combat": 30
   },
   "tags": [
    "hero",
@@ -1031,8 +981,7 @@
    "intellect": 95,
    "speed": 65,
    "durability": 60,
-   "combat": 75,
-   "teamwork": 85
+   "combat": 75
   },
   "tags": [
    "hero",
@@ -1050,8 +999,7 @@
    "intellect": 50,
    "speed": 40,
    "durability": 90,
-   "combat": 75,
-   "teamwork": 80
+   "combat": 75
   },
   "tags": [
    "hero",
@@ -1069,8 +1017,7 @@
    "intellect": 65,
    "speed": 80,
    "durability": 35,
-   "combat": 80,
-   "teamwork": 80
+   "combat": 80
   },
   "tags": [
    "hero",
@@ -1088,8 +1035,7 @@
    "intellect": 55,
    "speed": 70,
    "durability": 80,
-   "combat": 70,
-   "teamwork": 70
+   "combat": 70
   },
   "tags": [
    "hero",
@@ -1107,8 +1053,7 @@
    "intellect": 65,
    "speed": 55,
    "durability": 35,
-   "combat": 75,
-   "teamwork": 60
+   "combat": 75
   },
   "tags": [
    "antihero",
@@ -1125,8 +1070,7 @@
    "intellect": 50,
    "speed": 60,
    "durability": 85,
-   "combat": 90,
-   "teamwork": 30
+   "combat": 90
   },
   "tags": [
    "antihero",
@@ -1143,8 +1087,7 @@
    "intellect": 75,
    "speed": 65,
    "durability": 40,
-   "combat": 90,
-   "teamwork": 60
+   "combat": 90
   },
   "tags": [
    "hero",
@@ -1161,8 +1104,7 @@
    "intellect": 65,
    "speed": 45,
    "durability": 30,
-   "combat": 80,
-   "teamwork": 20
+   "combat": 80
   },
   "tags": [
    "antihero",
@@ -1179,8 +1121,7 @@
    "intellect": 50,
    "speed": 40,
    "durability": 90,
-   "combat": 70,
-   "teamwork": 80
+   "combat": 70
   },
   "tags": [
    "hero",
@@ -1197,8 +1138,7 @@
    "intellect": 60,
    "speed": 40,
    "durability": 60,
-   "combat": 55,
-   "teamwork": 50
+   "combat": 55
   },
   "tags": [
    "hero",
@@ -1215,8 +1155,7 @@
    "intellect": 60,
    "speed": 65,
    "durability": 55,
-   "combat": 90,
-   "teamwork": 70
+   "combat": 90
   },
   "tags": [
    "hero",
@@ -1233,8 +1172,7 @@
    "intellect": 60,
    "speed": 50,
    "durability": 60,
-   "combat": 80,
-   "teamwork": 35
+   "combat": 80
   },
   "tags": [
    "antihero",
@@ -1251,8 +1189,7 @@
    "intellect": 50,
    "speed": 65,
    "durability": 90,
-   "combat": 60,
-   "teamwork": 35
+   "combat": 60
   },
   "tags": [
    "antihero",
@@ -1270,8 +1207,7 @@
    "intellect": 80,
    "speed": 95,
    "durability": 90,
-   "combat": 60,
-   "teamwork": 40
+   "combat": 60
   },
   "tags": [
    "hero",
@@ -1289,8 +1225,7 @@
    "intellect": 100,
    "speed": 45,
    "durability": 70,
-   "combat": 50,
-   "teamwork": 80
+   "combat": 50
   },
   "tags": [
    "hero",
@@ -1308,8 +1243,7 @@
    "intellect": 75,
    "speed": 40,
    "durability": 70,
-   "combat": 40,
-   "teamwork": 85
+   "combat": 40
   },
   "tags": [
    "hero",
@@ -1326,8 +1260,7 @@
    "intellect": 50,
    "speed": 80,
    "durability": 60,
-   "combat": 50,
-   "teamwork": 80
+   "combat": 50
   },
   "tags": [
    "hero",
@@ -1338,6 +1271,7 @@
  {
   "id": "the-thing",
   "name": "The Thing",
+  "q": "#658",
   "universe": "Marvel",
   "archetype": "Tank",
   "stats": {
@@ -1345,8 +1279,7 @@
    "intellect": 50,
    "speed": 35,
    "durability": 95,
-   "combat": 75,
-   "teamwork": 85
+   "combat": 75
   },
   "tags": [
    "hero",
@@ -1363,8 +1296,7 @@
    "intellect": 70,
    "speed": 45,
    "durability": 85,
-   "combat": 70,
-   "teamwork": 70
+   "combat": 70
   },
   "tags": [
    "hero",
@@ -1381,8 +1313,7 @@
    "intellect": 65,
    "speed": 50,
    "durability": 35,
-   "combat": 65,
-   "teamwork": 80
+   "combat": 65
   },
   "tags": [
    "hero",
@@ -1400,8 +1331,7 @@
    "intellect": 60,
    "speed": 70,
    "durability": 60,
-   "combat": 90,
-   "teamwork": 70
+   "combat": 90
   },
   "tags": [
    "hero",
@@ -1418,8 +1348,7 @@
    "intellect": 40,
    "speed": 30,
    "durability": 80,
-   "combat": 60,
-   "teamwork": 90
+   "combat": 60
   },
   "tags": [
    "hero",
@@ -1437,8 +1366,7 @@
    "intellect": 80,
    "speed": 50,
    "durability": 35,
-   "combat": 70,
-   "teamwork": 85
+   "combat": 70
   },
   "tags": [
    "hero",
@@ -1448,6 +1376,7 @@
  {
   "id": "drax",
   "name": "Drax",
+  "q": "#234",
   "universe": "Marvel",
   "archetype": "Brawler",
   "stats": {
@@ -1455,8 +1384,7 @@
    "intellect": 35,
    "speed": 40,
    "durability": 80,
-   "combat": 85,
-   "teamwork": 60
+   "combat": 85
   },
   "tags": [
    "hero",
@@ -1473,8 +1401,7 @@
    "intellect": 60,
    "speed": 75,
    "durability": 75,
-   "combat": 60,
-   "teamwork": 75
+   "combat": 60
   },
   "tags": [
    "hero",
@@ -1492,8 +1419,7 @@
    "intellect": 60,
    "speed": 65,
    "durability": 70,
-   "combat": 90,
-   "teamwork": 50
+   "combat": 90
   },
   "tags": [
    "antihero",
@@ -1510,8 +1436,7 @@
    "intellect": 65,
    "speed": 75,
    "durability": 50,
-   "combat": 95,
-   "teamwork": 70
+   "combat": 95
   },
   "tags": [
    "hero",
@@ -1528,8 +1453,7 @@
    "intellect": 60,
    "speed": 55,
    "durability": 70,
-   "combat": 55,
-   "teamwork": 85
+   "combat": 55
   },
   "tags": [
    "hero",
@@ -1546,8 +1470,7 @@
    "intellect": 40,
    "speed": 50,
    "durability": 90,
-   "combat": 85,
-   "teamwork": 60
+   "combat": 85
   },
   "tags": [
    "hero",
@@ -1564,8 +1487,7 @@
    "intellect": 65,
    "speed": 60,
    "durability": 85,
-   "combat": 80,
-   "teamwork": 25
+   "combat": 80
   },
   "tags": [
    "antihero",
@@ -1582,8 +1504,7 @@
    "intellect": 55,
    "speed": 40,
    "durability": 85,
-   "combat": 75,
-   "teamwork": 65
+   "combat": 75
   },
   "tags": [
    "antihero",
@@ -1593,6 +1514,7 @@
  {
   "id": "invincible",
   "name": "Invincible",
+  "q": "Invincible (character)",
   "universe": "Indie",
   "archetype": "Powerhouse",
   "stats": {
@@ -1600,8 +1522,7 @@
    "intellect": 65,
    "speed": 85,
    "durability": 85,
-   "combat": 75,
-   "teamwork": 75
+   "combat": 75
   },
   "tags": [
    "hero",
@@ -1618,8 +1539,7 @@
    "intellect": 70,
    "speed": 90,
    "durability": 95,
-   "combat": 90,
-   "teamwork": 30
+   "combat": 90
   },
   "tags": [
    "antihero",
@@ -1637,8 +1557,7 @@
    "intellect": 85,
    "speed": 70,
    "durability": 60,
-   "combat": 50,
-   "teamwork": 85
+   "combat": 50
   },
   "tags": [
    "hero",
@@ -1655,8 +1574,7 @@
    "intellect": 25,
    "speed": 40,
    "durability": 90,
-   "combat": 40,
-   "teamwork": 60
+   "combat": 40
   },
   "tags": [
    "hero",
@@ -1673,8 +1591,7 @@
    "intellect": 50,
    "speed": 50,
    "durability": 85,
-   "combat": 70,
-   "teamwork": 60
+   "combat": 70
   },
   "tags": [
    "hero",
@@ -1691,8 +1608,7 @@
    "intellect": 60,
    "speed": 60,
    "durability": 30,
-   "combat": 90,
-   "teamwork": 30
+   "combat": 90
   },
   "tags": [
    "antihero",
@@ -1709,8 +1625,7 @@
    "intellect": 75,
    "speed": 40,
    "durability": 35,
-   "combat": 80,
-   "teamwork": 15
+   "combat": 80
   },
   "tags": [
    "antihero",
@@ -1727,8 +1642,7 @@
    "intellect": 95,
    "speed": 70,
    "durability": 100,
-   "combat": 30,
-   "teamwork": 10
+   "combat": 30
   },
   "tags": [
    "antihero",
@@ -1745,8 +1659,7 @@
    "intellect": 100,
    "speed": 70,
    "durability": 35,
-   "combat": 90,
-   "teamwork": 40
+   "combat": 90
   },
   "tags": [
    "antihero",
@@ -1763,8 +1676,7 @@
    "intellect": 60,
    "speed": 90,
    "durability": 95,
-   "combat": 80,
-   "teamwork": 10
+   "combat": 80
   },
   "tags": [
    "villain",
@@ -1781,8 +1693,7 @@
    "intellect": 75,
    "speed": 40,
    "durability": 40,
-   "combat": 80,
-   "teamwork": 40
+   "combat": 80
   },
   "tags": [
    "antihero",
@@ -1799,13 +1710,13 @@
    "intellect": 55,
    "speed": 55,
    "durability": 55,
-   "combat": 50,
-   "teamwork": 80
+   "combat": 50
   },
   "tags": [
    "hero",
    "flyer"
-  ]
+  ],
+  "q": "Starlight (The Boys)"
  },
  {
   "id": "a-train",
@@ -1817,8 +1728,7 @@
    "intellect": 40,
    "speed": 95,
    "durability": 50,
-   "combat": 50,
-   "teamwork": 45
+   "combat": 50
   },
   "tags": [
    "hero",
@@ -1835,8 +1745,7 @@
    "intellect": 40,
    "speed": 35,
    "durability": 80,
-   "combat": 60,
-   "teamwork": 85
+   "combat": 60
   },
   "tags": [
    "hero",
@@ -1853,8 +1762,7 @@
    "intellect": 60,
    "speed": 45,
    "durability": 70,
-   "combat": 65,
-   "teamwork": 90
+   "combat": 65
   },
   "tags": [
    "hero",
@@ -1871,8 +1779,7 @@
    "intellect": 55,
    "speed": 60,
    "durability": 50,
-   "combat": 50,
-   "teamwork": 80
+   "combat": 50
   },
   "tags": [
    "hero",
@@ -1889,8 +1796,7 @@
    "intellect": 35,
    "speed": 70,
    "durability": 60,
-   "combat": 40,
-   "teamwork": 50
+   "combat": 40
   },
   "tags": [
    "hero",
@@ -1907,8 +1813,7 @@
    "intellect": 90,
    "speed": 40,
    "durability": 30,
-   "combat": 60,
-   "teamwork": 20
+   "combat": 60
   },
   "tags": [
    "villain",
@@ -1925,8 +1830,7 @@
    "intellect": 100,
    "speed": 30,
    "durability": 35,
-   "combat": 40,
-   "teamwork": 40
+   "combat": 40
   },
   "tags": [
    "villain",
@@ -1944,8 +1848,7 @@
    "intellect": 60,
    "speed": 60,
    "durability": 50,
-   "combat": 75,
-   "teamwork": 50
+   "combat": 75
   },
   "tags": [
    "antihero",
@@ -1962,8 +1865,7 @@
    "intellect": 90,
    "speed": 70,
    "durability": 100,
-   "combat": 85,
-   "teamwork": 30
+   "combat": 85
   },
   "tags": [
    "villain",
@@ -1980,8 +1882,7 @@
    "intellect": 80,
    "speed": 60,
    "durability": 60,
-   "combat": 95,
-   "teamwork": 30
+   "combat": 95
   },
   "tags": [
    "villain",
@@ -1998,8 +1899,7 @@
    "intellect": 75,
    "speed": 35,
    "durability": 70,
-   "combat": 85,
-   "teamwork": 40
+   "combat": 85
   },
   "tags": [
    "villain",
@@ -2016,8 +1916,7 @@
    "intellect": 70,
    "speed": 70,
    "durability": 60,
-   "combat": 70,
-   "teamwork": 40
+   "combat": 70
   },
   "tags": [
    "villain",
@@ -2034,8 +1933,7 @@
    "intellect": 80,
    "speed": 35,
    "durability": 50,
-   "combat": 50,
-   "teamwork": 35
+   "combat": 50
   },
   "tags": [
    "villain",
@@ -2052,8 +1950,7 @@
    "intellect": 80,
    "speed": 40,
    "durability": 30,
-   "combat": 60,
-   "teamwork": 30
+   "combat": 60
   },
   "tags": [
    "villain",
@@ -2070,8 +1967,7 @@
    "intellect": 80,
    "speed": 100,
    "durability": 60,
-   "combat": 60,
-   "teamwork": 20
+   "combat": 60
   },
   "tags": [
    "villain",
@@ -2088,8 +1984,7 @@
    "intellect": 60,
    "speed": 90,
    "durability": 95,
-   "combat": 70,
-   "teamwork": 30
+   "combat": 70
   },
   "tags": [
    "antihero",
@@ -2107,8 +2002,7 @@
    "intellect": 95,
    "speed": 40,
    "durability": 50,
-   "combat": 90,
-   "teamwork": 50
+   "combat": 90
   },
   "tags": [
    "villain",
@@ -2125,8 +2019,7 @@
    "intellect": 100,
    "speed": 70,
    "durability": 85,
-   "combat": 50,
-   "teamwork": 15
+   "combat": 50
   },
   "tags": [
    "villain",
@@ -2143,8 +2036,7 @@
    "intellect": 15,
    "speed": 70,
    "durability": 100,
-   "combat": 85,
-   "teamwork": 5
+   "combat": 85
   },
   "tags": [
    "villain",
@@ -2161,8 +2053,7 @@
    "intellect": 80,
    "speed": 30,
    "durability": 25,
-   "combat": 40,
-   "teamwork": 20
+   "combat": 40
   },
   "tags": [
    "villain",
@@ -2179,8 +2070,7 @@
    "intellect": 40,
    "speed": 80,
    "durability": 50,
-   "combat": 80,
-   "teamwork": 20
+   "combat": 80
   },
   "tags": [
    "villain",
@@ -2197,8 +2087,7 @@
    "intellect": 25,
    "speed": 40,
    "durability": 90,
-   "combat": 70,
-   "teamwork": 20
+   "combat": 70
   },
   "tags": [
    "villain",
@@ -2215,8 +2104,7 @@
    "intellect": 60,
    "speed": 40,
    "durability": 45,
-   "combat": 50,
-   "teamwork": 40
+   "combat": 50
   },
   "tags": [
    "villain",
@@ -2233,8 +2121,7 @@
    "intellect": 95,
    "speed": 50,
    "durability": 95,
-   "combat": 80,
-   "teamwork": 20
+   "combat": 80
   },
   "tags": [
    "villain",
@@ -2251,8 +2138,7 @@
    "intellect": 90,
    "speed": 55,
    "durability": 70,
-   "combat": 60,
-   "teamwork": 30
+   "combat": 60
   },
   "tags": [
    "villain",
@@ -2270,8 +2156,7 @@
    "intellect": 100,
    "speed": 45,
    "durability": 85,
-   "combat": 70,
-   "teamwork": 15
+   "combat": 70
   },
   "tags": [
    "villain",
@@ -2289,8 +2174,7 @@
    "intellect": 85,
    "speed": 50,
    "durability": 75,
-   "combat": 60,
-   "teamwork": 45
+   "combat": 60
   },
   "tags": [
    "villain",
@@ -2308,8 +2192,7 @@
    "intellect": 90,
    "speed": 60,
    "durability": 60,
-   "combat": 65,
-   "teamwork": 15
+   "combat": 65
   },
   "tags": [
    "villain",
@@ -2327,8 +2210,7 @@
    "intellect": 50,
    "speed": 75,
    "durability": 80,
-   "combat": 80,
-   "teamwork": 30
+   "combat": 80
   },
   "tags": [
    "antihero",
@@ -2345,8 +2227,7 @@
    "intellect": 85,
    "speed": 30,
    "durability": 75,
-   "combat": 80,
-   "teamwork": 30
+   "combat": 80
   },
   "tags": [
    "villain",
@@ -2363,8 +2244,7 @@
    "intellect": 95,
    "speed": 65,
    "durability": 90,
-   "combat": 70,
-   "teamwork": 10
+   "combat": 70
   },
   "tags": [
    "villain",
@@ -2382,8 +2262,7 @@
    "intellect": 85,
    "speed": 35,
    "durability": 35,
-   "combat": 70,
-   "teamwork": 30
+   "combat": 70
   },
   "tags": [
    "villain",
@@ -2400,8 +2279,7 @@
    "intellect": 75,
    "speed": 60,
    "durability": 95,
-   "combat": 90,
-   "teamwork": 15
+   "combat": 90
   },
   "tags": [
    "villain",
@@ -2419,8 +2297,7 @@
    "intellect": 95,
    "speed": 60,
    "durability": 100,
-   "combat": 30,
-   "teamwork": 5
+   "combat": 30
   },
   "tags": [
    "villain",
@@ -2437,8 +2314,7 @@
    "intellect": 80,
    "speed": 60,
    "durability": 50,
-   "combat": 80,
-   "teamwork": 40
+   "combat": 80
   },
   "tags": [
    "villain",
@@ -2456,8 +2332,7 @@
    "intellect": 40,
    "speed": 65,
    "durability": 85,
-   "combat": 85,
-   "teamwork": 20
+   "combat": 85
   },
   "tags": [
    "villain",
@@ -2475,8 +2350,7 @@
    "intellect": 90,
    "speed": 60,
    "durability": 95,
-   "combat": 75,
-   "teamwork": 20
+   "combat": 75
   },
   "tags": [
    "villain",
@@ -2493,8 +2367,7 @@
    "intellect": 80,
    "speed": 50,
    "durability": 95,
-   "combat": 40,
-   "teamwork": 10
+   "combat": 40
   },
   "tags": [
    "villain",
@@ -2511,8 +2384,7 @@
    "intellect": 90,
    "speed": 45,
    "durability": 60,
-   "combat": 65,
-   "teamwork": 20
+   "combat": 65
   },
   "tags": [
    "villain",
@@ -2529,8 +2401,7 @@
    "intellect": 45,
    "speed": 50,
    "durability": 90,
-   "combat": 55,
-   "teamwork": 35
+   "combat": 55
   },
   "tags": [
    "villain",
@@ -2547,8 +2418,7 @@
    "intellect": 85,
    "speed": 30,
    "durability": 30,
-   "combat": 45,
-   "teamwork": 20
+   "combat": 45
   },
   "tags": [
    "villain",
@@ -2565,8 +2435,7 @@
    "intellect": 75,
    "speed": 50,
    "durability": 80,
-   "combat": 75,
-   "teamwork": 40
+   "combat": 75
   },
   "tags": [
    "antihero",

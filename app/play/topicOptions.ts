@@ -4,11 +4,16 @@ import { CATALOG_META, getCatalog } from "../topicDraft/catalogs";
 import { OPTION_COUNT } from "../topicDraft/formats/imposter";
 import { DECKS } from "../topicDraft/party/decks";
 import { INSYNC_DECKS } from "../topicDraft/party/insyncDecks";
+import { SAY_DECKS } from "../topicDraft/sayless/decks";
+import { NPAT_SETS, categoryOf } from "../topicDraft/npat/categories";
+import { QUESTIONS_POOL } from "../topicDraft/npat/questions";
+import { PECKING_META } from "../topicDraft/pecking/meta";
+import { DODGE_DECKS } from "../topicDraft/dodge/decks";
 import { mixTitle } from "../topicDraft/party/mixTitle";
 import { VOWEL_TOPICS } from "../topicDraft/party/vowelTopics";
 import { hasTrivia } from "../topicDraft/trivia";
 import { CATEGORIES, category, formatsFor } from "./categories";
-import type { FormatId } from "./types";
+import { PARTY_FORMATS, type FormatId } from "./types";
 
 export type TopicOption = { id: string; title: string; blurb?: string };
 
@@ -22,11 +27,19 @@ const TRIVIA_TOPICS = CATEGORIES.filter((c) => !c.hidden && hasTrivia(c.id));
 export function topicOptions(format: FormatId): TopicOption[] {
   switch (format) {
     case "imposter": return IMPOSTER_TOPICS.map((t) => ({ id: t.id, title: category(t.id)?.title ?? t.title }));
-    case "partytrivia": return TRIVIA_TOPICS.map((t) => ({ id: t.id, title: t.title }));
+    case "partytrivia":
+    case "toprung": return TRIVIA_TOPICS.map((t) => ({ id: t.id, title: t.title }));
     case "vowelplay":
     case "vowelparty": return VOWEL_TOPICS.map((t) => ({ id: t.id, title: t.title }));
+    case "pecking": return PECKING_META.map((m) => ({ id: m.id, title: m.title, blurb: `${m.size} items · ${m.source} · as of ${m.asOf}` }));
+    case "npat": return [
+      ...NPAT_SETS.map((s) => ({ id: s.id, title: s.title, blurb: s.categories.map((c) => categoryOf(c)?.title ?? c).join(", ") })),
+      { id: QUESTIONS_POOL, title: "Questions", blurb: "One open question a round, each with its own letter" },
+    ];
+    case "sayless": return SAY_DECKS.map((d) => ({ id: d.id, title: d.title, blurb: d.blurb }));
     case "vote": return DECKS.map((d) => ({ id: d.id, title: d.title, blurb: d.blurb }));
     case "insync": return INSYNC_DECKS.map((d) => ({ id: d.id, title: d.title, blurb: d.blurb }));
+    case "dodge": return DODGE_DECKS.map((d) => ({ id: d.id, title: d.title, blurb: `${d.blurb} ${d.categories.length} categories.` }));
     case "mafia":
     case "loadout": return [];
     default: return CATEGORIES.filter((c) => !c.hidden && formatsFor(c.id).includes(format)).map((c) => ({ id: c.id, title: c.title }));
@@ -34,7 +47,7 @@ export function topicOptions(format: FormatId): TopicOption[] {
 }
 
 /** Drafts play from one topic; party games can mix several. */
-export const singleTopic = (format: FormatId) => !["imposter", "vote", "insync", "partytrivia", "vowelplay", "vowelparty"].includes(format);
+export const singleTopic = (format: FormatId) => !["imposter", "vote", "insync", "partytrivia", "pecking", "sayless", "vowelplay", "vowelparty", "dodge", "toprung"].includes(format);
 
 /** The topic a game's setup starts on when nothing else applies. */
 export function defaultTopic(format: FormatId): string | null {
@@ -71,3 +84,7 @@ export function topicTitle(format: FormatId, pools: string[] | null | undefined)
   const opts = topicOptions(format);
   return mixTitle(pools.map((p) => opts.find((o) => o.id === p)?.title ?? p));
 }
+
+/** Party games the host sets up on PartySetup (every party format); drafts use SetupScreen. */
+export const usesPartySetup = (format: string): format is Extract<FormatId, "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung"> =>
+  PARTY_FORMATS.has(format as FormatId);

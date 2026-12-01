@@ -3,6 +3,9 @@ import type { FormatId, GameSetup } from "../../play/types";
 import type { GameState } from "../core";
 import type { MafiaState } from "../formats/mafia";
 import type { PTState } from "../formats/partytrivia";
+import type { NPState } from "../formats/npat";
+import type { DigState } from "../formats/npatDig";
+import type { SLState } from "../formats/sayless";
 import type { VPState } from "../formats/vowelplay";
 import { winners as vowelWinners } from "../formats/vowelplay";
 import { teamsFor } from "./teams";
@@ -22,6 +25,10 @@ export type Tournament = {
   games: { format: FormatId; title: string; awards: Awards | null }[];
   totals: Record<string, number>;
   done: boolean;
+  /** Players cut after each game (elimination): 0, 1 or 2. Missing on older tournaments, which means 0. */
+  cut?: number;
+  /** Cut players, in order, with the number of games played when they were cut. They watch the rest of the night. */
+  out?: { name: string; after: number }[];
 };
 
 const placePoints = (place: number): number => PLACE_POINTS[place - 1] ?? REST_POINTS;
@@ -63,7 +70,8 @@ export function awardsFor(setup: GameSetup, state: GameState, seated: string[], 
 
   switch (f) {
     case "insync":
-      return Object.fromEntries(seated.map((p) => [p, COOP_POINTS]));
+      // Per-player games rank like any other party game; older co-operative games give everyone the same.
+      return s.points ? byPoints(points(), seated) : Object.fromEntries(seated.map((p) => [p, COOP_POINTS]));
     case "mafia": {
       const m = state as unknown as MafiaState;
       if (!m.winner) return null;
@@ -85,11 +93,24 @@ export function awardsFor(setup: GameSetup, state: GameState, seated: string[], 
     }
     case "vote":
     case "imposter":
-    case "vowelparty": {
-      const teams = teamsFor(setup, setup.players);
+    case "vowelparty":
+    case "pecking":
+    case "sayless": {
+      // Say Less plays teams only when every team has 2+ players, so its own state says whether teams played.
+      const teams = setup.format === "sayless" ? (state as SLState).teams ?? null : teamsFor(setup, setup.players);
       if (teams) return byTeams(teams, teams.map(sumOf), seated);
       return byPoints(points(), seated);
     }
+    case "npat": {
+      // NPAT's own state has the teams it played and their scores. A team scores a shared answer once, so summing its
+      // members' points (each teammate gets the full points) would rank teams differently from the game. The dig keeps
+      // the same `teams`, `teamPoints` and `points`, so both styles rank alike.
+      const t = state as unknown as NPState | DigState;
+      if (t.teams) return byTeams(t.teams, t.teamPoints, seated);
+      return byPoints(points(), seated);
+    }
+    case "dodge":
+    case "toprung":
     case "jeopardy":
     case "feud":
       return byPoints(points(), seated);
@@ -116,7 +137,8 @@ export function addGame(t: Tournament, format: FormatId, title: string, awards: 
 }
 
 /** Best first; ties share a rank. Everyone present is listed (0 if new), and players who left stay listed as `left`. */
-export function standings(t: Tournament, present: string[]): { name: string; total: number; last: number; left: boolean; rank: number }[] {
+/** Cut players are listed after the finalists, the latest cut first; `cut` says after which game. */
+export function standings(t: Tournament, present: string[]): { name: string; total: number; last: number; left: boolean; rank: number; cut?: number }[] {
   const lastAwards = t.games[t.games.length - 1]?.awards ?? {};
   const names = [...present, ...Object.keys(t.totals).filter((n) => !present.includes(n))];
   const rows = names.map((name) => ({
@@ -125,7 +147,14 @@ export function standings(t: Tournament, present: string[]): { name: string; tot
     last: has(lastAwards, name) ? lastAwards[name]! : 0,
     left: !present.includes(name),
   }));
-  return rows
-    .map((r) => ({ ...r, rank: 1 + rows.filter((o) => o.total > r.total).length }))
+  const cutAt = (n: string) => (t.out ?? []).find((o) => o.name === n)?.after;
+  const finalists = rows.filter((r) => cutAt(r.name) == null);
+  const ranked = finalists
+    .map((r) => ({ ...r, rank: 1 + finalists.filter((o) => o.total > r.total).length }))
     .sort((a, b) => b.total - a.total || Number(a.left) - Number(b.left));
+  const cut = rows
+    .filter((r) => cutAt(r.name) != null)
+    .sort((a, b) => cutAt(b.name)! - cutAt(a.name)! || b.total - a.total)
+    .map((r, i) => ({ ...r, rank: finalists.length + 1 + i, cut: cutAt(r.name)! }));
+  return [...ranked, ...cut];
 }

@@ -14,12 +14,15 @@ export const VOWEL_TOPICS: { id: string; title: string }[] = [
   { id: "football", title: "International Football" },
   { id: "films", title: "Films" },
   { id: "shows", title: "TV Shows" },
-  { id: "nba", title: "NBA Legends" },
+  { id: "nba", title: "NBA" },
   { id: "food", title: "Food" },
   { id: "geography", title: "Geography" },
   { id: "flags", title: "Flags" },
   { id: "books", title: "Books" },
   { id: "music", title: "Music" },
+  { id: "mythology", title: "Mythology" },
+  { id: "animals", title: "Animals" },
+  { id: "celebrities", title: "Celebrities" },
 ];
 
 /** The topic's title, or its id for an unknown topic. */

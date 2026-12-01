@@ -17,7 +17,7 @@ import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 import { teamsFor } from "../teamStandings";
 import { TeamBoard } from "./TeamBoard";
-import { DrinkCard, LeaveGame, playerSprite, WaterLine } from "./partyBits";
+import { DrinkCard, LeaveGame, PartyActions, playerSprite, WaterLine } from "./partyBits";
 
 const CLOCK_EVERY_MS = 200;
 const REFUSED = "Not allowed right now";
@@ -71,6 +71,8 @@ export function VowelPlayView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }
   const [miss, setMiss] = useState(0);
   /** Why the last guess was refused, until the next keystroke or word. */
   const [rejected, setRejected] = useState<string | null>(null);
+  /** Spelling help: the name a near miss was close to, now in the input. Only the server's reply to this seat's guess has it. */
+  const [hint, setHint] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const sending = useRef(false);
@@ -104,6 +106,7 @@ export function VowelPlayView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }
     if (!inGuess) return;
     setText("");
     setRejected(null);
+    setHint(null);
     if (typed) input.current?.focus({ preventScroll: true });
   }, [inGuess, s.round, typed]);
 
@@ -144,8 +147,12 @@ export function VowelPlayView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }
     const round = s.round;
     try {
       const r = await ctl.dispatch({ type: "guess", by: me, text });
-      // Refused. Unless the word has moved on, or this seat has it (an answer already counted), that is a miss to show.
-      if (r && !r.ok && live.current.round === round && !live.current.got) {
+      if (r?.suggest && live.current.round === round && !live.current.got) {
+        setText(r.suggest);
+        setHint(r.suggest);
+        setRejected(null);
+      } else if (r && !r.ok && live.current.round === round && !live.current.got) {
+        // Refused. Unless the word has moved on, or this seat has it (an answer already counted), that is a miss to show.
         // A guess that came after the clock ran out was late, not wrong.
         if (r.error === REFUSED && Date.now() + ctl.offset - s.phaseAt >= GUESS_MS) {
           setRejected(LATE);
@@ -171,6 +178,7 @@ export function VowelPlayView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }
     if (v.length > text.length) play("click");
     setText(v);
     setRejected(null);
+    setHint(null);
   };
 
   const solved = !!last && named(s, last, me);
@@ -216,8 +224,6 @@ export function VowelPlayView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }
               <input ref={input} value={text} onChange={(e) => typing(e.target.value)} readOnly={!canType} maxLength={60}
                 placeholder={seated ? "Name it" : "Watching"} aria-label="Type the name" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} enterKeyHint="go" />
             </label>
-            {/* Holding the press stops the input losing focus, so a phone's keyboard stays up. */}
-            {s.mode === "all" && <PixelButton type="button" variant="alt" disabled={!canType} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={giveUp}>Give up</PixelButton>}
           </form>
         ) : <VoiceControls s={s} me={me} seated={seated} gone={gone} dispatch={ctl.dispatch} play={play} secs={secs} />}
 
@@ -226,9 +232,12 @@ export function VowelPlayView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }
             : !seated ? <>Watching this one.</>
             : got ? <>You got it! +{speedPoints(s.gotMs[me]!)}. Waiting for the others.</>
             : gaveUp ? <>You passed on this one.</>
+            : hint ? <>Did you mean <b>{hint}</b>? Enter to send.</>
             : rejected ? <span className="no">{rejected === REFUSED ? "Not that one. Keep trying." : rejected}</span>
             : s.mode === "all" ? <>Name it from the letters. Faster scores more.</> : <>Name it from the letters. The first right answer takes it.</>}
         </p>}
+        {/* Holding the press stops the input losing focus, so a phone's keyboard stays up. */}
+        {typed && s.mode === "all" && seated && <button type="button" className="vp-pass" disabled={!canType} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={giveUp}>Pass on this one</button>}
 
         <Roster s={s} me={me} gone={gone} reveal={reveal} />
 
@@ -422,7 +431,7 @@ function Pull({ s }: { s: VPState }) {
 }
 
 /** The end: who won, the final table, and every word with who got it. */
-export function VowelPlayResults({ setup, ctl, onAgain, onRematch }: { setup: GameSetup; ctl: GameCtl; onAgain: () => void; onRematch?: () => void }) {
+export function VowelPlayResults({ setup, ctl, onAgain, onRematch }: { setup: GameSetup; ctl: GameCtl; onAgain?: () => void; onRematch?: () => void }) {
   const s = ctl.state as unknown as VPState;
   const me = ctl.me;
   const won = winners(s);
@@ -474,12 +483,7 @@ export function VowelPlayResults({ setup, ctl, onAgain, onRematch }: { setup: Ga
               </ul>
             </>
           )}
-          {onRematch && (
-            <div className="vp-actions">
-              <PixelButton variant="gold" onClick={onRematch}>Play again</PixelButton>
-              <PixelButton variant="alt" onClick={onAgain}>Pick another game</PixelButton>
-            </div>
-          )}
+          <PartyActions onAgain={onAgain} onRematch={onRematch} className="vp-actions" />
         </section>
         {s.drinks && <WaterLine />}
         {s.drinks && s.mode !== "duel" && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}

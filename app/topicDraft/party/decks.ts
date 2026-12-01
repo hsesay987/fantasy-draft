@@ -1,7 +1,10 @@
 // Cards for the vote games. Each card is a scenario with two sides. Opinion decks score the majority;
 // Did That Happen cards have a right answer: real TV plots retold in our own words, mixed with made-up ones.
 
-export type VoteCard = { id: string; prompt: string; a: string; b: string; answer?: "a" | "b"; note?: string };
+import generated from "./generated.json";
+
+/** `by` is set on cards a model wrote: "writer>checker", e.g. "grok>gemini". */
+export type VoteCard = { id: string; prompt: string; a: string; b: string; answer?: "a" | "b"; note?: string; by?: string };
 /** `ask` is the question every ballot answers; `tag` says what a vote for a side means, shown on the ballot. */
 export type Deck = { id: string; title: string; blurb: string; how: string; ask?: string; tag?: string; cards: VoteCard[] };
 
@@ -39,6 +42,16 @@ export const DECKS: Deck[] = [
       ["Ava returns a dress after wearing it once to a party, tags tucked in. The shop notices and refuses the refund.", "Ava", "The shop"],
       ["Max gives away his friend's spoiler-free show ending in a vague tweet. His friend says he could tell from it.", "Max", "His friend"],
       ["Lily takes a work call on speakerphone in a quiet café. Someone asks her to stop and she says it's a public place.", "Lily", "The person who asked"],
+      ["Sara posts a group photo where she looks great and her friend doesn't. The friend asks her to take it down; Sara says no.", "Sara", "Her friend"],
+      ["Jay invites his ex to his birthday without telling his girlfriend. They're 'just friends'.", "Jay", "The girlfriend, for minding"],
+      ["Marco's flatmate uses his streaming account and keeps changing the profile picture as a joke. Marco changes the password.", "Marco", "The flatmate"],
+      ["Hana brings a store-bought cake to a 'homemade only' bake sale and wins first prize.", "Hana", "The judges"],
+      ["Eli tells everyone at the party that his friend's new business idea already exists. It does.", "Eli", "His friend"],
+      ["Grace saves seats for six friends at a packed gig. Two show up.", "Grace", "The four who didn't"],
+      ["Ian's friend lends him a book. Ian drops it in the bath and returns it without mentioning it.", "Ian", "The friend, for being upset"],
+      ["Zoe's neighbour's cat comes into her flat every day. Zoe starts feeding it and the cat stops going home.", "Zoe", "The neighbour"],
+      ["Raj leaves a group holiday a day early and still pays his full share, but skips the last group dinner.", "Raj", "The group"],
+      ["Tom buys a gift for his partner that's really something he wanted for himself.", "Tom", "His partner, for minding"],
     ]),
   },
   {
@@ -67,6 +80,31 @@ export const DECKS: Deck[] = [
       "They call their mum every day.",
       "They walk on their tiptoes.",
       "They have a podcast.",
+      "They reply to texts with a voice note.",
+      "They pronounce espresso 'expresso'.",
+      "They put their shoes on the sofa.",
+      "They film the whole concert on their phone.",
+      "They say 'no offence' right before something offensive.",
+      "They have a laugh you can hear from the next room.",
+      "They order the same thing at every restaurant.",
+      "They correct your grammar mid-argument.",
+      "They do a TikTok dance in public.",
+      "They read the menu out loud.",
+      "They use 'u' instead of 'you' in texts.",
+      "They clap along to the beat at a gig.",
+      "They have a strong opinion about fonts.",
+      "They bring a calculator to split the bill.",
+      "They wear sunglasses indoors.",
+      "They brag about how little sleep they get.",
+      "They watch videos on speaker on the train.",
+      "They call their partner 'babe' in every sentence.",
+      "They ask for a doggy bag on a first date.",
+      "They are rude to the waiter.",
+      "They still sleep with a childhood teddy.",
+      "They post their gym workout every day.",
+      "They don't own a single book.",
+      "They say 'let's circle back' outside of work.",
+      "They eat cereal for dinner.",
     ]),
   },
   {
@@ -93,6 +131,16 @@ export const DECKS: Deck[] = [
       ["You must pick one", "Be the funniest in the room", "Be the smartest in the room"],
       ["You must pick one", "Read minds", "Be invisible"],
       ["You must pick one", "Relive the same day forever", "Skip a year every time you sleep"],
+      ["You must pick one", "Always have a song stuck in your head", "Never hear music again"],
+      ["You must pick one", "Live in the city with no car", "Live in the countryside with no internet"],
+      ["You must pick one", "Only wear one outfit forever", "Never wear the same thing twice"],
+      ["You must pick one", "Be able to talk to animals", "Speak every human language"],
+      ["You must pick one", "Lose your sense of taste", "Lose your sense of smell"],
+      ["You must pick one", "Your phone battery is always 10%", "Your phone screen is always cracked"],
+      ["You must pick one", "Only eat breakfast food", "Never eat breakfast food again"],
+      ["You must pick one", "Win the lottery", "Live twice as long"],
+      ["You must pick one", "Be stuck in a lift with your ex", "Be stuck in a lift with your boss"],
+      ["You must pick one", "Sneeze every time you laugh", "Hiccup every time you speak"],
     ]),
   },
   {
@@ -177,6 +225,133 @@ export const DECKS: Deck[] = [
       ["A Dutch inventor built a cycle lane on the seabed between the Netherlands and England.", false, ""],
     ], "It's real"),
   },
+  {
+    id: "whowins",
+    title: "Who Would Win?",
+    blurb: "Two fighters from anywhere: heroes, history, myth and the wild. Pick the winner.",
+    how: "Score by guessing how your friends voted.",
+    ask: "Who would win?",
+    tag: "Wins",
+    cards: pairs("whowins", [
+      ["Fictional characters · A fight to the finish", "Batman, with a day to prepare", "Superman, with no kryptonite around"],
+      ["Fictional characters · A wizard duel", "Gandalf", "Dumbledore"],
+      ["Fictional characters · A lightsaber against a sword", "Darth Vader", "Wonder Woman"],
+      ["Fictional characters · Last one standing", "Goku", "Saitama"],
+      ["Fictional characters · A brawl in a city street", "The Hulk", "Godzilla"],
+      ["Fictional characters · A battle of wits", "Sherlock Holmes", "Light Yagami"],
+      ["Fictional characters · A race around the world", "Sonic", "The Flash"],
+      ["Historical figures · Hand-to-hand, no weapons", "Abraham Lincoln, a champion wrestler", "Theodore Roosevelt, a boxer"],
+      ["Historical figures · Command an army in the field", "Napoleon", "Genghis Khan"],
+      ["Historical figures · A debate on live TV", "Winston Churchill", "Cleopatra"],
+      ["Historical figures · Sword fight", "Joan of Arc", "Miyamoto Musashi"],
+      ["Historical figures · Who builds the better invention in a week", "Leonardo da Vinci", "Nikola Tesla"],
+      ["Mythological figures · A fight on Mount Olympus", "Zeus", "Thor"],
+      ["Mythological figures · Strongest of the strong", "Hercules", "Achilles"],
+      ["Mythological figures · A battle of tricks", "Loki", "Anansi"],
+      ["Mythological figures · Monster against monster", "Medusa", "The Minotaur"],
+      ["Mythological figures · Sea against sky", "Poseidon", "Ra"],
+      ["Animals · A fight in open ground", "A grizzly bear", "A silverback gorilla"],
+      ["Animals · In the water", "A great white shark", "An orca"],
+      ["Animals · One against many", "A lion", "Thirty house cats"],
+      ["Animals · Who wins the standoff", "A honey badger", "A king cobra"],
+      ["Animals · A tug of war", "An elephant", "A blue whale, on land for once"],
+      ["Animals · Who catches the other", "A cheetah", "A peregrine falcon"],
+      ["Mixed · Anything goes", "A T. rex", "A medieval knight on horseback"],
+      ["Mixed · Anything goes", "Spartacus", "A kangaroo"],
+      ["Mixed · Anything goes", "Pikachu", "An electric eel"],
+      ["Mixed · Anything goes", "Bruce Lee", "Spider-Man"],
+      ["Mixed · Anything goes", "A Viking warrior", "A Roman legionary"],
+    ]),
+  },
+  {
+    id: "whowins-room",
+    title: "Who Would Win: The Room",
+    blurb: "The game picks people at the table and pits them against each other, or against a challenger.",
+    how: "Score by guessing how your friends voted. Each card names someone in the room.",
+    ask: "Who would win?",
+    tag: "Wins",
+    // {p1} and {p2} are two different players at the table, chosen when the game starts.
+    cards: pairs("whowinsroom", [
+      ["Hand-to-hand, no weapons", "{p1}", "{p2}"],
+      ["A hot-dog eating contest", "{p1}", "{p2}"],
+      ["Last one to laugh", "{p1}", "{p2}"],
+      ["A pub quiz, head to head", "{p1}", "{p2}"],
+      ["Survive a week alone in the woods", "{p1}", "{p2}"],
+      ["A dance-off in front of strangers", "{p1}", "{p2}"],
+      ["Talk your way out of a parking ticket", "{p1}", "{p2}"],
+      ["A staring contest", "{p1}", "{p2}"],
+      ["A fight to the finish", "{p1}", "A goose"],
+      ["A fight to the finish", "{p1}", "Ten toddlers"],
+      ["A boxing match", "{p1}", "A kangaroo"],
+      ["A battle of wits", "{p1}", "A golden retriever"],
+      ["Hide and seek, three rounds", "{p1}", "A cat"],
+      ["A race up a flight of stairs", "{p1}", "Your grandparent"],
+      ["A rap battle", "{p1}", "Shakespeare"],
+      ["A fight in the shallow end", "{p1}", "A swan"],
+      ["An arm-wrestle", "{p1}", "A chimpanzee"],
+      ["Who survives the zombie apocalypse longer", "{p1}", "{p2}"],
+    ]),
+  },
+  {
+    id: "princess",
+    title: "Princess Treatment or Bare Minimum?",
+    blurb: "Someone does this for their partner. Is it royal treatment or just the least they could do?",
+    how: "Score by guessing how your friends voted.",
+    cards: opinion("princess", "Princess treatment", "Bare minimum", [
+      "They walk on the traffic side of the pavement.",
+      "They text to check you got home safe.",
+      "They open the car door for you.",
+      "They remember your coffee order.",
+      "They pay for the first date.",
+      "They plan the whole date, start to finish.",
+      "They hold your bag while you try clothes on.",
+      "They bring you soup when you're ill.",
+      "They give you their jacket when you're cold.",
+      "They post you on their social media.",
+      "They learn how to cook your favourite meal.",
+      "They introduce you to their friends.",
+      "They reply to your texts within an hour.",
+      "They pick you up from the airport.",
+      "They warm up the car before you get in.",
+      "They remember the names of your friends.",
+      "They take photos of you that actually look good.",
+      "They let you have the last bite.",
+      "They buy you flowers for no reason.",
+      "They say good morning every day.",
+      "They show up on time.",
+      "They wash the dishes after you cook.",
+      "They get your favourite snacks on a road trip without asking.",
+      "They plan a surprise for your birthday.",
+      "They let you pick the film every time.",
+      "They carry the heavy shopping bags.",
+      "They make you breakfast in bed.",
+      "They remember the anniversary of your first date.",
+      "They text you good luck before a big day.",
+      "They learn your love language.",
+      "They hold your hand in public.",
+      "They charge your phone when it's dead.",
+      "They save you the window seat.",
+      "They go to your friend's party even though they know nobody.",
+    ]),
+  },
 ];
 
+// Cross-checked cards from the content pipeline join their deck after the hand-written ones.
+const GENERATED_VOTE = (generated as { vote: Record<string, VoteCard[]> }).vote;
+for (const d of DECKS) d.cards = [...d.cards, ...(GENERATED_VOTE[d.id] ?? [])];
+
+/** A card that names people at the table: `{p1}` and `{p2}` are filled with two different players when a game starts. */
+export const PLAYER_SLOT = /\{p[12]\}/;
+export const namesPlayers = (c: VoteCard) => PLAYER_SLOT.test(c.prompt) || PLAYER_SLOT.test(c.a) || PLAYER_SLOT.test(c.b);
+
 export const deckOf = (id: string) => DECKS.find((d) => d.id === id);
+
+const DECK_BY_CARD = new Map<string, Deck>(DECKS.flatMap((d) => d.cards.map((c) => [c.id, d] as const)));
+/** The deck a card belongs to. A vote game can mix decks, so labels come from the card, not the game's first deck. */
+export const deckOfCard = (cardId: string) => DECK_BY_CARD.get(cardId);
+
+/** Ballot labels for one card: its own deck's, falling back to the game's stored deck. */
+export const cardLabels = (card: { id: string }, fallbackDeckId: string) => {
+  const d = deckOfCard(card.id) ?? deckOf(fallbackDeckId);
+  return { title: d?.title, ask: d?.ask, tag: d?.tag, how: d?.how };
+};

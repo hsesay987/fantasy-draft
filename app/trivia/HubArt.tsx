@@ -1,9 +1,11 @@
-/** Pixel scenes for the trivia hub panels of games that have no world map: Pinpoint and Common Thread. */
-export function HubArt({ art, title }: { art: "pinpoint" | "thread"; title: string }) {
+export type HubArtId = "pinpoint" | "pecking" | "thread" | "npat";
+
+/** Pixel scenes for the trivia hub panels of games that have no world map: Pinpoint, Pecking Order, Common Thread and NPAT. */
+export function HubArt({ art, title }: { art: HubArtId; title: string }) {
   return (
     <figure className="px-world m-0">
       <svg viewBox="0 0 160 90" className="block h-auto w-full" shapeRendering="crispEdges" role="img" aria-label={title}>
-        {art === "pinpoint" ? <Pinpoint /> : <Thread />}
+        {art === "pinpoint" ? <Pinpoint /> : art === "pecking" ? <Pecking /> : art === "npat" ? <Notepad /> : <Thread />}
       </svg>
     </figure>
   );
@@ -34,6 +36,46 @@ function Pinpoint() {
   );
 }
 
+/** A ranked ladder at dusk with three birds perched on different rungs, the gold one at the top. */
+function Pecking() {
+  const rungs = Array.from({ length: 7 }, (_, i) => 14 + i * 11);
+  const birds = [{ x: 64, rung: 0, c: "#ffd23f", w: "#e0a800" }, { x: 84, rung: 3, c: "#4cc9f0", w: "#2a8fb5" }, { x: 68, rung: 5, c: "#ff4d6d", w: "#c22f4b" }];
+  return (
+    <>
+      <rect width="160" height="90" fill="#1b1838" />
+      <rect y="60" width="160" height="30" fill="#24204a" />
+      {[[14, 12], [36, 30], [130, 18], [148, 44], [22, 52], [118, 6]].map(([x, y], i) => <rect key={i} x={x} y={y} width="2" height="2" fill="#6d64b8" />)}
+      <rect x="58" y="4" width="3" height="86" fill="#8a5a2b" />
+      <rect x="99" y="4" width="3" height="86" fill="#8a5a2b" />
+      {rungs.map((y, i) => (
+        <g key={y}>
+          <rect x="61" y={y} width="38" height="3" fill="#b07a3e" />
+          <rect x="104" y={y} width="9" height="5" fill="#0006" />
+          <text x="106" y={y + 4} fontSize="5" fill="#9b90d6" fontFamily="var(--font-press), monospace">{i + 1}</text>
+        </g>
+      ))}
+      {birds.map((b, i) => {
+        const y = rungs[b.rung]!;
+        return (
+          <g key={i}>
+            <rect x={b.x - 3} y={y - 7} width="4" height="2" fill={b.w} />
+            <rect x={b.x} y={y - 7} width="9" height="6" fill={b.c} />
+            <rect x={b.x + 2} y={y - 6} width="4" height="3" fill={b.w} />
+            <rect x={b.x + 6} y={y - 11} width="5" height="5" fill={b.c} />
+            <rect x={b.x + 9} y={y - 10} width="1" height="1" fill="#000" />
+            <rect x={b.x + 11} y={y - 9} width="3" height="2" fill="#ff9f1c" />
+            <rect x={b.x + 3} y={y - 1} width="1" height="1" fill="#ff9f1c" />
+            <rect x={b.x + 6} y={y - 1} width="1" height="1" fill="#ff9f1c" />
+          </g>
+        );
+      })}
+      <rect x="70" y="0" width="1" height="2" fill="#ffd23f" />
+      <rect x="72" y="0" width="1" height="2" fill="#ffd23f" />
+      <rect x="74" y="0" width="1" height="2" fill="#ffd23f" />
+    </>
+  );
+}
+
 /** A cork board with clue cards joined by red string. */
 function Thread() {
   const cards = [{ x: 12, y: 12 }, { x: 62, y: 46 }, { x: 108, y: 10 }, { x: 128, y: 52 }];
@@ -52,6 +94,47 @@ function Thread() {
       ))}
       <path className="hub-thread" d={pins.map((p, i) => `${i ? "L" : "M"}${p.x} ${p.y}`).join(" ")} stroke="#e62e38" strokeWidth="2" fill="none" />
       {pins.map((p, i) => <rect key={i} x={p.x - 2} y={p.y - 2} width="4" height="4" fill="#c9202b" />)}
+    </>
+  );
+}
+
+/** A ruled notepad on a dark desk: a stamped letter, four answer lines (three filled in) and a pencil. */
+function Notepad() {
+  const lines = [30, 44, 58, 72];
+  const ink = [{ w: 40, c: "#1d2433" }, { w: 28, c: "#1d2433" }, { w: 46, c: "#1d2433" }];
+  const ticks = ["#2f7a5b", "#2f6fb0", "#c4307a"];
+  return (
+    <>
+      <rect width="160" height="90" fill="#111a2c" />
+      {[[12, 10], [140, 20], [20, 70], [146, 78], [132, 50]].map(([x, y], i) => <rect key={i} x={x} y={y} width="2" height="2" fill="#2c3e63" />)}
+      <rect x="40" y="6" width="80" height="82" fill="#0007" />
+      <rect x="36" y="3" width="80" height="82" fill="#f6f1e1" />
+      <rect x="36" y="3" width="80" height="6" fill="#e2483d" />
+      {[44, 56, 68, 80, 92, 104].map((x) => <rect key={x} x={x} y="1" width="3" height="5" fill="#9aa3b5" />)}
+      <rect x="50" y="9" width="2" height="76" fill="#e2483d" fillOpacity=".55" />
+      {lines.map((y, i) => (
+        <g key={y}>
+          <rect x="38" y={y} width="76" height="1" fill="#a9c4e6" />
+          <rect x="40" y={y - 7} width="8" height="1" fill="#e2483d" fillOpacity=".7" />
+          {ink[i] && <rect x="55" y={y - 5} width={ink[i].w} height="3" fill={ink[i].c} />}
+          {ink[i] && <rect x={57 + ink[i].w} y={y - 6} width="5" height="5" fill={ticks[i]} />}
+        </g>
+      ))}
+      <rect x="55" y="66" width="2" height="5" fill="#1d2433" className="hub-pulse" style={{ transformOrigin: "56px 68px" }} />
+      <rect x="54" y="12" width="13" height="13" fill="#1d2433" />
+      <rect x="56" y="14" width="9" height="9" fill="#f6f1e1" />
+      <rect x="58" y="15" width="2" height="7" fill="#e2483d" />
+      <rect x="60" y="15" width="3" height="2" fill="#e2483d" />
+      <rect x="60" y="18" width="3" height="2" fill="#e2483d" />
+      <rect x="63" y="16" width="1" height="2" fill="#e2483d" />
+      <g>
+        <rect x="122" y="30" width="6" height="40" fill="#f5c84c" />
+        <rect x="122" y="30" width="2" height="40" fill="#e0a800" />
+        <rect x="122" y="26" width="6" height="4" fill="#9aa3b5" />
+        <rect x="122" y="22" width="6" height="4" fill="#e2483d" />
+        <rect x="123" y="70" width="4" height="4" fill="#e9c49a" />
+        <rect x="124" y="74" width="2" height="3" fill="#1d2433" />
+      </g>
     </>
   );
 }

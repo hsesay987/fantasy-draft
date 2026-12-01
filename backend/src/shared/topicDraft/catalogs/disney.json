@@ -9,8 +9,7 @@
    "intellect": 70,
    "speed": 60,
    "durability": 40,
-   "combat": 40,
-   "teamwork": 100
+   "combat": 40
   },
   "tags": [
    "hero",
@@ -27,13 +26,13 @@
    "intellect": 75,
    "speed": 60,
    "durability": 70,
-   "combat": 55,
-   "teamwork": 70
+   "combat": 55
   },
   "tags": [
    "ice",
    "magic"
-  ]
+  ],
+  "q": "Elsa (Frozen)"
  },
  {
   "id": "simba",
@@ -45,8 +44,7 @@
    "intellect": 60,
    "speed": 75,
    "durability": 75,
-   "combat": 80,
-   "teamwork": 85
+   "combat": 80
   },
   "tags": [
    "leader",
@@ -63,13 +61,13 @@
    "intellect": 80,
    "speed": 85,
    "durability": 50,
-   "combat": 65,
-   "teamwork": 80
+   "combat": 65
   },
   "tags": [
    "rogue",
    "acrobat"
-  ]
+  ],
+  "q": "Aladdin (Disney character)"
  },
  {
   "id": "genie",
@@ -81,12 +79,12 @@
    "intellect": 85,
    "speed": 70,
    "durability": 80,
-   "combat": 50,
-   "teamwork": 85
+   "combat": 50
   },
   "tags": [
    "magic"
-  ]
+  ],
+  "q": "Genie (Aladdin)"
  },
  {
   "id": "mulan",
@@ -98,13 +96,13 @@
    "intellect": 92,
    "speed": 80,
    "durability": 60,
-   "combat": 88,
-   "teamwork": 90
+   "combat": 88
   },
   "tags": [
    "warrior",
    "leader"
-  ]
+  ],
+  "q": "Mulan (Disney character)"
  },
  {
   "id": "hercules",
@@ -116,13 +114,13 @@
    "intellect": 55,
    "speed": 70,
    "durability": 92,
-   "combat": 90,
-   "teamwork": 70
+   "combat": 90
   },
   "tags": [
    "god",
    "strength"
-  ]
+  ],
+  "q": "Hercules (Disney character)"
  },
  {
   "id": "moana",
@@ -134,8 +132,7 @@
    "intellect": 75,
    "speed": 75,
    "durability": 65,
-   "combat": 70,
-   "teamwork": 92
+   "combat": 70
   },
   "tags": [
    "water",
@@ -152,13 +149,13 @@
    "intellect": 55,
    "speed": 75,
    "durability": 88,
-   "combat": 85,
-   "teamwork": 55
+   "combat": 85
   },
   "tags": [
    "god",
    "shapeshifter"
-  ]
+  ],
+  "q": "Maui (Disney)"
  },
  {
   "id": "rapunzel",
@@ -170,13 +167,13 @@
    "intellect": 70,
    "speed": 60,
    "durability": 55,
-   "combat": 55,
-   "teamwork": 80
+   "combat": 55
   },
   "tags": [
    "healing",
    "hair"
-  ]
+  ],
+  "q": "Rapunzel (Disney)"
  },
  {
   "id": "tarzan",
@@ -188,8 +185,7 @@
    "intellect": 55,
    "speed": 92,
    "durability": 75,
-   "combat": 85,
-   "teamwork": 70
+   "combat": 85
   },
   "tags": [
    "beast",
@@ -206,13 +202,13 @@
    "intellect": 60,
    "speed": 85,
    "durability": 92,
-   "combat": 85,
-   "teamwork": 60
+   "combat": 85
   },
   "tags": [
    "alien",
    "chaos"
-  ]
+  ],
+  "q": "Stitch (Lilo & Stitch)"
  },
  {
   "id": "baymax",
@@ -224,8 +220,7 @@
    "intellect": 85,
    "speed": 35,
    "durability": 92,
-   "combat": 40,
-   "teamwork": 100
+   "combat": 40
   },
   "tags": [
    "healing",
@@ -243,13 +238,13 @@
    "intellect": 70,
    "speed": 55,
    "durability": 40,
-   "combat": 50,
-   "teamwork": 100
+   "combat": 50
   },
   "tags": [
    "leader",
    "toy"
-  ]
+  ],
+  "q": "Sheriff Woody"
  },
  {
   "id": "buzz-lightyear",
@@ -261,8 +256,7 @@
    "intellect": 60,
    "speed": 65,
    "durability": 60,
-   "combat": 65,
-   "teamwork": 85
+   "combat": 65
   },
   "tags": [
    "hero",
@@ -280,8 +274,7 @@
    "intellect": 75,
    "speed": 50,
    "durability": 45,
-   "combat": 25,
-   "teamwork": 95
+   "combat": 25
   },
   "tags": [
    "support",
@@ -298,13 +291,13 @@
    "intellect": 50,
    "speed": 55,
    "durability": 85,
-   "combat": 75,
-   "teamwork": 90
+   "combat": 75
   },
   "tags": [
    "tank",
    "monster"
-  ]
+  ],
+  "q": "James P. Sullivan"
  },
  {
   "id": "nemo-s-dory",
@@ -316,8 +309,7 @@
    "intellect": 35,
    "speed": 70,
    "durability": 45,
-   "combat": 20,
-   "teamwork": 100
+   "combat": 20
   },
   "tags": [
    "water",
@@ -334,8 +326,7 @@
    "intellect": 50,
    "speed": 98,
    "durability": 60,
-   "combat": 55,
-   "teamwork": 75
+   "combat": 55
   },
   "tags": [
    "fast",
@@ -352,8 +343,7 @@
    "intellect": 85,
    "speed": 40,
    "durability": 92,
-   "combat": 25,
-   "teamwork": 95
+   "combat": 25
   },
   "tags": [
    "tech",
@@ -370,13 +360,13 @@
    "intellect": 92,
    "speed": 70,
    "durability": 25,
-   "combat": 30,
-   "teamwork": 85
+   "combat": 30
   },
   "tags": [
    "chef",
    "rat"
-  ]
+  ],
+  "q": "Remy (Ratatouille)"
  },
  {
   "id": "mr-incredible",
@@ -388,8 +378,7 @@
    "intellect": 55,
    "speed": 50,
    "durability": 90,
-   "combat": 85,
-   "teamwork": 85
+   "combat": 85
   },
   "tags": [
    "hero",
@@ -406,8 +395,7 @@
    "intellect": 80,
    "speed": 70,
    "durability": 75,
-   "combat": 75,
-   "teamwork": 95
+   "combat": 75
   },
   "tags": [
    "hero",
@@ -424,13 +412,13 @@
    "intellect": 40,
    "speed": 85,
    "durability": 75,
-   "combat": 60,
-   "teamwork": 60
+   "combat": 60
   },
   "tags": [
    "chaos",
    "shapeshifter"
-  ]
+  ],
+  "q": "Jack-Jack Parr"
  },
  {
   "id": "merida",
@@ -442,13 +430,13 @@
    "intellect": 70,
    "speed": 75,
    "durability": 55,
-   "combat": 85,
-   "teamwork": 60
+   "combat": 85
   },
   "tags": [
    "ranged",
    "archer"
-  ]
+  ],
+  "q": "Merida (Brave)"
  },
  {
   "id": "scar",
@@ -460,13 +448,13 @@
    "intellect": 90,
    "speed": 60,
    "durability": 55,
-   "combat": 70,
-   "teamwork": 25
+   "combat": 70
   },
   "tags": [
    "villain",
    "leader"
-  ]
+  ],
+  "q": "Scar (The Lion King)"
  },
  {
   "id": "maleficent",
@@ -478,8 +466,7 @@
    "intellect": 90,
    "speed": 55,
    "durability": 75,
-   "combat": 60,
-   "teamwork": 25
+   "combat": 60
   },
   "tags": [
    "villain",
@@ -496,13 +483,13 @@
    "intellect": 85,
    "speed": 50,
    "durability": 70,
-   "combat": 55,
-   "teamwork": 25
+   "combat": 55
   },
   "tags": [
    "villain",
    "magic"
-  ]
+  ],
+  "q": "Ursula (The Little Mermaid)"
  },
  {
   "id": "captain-hook",
@@ -514,8 +501,7 @@
    "intellect": 70,
    "speed": 50,
    "durability": 50,
-   "combat": 75,
-   "teamwork": 45
+   "combat": 75
   },
   "tags": [
    "villain"
@@ -531,14 +517,14 @@
    "intellect": 82,
    "speed": 55,
    "durability": 92,
-   "combat": 60,
-   "teamwork": 30
+   "combat": 60
   },
   "tags": [
    "villain",
    "god",
    "magic"
-  ]
+  ],
+  "q": "Hades (Disney)"
  },
  {
   "id": "gaston",
@@ -550,12 +536,12 @@
    "intellect": 40,
    "speed": 55,
    "durability": 65,
-   "combat": 80,
-   "teamwork": 25
+   "combat": 80
   },
   "tags": [
    "villain"
-  ]
+  ],
+  "q": "Gaston (Beauty and the Beast)"
  },
  {
   "id": "jafar",
@@ -567,13 +553,13 @@
    "intellect": 92,
    "speed": 50,
    "durability": 55,
-   "combat": 45,
-   "teamwork": 20
+   "combat": 45
   },
   "tags": [
    "villain",
    "magic"
-  ]
+  ],
+  "q": "Jafar (Aladdin)"
  },
  {
   "id": "syndrome",
@@ -585,13 +571,13 @@
    "intellect": 95,
    "speed": 60,
    "durability": 55,
-   "combat": 65,
-   "teamwork": 15
+   "combat": 65
   },
   "tags": [
    "villain",
    "tech"
-  ]
+  ],
+  "q": "Syndrome (The Incredibles)"
  },
  {
   "id": "lotso",
@@ -603,8 +589,7 @@
    "intellect": 80,
    "speed": 35,
    "durability": 50,
-   "combat": 50,
-   "teamwork": 50
+   "combat": 50
   },
   "tags": [
    "villain",
@@ -621,8 +606,7 @@
    "intellect": 55,
    "speed": 75,
    "durability": 85,
-   "combat": 80,
-   "teamwork": 35
+   "combat": 80
   },
   "tags": [
    "alien",
@@ -639,13 +623,13 @@
    "intellect": 40,
    "speed": 35,
    "durability": 30,
-   "combat": 15,
-   "teamwork": 100
+   "combat": 15
   },
   "tags": [
    "ice",
    "support"
-  ]
+  ],
+  "q": "Olaf (Frozen)"
  },
  {
   "id": "mushu",
@@ -657,8 +641,7 @@
    "intellect": 65,
    "speed": 60,
    "durability": 35,
-   "combat": 45,
-   "teamwork": 92
+   "combat": 45
   },
   "tags": [
    "support",

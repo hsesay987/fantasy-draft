@@ -1,5 +1,6 @@
 "use client";
 
+import { vetoOf } from "../../topicDraft/veto";
 import { useEffect, useMemo, useState } from "react";
 import { ShieldAlert, Search, Dices } from "lucide-react";
 import { Button, Chip, PageShell, TimerRing } from "../../components/ui";
@@ -24,7 +25,7 @@ export function LoadoutView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) 
   const [sort, setSort] = useState<"price" | "quality">("quality");
   const [error, setError] = useState<string | null>(null);
 
-  const player = s.done ? null : L.turnPlayer(s);
+  const player = s.done || vetoOf(s)?.open ? null : L.turnPlayer(s); // null while a veto window holds the draft
   const ai = ctl.isAi(player);
   const mine = ctl.controls(player);
   const slot = mission.slots.find((x) => x.id === slotId)!;
@@ -97,7 +98,7 @@ export function LoadoutView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) 
     <PageShell width="lg" layout="sidebar" stickyBar>
       <GameFrame
         kicker={`Loadout · TopPic ${Math.min(s.turn + 1, total)}/${total}`}
-        headline={ai || !mine ? `${player} is shopping…` : `${player}: build your kit`}
+        headline={!player && !s.done ? "Veto window…" : ai || !mine ? `${player} is shopping…` : `${player}: build your kit`}
         mission={mission}
         mystery={setup.mystery}
         right={setup.opts.timerSeconds && player && mine && !ctl.online ? <TimerRing seconds={setup.opts.timerSeconds} resetKey={s.turn} onExpire={() => ctl.dispatch({ type: "auto", by: player })} /> : undefined}
@@ -157,7 +158,7 @@ export function LoadoutView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) 
             {s.roll ? (
               <RollRow items={items} shuffleFrom={L.poolItems(slot.pool)} rollKey={`${s.turn}-${slotId}-${offered?.join(",")}`} selectedId={selected} prices={Object.fromEntries(items.map((i) => [i.id, L.priceOf(i, slot.priceStat)]))} onSelect={mine ? (id) => { setError(null); setSelected(id); } : undefined} onQuickPick={mine ? buy : undefined} />
             ) : (
-              <div className={`grid gap-3 sm:grid-cols-2 xl:grid-cols-3 ${!mine ? "pointer-events-none opacity-60" : ""}`}>
+              <div className={`grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3 ${!mine ? "pointer-events-none opacity-60" : ""}`}>
                 {items.map((i) => {
                   const ok = player ? L.validate(s, slot.id, i.id).ok : false;
                   return <HeroCard key={i.id} item={i} price={L.priceOf(i, slot.priceStat)} selected={selected === i.id} taken={taken.has(i.id)} banned={!ok && !taken.has(i.id)} onClick={() => { setError(null); setSelected(i.id); }} onDoubleClick={() => buy(i.id)} />;

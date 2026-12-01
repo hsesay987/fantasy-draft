@@ -470,7 +470,7 @@ describe("party rooms", () => {
       expect(act(room, toks[guesser], { type: "move", pos: "abc" }).ok).toBe(false);
       expect(act(room, toks[guesser], { type: "move", pos: NaN }).ok).toBe(false);
       expect(act(room, toks[guesser], { type: "move", pos: 9999 }).ok).toBe(true);
-      expect(room.state.marker).toBe(100);
+      expect(room.state.markers[guesser]).toBe(100); // each guesser moves only their own dial
       expect(act(room, toks[guesser], { type: "clue", text: "sneaky" }).ok).toBe(false);
       for (const n of ["Ann", "Bob", "Cy"].filter((x) => x !== giverName)) act(room, toks[n], { type: "lock" });
       expect(room.state.phase).toBe("reveal");
@@ -1386,6 +1386,27 @@ describe("Vowel Play rooms", () => {
       const { r, toks } = running(vp("vowelparty"), ["Ann", "Bob"]);
       expect(isHost(r, toks.Ann!)).toBe(true);
       expect(act(r, toks.Ann!, { type: "next" })).toEqual({ ok: false, error: "Not allowed right now" });
+    });
+  });
+
+  describe("spelling help", () => {
+    it("a near miss gets `suggest` in that guesser's reply only, once per word, and costs nothing", () => {
+      const { r, toks } = running(vp("vowelparty"), ["Ann", "Bob"]);
+      r.state = { ...st(r), words: [{ name: "Krillin", puzzle: "KRLLN", also: [] }, ...st(r).words.slice(1)] };
+      const before = st(r).points;
+      expect(act(r, toks.Ann!, { type: "guess", text: "krillion" })).toEqual({ ok: false, error: "Did you mean Krillin?", suggest: "Krillin" });
+      expect(st(r).hinted).toEqual(["Ann"]);
+      expect(st(r).points).toEqual(before);
+      expect(st(r).gotMs).toEqual({});
+      const bob = JSON.stringify(snapshot(r, toks.Bob!));
+      expect(bob).not.toContain("Krillin");
+      expect((snapshot(r, toks.Bob!) as any).state.hinted).toEqual([]);
+      expect((snapshot(r, toks.Ann!) as any).state.hinted).toEqual(["Ann"]);
+      r.guessAt = undefined;
+      expect(act(r, toks.Ann!, { type: "guess", text: "krillion" })).toEqual({ ok: false, error: "Not allowed right now" });
+      r.guessAt = undefined;
+      expect(act(r, toks.Ann!, { type: "guess", text: "Krillin" })).toEqual({ ok: true });
+      expect(st(r).gotMs.Ann).toBeDefined();
     });
   });
 

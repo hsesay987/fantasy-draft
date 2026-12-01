@@ -1,5 +1,9 @@
 "use client";
 
+import { VetoBar } from "./VetoBar";
+import { fetchStory, type Story } from "./judging";
+import { EliminationBar } from "./EliminationBar";
+import { vetoOf } from "../topicDraft/veto";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "../hooks/useAuth";
@@ -8,7 +12,7 @@ import { VerdictView } from "../topicDraft/components/VerdictView";
 import { loadSetup, saveSetup, clearRun } from "./storage";
 import { fetchVerdict, type Verdict } from "./judging";
 import { newSeed } from "../topicDraft/rng";
-import { buildTeams, isDone } from "../topicDraft/core";
+import { buildTeams, isDone, npatIsDig, npatIsQuestion } from "../topicDraft/core";
 import { useSound } from "../components/SoundProvider";
 import { track } from "../lib/analytics";
 import { saveSeen } from "../lib/seenTrivia";
@@ -29,6 +33,14 @@ import { InSyncResults, InSyncView } from "./views/InSyncView";
 import { PartyTriviaResults, PartyTriviaView } from "./views/PartyTriviaView";
 import { MafiaResults, MafiaView } from "./views/MafiaView";
 import { VowelPlayResults, VowelPlayView } from "./views/VowelPlayView";
+import { PeckingResults, PeckingView } from "./views/PeckingView";
+import { SayLessResults, SayLessView } from "./views/SayLessView";
+import { NpatResults, NpatView } from "./views/NpatView";
+import { NpatDigResults, NpatDigView } from "./views/NpatDigView";
+import { DodgeResults, DodgeView } from "./views/DodgeView";
+import { TopRungRoomResults, TopRungRoomView } from "./views/TopRungRoomView";
+import { NpatQuestionResults, NpatQuestionView } from "./views/NpatQuestionView";
+import { PauseLayer } from "./views/PauseLayer";
 import { ScreenFrame } from "./views/ScreenFrame";
 import { PARTY_FORMATS } from "./types";
 
@@ -39,16 +51,23 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 /** `tournament` is the night's leaderboard, shown beside the game once it is finished. */
 export type ScreenProps = { title: string; topic?: string | null; code: string; tournament?: ReactNode };
 
-export function GameBody({ screen, ...props }: { setup: GameSetup; ctl: GameCtl; serverVerdict?: Verdict | null; onNew: () => void; onRematch?: () => void; screen?: ScreenProps }) {
-  const view = <GameView {...props} />;
+const noop = () => {};
+
+export function GameBody({ screen, ...props }: { setup: GameSetup; ctl: GameCtl; serverVerdict?: Verdict | null; serverStory?: Story | null; onNew?: () => void; onRematch?: () => void; screen?: ScreenProps }) {
+  const pausable = props.ctl.online && PARTY_FORMATS.has(props.setup.format) && !isDone(props.setup, props.ctl.state);
+  const view = <>{<GameView {...props} />}{pausable && <PauseLayer ctl={props.ctl} />}{vetoOf(props.ctl.state) && <VetoBar setup={props.setup} ctl={props.ctl} />}{!!props.ctl.out?.length && <EliminationBar ctl={props.ctl} done={isDone(props.setup, props.ctl.state)} />}</>;
   return screen ? <ScreenFrame setup={props.setup} ctl={props.ctl} {...screen}>{view}</ScreenFrame> : view;
 }
 
-function GameView({ setup, ctl, serverVerdict, onNew, onRematch }: { setup: GameSetup; ctl: GameCtl; serverVerdict?: Verdict | null; onNew: () => void; onRematch?: () => void }) {
+/** `onNew` is missing for a guest: only the host takes the room back to the lobby. */
+function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: { setup: GameSetup; ctl: GameCtl; serverVerdict?: Verdict | null; serverStory?: Story | null; onNew?: () => void; onRematch?: () => void }) {
   const { token } = useAuth();
   const { play } = useSound();
   const done = isDone(setup, ctl.state);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  // Local games ask for the play-by-play once the verdict is in; rooms get it from the server.
+  const [story, setStory] = useState<Story | null>(null);
+  const [storyAsked, setStoryAsked] = useState<"no" | "waiting" | "done">("no");
   const finished = done ? buildTeams(setup, ctl.state) : null;
   // Trivia games show the answers instead of asking the AI judge for a report.
   const trivia = setup.format === "jeopardy" || setup.format === "feud" || PARTY_FORMATS.has(setup.format);
@@ -75,6 +94,29 @@ function GameView({ setup, ctl, serverVerdict, onNew, onRematch }: { setup: Game
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done, token]);
 
+  useEffect(() => {
+    if (!verdict || serverVerdict !== undefined || storyAsked !== "no") return;
+    let live = true;
+    setStoryAsked("waiting");
+    const { teams } = buildTeams(setup, ctl.state);
+    fetchStory(API_URL, token ?? null, { title: setup.mission.title, blurb: setup.mission.blurb }, teams, verdict, setup.pool).then((s) => {
+      if (!live) return;
+      setStory(s);
+      setStoryAsked("done");
+    });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [verdict]);
+
+  // Rooms: show "Writing the play-by-play…" for a while after the verdict, then stop waiting.
+  const [storyWait, setStoryWait] = useState(true);
+  useEffect(() => {
+    if (serverVerdict === undefined || !serverVerdict) return;
+    setStoryWait(true);
+    const id = setTimeout(() => setStoryWait(false), 30_000);
+    return () => clearTimeout(id);
+  }, [serverVerdict]);
+
   const verdictWinner = (serverVerdict ?? verdict)?.winner;
   useEffect(() => {
     if (!verdictWinner) return;
@@ -88,11 +130,23 @@ function GameView({ setup, ctl, serverVerdict, onNew, onRematch }: { setup: Game
   if (done && setup.format === "partytrivia") return <PartyTriviaResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "mafia") return <MafiaResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && (setup.format === "vowelplay" || setup.format === "vowelparty")) return <VowelPlayResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
-  if (done && finished && trivia) return <TriviaResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
+  if (done && setup.format === "pecking") return <PeckingResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
+  if (done && setup.format === "sayless") return <SayLessResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
+  if (done && setup.format === "dodge") return <DodgeResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
+  if (done && setup.format === "toprung") return <TopRungRoomResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
+  if (done && npatIsQuestion(setup)) return <NpatQuestionResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
+  if (done && npatIsDig(setup)) return <NpatDigResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
+  if (done && setup.format === "npat") return <NpatResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
+  if (done && finished && trivia) return <TriviaResults setup={setup} ctl={ctl} onAgain={onNew ?? noop} onRematch={onRematch} />;
 
   if (done && finished) {
     const v = serverVerdict ?? verdict;
-    const lines = v ? [`TopPic · ${setup.mission.title}`, ...[...v.teams].sort((a, b) => b.score - a.score).map((t, i) => `${i + 1}. ${t.player} — ${Math.round(t.score)}`), "Play at toppicgames.com"].join("\n") : undefined;
+    const shownStory = serverVerdict !== undefined ? serverStory ?? null : story;
+    // Each team's picks for the line-up above the story, with pictures where the pool has them.
+    const rosters = buildTeams(setup, ctl.state).teams.map((t) => ({ player: t.player, picks: t.items.map((i) => ({ name: i.name, q: ctl.pool.find((p) => p.name === i.name)?.q })) }));
+    // In a room the story may still be on its way: wait up to about 30 s after the verdict before giving up on it.
+    const storyLoading = serverVerdict !== undefined ? !!serverVerdict && !shownStory && storyWait : storyAsked === "waiting";
+    const lines = v ? [`TopPic · ${setup.mission.title}`, ...[...v.teams].sort((a, b) => b.score - a.score).map((t, i) => `${i + 1}. ${t.player} — ${Math.round(t.score)}`), ...(shownStory ? [`🎬 ${shownStory.title}`, shownStory.why] : []), "Play at toppic.io"].join("\n") : undefined;
     const extra = finished.extra && (
       <div className="rounded-2xl border border-white/10 bg-card/70 p-5">
         <h3 className="mb-3 text-xl">{finished.extra.title}</h3>
@@ -102,7 +156,7 @@ function GameView({ setup, ctl, serverVerdict, onNew, onRematch }: { setup: Game
     return (
       <PageShell width="md">
         <h1 className="text-3xl md:text-4xl">{setup.mission.title}</h1>
-        <VerdictView format={setup.format} verdict={v ?? null} loading={!v} extra={extra} shareText={lines} onAgain={onNew} onRematch={onRematch} />
+        <VerdictView format={setup.format} verdict={v ?? null} loading={!v} extra={extra} shareText={lines} onAgain={onNew ?? noop} onRematch={onRematch} story={shownStory} storyLoading={storyLoading} rosters={rosters} />
       </PageShell>
     );
   }
@@ -135,6 +189,16 @@ function GameView({ setup, ctl, serverVerdict, onNew, onRematch }: { setup: Game
     case "vowelplay":
     case "vowelparty":
       return <VowelPlayView setup={setup} ctl={ctl} />;
+    case "pecking":
+      return <PeckingView setup={setup} ctl={ctl} />;
+    case "sayless":
+      return <SayLessView setup={setup} ctl={ctl} />;
+    case "dodge":
+      return <DodgeView setup={setup} ctl={ctl} />;
+    case "toprung":
+      return <TopRungRoomView setup={setup} ctl={ctl} />;
+    case "npat":
+      return npatIsQuestion(setup) ? <NpatQuestionView setup={setup} ctl={ctl} /> : npatIsDig(setup) ? <NpatDigView setup={setup} ctl={ctl} /> : <NpatView setup={setup} ctl={ctl} />;
     default:
       return <SnakeView setup={setup} ctl={ctl} />;
   }

@@ -1,0 +1,67 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { CATALOG_IDS, getCatalog } from "../topicDraft/catalogs";
+import PRESOLVED from "./characterImages.json";
+import { cachedImage, fetchCharacterImage, resolveImage } from "./characterImages";
+
+const STATIC = PRESOLVED as Record<string, string>;
+const queries = new Set(CATALOG_IDS.flatMap((id) => getCatalog(id).map((i) => i.q).filter(Boolean)));
+
+describe("presolved character pictures", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("comes straight from the map, without a network call", async () => {
+    const [q, url] = Object.entries(STATIC)[0]!;
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    expect(cachedImage(q)).toBe(url);
+    await expect(fetchCharacterImage(q)).resolves.toBe(url);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("only holds https URLs for queries a catalog still uses", () => {
+    for (const [q, url] of Object.entries(STATIC)) {
+      expect(queries.has(q), q).toBe(true);
+      expect(url, q).toMatch(/^https:\/\//);
+    }
+  });
+
+  it("covers most catalog pictures", () => {
+    expect(Object.keys(STATIC).length / queries.size).toBeGreaterThan(0.9);
+  });
+
+  it("falls back to Wikipedia for heroes the hero dataset lacks", () => {
+    for (const id of ["superheroes", "villains", "heroes-villains"]) expect(getCatalog(id).every((i) => i.q?.startsWith("herowiki:")), id).toBe(true);
+  });
+
+  it("pins Goku, Batman and the other names the searches got wrong to exact ids", () => {
+    const pinned = Object.fromEntries(CATALOG_IDS.flatMap((id) => getCatalog(id)).map((i) => [i.name, i.q]));
+    expect(pinned["Goku"]).toBe("anilist:#246");
+    expect(pinned["Batman"]).toBe("herowiki:#70"); // Bruce Wayne, not Terry McGinnis
+    expect(pinned["Captain Marvel"]).toBe("herowiki:#157"); // Carol Danvers, not Billy Batson
+  });
+});
+
+describe("exact ids", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("asks AniList for that one character instead of searching", async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ data: { Character: { image: { large: "https://a/goku.png" } } } })));
+    vi.stubGlobal("fetch", fetch);
+    await expect(resolveImage("anilist:#246")).resolves.toBe("https://a/goku.png");
+    const body = JSON.parse((fetch.mock.calls[0] as any)[1].body);
+    expect(body.variables).toEqual({ id: 246 });
+    expect(body.query).toContain("Character(id:$id)");
+  });
+
+  it("picks the hero by id among same-named heroes, and never searches Wikipedia for an id", async () => {
+    const heroes = [
+      { id: 69, name: "Batman", images: { md: "https://h/69.jpg" } },
+      { id: 70, name: "Batman", images: { md: "https://h/70.jpg" } },
+    ];
+    const fetch = vi.fn(async () => new Response(JSON.stringify(heroes)));
+    vi.stubGlobal("fetch", fetch);
+    await expect(resolveImage("herowiki:#70")).resolves.toBe("https://h/70.jpg");
+    await expect(resolveImage("herowiki:#999")).resolves.toBeNull();
+    expect(fetch.mock.calls.every((c: any) => !String(c[0]).includes("wikipedia"))).toBe(true);
+  });
+});

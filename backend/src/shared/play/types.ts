@@ -3,12 +3,13 @@
 import type { Config, Item, Scenario } from "../topicDraft/types";
 import type { LoadoutMission } from "../topicDraft/formats/loadout";
 import type { Role } from "../topicDraft/formats/position";
+import type { PeckMode } from "../topicDraft/formats/pecking";
 import type { QuizData } from "../topicDraft/trivia/types";
 
-export type FormatId = "snake" | "spin" | "auction" | "loadout" | "position" | "blind" | "keep" | "feud" | "jeopardy" | "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty";
+export type FormatId = "snake" | "spin" | "auction" | "loadout" | "position" | "blind" | "keep" | "feud" | "jeopardy" | "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung";
 
 /** Party games: online only, played on phones in one room. `pool` is a topic (Imposter) or a card deck (vote games). */
-export const PARTY_FORMATS = new Set<FormatId>(["imposter", "vote", "insync", "partytrivia", "mafia", "vowelplay", "vowelparty"]);
+export const PARTY_FORMATS = new Set<FormatId>(["imposter", "vote", "insync", "partytrivia", "mafia", "vowelplay", "vowelparty", "pecking", "sayless", "npat", "dodge", "toprung"]);
 
 export type Opts = {
   teamSize: number;
@@ -40,6 +41,12 @@ export type Opts = {
   rankSize: number;
   /** Imposter: "guess" lets the imposter name the secret any time; "vote" leaves it to the vote. */
   ending: "guess" | "vote";
+  /** Party games: the lowest total goes out each round (see topicDraft/party/elimination.ts). */
+  elimination?: boolean;
+  /** Drafts (snake, spin, loadout, auction, keep): vetoes per player, 0 or missing for off. */
+  veto?: number;
+  /** Imposter: what the imposter is dealt. "decoy" is a look-alike pick and the imposter is not told. Missing = nothing. */
+  imposterGets?: "hint" | "decoy" | "nothing";
   /** Party games: sip cards on. Off by default. */
   drinking: boolean;
   /** Party games: show who voted what on the reveal. */
@@ -50,6 +57,23 @@ export type Opts = {
   teamMap: Record<string, number>;
   /** Vowel Play: "first" takes the word for the first correct answer, "duel" is Head to head. */
   vowelMode: "first" | "duel";
+  /** Pecking Order question kinds; absent means "mixed". */
+  peckMode?: PeckMode;
+  /** Say Less: how many times round the table, how many words per turn, and whether the par guard is on. */
+  saylessRounds?: number;
+  saylessWords?: number;
+  saylessSlack?: number;
+  saylessGuard?: boolean;
+  /** Name Place Animal Thing: rounds (1 to 8, default 3; question style 3 to 12, default 8), seconds to write (45, 60 or 90, default 60), hard letters, and whether the first finisher stops the clock. */
+  npatRounds?: number;
+  npatSeconds?: number;
+  npatHard?: boolean;
+  npatStop?: boolean;
+  /** Name Place Animal Thing: "dig" asks five categories one at a time (20 s each); "question" asks one open question a
+   * round, each with its own letter (20 s each); "sheet" fills every category at once. Absent means sheet. */
+  npatStyle?: "dig" | "sheet" | "question";
+  /** Dodge: how many times each player is chosen (1 to 3, default 1). */
+  dodgeLaps?: number;
   /** Vowel Play: say it aloud and let the others judge, or type it. */
   vowelAnswer: "voice" | "type";
   /** Party games with one right answer: everyone answers on their phone, or buzz in at the table. */
@@ -73,6 +97,9 @@ export type GameSetup = {
   quiz?: QuizData;
   seed: number;
 };
+
+/** NPAT dig's starting five (Classic plus Food), and what a dig plays when its picks don't make five sharing a letter. */
+export const NPAT_DIG_IDS = ["name", "place", "animal", "thing", "food"];
 
 /** The pool ids a setup draws from: its `pools`, or just `pool` for one-topic setups. */
 export const poolsOf = (setup: Pick<GameSetup, "pool" | "pools">): string[] => (setup.pools?.length ? setup.pools : [setup.pool]);

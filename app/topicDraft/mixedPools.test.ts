@@ -11,7 +11,21 @@ import type { InSyncState } from "./formats/insync";
 import type { ImposterState } from "./formats/imposter";
 import type { VPState } from "./formats/vowelplay";
 import type { PTState } from "./formats/partytrivia";
+import { PECKING_LISTS, PECKING_LIST_IDS } from "./pecking/lists";
+import { poolIdsFor } from "./party/pools";
+import type { PeckState } from "./formats/pecking";
 import { redactFor } from "./formats/vowelplay";
+import "./sayless/words";
+import { SAY_DECK_IDS } from "./sayless/decks";
+import { wordsOf } from "./sayless/source";
+import type { SLState } from "./formats/sayless";
+import "./npat/lists";
+import { NPAT_SETS, categoryOf, setOf } from "./npat/categories";
+import { lettersAvailable } from "./npat/source";
+import { poolTitleFor } from "./party/pools";
+import type { NPState } from "./formats/npat";
+import { DODGE_DECK_IDS, dodgeDeckOf } from "./dodge/decks";
+import type { DodgeState } from "./formats/dodge";
 
 const setup = (format: GameSetup["format"], pools: string[], opts: Partial<GameSetup["opts"]> = {}, seed = 3): GameSetup => ({
   id: "t", format, pool: pools[0]!, pools, players: ["A", "B", "C", "D"], aiPlayers: [], mission: { id: "party", title: "t", blurb: "", weights: { fun: 1 } },
@@ -105,5 +119,128 @@ describe("party trivia fallback", () => {
     const bundled = new Set(["superheroes", "villains"].flatMap((p) => bundledCategories(p).flatMap((c) => c.clues.map((x) => x.q))));
     expect(s.questions.length).toBeGreaterThan(0);
     expect(s.questions.every((q) => bundled.has(q.q))).toBe(true);
+  });
+});
+
+describe("pecking pools", () => {
+  it("poolIdsFor lists every ranked list", () => {
+    expect(poolIdsFor("pecking")).toEqual(PECKING_LIST_IDS);
+  });
+  it("a mixed setup draws questions from every chosen list", () => {
+    const ids = PECKING_LISTS.slice(0, 2).map((l) => l.id);
+    const seen = new Set<string>();
+    for (let seed = 1; seed < 20; seed++) {
+      const s = initGame(setup("pecking", ids, { teamSize: 6, peckMode: "rank" }, seed), 0) as PeckState;
+      expect(s.questions.length).toBe(6);
+      for (const q of s.questions) {
+        expect(ids).toContain(q.list);
+        seen.add(q.list);
+      }
+    }
+    expect(seen.size).toBe(2);
+  });
+  it("drops unknown list ids", () => {
+    const s = initGame(setup("pecking", [PECKING_LIST_IDS[0]!, "nope"], { teamSize: 3 }), 0) as PeckState;
+    expect(s.questions.every((q) => q.list === PECKING_LIST_IDS[0])).toBe(true);
+  });
+});
+
+describe("sayless pools", () => {
+  it("poolIdsFor lists every deck", () => {
+    expect(poolIdsFor("sayless")).toEqual(SAY_DECK_IDS);
+  });
+  it("a mixed setup deals words from every chosen deck", () => {
+    const ids = ["easy", "hard"];
+    const names = (d: string) => new Set(wordsOf(d).map((w) => w.name));
+    const from = new Set<string>();
+    for (let seed = 1; seed < 20; seed++) {
+      const s = initGame(setup("sayless", ids, { saylessRounds: 3, saylessWords: 5 }, seed), 0) as SLState;
+      for (const w of s.deal.flat()) {
+        const hit = ids.filter((d) => names(d).has(w.name));
+        expect(hit.length).toBeGreaterThan(0);
+        hit.forEach((d) => from.add(d));
+      }
+    }
+    expect([...from].sort()).toEqual(["easy", "hard"]);
+  });
+  it("applies the setup options", () => {
+    const s = initGame(setup("sayless", ["easy"], { saylessRounds: 1, saylessWords: 4, saylessGuard: true, answer: "buzz" }), 0) as SLState;
+    expect(s.wordsPerTurn).toBe(4);
+    expect(s.guard).toBe(true);
+    expect(s.answerMode).toBe("buzz");
+    expect(s.turns.length).toBe(4);
+    const d = initGame(setup("sayless", ["easy"]), 0) as SLState;
+    expect([d.wordsPerTurn, d.guard, d.answerMode, d.turns.length]).toEqual([3, false, "type", 8]);
+  });
+});
+
+describe("npat pools", () => {
+  const cats = (pools: string[], opts: Partial<GameSetup["opts"]> = {}) => (initGame(setup("npat", pools, opts), 0) as NPState).categories;
+  const classic = setOf("classic")!.categories;
+  it("poolIdsFor lists the set ids, then question style's pool", () => {
+    expect(poolIdsFor("npat")).toEqual([...NPAT_SETS.map((x) => x.id), "questions"]);
+    expect(poolTitleFor("npat", "questions")).toBe("Questions");
+  });
+  it("a sheet given the questions pool plays Classic", () => {
+    expect(cats(["questions"])).toEqual(classic);
+  });
+  it("poolTitleFor names a set and a custom category", () => {
+    expect(poolTitleFor("npat", "film")).toBe(setOf("film")!.title);
+    expect(poolTitleFor("npat", "cat:food")).toBe(categoryOf("food")!.title);
+  });
+  it("a set id maps to its categories", () => {
+    expect(cats(["superhero"])).toEqual(setOf("superhero")!.categories);
+  });
+  it("mixed pools merge in order and drop duplicates, keeping the first", () => {
+    expect(cats(["classic", "superhero"])).toEqual(["name", "place", "animal", "thing", "superhero"]);
+  });
+  it("cat: ids pick single categories, and unknown ids are ignored", () => {
+    expect(cats(["cat:food", "nope", "cat:nope", "cat:animal"])).toEqual(["food", "animal"]);
+  });
+  it("caps the list at 6 categories", () => {
+    expect(cats(["cat:name", "cat:place", "cat:animal", "cat:thing", "cat:food", "cat:film", "cat:tv"])).toEqual(["name", "place", "animal", "thing", "food", "film"]);
+  });
+  it("falls back to Classic when nothing valid is chosen", () => {
+    expect(cats(["nope"])).toEqual(classic);
+    expect(cats([""])).toEqual(classic);
+  });
+  it("falls back to Classic when no letter suits the chosen categories", () => {
+    // Find a combination with no usable letter, if the data has one; otherwise the guard is untestable here.
+    const all = NPAT_SETS.flatMap((x) => x.categories).filter((c, i, a) => a.indexOf(c) === i);
+    const picks = all.slice(0, 6).map((c) => `cat:${c}`);
+    const merged = all.slice(0, 6);
+    if (lettersAvailable(merged, false).length === 0) expect(cats(picks)).toEqual(classic);
+    else expect(cats(picks)).toEqual(merged);
+  });
+  it("applies the options and defaults", () => {
+    const s = initGame(setup("npat", ["classic"], { npatRounds: 5, npatSeconds: 90, npatHard: true, npatStop: true, drinking: true }), 0) as NPState;
+    expect([s.rounds, s.roundMs, s.hard, s.stopEarly, !!s.drinks]).toEqual([5, 90_000, true, true, true]);
+    const d = initGame(setup("npat", ["classic"]), 0) as NPState;
+    expect([d.rounds, d.roundMs, d.hard, d.stopEarly, d.drinks]).toEqual([3, 60_000, false, false, undefined]);
+  });
+  it("clamps rounds and rejects other round lengths", () => {
+    const r = (o: Partial<GameSetup["opts"]>) => initGame(setup("npat", ["classic"], o), 0) as NPState;
+    expect(r({ npatRounds: 0 }).rounds).toBe(1);
+    expect(r({ npatRounds: 99 }).rounds).toBe(8);
+    expect(r({ npatRounds: 2.7 }).rounds).toBe(2);
+    expect(r({ npatSeconds: 50 }).roundMs).toBe(60_000);
+  });
+  it("applies the team map to teams of 2+ players", () => {
+    const s = initGame(setup("npat", ["classic"], { teams: 2, teamMap: { A: 0, B: 0, C: 1, D: 1 } }), 0) as NPState;
+    expect(s.teams).toEqual([["A", "B"], ["C", "D"]]);
+  });
+});
+
+describe("dodge pools", () => {
+  it("poolIdsFor lists every deck, with their titles", () => {
+    expect(poolIdsFor("dodge")).toEqual(DODGE_DECK_IDS);
+    expect(poolTitleFor("dodge", "food")).toBe("Food and drink");
+  });
+  it("deals one category a player a lap from the chosen decks only", () => {
+    const [a, b] = [dodgeDeckOf("food")!, dodgeDeckOf("sport")!];
+    const s = initGame(setup("dodge", [a.id, b.id], { dodgeLaps: 2 }), 0) as DodgeState;
+    expect(s.categories).toHaveLength(8);
+    expect(s.categories.every((c) => a.categories.includes(c) || b.categories.includes(c))).toBe(true);
+    expect((initGame(setup("dodge", ["food"]), 0) as DodgeState).categories).toHaveLength(4);
   });
 });

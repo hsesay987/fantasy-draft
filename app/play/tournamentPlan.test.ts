@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { addToPlan, championTitle, dropFromPlan, fitsTable, moveInPlan, planEntries, planReady, PLAN_MAX, setSlotPools, slotsOf, standingRows, surpriseLineup, surprisePlan, type PlanSlot, type Standing } from "./tournamentPlan";
+import { addToPlan, championTitle, dropFromPlan, fitsTable, seatsNeeded, moveInPlan, planEntries, planReady, PLAN_MAX, resultsActions, setSlotPools, slotsOf, standingRows, surpriseLineup, surprisePlan, type PlanSlot, type Standing } from "./tournamentPlan";
 import type { FormatId } from "./types";
+import { PARTY_GAMES } from "./formats";
+import { topicOptions } from "./topicOptions";
+import { poolIdsFor } from "../topicDraft/party/pools";
 
 const row = (name: string, total: number, extra: Partial<Standing> = {}): Standing => ({ name, total, last: 0, left: false, rank: 1, ...extra });
 
@@ -119,5 +122,86 @@ describe("standing rows", () => {
       { name: "Ann", score: 6, seat: 0, last: 3 },
       { name: "Dee", score: 2, seat: 5, left: true },
     ]);
+  });
+
+  it("a lineup can hold Pecking Order with its own list, for any table of two or more", () => {
+    expect(fitsTable("pecking", 2)).toBe(true);
+    expect(fitsTable("pecking", 1)).toBe(false);
+    const slot = (format: FormatId, pools: string[] | null = null): PlanSlot => ({ format, pools });
+    const plan = addToPlan<PlanSlot>([], slot("pecking", ["cities"]));
+    expect(plan).toEqual([slot("pecking", ["cities"])]);
+    expect(setSlotPools(plan, 0, ["rivers", "mountains"])[0]).toEqual(slot("pecking", ["rivers", "mountains"]));
+  });
+
+  it("a lineup can hold Say Less with its own deck, for any table of two or more", () => {
+    expect(fitsTable("sayless", 2)).toBe(true);
+    expect(fitsTable("sayless", 1)).toBe(false);
+    const slot = (format: FormatId, pools: string[] | null = null): PlanSlot => ({ format, pools });
+    const plan = addToPlan<PlanSlot>([], slot("sayless", ["easy"]));
+    expect(plan).toEqual([slot("sayless", ["easy"])]);
+    expect(setSlotPools(plan, 0, ["hard", "medium"])[0]).toEqual(slot("sayless", ["hard", "medium"]));
+  });
+});
+
+describe("resultsActions", () => {
+  const tour = (plan: FormatId[], index: number, done = false) => ({ plan, index, done });
+  it("gives a guest nothing to press", () => {
+    expect(resultsActions(false, "sayless")).toEqual({ lobby: false, rematch: false });
+  });
+  it("lets the host rematch outside a tournament", () => {
+    expect(resultsActions(true, "sayless")).toEqual({ lobby: true, rematch: true });
+  });
+  it("keeps the way back to the lobby when the next planned game differs", () => {
+    expect(resultsActions(true, "sayless", tour(["sayless", "vote"], 1))).toEqual({ lobby: true, rematch: false });
+  });
+  it("allows a rematch when the next planned game is the same, or the tournament is over", () => {
+    expect(resultsActions(true, "vote", tour(["vote", "vote"], 1))).toEqual({ lobby: true, rematch: true });
+    expect(resultsActions(true, "vote", tour(["sayless", "vote"], 2, true))).toEqual({ lobby: true, rematch: true });
+  });
+});
+
+describe("NPAT in a tournament", () => {
+  it("can be added with its own set, and needs 2 players", () => {
+    const slot = (format: FormatId, pools: string[] | null = null): PlanSlot => ({ format, pools });
+    const plan = addToPlan<FormatId>(["imposter"], "npat");
+    expect(plan).toEqual(["imposter", "npat"]);
+    expect(setSlotPools(plan.map((f) => slot(f)), 1, ["food"])[1]).toEqual(slot("npat", ["food"]));
+    expect(fitsTable("npat", 2)).toBe(true);
+    expect(fitsTable("npat", 1)).toBe(false);
+  });
+});
+
+describe("seatsNeeded for Dodge", () => {
+  it("needs three players, so a round is more than one match or one dodge", () => {
+    expect(seatsNeeded("dodge")).toBe(3);
+    expect(fitsTable("dodge", 2)).toBe(false);
+    expect(fitsTable("dodge", 3)).toBe(true);
+  });
+});
+
+describe("Top Rung in a tournament", () => {
+  it("is in the lineup, takes a trivia topic for its slot, and needs 2 players", () => {
+    const slot = (format: FormatId, pools: string[] | null = null): PlanSlot => ({ format, pools });
+    expect(PARTY_GAMES.map((g) => g.id)).toContain("toprung");
+    const topic = topicOptions("toprung")[0]!.id;
+    expect(poolIdsFor("toprung")).toContain(topic);
+    const plan = setSlotPools([slot("vote"), slot("toprung")], 1, [topic]);
+    expect(planEntries(plan)).toEqual(["vote", { format: "toprung", pools: [topic] }]);
+    expect(fitsTable("toprung", 2)).toBe(true);
+    expect(fitsTable("toprung", 1)).toBe(false);
+  });
+});
+
+import { championTitle as champ, standingRows as rowsOf } from "./tournamentPlan";
+describe("tournament cut on the leaderboard", () => {
+  const st = [
+    { name: "Ann", total: 8, last: 5, left: false, rank: 1 },
+    { name: "Bo", total: 6, last: 3, left: false, rank: 2 },
+    { name: "Cy", total: 8, last: 0, left: false, rank: 3, cut: 1 },
+  ];
+  it("cut players never win the night and are flagged on the board", () => {
+    expect(champ(st)).toContain("Ann");
+    expect(champ(st)).not.toContain("Cy");
+    expect(rowsOf(st, ["Ann", "Bo", "Cy"]).find((r) => r.name === "Cy")).toMatchObject({ cut: true });
   });
 });

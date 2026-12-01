@@ -28,6 +28,20 @@ describe("quizFor party trivia", () => {
   });
 });
 
+describe("quizFor Top Rung", () => {
+  it("asks the bank for 8 categories, avoiding what the room has seen", async () => {
+    getJeopardy.mockClear();
+    const quiz = await quizFor({ format: "toprung", pool: "superheroes", opts: { avoid: ["cat:X"] } }, ["tr:Q"]);
+    expect(getJeopardy).toHaveBeenLastCalledWith("superheroes", ["tr:Q", "cat:X"], undefined, undefined, undefined, 8);
+    expect(quiz!.categories).toHaveLength(8);
+    expect(await quizFor({ format: "toprung", pool: "nope", opts: {} })).toBeUndefined();
+  });
+  it("a Top Rung room without a fresh bank asks for one", () => {
+    const made = createRoom({ format: "toprung", pool: "superheroes" }, "Ann") as any;
+    expect(needsQuiz(made.room)).toBe(true);
+  });
+});
+
 describe("quizFor mixed topics", () => {
   const ask = (pools: string[]) => quizFor({ format: "partytrivia", pool: pools[0], pools, seed: 5, opts: { teamSize: 15 } });
   const forPool = (p: string, n: number) => Array.from({ length: n }, (_, i) => ({ name: `${p} ${i}`, clues: [1, 2, 3, 4].map((k) => ({ q: `${p}${i}${k}`, right: "r", wrong: ["a", "b", "c"] })) }));

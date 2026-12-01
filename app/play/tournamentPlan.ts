@@ -11,7 +11,7 @@ export const DRAFT_CAP = 6;
 
 /** Fewest seats each game starts with (the server enforces the same numbers). */
 // Vowel Play and Vowel Party start at 2 (Head to head needs exactly 2: see duelWrong).
-export const seatsNeeded = (format: string) => (format === "mafia" ? MAFIA_MIN : format === "imposter" ? 3 : 2);
+export const seatsNeeded = (format: string) => (format === "mafia" ? MAFIA_MIN : format === "imposter" || format === "dodge" ? 3 : 2);
 
 /** A game this table can start: enough seats for it, and drafts and trivia only up to six. */
 export const fitsTable = (format: FormatId, players: number) =>
@@ -67,21 +67,31 @@ export function surpriseLineup(options: FormatId[], topicsOf: (f: FormatId) => s
   });
 }
 
-export type Standing = { name: string; total: number; last: number; left: boolean; rank: number };
+export type Standing = { name: string; total: number; last: number; left: boolean; rank: number; cut?: number };
 
 /** Leaderboard rows from the server's standings. Each player keeps the sprite of their seat in the room. */
 export const standingRows = (standings: Standing[], seats: string[]): LeaderRow[] =>
   standings.map((s, i) => {
     const seat = seats.indexOf(s.name);
-    return { name: s.name, score: s.total, seat: seat >= 0 ? seat : seats.length + i, ...(s.last ? { last: s.last } : {}), ...(s.left ? { left: true } : {}) };
+    return { name: s.name, score: s.total, seat: seat >= 0 ? seat : seats.length + i, ...(s.last ? { last: s.last } : {}), ...(s.left ? { left: true } : {}), ...(s.cut != null ? { cut: true } : {}) };
   });
 
 const joinNames = (names: string[]) => (names.length <= 2 ? names.join(" and ") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
 
 /** "Ann wins the night", "Ann and Bob share the night", or no winner when nobody scored. */
-export function championTitle(standings: Standing[]): string {
+export function championTitle(all: Standing[]): string {
+  const standings = all.filter((s) => s.cut == null); // cut players can't win the night
   const top = standings.length ? Math.max(...standings.map((s) => s.total)) : 0;
   if (top <= 0) return "Nobody wins the night";
   const best = standings.filter((s) => s.total === top).map((s) => s.name);
   return best.length === 1 ? `${best[0]} wins the night` : `${joinNames(best)} share the night`;
+}
+
+/**
+ * What a finished game's results screen offers. Only the host moves the room on: back to the lobby always, and a
+ * rematch of the same game unless a running tournament has a different game planned next.
+ */
+export function resultsActions(isHost: boolean, format: FormatId, t?: { plan: FormatId[]; index: number; done: boolean }): { lobby: boolean; rematch: boolean } {
+  if (!isHost) return { lobby: false, rematch: false };
+  return { lobby: true, rematch: !(t && !t.done && t.plan[t.index] !== format) };
 }
