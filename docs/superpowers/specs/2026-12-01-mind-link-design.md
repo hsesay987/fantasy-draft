@@ -28,7 +28,7 @@ It adds a calm, talk-it-over game to the party lineup. It is the opposite of Dod
   - **Players type:** before round 1, every player types a start word within 20 s. A word typed twice counts once, and a blank does not count. If more than N usable words come in, the room votes on which to keep, as below. If fewer than N come in, random words fill the gaps.
 - **Picking the next round's words:**
   - Group the answers by "same word", using Dodge's matcher (see below).
-  - **If there are more groups than N, the room votes (owner's decision).** Everyone sees the candidate words and taps up to N they want to keep. The vote lasts 15 s and closes early once everyone has voted. The N words with the most votes go through. Ties are broken first by how many players typed the word, then at random using the game seed. A player who doesn't vote adds no votes. Voting for your own word is allowed. The host can't skip the vote.
+  - **If there are more groups than N, the room votes (owner's decision).** The vote happens before the reveal (owner's decision). First, the grouping check below merges similar words, so near-duplicates never compete for a place. Then everyone sees the candidate words with no names and no counts, so nobody knows whose word is whose, and taps up to N to keep. The vote lasts 15 s and closes early once everyone has voted. The N words with the most votes go through. Ties are broken first by how many players typed the word, then at random using the game seed. A player who doesn't vote adds no votes. Voting for your own word is allowed. The host can't skip the vote.
   - With N groups or fewer, all of them go through with no vote.
   - Each group shows the spelling most players used. If that is a tie, it shows the first one typed.
   - Blanks never become words.
@@ -56,9 +56,9 @@ It adds a calm, talk-it-over game to the party lineup. It is the opposite of Dod
   - **Points:** the game ends after 8 rounds. It ends earlier if everyone links in one round, and that round scores normally. The highest points wins, and ties share a place.
 - **Timing:**
   - Answer: 30 s. That is longer than Dodge's 20 s, because linking takes more thought.
-  - Then the judge phase, if a close call needs one.
-  - Then the reveal, which lasts 10 s. The host can skip it.
-  - Then the vote, 15 s, only when there are more words than N.
+  - Then the judge phase, if a close call needs one. This is the check for similar words.
+  - Then the vote, 15 s, only when there are more groups than N. Names stay hidden.
+  - Then the reveal, which lasts 10 s. It shows who typed what, any match, points, and the next round's words. The host can skip it.
 - **Players:** 2 up to the party seat cap. Two players is the classic version of this game.
 - **Not included:** teams, drinking mode, elimination mode and bots. Bots can't think of links, so a bot seat leaves its answer blank.
 - **A player who leaves:**
