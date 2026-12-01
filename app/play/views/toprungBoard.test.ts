@@ -8,7 +8,7 @@ const climber = (status: Climber["status"], pick: string | null = null): Climber
 /** Ann fell at rung 6, Bob walked at rung 3, Cy is on rung 7, Di is at the top. */
 function view(over: Partial<TRView> = {}): TRView {
   return {
-    players: ["Ann", "Bob", "Cy", "Di"], topic: "Films", rung: 7, total: 12, answeredCount: 0, question: null,
+    players: ["Ann", "Bob", "Cy", "Di"], topic: "Films", rung: 7, total: 12, answeredCount: 0, swapReady: true, question: null,
     climbers: { Ann: climber("fell"), Bob: climber("walked"), Cy: climber("climbing"), Di: climber("top") },
     points: { Ann: 500, Bob: 200, Cy: 1200, Di: 10000 },
     phase: "ask", phaseAt: 0, startedAt: 0, done: false, seed: 0,

@@ -105,7 +105,6 @@ function ClimbDesk({ s, c, me, ctl, play }: { s: TRView; c: Climber; me: string;
   // Shown straight away, because party moves wait for the server.
   const [tap, setTap] = useState<string | null>(null);
   const [walking, setWalking] = useState(false);
-  const [none, setNone] = useState<Lifeline[]>([]);
   const [busy, setBusy] = useState(false);
   const pick = c.pick ?? tap;
 
@@ -141,9 +140,8 @@ function ClimbDesk({ s, c, me, ctl, play }: { s: TRView; c: Climber; me: string;
     if (!open || busy) return;
     play("lifeline");
     setBusy(true);
-    const r = await send({ type: "lifeline", by: me, kind });
+    await send({ type: "lifeline", by: me, kind });
     setBusy(false);
-    if (r && !r.ok && kind === "swap") setNone((n) => [...n, kind]);
   };
   const walkAway = async () => {
     if (!open) return;
@@ -167,7 +165,7 @@ function ClimbDesk({ s, c, me, ctl, play }: { s: TRView; c: Climber; me: string;
         <p className="party-status" role="status">Time!</p>
       ) : (
         <>
-          <TrLifelines c={c} none={none} disabled={busy} onUse={lifeline} />
+          <TrLifelines c={c} swapReady={s.swapReady} disabled={busy} onUse={lifeline} />
           {walking ? (
             <div className="tr-walk" role="group" aria-label="Walk away?">
               <p className="m-0">Walk away with {pts(banked)} points? Your climb ends here.</p>

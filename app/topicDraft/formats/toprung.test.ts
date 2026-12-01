@@ -189,6 +189,12 @@ describe("toprung room engine", () => {
     expect(redactFor(s, "Ann").climbers.Ann!.pick).toBe(q.answer);
   });
 
+  it("redactFor says whether this rung has a spare, never what it is", () => {
+    expect(redactFor(make(), "Ann").swapReady).toBe(true);
+    expect(redactFor(make(PLAYERS, 4), "Ann").swapReady).toBe(false);
+    expect(redactFor(make(), null).swapReady).toBe(true);
+  });
+
   it("redactFor never sends the seed, which with the bank would rebuild every later question", () => {
     const s = make();
     expect(s.seed).not.toBe(0);

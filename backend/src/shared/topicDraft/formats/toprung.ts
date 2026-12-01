@@ -46,6 +46,8 @@ export type TRView = Omit<TRState, "questions" | "spares"> & {
   question: TierQuestion | null;
   total: number;
   answeredCount: number;
+  /** This rung has a spare question for Swap. Says only that one exists, never its text. */
+  swapReady: boolean;
 };
 
 const LIFELINES: Lifeline[] = ["cut", "poll", "swap"];
@@ -211,7 +213,7 @@ export function settle(s: TRState, gone: string[], now: number): TRState {
  * cut and poll is blanked, since those would give away the answer or a spare's options.
  */
 export function redactFor(s: TRState, me: string | null): TRView {
-  const { questions } = s;
+  const { questions, spares } = s;
   const rest: Omit<TRState, "questions" | "spares"> & Partial<Pick<TRState, "questions" | "spares">> = { ...s };
   delete rest.questions;
   delete rest.spares;
@@ -223,7 +225,7 @@ export function redactFor(s: TRState, me: string | null): TRView {
     : s.climbers;
   const answeredCount = climbing(s).filter((p) => s.climbers[p]!.pick !== null).length;
   // The seed is kept back: with the topic's bank it would rebuild every later question and spare.
-  return { ...rest, seed: 0, climbers, question: q && asking ? { ...q, answer: "" } : q, total: questions.length, answeredCount };
+  return { ...rest, seed: 0, climbers, question: q && asking ? { ...q, answer: "" } : q, total: questions.length, answeredCount, swapReady: !!spares[s.rung - 1] };
 }
 
 /** Highest points first; tied players share a place. */

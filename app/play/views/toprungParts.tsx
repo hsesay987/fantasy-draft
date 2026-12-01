@@ -8,7 +8,7 @@ import type { Climber, TRView } from "../../topicDraft/formats/toprung";
 import type { Lifeline } from "../../topicDraft/toprung/ladder";
 import type { TierQuestion } from "../../topicDraft/trivia/tiers";
 import { own } from "../../topicDraft/party/own";
-import { LIFELINES, TICK } from "../../toprung/TopRungGame";
+import { LIFELINES, TICK } from "../../toprung/lifelines";
 import { playerSprite } from "./partyBits";
 import { ladderRows } from "./toprungBoard";
 
@@ -50,13 +50,13 @@ export function TrQuestion({ q, pick, hidden = [], poll = null, onPick, disabled
   );
 }
 
-/** The three lifelines, once each per climb. `none` marks one the server turned down (no spare question for Swap). */
-export function TrLifelines({ c, none, disabled, onUse }: { c: Climber; none: Lifeline[]; disabled: boolean; onUse: (l: Lifeline) => void }) {
+/** The three lifelines, once each per climb. Swap is off on a rung with no spare question (`swapReady` false). */
+export function TrLifelines({ c, swapReady, disabled, onUse }: { c: Climber; swapReady: boolean; disabled: boolean; onUse: (l: Lifeline) => void }) {
   return (
     <ul className="tr-lifes" aria-label="Lifelines, once each per climb">
       {LIFELINES.map((l) => {
         const used = c.used.includes(l.id);
-        const spare = none.includes(l.id);
+        const spare = l.id === "swap" && !swapReady;
         const state = used ? "used" : spare ? "none" : "ready";
         return (
           <li key={l.id}>
