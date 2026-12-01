@@ -7,8 +7,10 @@ export type Deck = { id: string; title: string; blurb: string; how: string; ask?
 
 const opinion = (prefix: string, a: string, b: string, rows: string[]): VoteCard[] => rows.map((prompt, i) => ({ id: `${prefix}-${i + 1}`, prompt, a, b }));
 const pairs = (prefix: string, rows: [string, string, string][]): VoteCard[] => rows.map(([prompt, a, b], i) => ({ id: `${prefix}-${i + 1}`, prompt, a, b }));
-const facts = (prefix: string, rows: [string, boolean, string][]): VoteCard[] =>
-  rows.map(([prompt, real, note], i) => ({ id: `${prefix}-${i + 1}`, prompt, a: "It happened", b: "Made up", answer: real ? "a" : "b", ...(note ? { note } : {}) }));
+const facts = (prefix: string, rows: [string, boolean, string][], a = "It happened"): VoteCard[] =>
+  rows.map(([prompt, real, note], i) => ({ id: `${prefix}-${i + 1}`, prompt, a, b: "Made up", answer: real ? "a" : "b", ...(note ? { note } : {}) }));
+/** Real cards in the oddities deck are from Wikipedia's "Unusual articles" list (CC BY-SA 4.0); the note names the article. */
+const wiki = (title: string) => `Wikipedia · ${title}`;
 
 export const DECKS: Deck[] = [
   {
@@ -120,6 +122,60 @@ export const DECKS: Deck[] = [
       ["On Parks and Recreation, the whole town is obsessed with a miniature horse called Li'l Sebastian.", true, "Parks and Recreation"],
       ["On Parks and Recreation, Ron Swanson opens a vegan bakery to win a bet.", false, "Ron would never."],
     ]),
+  },
+  {
+    id: "oddities",
+    title: "Weird But True?",
+    blurb: "A strange fact from around the world. Real or made up?",
+    how: "Score by knowing the truth and guessing how your friends voted.",
+    cards: facts("odd", [
+      ["Part of the Democratic Republic of the Congo is closer to the capitals of 17 other countries than to its own capital.", true, wiki("Congo Pedicle")],
+      ["Barbie was mostly copied from a German doll called Bild Lilli.", true, wiki("Bild Lilli doll")],
+      ["Seattle has a brick wall covered in thousands of pieces of used chewing gum.", true, wiki("Gum Wall")],
+      ["Someone wrote a 50,000-word novel almost without using the letter E.", true, wiki("Gadsby (novel)")],
+      ["There is a yearly contest to write the worst possible opening sentence of a novel.", true, wiki("Bulwer-Lytton Fiction Contest")],
+      ["Montserrat's official capital has a population of zero, because a volcano buried it.", true, wiki("Plymouth, Montserrat")],
+      ["In 1954 a woman in Alabama was hit by a meteorite while napping on her sofa.", true, wiki("Sylacauga (meteorite)")],
+      ["There is a German town that sits completely inside Switzerland.", true, wiki("Büsingen am Hochrhein")],
+      ["A cat called Room 8 went to an elementary school in California for 16 years.", true, wiki("Room 8")],
+      ["Footballers Gary and Phil Neville's dad is called Neville Neville.", true, wiki("Neville Neville")],
+      ["A school game at Eton has not seen a goal scored since 1909.", true, wiki("Eton wall game")],
+      ["One pope sold the papacy and ended up being pope three separate times.", true, wiki("Pope Benedict IX")],
+      ["Australia has a mountain that has been burning underground for about 6,000 years.", true, wiki("Burning Mountain")],
+      ["Sardinia has a cheese that people eat while it still has live maggots in it.", true, wiki("Casu martzu")],
+      ["Japan has sold more than 300 different flavours of Kit Kat.", true, wiki("Kit Kats in Japan")],
+      ["A student made a million dollars selling ad space on one web page at $1 per pixel.", true, wiki("The Million Dollar Homepage")],
+      ["Palau has a lake full of jellyfish whose stings are too weak to hurt you.", true, wiki("Jellyfish Lake")],
+      ["The Netherlands and the Isles of Scilly were officially at war for 335 years without firing a shot.", true, wiki("Three Hundred and Thirty Five Years' War")],
+      ["A snail called Jeremy got famous after a public appeal to find him a mate, because his shell coiled the wrong way.", true, wiki("Jeremy (snail)")],
+      ["A river in Cleveland caught fire so many times it helped start the US environmental movement.", true, wiki("Cuyahoga River")],
+      ["A nine-year war started after a British captain complained that Spanish coastguards had cut off his ear.", true, wiki("War of Jenkins' Ear")],
+      ["A San Francisco street performer made his living hiding behind branches and jumping out at tourists.", true, wiki("World Famous Bushman")],
+      ["One small office building in Delaware is the legal address of over 285,000 companies.", true, wiki("Corporation Trust Center")],
+      ["A fertiliser salesman made a feature film on a bet, and it became famous as one of the worst ever.", true, wiki("Manos: The Hands of Fate")],
+      ["A hospital ward in Canada was declared not part of Canada so a Dutch princess could be born there.", true, wiki("Extraterritoriality of Princess Margriet's birthplace")],
+      ["A Connecticut sewage plant was named after John Oliver after he insulted the town on his show.", true, wiki("John Oliver Memorial Sewer Plant")],
+      ["A cat called Casper rode the city bus around Plymouth, England, on his own.", true, wiki("Casper (cat)")],
+      ["Swallowing live goldfish was a craze at American colleges in the 1930s.", true, wiki("Goldfish swallowing")],
+      ["In World War II the British made dead rats packed with explosives to blow up German boilers.", true, wiki("Explosive rat")],
+      ["A dog served as mayor of a small town in California.", true, wiki("Mayor Max II")],
+      ["A town in Belgium elected a parrot as its deputy mayor in 1998.", false, ""],
+      ["A Swiss village has a law that every house must own at least one cuckoo clock.", false, ""],
+      ["A woman in Ohio was hit by two different meteorites in the same week.", false, "One meteorite strike is real (Alabama, 1954). Two in a week is not."],
+      ["Japan has a train line that only runs on 29 February.", false, ""],
+      ["A German castle was sold for one euro plus a promise to feed its swans.", false, ""],
+      ["Canada has a lake so naturally fizzy that its water is bottled as soda.", false, ""],
+      ["A French village voted to change its official name to an emoji.", false, ""],
+      ["A man has lived inside a New Zealand airport terminal for 30 years.", false, "A man really did live in a Paris airport for 18 years. Not New Zealand."],
+      ["An Australian beach was shut for a week after escaped pet tortoises took it over.", false, ""],
+      ["A Scottish island lets its sheepdogs vote in local elections.", false, ""],
+      ["The world's oldest goldfish lived to 112 in a garden pond in Wales.", false, ""],
+      ["A cat was elected to Toronto city council for one term.", false, "An Alaskan town did have a cat as honorary mayor. Toronto did not."],
+      ["A town in Austria renamed every one of its streets after a different cheese.", false, ""],
+      ["Finland once held a national election where every voter had to arrive on skis.", false, ""],
+      ["A London bus route ran for ten years without ever picking up a passenger.", false, ""],
+      ["A Dutch inventor built a cycle lane on the seabed between the Netherlands and England.", false, ""],
+    ], "It's real"),
   },
 ];
 

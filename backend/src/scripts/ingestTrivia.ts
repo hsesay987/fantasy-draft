@@ -2,6 +2,7 @@
 //   npm run trivia:ingest -- films --dry       fetch + build, print a sample, write nothing
 //   npm run trivia:ingest -- films             store the new categories and surveys
 //   npm run trivia:ingest -- all --replace     rebuild every pool, replacing earlier rows from the same source
+//   npm run trivia:ingest -- anime --opentdb   use Open Trivia DB questions instead (CC BY-SA 4.0; see src/trivia/opentdb.ts)
 // Fetched data is cached in backend/.cache/trivia so templates can be tuned without hitting the sources again.
 import dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
@@ -9,6 +10,7 @@ import fs from "fs";
 import path from "path";
 import { buildCategories, buildSurveys } from "../trivia/build";
 import type { Entity, Spec } from "../trivia/model";
+import { buildOpenTdbCategories, fetchCategory, OPENTDB, type RawQ } from "../trivia/opentdb";
 import { fetchPokemon, POKEMON_SPEC } from "../trivia/pokeapi";
 import { WIKIDATA } from "../trivia/sources";
 import { SPECS } from "../trivia/templates";
@@ -27,11 +29,22 @@ async function load(pool: string, refresh: boolean): Promise<{ entities: Entity[
   return { entities, spec, source };
 }
 
+/** Open Trivia DB questions for one pool, cached like the other sources. */
+async function loadOpenTdb(pool: string, refresh: boolean): Promise<RawQ[]> {
+  const file = path.join(CACHE, `opentdb-${pool}.json`);
+  if (!refresh && fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, "utf8"));
+  const raw = await fetchCategory(OPENTDB[pool]!.cat);
+  fs.mkdirSync(CACHE, { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(raw));
+  return raw;
+}
+
 (async () => {
   const args = process.argv.slice(2);
   const flags = new Set(args.filter((a) => a.startsWith("--")));
   const target = args.find((a) => !a.startsWith("--")) ?? "all";
-  const all = ["pokemon", ...Object.keys(WIKIDATA)];
+  const opentdb = flags.has("--opentdb");
+  const all = opentdb ? Object.keys(OPENTDB) : ["pokemon", ...Object.keys(WIKIDATA)];
   const pools = target === "all" ? all : [target];
   const dry = flags.has("--dry");
   const prisma = dry ? null : (await import("../lib/prisma")).default;
@@ -40,10 +53,15 @@ async function load(pool: string, refresh: boolean): Promise<{ entities: Entity[
 
   for (const pool of pools) {
     if (!all.includes(pool)) { console.error(`unknown pool ${pool}`); continue; }
-    const { entities, spec, source } = await load(pool, flags.has("--refresh"));
-    const cats = buildCategories(entities, spec);
-    const surveys = buildSurveys(entities, spec);
-    console.log(`${pool.padEnd(12)} ${String(entities.length).padStart(4)} entities -> ${cats.length} categories, ${surveys.length} surveys`);
+    let cats, surveys, source: string, found: number;
+    if (opentdb) {
+      const raw = await loadOpenTdb(pool, flags.has("--refresh"));
+      ({ cats, surveys, source, found } = { cats: buildOpenTdbCategories(raw, OPENTDB[pool]!.label), surveys: [], source: "opentdb", found: raw.length });
+    } else {
+      const { entities, spec, source: src } = await load(pool, flags.has("--refresh"));
+      ({ cats, surveys, source, found } = { cats: buildCategories(entities, spec), surveys: buildSurveys(entities, spec), source: src, found: entities.length });
+    }
+    console.log(`${pool.padEnd(12)} ${String(found).padStart(4)} ${opentdb ? "questions" : "entities"} -> ${cats.length} categories, ${surveys.length} surveys`);
     if (dry) {
       for (const c of cats.slice(0, 3)) console.log("  ", c.name, "|", c.clues.map((k) => `${k.q} => ${k.right} (${k.wrong.join(", ")})`).join("\n      "));
       for (const s of surveys.slice(0, 3)) console.log("  ", s.q, "|", s.answers.join(", "), "| decoys:", s.decoys.join(", "));
