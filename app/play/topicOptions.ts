@@ -10,6 +10,7 @@ import { QUESTIONS_POOL } from "../topicDraft/npat/questions";
 import { PECKING_META } from "../topicDraft/pecking/meta";
 import { DODGE_DECKS } from "../topicDraft/dodge/decks";
 import { mixTitle } from "../topicDraft/party/mixTitle";
+import { MINDLINK_POOL, poolTitleFor } from "../topicDraft/party/pools";
 import { VOWEL_TOPICS } from "../topicDraft/party/vowelTopics";
 import { hasTrivia } from "../topicDraft/trivia";
 import { CATEGORIES, category, formatsFor } from "./categories";
@@ -40,6 +41,7 @@ export function topicOptions(format: FormatId): TopicOption[] {
     case "vote": return DECKS.map((d) => ({ id: d.id, title: d.title, blurb: d.blurb }));
     case "insync": return INSYNC_DECKS.map((d) => ({ id: d.id, title: d.title, blurb: d.blurb }));
     case "dodge": return DODGE_DECKS.map((d) => ({ id: d.id, title: d.title, blurb: `${d.blurb} ${d.categories.length} categories.` }));
+    case "mindlink": return [{ id: MINDLINK_POOL, title: poolTitleFor("mindlink", MINDLINK_POOL) }]; // no topic: one fixed word source
     case "mafia":
     case "loadout": return [];
     default: return CATEGORIES.filter((c) => !c.hidden && formatsFor(c.id).includes(format)).map((c) => ({ id: c.id, title: c.title }));
@@ -47,7 +49,7 @@ export function topicOptions(format: FormatId): TopicOption[] {
 }
 
 /** Drafts play from one topic; party games can mix several. */
-export const singleTopic = (format: FormatId) => !["imposter", "vote", "insync", "partytrivia", "pecking", "sayless", "vowelplay", "vowelparty", "dodge", "toprung"].includes(format);
+export const singleTopic = (format: FormatId) => !["imposter", "vote", "insync", "partytrivia", "pecking", "sayless", "vowelplay", "vowelparty", "dodge", "toprung", "mindlink"].includes(format);
 
 /** The topic a game's setup starts on when nothing else applies. */
 export function defaultTopic(format: FormatId): string | null {
@@ -86,5 +88,5 @@ export function topicTitle(format: FormatId, pools: string[] | null | undefined)
 }
 
 /** Party games the host sets up on PartySetup (every party format); drafts use SetupScreen. */
-export const usesPartySetup = (format: string): format is Extract<FormatId, "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung"> =>
+export const usesPartySetup = (format: string): format is Extract<FormatId, "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink"> =>
   PARTY_FORMATS.has(format as FormatId);

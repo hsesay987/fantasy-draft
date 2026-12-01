@@ -88,6 +88,17 @@ describe("Top Rung", () => {
   });
 });
 
+describe("Mind Link", () => {
+  it("is set up on PartySetup and plays from its one word pool", () => {
+    expect(usesPartySetup("mindlink")).toBe(true);
+    expect(singleTopic("mindlink")).toBe(false);
+    expect(topicOptions("mindlink")).toEqual([{ id: "words", title: "Everyday words" }]);
+    expect(defaultTopic("mindlink")).toBe("words");
+    expect(startPools("mindlink", null, [], true)).toEqual(["words"]);
+    expect(startPools("mindlink", null, ["villains"], false)).toEqual(["words"]);
+  });
+});
+
 describe("NPAT", () => {
   it("lists Classic first, then every set, with no answer data behind it", () => {
     const ids = topicOptions("npat").map((o) => o.id);

@@ -192,6 +192,18 @@ describe("Top Rung in a tournament", () => {
   });
 });
 
+describe("Mind Link in a tournament", () => {
+  it("is in the lineup, takes its word pool for its slot, and needs 2 players", () => {
+    const slot = (format: FormatId, pools: string[] | null = null): PlanSlot => ({ format, pools });
+    expect(PARTY_GAMES.map((g) => g.id)).toContain("mindlink");
+    expect(poolIdsFor("mindlink")).toEqual(["words"]);
+    const plan = setSlotPools([slot("vote"), slot("mindlink")], 1, ["words"]);
+    expect(planEntries(plan)).toEqual(["vote", { format: "mindlink", pools: ["words"] }]);
+    expect(fitsTable("mindlink", 2)).toBe(true);
+    expect(fitsTable("mindlink", 1)).toBe(false);
+  });
+});
+
 import { championTitle as champ, standingRows as rowsOf } from "./tournamentPlan";
 describe("tournament cut on the leaderboard", () => {
   const st = [
