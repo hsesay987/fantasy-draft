@@ -31,6 +31,8 @@ import * as NP from "../shared/topicDraft/formats/npat";
 import * as DIG from "../shared/topicDraft/formats/npatDig";
 import * as DG from "../shared/topicDraft/formats/dodge";
 import * as TR from "../shared/topicDraft/formats/toprung";
+import * as ML from "../shared/topicDraft/formats/mindlink";
+import { ANSWER_MAX as ML_ANSWER_MAX } from "../shared/topicDraft/mindlink/rules";
 import { ANSWER_MAX as DODGE_ANSWER_MAX } from "../shared/topicDraft/dodge/rules";
 import * as NQ from "../shared/topicDraft/formats/npatQuestion";
 import { QUESTIONS_POOL } from "../shared/topicDraft/npat/questions";
@@ -52,7 +54,7 @@ import { GROUP_CALL } from "../shared/topicDraft/party/drinks";
 import { teamsFor } from "../shared/topicDraft/party/teams";
 import type { Item } from "../shared/topicDraft/types";
 
-export const FORMAT_IDS: FormatId[] = ["snake", "spin", "auction", "loadout", "position", "blind", "keep", "feud", "jeopardy", "imposter", "vote", "insync", "partytrivia", "mafia", "vowelplay", "vowelparty", "pecking", "sayless", "npat", "dodge", "toprung"];
+export const FORMAT_IDS: FormatId[] = ["snake", "spin", "auction", "loadout", "position", "blind", "keep", "feud", "jeopardy", "imposter", "vote", "insync", "partytrivia", "mafia", "vowelplay", "vowelparty", "pecking", "sayless", "npat", "dodge", "toprung", "mindlink"];
 /** Party games take a bigger group; drafts and trivia stay at six. */
 const MAX_SEATS = 12;
 const DRAFT_SEATS = 6;
@@ -108,8 +110,8 @@ type Room = {
   questionJudgeAt?: number[];
   /** NPAT dig: when this room's judge calls started, in the current hour, so one room cannot run up the model bill. */
   judgeAt?: number[];
-  /** Dodge: verdicts that came back while the game was paused, applied on resume if the room is still judging that round. */
-  dodgeHeld?: { key: string; verdicts: { player: string; same: boolean }[] };
+  /** Dodge and Mind Link: verdicts that came back while the game was paused, landed on resume if the room is still judging that key. */
+  judgeHeld?: { key: string; land: () => void };
   /** Elimination mode: who went out of the current game, in order, with the round and the place they went out in. */
   out?: { name: string; round: number; place: number }[];
   /** Drafts: the play-by-play under the result, once the AI has written it. */
@@ -143,7 +145,7 @@ export function setNpatJudge(j: NpatRoomJudge | null) {
   npatJudge = j;
 }
 
-/** What the room asks about Dodge's close calls: one verdict per pair, in input order. The server sets the real one at start. */
+/** What the room asks about close calls (Dodge, Mind Link): one verdict per pair, in input order. The server sets the real one at start. */
 export type DodgeRoomJudge = { judge(items: { category: string; a: string; b: string }[]): Promise<{ same: boolean; source?: string }[]> };
 /** Null asks nothing: close calls wait for the engine's own timeout and count as dodges. */
 let dodgeJudge: DodgeRoomJudge | null = null;
@@ -282,7 +284,7 @@ function sanitizeParty(format: FormatId, input: any): GameSetup | null {
     }
   }
   const mixed = mixTitle(pools.map((p) => poolTitleFor(format, p)));
-  const title = format === "vowelplay" ? `Vowel Play: ${mixed}` : format === "vowelparty" ? `Vowel Party: ${mixed}` : format === "mafia" ? "Mafia" : format === "imposter" ? `Imposter: ${mixed}` : format === "insync" ? `In-Sync: ${mixed}` : format === "partytrivia" ? `Party Trivia: ${mixed}` : format === "pecking" ? `Pecking Order: ${mixed}` : format === "sayless" ? `Say Less: ${mixed}` : format === "npat" ? `NPAT: ${mixed}` : format === "dodge" ? `Miss Me With That… ${mixed}` : format === "toprung" ? `Top Rung: ${mixed}` : mixed;
+  const title = format === "vowelplay" ? `Vowel Play: ${mixed}` : format === "vowelparty" ? `Vowel Party: ${mixed}` : format === "mafia" ? "Mafia" : format === "imposter" ? `Imposter: ${mixed}` : format === "insync" ? `In-Sync: ${mixed}` : format === "partytrivia" ? `Party Trivia: ${mixed}` : format === "pecking" ? `Pecking Order: ${mixed}` : format === "sayless" ? `Say Less: ${mixed}` : format === "npat" ? `NPAT: ${mixed}` : format === "dodge" ? `Miss Me With That… ${mixed}` : format === "toprung" ? `Top Rung: ${mixed}` : format === "mindlink" ? "Mind Link" : mixed;
   const vowel = format === "vowelplay" || format === "vowelparty";
   const wanted = o.teamSize == null || o.teamSize === "" ? 15 : Number(o.teamSize);
   const opts = {
@@ -292,7 +294,7 @@ function sanitizeParty(format: FormatId, input: any): GameSetup | null {
     ending: (o.ending === "vote" ? "vote" : "guess") as "guess" | "vote",
     ...(format === "imposter" ? { imposterGets: (o.imposterGets === "decoy" || o.imposterGets === "nothing" ? o.imposterGets : "hint") as "hint" | "decoy" | "nothing" } : {}),
     avoid: (Array.isArray(o.avoid) ? o.avoid : []).slice(0, 200).map((x: any) => clean(x, 40)),
-    drinking: format === "vowelplay" || format === "toprung" ? false : o.drinking === true,
+    drinking: format === "vowelplay" || format === "toprung" || format === "mindlink" ? false : o.drinking === true,
     ...(ELIMINATION_FORMATS.has(format) && o.elimination === true ? { elimination: true } : {}),
     showVotes: o.showVotes !== false,
     teams,
@@ -307,6 +309,7 @@ function sanitizeParty(format: FormatId, input: any): GameSetup | null {
       ...(o.npatStyle === "dig" || o.npatStyle === "sheet" || o.npatStyle === "question" ? { npatStyle: o.npatStyle as "dig" | "sheet" | "question" } : {}),
     } : {}),
     ...(format === "dodge" ? { dodgeLaps: intIn(o.dodgeLaps, 1, 3, 1) } : {}),
+    ...(format === "mindlink" ? { mlMode: (o.mlMode === "points" ? "points" : "team") as "team" | "points", mlWords: intIn(o.mlWords, 2, 5, 2), mlStart: (o.mlStart === "typed" ? "typed" : "random") as "random" | "typed" } : {}),
     ...(format === "pecking" ? { peckMode: (o.peckMode === "rank" || o.peckMode === "name" ? o.peckMode : "mixed") as PK.PeckMode } : {}),
     vowelAnswer: (format === "vowelparty" ? (o.answer === "buzz" ? "voice" : "type") : o.vowelAnswer === "type" ? "type" : "voice") as "voice" | "type",
   };
@@ -607,6 +610,9 @@ export function startRoom(room: Room, token: unknown, quiz?: QuizData): { ok: tr
   if (setup.format === "npat") setup.opts = { ...setup.opts, avoid: room.seen.filter((x) => x.startsWith("np:") || x.startsWith("nq:")) }; // letters and questions already played go last
   if (setup.format === "dodge") setup.opts = { ...setup.opts, avoid: room.seen.filter((x) => x.startsWith("dg:")) }; // categories already played go last
   if (setup.format === "toprung") setup.opts = { ...setup.opts, avoid: room.seen.filter((x) => x.startsWith("tr:")) }; // questions already climbed
+  if (setup.format === "mindlink") setup.opts = { ...setup.opts, avoid: room.seen.filter((x) => x.startsWith("ml:")) }; // start words already dealt
+  // One team has no per-player scores, so a tournament's Mind Link always plays points.
+  if (setup.format === "mindlink" && room.tournament && !room.tournament.done) setup.opts = { ...setup.opts, mlMode: "points" };
   room.pausedAt = undefined;
   room.pausedMs = 0;
   const state = initGame(setup, Date.now());
@@ -652,6 +658,7 @@ function settleParty(room: Room, s: GameState, now: number): GameState {
     case "sayless": return SL.settle(s as SL.SLState, gone, now);
     case "dodge": return DG.settle(s as DG.DodgeState, gone, now);
     case "toprung": return TR.settle(s as TR.TRState, gone, now); // a climber who leaves walks
+    case "mindlink": return ML.settle(s as ML.MLState, gone, now); // not waited for, not needed for a link
     case "npat": return npatIsDig(room.setup) ? DIG.settle(s as DIG.DigState, gone, now) : NP.settle(s as NP.NPState, gone, now);
     default: return s;
   }
@@ -681,7 +688,7 @@ export function leaveRoom(room: Room, token: unknown) {
 }
 
 /** A reveal is the point of these games, so one eager tap can't clear it for the whole table. */
-const HOST_MOVES_ON = new Set<FormatId>(["vote", "insync", "partytrivia", "pecking", "npat", "dodge", "toprung"]);
+const HOST_MOVES_ON = new Set<FormatId>(["vote", "insync", "partytrivia", "pecking", "npat", "dodge", "toprung", "mindlink"]);
 const PECK_NAME_MAX = 60;
 const VOWEL_GUESS_MAX = 60;
 const VOWEL_GUESSES_PER_SECOND = 3;
@@ -763,11 +770,17 @@ export function act(room: Room, token: unknown, raw: any): { ok: boolean; error?
     if (raw.text.length > DODGE_ANSWER_MAX) return { ok: false, error: "That answer is too long" };
     if (tooFast((room.answerAt ??= new Map()), seat.name, NPAT_ANSWERS_PER_SECOND)) return { ok: false, error: "Slow down" };
   }
+  // Mind Link: the same checks as Dodge's answers, on the same log.
+  if (format === "mindlink" && raw.type === "answer") {
+    if (typeof raw.text !== "string") return { ok: false, error: "Type an answer" };
+    if (raw.text.length > ML_ANSWER_MAX) return { ok: false, error: "That answer is too long" };
+    if (tooFast((room.answerAt ??= new Map()), seat.name, NPAT_ANSWERS_PER_SECOND)) return { ok: false, error: "Slow down" };
+  }
   // The seat decides who is acting; clients can't act for someone else, set the clock or pick RNG seeds.
   const { seed: _seed, at: _at, now: _now, ...rest } = raw;
   // The engine only lets players skip Mafia's talk; the screen host is no player, so its skip goes in under the first player's name.
   // A dig's host skip from the screen goes in the same way (the dig's `next` doesn't care who sends it).
-  const asFirst = raw.type === "skipTalk" || (raw.type === "next" && (npatIsDig(room.setup) || format === "dodge" || format === "toprung"));
+  const asFirst = raw.type === "skipTalk" || (raw.type === "next" && (npatIsDig(room.setup) || format === "dodge" || format === "toprung" || format === "mindlink"));
   const by = asFirst && !room.setup.players.includes(seat.name) ? room.setup.players[0] ?? seat.name : seat.name;
   const action = { ...rest, by } as Action;
   const now = gameNow(room);
@@ -806,9 +819,9 @@ export function setPaused(room: Room, token: unknown, on: boolean): { ok: boolea
   else {
     room.pausedMs = (room.pausedMs ?? 0) + (wall - room.pausedAt!);
     room.pausedAt = undefined;
-    const held = room.dodgeHeld;
-    room.dodgeHeld = undefined;
-    if (held) landDodge(room, held.key, held.verdicts);
+    const held = room.judgeHeld;
+    room.judgeHeld = undefined;
+    if (held && roomJudgingKey(room) === held.key) held.land();
     askNpatJudge(room); // a verdict dropped while paused is asked for again
   }
   bump(room);
@@ -828,6 +841,7 @@ function commit(room: Room, next: GameState) {
   else {
     askNpatJudge(room);
     askDodgeJudge(room);
+    askMindLinkJudge(room);
   }
   bump(room);
 }
@@ -915,62 +929,94 @@ function askNpatJudge(room: Room) {
 }
 
 const dodgeKeyOf = (s: DG.DodgeState) => `dodge:${s.startedAt}:${s.round}`;
+const mindLinkKeyOf = (s: ML.MLState) => `mindlink:${s.startedAt}:${s.round}`;
 
-/**
- * Dodge: apply the judge's verdicts (possibly none) to the round `key`, if the room is still judging it, and end the
- * judge phase there and then: nothing more is coming, so anything unchecked stays an exact-match-only call.
- */
-function landDodge(room: Room, key: string, verdicts: { player: string; same: boolean }[]) {
-  const cur = room.state as DG.DodgeState | null;
-  if (rooms.get(room.code) !== room || room.status !== "playing" || room.setup?.format !== "dodge" || !cur || cur.phase !== "judge" || cur.done || dodgeKeyOf(cur) !== key) return;
-  if (room.pausedAt) { room.dodgeHeld = { key, verdicts }; return; } // paused: they land on resume
-  const now = gameNow(room);
-  const judged = DG.judged(cur, verdicts, now);
-  const next = judged.phase === "judge" ? DG.next(judged, now) : judged;
-  if (next !== cur) commit(room, settleParty(room, next, now));
+/** The judge key the room is waiting on right now (Dodge or Mind Link in their judge phase), or null. */
+function roomJudgingKey(room: Room): string | null {
+  if (rooms.get(room.code) !== room || room.status !== "playing" || !room.state) return null;
+  const s = room.state as { phase?: string; done?: boolean };
+  if (s.phase !== "judge" || s.done) return null;
+  if (room.setup?.format === "dodge") return dodgeKeyOf(room.state as DG.DodgeState);
+  if (room.setup?.format === "mindlink") return mindLinkKeyOf(room.state as ML.MLState);
+  return null;
 }
 
 /**
- * Dodge: the first time a room is judging a round's close calls, ask the judge once. Verdicts land only if the room is
- * still judging that same round of the same game. With no judge, over the room's hourly cap, or on a failed call, the
- * phase ends at once and only exact matches count; a judge that never answers is cut off by the engine's tick at JUDGE_MS.
+ * Dodge and Mind Link: the first time a room is judging `key`, ask the room judge once about `items`. `land` gets one
+ * verdict per item (null where nobody checked it: a fallback, a bad shape, no judge, the room's hourly cap or a failed
+ * call) and runs only while the room is still judging that same key; a verdict that comes back while paused is held
+ * and lands on resume.
+ */
+function askRoomJudge(room: Room, key: string, items: { category: string; a: string; b: string }[], land: (same: (boolean | null)[]) => void) {
+  if (room.judgeKey === key) return;
+  room.judgeKey = key;
+  room.judgeHeld = undefined;
+  if (!items.length) return;
+  const settle = (same: (boolean | null)[]) => {
+    if (roomJudgingKey(room) !== key) return; // a later round, game or room: dropped
+    if (room.pausedAt) { room.judgeHeld = { key, land: () => land(same) }; return; } // paused: they land on resume
+    land(same);
+  };
+  const none = () => settle(items.map(() => null));
+  const j = dodgeJudge;
+  const nowMs = Date.now();
+  const recent = (room.judgeAt ?? []).filter((t) => nowMs - t < 3_600_000);
+  room.judgeAt = recent;
+  if (!j || recent.length >= ROOM_JUDGE_PER_HOUR) return none(); // no judge, or over the cap
+  recent.push(nowMs);
+  let call: Promise<unknown>;
+  try {
+    call = Promise.resolve(j.judge(items));
+  } catch (e) {
+    console.error("Room judge failed", e);
+    return none();
+  }
+  call.then((v) => {
+    // A fallback verdict, or a bad shape, means nobody checked it.
+    settle(items.map((_, i) => {
+      const x = Array.isArray(v) ? (v[i] as { same?: unknown; source?: unknown } | undefined) : undefined;
+      return x && typeof x.same === "boolean" && x.source !== "fallback" ? x.same : null;
+    }));
+  }, (e) => {
+    console.error("Room judge failed", e);
+    none();
+  }).catch((e) => console.error("Room judge failed", e));
+}
+
+/**
+ * Dodge: ask about a round's close calls once. The verdicts (possibly none) land and the judge phase ends there and
+ * then: nothing more is coming, so anything unchecked stays an exact-match-only call. A judge that never answers is cut
+ * off by the engine's tick at JUDGE_MS.
  */
 function askDodgeJudge(room: Room) {
   if (room.status !== "playing" || room.setup?.format !== "dodge") return;
   const s = room.state as DG.DodgeState;
   if (s.phase !== "judge" || s.done) return;
-  const key = dodgeKeyOf(s);
-  if (room.judgeKey === key) return;
-  room.judgeKey = key;
-  room.dodgeHeld = undefined;
   const pending = DG.pendingPairs(s);
-  if (!pending.length) return;
-  const j = dodgeJudge;
-  const nowMs = Date.now();
-  const recent = (room.judgeAt ?? []).filter((t) => nowMs - t < 3_600_000);
-  room.judgeAt = recent;
-  if (!j || recent.length >= ROOM_JUDGE_PER_HOUR) return landDodge(room, key, []); // no judge, or over the cap
-  recent.push(nowMs);
-  let call: Promise<unknown>;
-  try {
-    call = Promise.resolve(j.judge(pending.map((p) => ({ category: p.category, a: p.chosen, b: p.answer }))));
-  } catch (e) {
-    console.error("Dodge room judge failed", e);
-    return landDodge(room, key, []);
-  }
-  call.then((v) => {
-    // A fallback verdict, or a bad shape, means nobody checked: those calls stay pending and the round shows as unchecked.
-    const verdicts = Array.isArray(v)
-      ? pending.flatMap((p, i) => {
-          const x = v[i] as { same?: unknown; source?: unknown } | undefined;
-          return x && typeof x.same === "boolean" && x.source !== "fallback" ? [{ player: p.player, same: x.same }] : [];
-        })
-      : [];
-    landDodge(room, key, verdicts);
-  }, (e) => {
-    console.error("Dodge room judge failed", e);
-    landDodge(room, key, []);
-  }).catch((e) => console.error("Dodge room judge failed", e));
+  askRoomJudge(room, dodgeKeyOf(s), pending.map((p) => ({ category: p.category, a: p.chosen, b: p.answer })), (same) => {
+    const cur = room.state as DG.DodgeState;
+    const now = gameNow(room);
+    const judged = DG.judged(cur, pending.flatMap((p, i) => (same[i] == null ? [] : [{ player: p.player, same: same[i]! }])), now);
+    const next = judged.phase === "judge" ? DG.next(judged, now) : judged;
+    if (next !== cur) commit(room, settleParty(room, next, now));
+  });
+}
+
+/**
+ * Mind Link: ask about a round's close calls between group leads once, with the words in play as the judge's category.
+ * Verdicts land by key; a pair nobody checked stays apart once the engine's tick ends the phase at JUDGE_MS.
+ */
+function askMindLinkJudge(room: Room) {
+  if (room.status !== "playing" || room.setup?.format !== "mindlink") return;
+  const s = room.state as ML.MLState;
+  if (s.phase !== "judge" || s.done) return;
+  const pending = ML.pendingPairs(s);
+  askRoomJudge(room, mindLinkKeyOf(s), pending.map((p) => ({ category: p.context, a: p.a, b: p.b })), (same) => {
+    const cur = room.state as ML.MLState;
+    const now = gameNow(room);
+    const next = ML.judged(cur, pending.flatMap((p, i) => (same[i] == null ? [] : [{ key: p.key, same: same[i]! }])), now);
+    if (next !== cur) commit(room, settleParty(room, next, now));
+  });
 }
 
 /** The top scorer of a trivia game, or null on a tie. */
@@ -1032,6 +1078,11 @@ function finish(room: Room) {
       const won = DG.winners(ds);
       record.winner = won.length === 1 ? won[0]! : null;
       room.seen = [...room.seen, ...DG.seenKeys(ds)].slice(-400); // only categories that were played
+    }
+    if (setup.format === "mindlink") {
+      const ms = room.state as ML.MLState;
+      record.winner = ms.mode === "team" ? null : triviaWinner(ms); // one team wins or loses together
+      room.seen = [...room.seen, ...ML.seenKeys(ms)].slice(-400); // every word the chain used
     }
     if (setup.format === "toprung") {
       record.winner = triviaWinner(room.state!);
@@ -1121,7 +1172,7 @@ function autoplay(room: Room, name: string): Action | null {
     if (x.phase === "clue" && IM.turnPlayer(x) === name) return { type: "clue", by: name, text: "" };
     return null; // votes and guesses run out on their own clocks
   }
-  if (format === "vote" || format === "insync" || format === "partytrivia" || format === "mafia" || format === "vowelplay" || format === "vowelparty" || format === "pecking" || format === "sayless" || format === "npat" || format === "dodge" || format === "toprung") return null; // every phase ends on its own clock
+  if (format === "vote" || format === "insync" || format === "partytrivia" || format === "mafia" || format === "vowelplay" || format === "vowelparty" || format === "pecking" || format === "sayless" || format === "npat" || format === "dodge" || format === "toprung" || format === "mindlink") return null; // every phase ends on its own clock; a bot answers blank
   if (format === "auction") {
     const a = s as A.AuctionState;
     if (a.nominate?.offer) return A.nominator(a) === name ? { type: "nominate", by: name, itemId: a.nominate.offer[0]! } : null;
@@ -1203,6 +1254,7 @@ function redact(room: Room, me: string | null): GameState | null {
   if (room.setup?.format === "npat" && npatIsDig(room.setup)) return DIG.redactFor(s as DIG.DigState, me) as unknown as GameState; // own typing only while asking; a category's results from its verdict
   if (room.setup?.format === "npat") return NP.redactFor(s as NP.NPState, me) as unknown as GameState; // other players' answers only from their category's reveal
   if (room.setup?.format === "dodge") return DG.redactFor(s as DG.DodgeState, me) as unknown as GameState; // own typing only while answering; no answers until the reveal
+  if (room.setup?.format === "mindlink") return ML.redactFor(s as ML.MLState, me) as unknown as GameState; // own typing only; never the deck, seed, closing round or votes
   if (room.setup?.format === "toprung") return TR.redactFor(s as TR.TRState, me) as unknown as GameState; // never later questions, spares or the seed; the answer from the reveal
   if (room.setup?.format === "mafia") return MF.redactFor(s as MF.MafiaState, me) as unknown as GameState; // same
   if (room.status === "done" || !room.setup) return s;
@@ -1233,7 +1285,7 @@ function withoutQuiz(setup: GameSetup): GameSetup {
 }
 
 /** Formats whose setup never sends its seed or avoid list, even when done. */
-const keepsAvoid = (f: FormatId) => f === "vowelplay" || f === "vowelparty" || f === "pecking" || f === "sayless" || f === "npat" || f === "toprung";
+const keepsAvoid = (f: FormatId) => f === "vowelplay" || f === "vowelparty" || f === "pecking" || f === "sayless" || f === "npat" || f === "toprung" || f === "mindlink";
 
 export function snapshot(room: Room, token: unknown) {
   const seat = seatFor(room, token);
@@ -1252,6 +1304,7 @@ export function snapshot(room: Room, token: unknown) {
     // Vowel Play's avoid list holds names this room already played, and a rematch deals from it once a topic runs short, so it never leaves the server.
     // Pecking Order is the same: its avoid list holds items this room already asked, which a rematch falls back on.
     // Say Less too: with the bundled decks the seed rebuilds the words a game ended before playing.
+    // Mind Link too: its avoid list holds the room's earlier words and the seed rebuilds the deck.
     // Top Rung too: its bank (setup.quiz) and the seed hold the spares and the rungs a game ended before climbing.
     setup: room.setup && PARTY_FORMATS.has(room.setup.format) && (room.status !== "done" || keepsAvoid(room.setup.format))
       ? withoutQuiz({ ...room.setup, seed: 0, ...(keepsAvoid(room.setup.format) ? { opts: { ...room.setup.opts, avoid: [] } } : {}) })
