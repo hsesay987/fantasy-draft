@@ -30,9 +30,11 @@ export type MLRound = {
   /** The next round's words; [] when the game ends with this round. */
   next: string[];
   voted: boolean;
+  /** Some close calls were never checked (no judge, a failed call, or the clock), so they counted as different. */
+  unchecked?: true;
 };
 
-export type MLClosing = { answers: Record<string, string>; groups: Group[]; echo: string[]; blank: string[]; pending: [number, number][]; judged: string[] };
+export type MLClosing = { answers: Record<string, string>; groups: Group[]; echo: string[]; blank: string[]; pending: [number, number][]; judged: string[]; unchecked?: true };
 
 export type MLState = {
   players: string[];
@@ -175,7 +177,8 @@ const pairKey = ([a, b]: [number, number]) => `${Math.min(a, b)}:${Math.max(a, b
 const verdictKey = (s: MLState, c: MLClosing, [a, b]: [number, number]) => `${judgeContext(s)}|${c.groups[a]!.lead}|${c.groups[b]!.lead}`;
 const judgeContext = (s: MLState) => `Link for: ${s.words.join(", ")}`;
 
-export type MLVerdict = { key: string; same: boolean };
+/** `same: null` is a call nobody checked (no judge, over the cap, a failed call): it counts as different. */
+export type MLVerdict = { key: string; same: boolean | null };
 
 /** The close calls still waiting for the judge. `context` (the words in play) is also the judge's cache line. */
 export function pendingPairs(s: MLState): { key: string; context: string; a: string; b: string; pair: [number, number] }[] {
@@ -187,20 +190,22 @@ export function pendingPairs(s: MLState): { key: string; context: string; a: str
 
 /**
  * Applies the judge's verdicts, matched by `key` from `pendingPairs`; a key not pending now is ignored. "Same" merges
- * the two groups. Scores once nothing is pending.
+ * the two groups; null (unchecked) keeps them apart and marks the round unchecked. Scores once nothing is pending.
  */
 export function judged(s: MLState, verdicts: MLVerdict[], now: number): MLState {
   if (s.done || s.phase !== "judge" || !s.closing || !Array.isArray(verdicts)) return s;
   const c = s.closing;
   const open = new Map(c.pending.map((p) => [verdictKey(s, c, p), p]));
   const same: [number, number][] = [];
+  let unchecked = c.unchecked === true;
   for (const v of verdicts) {
-    if (!v || typeof v.key !== "string" || typeof v.same !== "boolean") continue;
+    if (!v || typeof v.key !== "string" || (typeof v.same !== "boolean" && v.same !== null)) continue;
     const k = v.key;
     const p = open.get(k);
     if (!p) continue;
     open.delete(k);
-    if (v.same) same.push(p);
+    if (v.same === null) unchecked = true;
+    else if (v.same) same.push(p);
   }
   if (open.size === c.pending.length) return s;
   const groups = mergeGroups(c.groups, same);
@@ -215,7 +220,7 @@ export function judged(s: MLState, verdicts: MLVerdict[], now: number): MLState 
     if (!pending.some((p) => pairKey(p) === pairKey([x, y]))) pending.push([x, y]);
   }
   const joined = c.groups.flatMap((g, i) => (groups[at[i]!]!.lead !== g.lead ? g.members : []));
-  const t: MLState = { ...s, closing: { ...c, groups, pending, judged: [...c.judged, ...joined] } };
+  const t: MLState = { ...s, closing: { ...c, groups, pending, judged: [...c.judged, ...joined], ...(unchecked ? { unchecked: true as const } : {}) } };
   return pending.length ? t : score(t, now);
 }
 
@@ -230,7 +235,9 @@ function score(s: MLState, now: number): MLState {
   const gained: Record<string, number> = Object.fromEntries(s.players.map((p) => [p, 0]));
   if (s.mode === "points") for (const g of c.groups) for (const p of g.members) gained[p] = g.members.length - 1;
   const points = Object.fromEntries(s.players.map((p) => [p, (own(s.points, p) ?? 0) + gained[p]!]));
-  const round: MLRound = { words: s.words, answers: c.answers, groups: c.groups, echo: c.echo, blank: c.blank, judged: c.judged, gained, linked: isLinked, next: [], voted: false };
+  const round: MLRound = { words: s.words, answers: c.answers, groups: c.groups, echo: c.echo, blank: c.blank, judged: c.judged, gained, linked: isLinked, next: [], voted: false,
+    // A close call left pending here was cut off by the clock: unchecked, like a null verdict.
+    ...(c.unchecked || c.pending.length ? { unchecked: true as const } : {}) };
   const t: MLState = { ...s, points, history: [...s.history, round], won: s.won || (s.mode === "team" && isLinked), phaseAt: now };
   if (lastRound(s, isLinked)) return { ...t, phase: "reveal", closing: null };
   if (c.groups.length > s.count) {

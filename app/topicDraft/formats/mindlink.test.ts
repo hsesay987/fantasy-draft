@@ -147,6 +147,27 @@ describe("judge", () => {
     expect(s.history[0]!.groups).toHaveLength(2);
     expect(s.history[0]!.judged).toEqual([]);
   });
+  it("a null verdict (unchecked) counts as different, ends the phase at once and marks the round unchecked", () => {
+    const s0 = play(game({ mode: "points" }), close3);
+    const s = judged(s0, [{ key: pendingPairs(s0)[0]!.key, same: null }], 2);
+    expect(s.phase).toBe("reveal");
+    expect(s.history[0]!.groups).toHaveLength(2);
+    expect(s.history[0]!.unchecked).toBe(true);
+    expect(s.points).toEqual({ Ann: 1, Bob: 1, Cy: 0 });
+  });
+  it("a round whose close calls were all checked is not unchecked", () => {
+    const s0 = play(game(), close3);
+    const s = judged(s0, [{ key: pendingPairs(s0)[0]!.key, same: false }], 2);
+    expect(s.history[0]!.unchecked).toBeUndefined();
+  });
+  it("the clock cutting the judge off marks the round unchecked", () => {
+    const s = tick(play(game(), close3, 1), 1 + JUDGE_MS);
+    expect(s.history[0]!.unchecked).toBe(true);
+  });
+  it("a round with no close calls is not unchecked", () => {
+    const s = play(game(), { Ann: "Blue", Bob: "Blue", Cy: "Green" });
+    expect(s.history[0]!.unchecked).toBeUndefined();
+  });
   it("a verdict after the phase moved on changes nothing", () => {
     const s0 = play(game(), close3, 1);
     const key = pendingPairs(s0)[0]!.key;

@@ -154,6 +154,16 @@ describe("Mind Link actions", () => {
     expect(state(r).phase).toBe("reveal");
     expect([...state(r).history[0]!.next].sort()).toEqual(["Rain", "Water"]);
   });
+  it("a vote's picks must be a list of at most five", () => {
+    const { r, toks } = running(["Ann", "Bob", "Cy"]);
+    known(r);
+    round(r, toks, { Ann: "Water", Bob: "Rain", Cy: "Cloud" });
+    expect(state(r).phase).toBe("vote");
+    expect(act(r, toks.Ann!, { type: "vote", picks: "Water" })).toEqual({ ok: false, error: "Pick from the list" });
+    expect(act(r, toks.Ann!, { type: "vote" })).toEqual({ ok: false, error: "Pick from the list" });
+    expect(act(r, toks.Ann!, { type: "vote", picks: ["Water", "Rain", "Cloud", "Water", "Rain", "Cloud"] })).toEqual({ ok: false, error: "Pick from the list" });
+    expect(act(r, toks.Ann!, { type: "vote", picks: ["Water", "Rain", "Cloud", "Water", "Rain"] })).toEqual({ ok: true });
+  });
   it("a seat that leaves mid-answer doesn't block the close", () => {
     const { r, toks } = running(["Ann", "Bob", "Cy"]);
     known(r);
@@ -171,7 +181,7 @@ describe("Mind Link actions", () => {
     expect(state(r).won).toBe(true);
     act(r, toks.Ann!, { type: "next" });
     expect(r.status).toBe("done");
-    expect(r.played.at(-1)).toMatchObject({ format: "mindlink", winner: null }); // one team: no single winner
+    expect(r.played.at(-1)).toMatchObject({ format: "mindlink", winner: null, linked: true }); // one team: played together, and linked
     const keys = seenKeys(state(r));
     expect(keys).toContain("ml:ocean");
     for (const k of keys) expect(r.seen).toContain(k);
@@ -203,6 +213,7 @@ describe("Mind Link judge", () => {
     await flush();
     expect(state(r).phase).toBe("reveal");
     expect(state(r).history[0]!.groups).toHaveLength(1);
+    expect(state(r).history[0]!.unchecked).toBeUndefined();
     expect(state(r).won).toBe(true);
   });
   it("with no judge, the round reveals at once, the close call kept apart", () => {
@@ -211,6 +222,7 @@ describe("Mind Link judge", () => {
     round(r, toks, { Ann: "Blue", Bob: "Bluue" });
     expect(state(r).phase).toBe("reveal"); // no tick: nothing waited for JUDGE_MS
     expect(state(r).history[0]!.groups).toHaveLength(2);
+    expect(state(r).history[0]!.unchecked).toBe(true);
     expect(state(r).won).toBe(false);
   });
   it("a judge that never answers is cut off at JUDGE_MS", async () => {
@@ -225,6 +237,7 @@ describe("Mind Link judge", () => {
     tickRooms(t0 + JUDGE_MS + 200);
     expect(state(r).phase).toBe("reveal");
     expect(state(r).history[0]!.groups).toHaveLength(2);
+    expect(state(r).history[0]!.unchecked).toBe(true);
   });
   it("a fallback verdict counts as different and ends the phase at once", async () => {
     setRoomJudge({ judge: async (items) => items.map(() => ({ same: true, source: "fallback" })) });
@@ -234,6 +247,7 @@ describe("Mind Link judge", () => {
     await flush();
     expect(state(r).phase).toBe("reveal");
     expect(state(r).history[0]!.groups).toHaveLength(2);
+    expect(state(r).history[0]!.unchecked).toBe(true);
   });
   it("a judge that fails ends the phase at once", async () => {
     setRoomJudge({ judge: () => Promise.reject(new Error("down")) });
@@ -244,6 +258,7 @@ describe("Mind Link judge", () => {
     await flush();
     expect(state(r).phase).toBe("reveal");
     expect(state(r).history[0]!.groups).toHaveLength(2);
+    expect(state(r).history[0]!.unchecked).toBe(true);
   });
   it("shares the room's hourly cap: over it, nothing is asked and the phase ends at once", () => {
     const { j, calls } = fakeJudge();
@@ -254,6 +269,7 @@ describe("Mind Link judge", () => {
     round(r, toks, { Ann: "Blue", Bob: "Bluue" });
     expect(calls).toHaveLength(0);
     expect(state(r).phase).toBe("reveal");
+    expect(state(r).history[0]!.unchecked).toBe(true);
   });
   it("a verdict that arrives while paused lands on resume", async () => {
     const { j, calls } = fakeJudge();

@@ -3,7 +3,8 @@ import { SAY_DECK_IDS } from "../topicDraft/sayless/decks";
 import { PECKING_META } from "../topicDraft/pecking/meta";
 import { NPAT_SETS } from "../topicDraft/npat/categories";
 import { PARTY_FORMATS } from "./types";
-import { defaultTopic, usesPartySetup, singleTopic, startPools, topicOptions, topicTitle } from "./topicOptions";
+import { FORMATS, PARTY_GAMES, ROOM_GAMES } from "./formats";
+import { defaultTopic, fixedTopic, usesPartySetup, singleTopic, startPools, topicOptions, topicTitle } from "./topicOptions";
 
 describe("where a setup starts", () => {
   it("a planned game opens on its slot's topics", () => {
@@ -96,6 +97,13 @@ describe("Mind Link", () => {
     expect(defaultTopic("mindlink")).toBe("words");
     expect(startPools("mindlink", null, [], true)).toEqual(["words"]);
     expect(startPools("mindlink", null, ["villains"], false)).toEqual(["words"]);
+  });
+  it("has a fixed topic, so the lineup offers no topic choice; every other game keeps its choice", () => {
+    expect(fixedTopic("mindlink")).toEqual({ id: "words", title: "Everyday words" });
+    const fixed = [...FORMATS, ...PARTY_GAMES, ...ROOM_GAMES].map((f) => f.id as Parameters<typeof fixedTopic>[0]).filter((f) => fixedTopic(f));
+    expect(fixed).toEqual(["mindlink"]);
+    expect(fixedTopic("imposter")).toBeNull();
+    expect(fixedTopic("mafia")).toBeNull();
   });
 });
 

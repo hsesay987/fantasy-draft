@@ -8,7 +8,7 @@ import { Sprite } from "../../components/pixel/Sprite";
 import { formatMeta } from "../formats";
 import { Chip } from "../../components/ui";
 import { PoolPicker } from "../PoolPicker";
-import { singleTopic, topicOptions, topicTitle } from "../topicOptions";
+import { fixedTopic, singleTopic, topicOptions, topicTitle } from "../topicOptions";
 import { championTitle, dropFromPlan, moveInPlan, PLAN_MAX, planReady, setSlotPools, standingRows, surpriseLineup, type PlanSlot, type Standing } from "../tournamentPlan";
 import type { Tournament } from "../../topicDraft/party/tournament";
 import type { FormatId } from "../types";
@@ -36,15 +36,16 @@ export function LineupPanel({ options, plan, onPlan, onStart, busy, error, cut, 
         <ol className="tn-lineup" aria-label={`Lineup, ${plan.length} of ${PLAN_MAX} games`}>
           {plan.length === 0 && <li className="tn-empty">No games yet. Tap a game below to add it.</li>}
           {plan.map((s, i) => {
-            const topics = topicOptions(s.format);
-            const line = topicTitle(s.format, s.pools);
+            const fixed = fixedTopic(s.format); // one option (Mind Link): used as is, nothing to choose
+            const topics = fixed ? [] : topicOptions(s.format);
+            const line = fixed ? fixed.title : topicTitle(s.format, s.pools);
             return (
               <li key={`${s.format}-${i}`} className="tn-row">
                 <div className="tn-row-head">
                   <span className="n" aria-hidden>{i + 1}</span>
                   <span className="tn-row-main">
                     <span className="t">{titleOf(s.format)}</span>
-                    {topics.length > 0 && <span className="tp">{line ?? "Topic: pick when it starts"}</span>}
+                    {(fixed || topics.length > 0) && <span className="tp">{line ?? "Topic: pick when it starts"}</span>}
                   </span>
                   <button type="button" className="tn-icon" disabled={i === 0} onClick={() => edit(moveInPlan(plan, i, -1))} aria-label={`Move game ${i + 1}, ${titleOf(s.format)}, up`}><ArrowUp className="h-4 w-4" aria-hidden /></button>
                   <button type="button" className="tn-icon" disabled={i === plan.length - 1} onClick={() => edit(moveInPlan(plan, i, 1))} aria-label={`Move game ${i + 1}, ${titleOf(s.format)}, down`}><ArrowDown className="h-4 w-4" aria-hidden /></button>
@@ -88,6 +89,8 @@ export function LineupPanel({ options, plan, onPlan, onStart, busy, error, cut, 
 /** " · Villains" for a slot with topics, " · Topic: host picks" for one without, nothing for a game that has no topics. */
 const slotTopic = (t: Tournament, i: number): string => {
   const f = t.plan[i]!;
+  const fixed = fixedTopic(f);
+  if (fixed) return ` · ${fixed.title}`;
   if (!topicOptions(f).length) return "";
   return ` · ${topicTitle(f, t.topics?.[i]) ?? "Topic: host picks"}`;
 };

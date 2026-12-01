@@ -32,7 +32,7 @@ import * as DIG from "../shared/topicDraft/formats/npatDig";
 import * as DG from "../shared/topicDraft/formats/dodge";
 import * as TR from "../shared/topicDraft/formats/toprung";
 import * as ML from "../shared/topicDraft/formats/mindlink";
-import { ANSWER_MAX as ML_ANSWER_MAX } from "../shared/topicDraft/mindlink/rules";
+import { ANSWER_MAX as ML_ANSWER_MAX, WORD_COUNTS as ML_WORD_COUNTS } from "../shared/topicDraft/mindlink/rules";
 import { ANSWER_MAX as DODGE_ANSWER_MAX } from "../shared/topicDraft/dodge/rules";
 import * as NQ from "../shared/topicDraft/formats/npatQuestion";
 import { QUESTIONS_POOL } from "../shared/topicDraft/npat/questions";
@@ -92,7 +92,8 @@ type Room = {
   createdAt: number;
   touchedAt: number;
   /** Games finished in this room, newest last. */
-  played: { format: FormatId; pool: string; title?: string; winner: string | null }[];
+  /** `linked`: a one-team Mind Link game, and whether the room linked (it has no winner but is no tie). */
+  played: { format: FormatId; pool: string; title?: string; winner: string | null; linked?: boolean }[];
   /** Trivia already asked in this room, so the next board is different. */
   seen: string[];
   /** False once the current trivia board has been played, so a rematch gets new questions. */
@@ -776,6 +777,8 @@ export function act(room: Room, token: unknown, raw: any): { ok: boolean; error?
     if (raw.text.length > ML_ANSWER_MAX) return { ok: false, error: "That answer is too long" };
     if (tooFast((room.answerAt ??= new Map()), seat.name, NPAT_ANSWERS_PER_SECOND)) return { ok: false, error: "Slow down" };
   }
+  // A vote picks up to the largest word count (5): anything else is refused before the engine sees it.
+  if (format === "mindlink" && raw.type === "vote" && (!Array.isArray(raw.picks) || raw.picks.length > Math.max(...ML_WORD_COUNTS))) return { ok: false, error: "Pick from the list" };
   // The seat decides who is acting; clients can't act for someone else, set the clock or pick RNG seeds.
   const { seed: _seed, at: _at, now: _now, ...rest } = raw;
   // The engine only lets players skip Mafia's talk; the screen host is no player, so its skip goes in under the first player's name.
@@ -1015,8 +1018,9 @@ function askMindLinkJudge(room: Room) {
   askRoomJudge(room, mindLinkKeyOf(s), pending.map((p) => ({ category: p.context, a: p.a, b: p.b })), (same) => {
     const cur = room.state as ML.MLState;
     const now = gameNow(room);
-    // Nothing more is coming: an unchecked pair counts as different, so the phase ends now (the tick at JUDGE_MS is the safety net).
-    const next = ML.judged(cur, pending.map((p, i) => ({ key: p.key, same: same[i] === true })), now);
+    // Nothing more is coming: an unchecked pair (null) counts as different and marks the round unchecked, so the phase ends now
+    // (the tick at JUDGE_MS is the safety net).
+    const next = ML.judged(cur, pending.map((p, i) => ({ key: p.key, same: same[i] ?? null })), now);
     if (next !== cur) commit(room, settleParty(room, next, now));
   });
 }
@@ -1034,7 +1038,7 @@ function finish(room: Room) {
   trackServer("room_finished", { format: setup.format, pool: setup.pool, seats: room.seats.length, duration_s: Math.round((Date.now() - room.createdAt) / 1000), left: room.seats.filter((s) => s.left).length }, room.code);
   const { teams } = buildTeams(setup, room.state!);
   const seated = setup.players.filter((n) => room.seats.some((x) => x.name === n && !x.left && !x.screen));
-  const record = { format: setup.format, pool: setup.pool, ...((setup.pools?.length ?? 1) > 1 ? { title: setup.mission.title } : {}), winner: null as string | null }; // a mixed game is named by all its topics
+  const record: Room["played"][number] = { format: setup.format, pool: setup.pool, ...((setup.pools?.length ?? 1) > 1 ? { title: setup.mission.title } : {}), winner: null }; // a mixed game is named by all its topics
   room.played = [...room.played, record].slice(-30);
   // Party games are scored by their own rules; no AI report.
   if (PARTY_FORMATS.has(setup.format)) {
@@ -1084,6 +1088,7 @@ function finish(room: Room) {
     if (setup.format === "mindlink") {
       const ms = room.state as ML.MLState;
       record.winner = ms.mode === "team" ? null : triviaWinner(ms); // one team wins or loses together
+      if (ms.mode === "team") record.linked = ms.won;
       room.seen = [...room.seen, ...ML.seenKeys(ms)].slice(-400); // every word the chain used
     }
     if (setup.format === "toprung") {

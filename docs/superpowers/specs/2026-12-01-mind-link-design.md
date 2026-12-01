@@ -30,7 +30,7 @@ It adds a calm, talk-it-over game to the party lineup. It is the opposite of Dod
   - Group the answers by "same word", using Dodge's matcher (see below).
   - **If there are more groups than N, the room votes (owner's decision).** The vote happens before the reveal (owner's decision). First, the grouping check below merges similar words, so near-duplicates never compete for a place. Then everyone sees the candidate words with no names and no counts, so nobody knows whose word is whose, and taps up to N to keep. The vote lasts 15 s and closes early once everyone has voted. The N words with the most votes go through. Ties are broken first by how many players typed the word, then at random using the game seed. A player who doesn't vote adds no votes. Voting for your own word is allowed. The host can't skip the vote.
   - With N groups or fewer, all of them go through with no vote.
-  - Each group shows the spelling most players used. If that is a tie, it shows the first one typed.
+  - Each group shows the spelling most players used. If that is a tie, it shows the first one typed. The engine records no typing time, so "first typed" means first in seat order: the spelling of the earliest-seated player in the tie wins.
   - Blanks never become words.
   - If fewer than 2 groups remain and the room has not won, deal random words until there are 2. A dealt word is never one already used in the chain.
 - **Grouping answers** (my call, from the builder check):
@@ -50,6 +50,7 @@ It adds a calm, talk-it-over game to the party lineup. It is the opposite of Dod
 - **What counts as a match:**
   - Matches are found with Dodge's `matchKey` / `sameThing` (case, spacing, plurals).
   - Close calls, such as "Blu" and "Blue", go to the short judge phase that Dodge already has, with the same cap per hour and the same fallback to exact matching.
+  - A close call nobody checked (no judge, over the cap, a failed or fallback call, or the judge clock running out) counts as different, and the round is marked `unchecked`; the reveal then says some close spellings weren't checked, as Dodge does.
   - **Echo rule:** an answer that matches any word already used in the chain, this round or earlier, does not count as linking. It scores nothing, it never counts toward everyone matching, and it can't become a next word. Without this rule, everyone types "Sky" and the game is pointless. The reveal marks these answers "Already used".
 - **End:**
   - **One team:** the game ends when every player who answered typed the same word, with at least 2 players and no blanks. It also ends after 8 rounds. The result screen shows "Linked in R rounds!" or "No link this time", plus the whole chain.

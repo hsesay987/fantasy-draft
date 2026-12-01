@@ -48,6 +48,12 @@ export function topicOptions(format: FormatId): TopicOption[] {
   }
 }
 
+/** A game with exactly one topic option (Mind Link) plays from it with no choice to make, so the lineup hides its picker. */
+export function fixedTopic(format: FormatId): TopicOption | null {
+  const opts = topicOptions(format);
+  return opts.length === 1 ? opts[0]! : null;
+}
+
 /** Drafts play from one topic; party games can mix several. */
 export const singleTopic = (format: FormatId) => !["imposter", "vote", "insync", "partytrivia", "pecking", "sayless", "vowelplay", "vowelparty", "dodge", "toprung", "mindlink"].includes(format);
 

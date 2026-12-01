@@ -49,6 +49,7 @@ export function Reveal({ r, me, points, big }: { r: MLRound; me: string | null; 
         ))}
       </ul>
       {r.judged.length > 0 && <p className="dg-msg">The judge counted some close spellings as the same word.</p>}
+      {r.unchecked && <p className="dg-msg">Some close spellings weren&apos;t checked, so they count as different words.</p>}
     </section>
   );
 }
