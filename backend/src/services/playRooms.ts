@@ -1035,7 +1035,8 @@ function finish(room: Room) {
     }
     if (setup.format === "toprung") {
       record.winner = triviaWinner(room.state!);
-      room.seen = [...room.seen, ...TR.seenKeys(room.state as TR.TRState)].slice(-400); // only questions that were asked
+      // The questions asked, and the bank's categories so the trivia bank deals new ones on a rematch (as party trivia does).
+      room.seen = [...room.seen, ...TR.seenKeys(room.state as TR.TRState), ...(setup.quiz?.categories ?? []).map((c) => `cat:${c.name}`)].slice(-400);
     }
     recordTournamentGame(room, awardsFor(setup, room.state!, seated));
     if (setup.format === "partytrivia") room.seen = [...room.seen, ...(setup.quiz?.categories ?? []).map((c) => `cat:${c.name}`)].slice(-400);

@@ -138,4 +138,15 @@ describe("Top Rung in a room", () => {
     expect(r.setup.opts.avoid).toHaveLength(12);
     expect(r.setup.opts.avoid.every((k: string) => k.startsWith("tr:"))).toBe(true);
   });
+
+  it("a finished game records its bank's categories, so the trivia bank skips them on a rematch", () => {
+    const bank = bundledCategories(POOL);
+    const { r, toks } = running(["Ann", "Bob"], climb(), { categories: bank });
+    act(r, toks.Ann!, { type: "answer", choice: wrong(r, "Ann") });
+    act(r, toks.Bob!, { type: "answer", choice: wrong(r, "Bob") });
+    act(r, toks.Ann!, { type: "next" });
+    expect(r.status).toBe("done");
+    for (const c of bank) expect(r.seen).toContain(`cat:${c.name}`);
+    expect(r.seen.some((k: string) => k.startsWith("tr:"))).toBe(true);
+  });
 });
