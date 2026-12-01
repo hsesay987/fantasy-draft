@@ -14,6 +14,8 @@ import { setRoomGame } from "./onlineApi";
 import { NPAT_CAT, NPAT_CLASSIC_IDS, NPAT_MAX_CATS, NPAT_MIN_CATS, npatCustomCheck, npatDigCheck, npatQuestionRounds, npatSheetPools, npatStyleFor, type NpatCustomCheck, type NpatStyle } from "./npatSetup";
 import { PoolPicker } from "./PoolPicker";
 import { startLaps } from "./dodgeSetup";
+import { ANSWER_MS } from "../topicDraft/formats/toprung";
+import { LEDGES, RUNGS } from "../topicDraft/toprung/ladder";
 import { Stepper } from "./setupParts";
 import { TeamPicker } from "./TeamPicker";
 import { startPools, topicOptions } from "./topicOptions";
@@ -24,7 +26,7 @@ import { NPAT_QUESTIONS, QUESTIONS_POOL } from "../topicDraft/npat/questions";
 import { DrinkingToggle, ShowVotesToggle } from "./views/partyBits";
 
 /** The host's setup for a party game: a topic or deck, how long, and how it ends or who plays with whom. Saves to the room. `seats` is the room's current players. */
-export function PartySetup({ format, room, seats = [] }: { format: "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge"; room: { code: string; token: string; pool?: string; pools?: string[]; slotPools?: string[] | null; inTournament?: boolean; /** The room's last NPAT setup, if the last game picked was NPAT. */ npat?: Pick<GameSetup, "opts" | "pool" | "pools"> | null; /** The room's last game picked, so Dodge reopens on its laps. */ last?: Pick<GameSetup, "format" | "opts"> | null; onDone: () => void; onCancel: () => void }; seats?: string[] }) {
+export function PartySetup({ format, room, seats = [] }: { format: "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung"; room: { code: string; token: string; pool?: string; pools?: string[]; slotPools?: string[] | null; inTournament?: boolean; /** The room's last NPAT setup, if the last game picked was NPAT. */ npat?: Pick<GameSetup, "opts" | "pool" | "pools"> | null; /** The room's last game picked, so Dodge reopens on its laps. */ last?: Pick<GameSetup, "format" | "opts"> | null; onDone: () => void; onCancel: () => void }; seats?: string[] }) {
   const meta = formatMeta(format)!;
   const decks = format === "insync" ? INSYNC_DECKS : DECKS;
   const options = topicOptions(format);
@@ -111,7 +113,7 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
         <Panel title="Topic" hint="The secret is picked from the topics you select. Pick several to mix them.">
           <PoolPicker options={options} value={pools} onChange={setPools} />
         </Panel>
-      ) : format === "partytrivia" ? (
+      ) : format === "partytrivia" || format === "toprung" ? (
         <Panel title="Topic" hint="Questions come from the topics you select. Pick several to mix them.">
           <PoolPicker options={options} value={pools} onChange={setPools} />
         </Panel>
@@ -277,6 +279,10 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
             {[1, 2, 3].map((n) => <Chip key={n} selected={dodgeLaps === n} onClick={() => setDodgeLaps(n)}>{n === 1 ? "1 lap" : `${n} laps`}</Chip>)}
           </div>
         </Panel>
+      ) : format === "toprung" ? (
+        <Panel title="Ladder">
+          <p className="text-sm text-muted-foreground">{RUNGS} rungs, {ANSWER_MS / 1000} seconds each. Safe ledges at rungs {LEDGES.join(" and ")}.</p>
+        </Panel>
       ) : format === "insync" ? (
         <Panel title="Rounds">
           <p className="text-sm text-muted-foreground">One round per player, so everyone gets the mic. Never fewer than 4.</p>
@@ -341,7 +347,7 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
         </Panel>
       )}
 
-      {format !== "vowelplay" && (
+      {format !== "vowelplay" && format !== "toprung" && (
         <Panel title="Drinking mode" hint={format === "sayless" ? "A sip for giving the word away, or a wrong buzz. Off by default." : format === "dodge" ? "A sip for everyone who said the same as the chosen player. Off by default." : "Optional. Off by default."}>
           <DrinkingToggle value={drinking} onChange={setDrinking} />
         </Panel>
