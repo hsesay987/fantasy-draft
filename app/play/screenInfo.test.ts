@@ -199,3 +199,20 @@ describe("Top Rung on the screen", () => {
     expect(screenBoard(tr, t({}))!.rows.map((r) => [r.name, r.score])).toEqual([["Ann", 300], ["Bob", 0], ["Cy", 100], ["Di", 200]]);
   });
 });
+
+describe("Mind Link on the screen", () => {
+  const ml = setup("mindlink");
+  const m = (o: Record<string, unknown>) => st({ phase: "answer", round: 1, words: ["Ocean", "Sky"], mode: "team", points: { Ann: 3, Bob: 1, Cy: 0, Di: 0 }, history: [], ...o });
+  it("says the round and nobody's turn, with clocks for answering and voting only", () => {
+    expect(screenInfo(ml, m({}))).toEqual({ turn: null, phase: "Round 2 of 8" });
+    expect(screenInfo(ml, m({ phase: "vote" })).phase).toBe("Round 2 of 8 · Vote");
+    expect(screenClock(ml, m({}))).toEqual({ deadline: 1000 + 30_000, total: 30_000 });
+    expect(screenClock(ml, m({ phase: "vote" }))).toEqual({ deadline: 1000 + 15_000, total: 15_000 });
+    expect(screenClock(ml, m({ phase: "reveal" }))).toBeNull();
+  });
+  it("shows a board in points mode only, with the reveal's gains", () => {
+    expect(screenBoard(ml, m({}))).toBeNull();
+    const b = screenBoard(ml, m({ mode: "points", phase: "reveal", history: [{ gained: { Ann: 1, Bob: 1, Cy: 0, Di: 0 } }] }))!;
+    expect(b.rows.map((r) => [r.name, r.score, r.last])).toEqual([["Ann", 3, 1], ["Bob", 1, 1], ["Cy", 0, undefined], ["Di", 0, undefined]]);
+  });
+});
