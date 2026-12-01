@@ -11,7 +11,7 @@ import { category } from "../categories";
 import { TEAM_COLORS, teamName } from "../teamMoves";
 import { has, own } from "../../topicDraft/party/own";
 import { canMoveOn, DrinkCard, LeaveGame, PartyActions, PartyClock, playerSprite, WaitingForHost, WaterLine } from "./partyBits";
-import { playerStats, rankLabel, scoreDigits, standings, teamIndexOf, votesFor, winnerOf, type Standing } from "./quizBoard";
+import { armOutOfTime, playerStats, rankLabel, scoreDigits, standings, teamIndexOf, votesFor, winnerOf, type Standing } from "./quizBoard";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 
@@ -90,16 +90,14 @@ export function PartyTriviaView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl
   const mine = confirmed || (tap?.round === s.round && (!buzzMode || buzzer === me) ? tap.choice : "");
 
   // When the clock runs out the buttons close and say so, a moment before the server closes the round. Kept per deadline
-  // (server time), so a poll's new clock offset can't briefly reopen the buttons, but a late buzz that extends the
-  // deadline does reopen them for the buzzer.
-  const offset = useRef(ctl.offset);
-  offset.current = ctl.offset;
+  // (server time), so a late buzz that extends the deadline reopens them for the buzzer. Re-armed when the clock offset
+  // changes: a host pause stops the server clock, which moves the real deadline later and reopens the buttons on resume.
+  // A small offset correction after the deadline keeps them closed.
   const [expired, setExpired] = useState<number | null>(null);
   useEffect(() => {
     if (!asking) return;
-    const id = setTimeout(() => setExpired(deadline), Math.max(0, deadline - (Date.now() + offset.current)));
-    return () => clearTimeout(id);
-  }, [asking, deadline]);
+    return armOutOfTime(deadline, ctl.offset, setExpired);
+  }, [asking, deadline, ctl.offset]);
   const outOfTime = asking && expired === deadline;
 
   // Scores wait with the answer, so the table doesn't give the result away first.

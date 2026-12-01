@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { playerStats, rankLabel, scoreDigits, standings, teamIndexOf, votesFor, winnerOf } from "./quizBoard";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { armOutOfTime, playerStats, rankLabel, scoreDigits, standings, teamIndexOf, votesFor, winnerOf } from "./quizBoard";
 
 const solo = { players: ["Ann", "Bob", "Cy"], teams: null, points: { Ann: 100, Bob: 250, Cy: 100 }, teamPoints: [] };
 const team = { players: ["Ann", "Bob", "Cy", "Di"], teams: [["Ann", "Cy"], ["Bob", "Di"]], points: { Ann: 0, Bob: 0, Cy: 0, Di: 0 }, teamPoints: [120, 300] };
@@ -50,5 +50,51 @@ describe("party trivia scoreboard", () => {
     expect(scoreDigits(45)).toBe("00045");
     expect(scoreDigits(123456)).toBe("123456");
     expect([1, 2, 3, 4, 12].map(rankLabel)).toEqual(["1ST", "2ND", "3RD", "4TH", "12TH"]);
+  });
+});
+
+describe("party trivia out-of-time timer", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("moves its alarm later when a pause shifts the clock offset, and reopens the buttons", () => {
+    vi.useFakeTimers({ now: 1_000_000 });
+    const seen: (number | null)[] = [];
+    const set = (v: number | null) => seen.push(v);
+    const deadline = 1_000_000 + 10_000;
+    let stop = armOutOfTime(deadline, 0, set);
+    // The host pauses for 5s: the server clock stands still, so the phone's offset drops by 5s.
+    vi.advanceTimersByTime(9_000);
+    stop();
+    stop = armOutOfTime(deadline, -5_000, set);
+    vi.advanceTimersByTime(2_000); // the original wall-clock deadline has passed
+    expect(seen.filter((v) => v !== null)).toEqual([]);
+    vi.advanceTimersByTime(3_999);
+    expect(seen.filter((v) => v !== null)).toEqual([]);
+    vi.advanceTimersByTime(1); // server clock reaches the deadline at wall time +15s
+    expect(seen.at(-1)).toBe(deadline);
+    stop();
+  });
+
+  it("reopens after time ran out if a pause moved the deadline back into the future", () => {
+    vi.useFakeTimers({ now: 2_000_000 });
+    let out: number | null = null;
+    const set = (v: number | null) => (out = v);
+    const deadline = 2_000_000 + 1_000;
+    let stop = armOutOfTime(deadline, 0, set);
+    vi.advanceTimersByTime(1_000);
+    expect(out).toBe(deadline);
+    stop();
+    stop = armOutOfTime(deadline, -4_000, set);
+    expect(out).toBeNull();
+    stop();
+  });
+
+  it("stays closed when a clock correction lands after the deadline", () => {
+    vi.useFakeTimers({ now: 3_000_000 });
+    let out: number | null = null;
+    const deadline = 3_000_000 - 100;
+    const stop = armOutOfTime(deadline, 20, (v) => (out = v));
+    expect(out).toBe(deadline);
+    stop();
   });
 });

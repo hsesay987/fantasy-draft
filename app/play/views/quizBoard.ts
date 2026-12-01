@@ -53,3 +53,19 @@ export const scoreDigits = (n: number) => String(Math.max(0, Math.round(n))).pad
 
 const ORDINALS = ["1ST", "2ND", "3RD"];
 export const rankLabel = (rank: number) => ORDINALS[rank - 1] ?? `${rank}TH`;
+
+/**
+ * Arms the phone's "time's up" for a question. `set` gets the deadline once the server clock (wall clock + `offset`)
+ * reaches it, or null while time is left. Call again whenever the offset changes: a host pause stops the server clock,
+ * so the offset drops and the real deadline moves later. Returns a function that cancels the alarm.
+ */
+export function armOutOfTime(deadline: number, offset: number, set: (out: number | null) => void): () => void {
+  const left = deadline - (Date.now() + offset);
+  if (left <= 0) {
+    set(deadline);
+    return () => {};
+  }
+  set(null);
+  const id = setTimeout(() => set(deadline), left);
+  return () => clearTimeout(id);
+}
