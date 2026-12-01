@@ -72,7 +72,7 @@ export const LANDINGS: Landing[] = [
     aka: ["trivia board game online", "category trivia"],
   },
   {
-    slug: "top-rung", ids: ["toprung"], seoTitle: "Top Rung: Climb the Trivia Ladder, Know When to Stop",
+    slug: "top-rung", ids: ["toprung-solo", "toprung"], seoTitle: "Top Rung: Climb the Trivia Ladder, Know When to Stop",
     description: "One question a rung, up a lighthouse ladder. A slip drops you to your last safe ledge, so know when to walk away. Free daily trivia ladder game.",
     about: ["Top Rung puts you at the bottom of a lighthouse ladder. Every right answer climbs a rung; safe ledges along the way keep what you've earned.", "Miss once and you fall to the last ledge you passed, so the real question is when to stop. A new ladder comes every day."],
     how: ["Answer one question to climb each rung.", "Pass a safe ledge to bank your height.", "Walk away whenever you like; a wrong answer drops you to your last ledge."],

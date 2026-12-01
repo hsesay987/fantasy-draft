@@ -5,27 +5,16 @@ import Link from "next/link";
 import { PixelButton, PixelShell } from "../components/pixel/PixelUI";
 import { Sprite } from "../components/pixel/Sprite";
 import { WorldScene } from "../components/pixel/WorldScene";
-import { strikeX, type Sprite as SpriteData } from "../components/pixel/sprites";
+import { strikeX } from "../components/pixel/sprites";
 import { useSound } from "../components/SoundProvider";
 import type { TriviaCategory } from "../topicDraft/trivia/types";
+import { LIFELINES, TICK } from "./lifelines";
 import { endOf, lifelineState, pollShare, safePoints, startClimb } from "./climb";
 import { answer, crowdPoll, cutTwo, LADDER, LEDGES, RUNGS, saveClimb, scoreFraction, swap, walk, type Lifeline, type RungQuestion, type RungState } from "./engine";
 
 const SCENE = "A ladder bolted up a tall lighthouse at dusk, with the sea far below and the lamp at the very top";
 const stillMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const LIFELINES: { id: Lifeline; label: string; help: string; icon: SpriteData }[] = [
-  { id: "cut", label: "Cut Two", help: "Takes away two wrong options", icon: {
-    rows: ["X.......X", ".X.....X.", "..X...X..", "...X.X...", "....X....", "...X.X...", ".RR...RR.", "R..R.R..R", ".RR...RR."],
-    pal: { X: "#fff3dc", R: "#f4714f" } } },
-  { id: "poll", label: "Crowd Poll", help: "Asks the crowd on the shore. They get shakier the higher you are", icon: {
-    rows: [".......AA", ".......AA", "...BB..AA", "...BB..AA", "CC.BB..AA", "CC.BB..AA", "CC.BB..AA", "XXXXXXXXX"],
-    pal: { A: "#ffd27a", B: "#8fc4ff", C: "#7fe0a8", X: "#fff3dc" } } },
-  { id: "swap", label: "Swap", help: "Brings in a new question just as hard", icon: {
-    rows: ["..A......", ".AA......", "AAAAAAAAA", ".AA......", "..A...B..", "......BB.", "BBBBBBBBB", "......BB.", "......B.."],
-    pal: { A: "#ffd27a", B: "#8fc4ff" } } },
-];
-const TICK: SpriteData = { rows: ["........G", ".......GG", "......GG.", "G....GG..", "GG..GG...", ".GGGG....", "..GG....."], pal: { G: "#0d3b22" } };
 
 /**
  * What is on screen for the question. Marks sit in `open`, and before the reveal the answer gets no class, key,

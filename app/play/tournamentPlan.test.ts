@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { addToPlan, championTitle, dropFromPlan, fitsTable, seatsNeeded, moveInPlan, planEntries, planReady, PLAN_MAX, resultsActions, setSlotPools, slotsOf, standingRows, surpriseLineup, surprisePlan, type PlanSlot, type Standing } from "./tournamentPlan";
 import type { FormatId } from "./types";
+import { PARTY_GAMES } from "./formats";
+import { topicOptions } from "./topicOptions";
+import { poolIdsFor } from "../topicDraft/party/pools";
 
 const row = (name: string, total: number, extra: Partial<Standing> = {}): Standing => ({ name, total, last: 0, left: false, rank: 1, ...extra });
 
@@ -173,6 +176,19 @@ describe("seatsNeeded for Dodge", () => {
     expect(seatsNeeded("dodge")).toBe(3);
     expect(fitsTable("dodge", 2)).toBe(false);
     expect(fitsTable("dodge", 3)).toBe(true);
+  });
+});
+
+describe("Top Rung in a tournament", () => {
+  it("is in the lineup, takes a trivia topic for its slot, and needs 2 players", () => {
+    const slot = (format: FormatId, pools: string[] | null = null): PlanSlot => ({ format, pools });
+    expect(PARTY_GAMES.map((g) => g.id)).toContain("toprung");
+    const topic = topicOptions("toprung")[0]!.id;
+    expect(poolIdsFor("toprung")).toContain(topic);
+    const plan = setSlotPools([slot("vote"), slot("toprung")], 1, [topic]);
+    expect(planEntries(plan)).toEqual(["vote", { format: "toprung", pools: [topic] }]);
+    expect(fitsTable("toprung", 2)).toBe(true);
+    expect(fitsTable("toprung", 1)).toBe(false);
   });
 });
 

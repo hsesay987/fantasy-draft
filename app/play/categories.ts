@@ -206,6 +206,7 @@ export const FORMAT_WHY: Record<FormatId, string> = {
   sayless: "Describe it in as few words as you can",
   npat: "Fill in a name, place, animal and thing for a letter",
   dodge: "Guess what they will say, then don't say it",
+  toprung: "Climb 12 rungs together; one wrong answer and you fall",
 };
 
 /** Formats that make sense for a category (Loadout needs hero-ish items). */

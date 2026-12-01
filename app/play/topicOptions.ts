@@ -27,7 +27,8 @@ const TRIVIA_TOPICS = CATEGORIES.filter((c) => !c.hidden && hasTrivia(c.id));
 export function topicOptions(format: FormatId): TopicOption[] {
   switch (format) {
     case "imposter": return IMPOSTER_TOPICS.map((t) => ({ id: t.id, title: category(t.id)?.title ?? t.title }));
-    case "partytrivia": return TRIVIA_TOPICS.map((t) => ({ id: t.id, title: t.title }));
+    case "partytrivia":
+    case "toprung": return TRIVIA_TOPICS.map((t) => ({ id: t.id, title: t.title }));
     case "vowelplay":
     case "vowelparty": return VOWEL_TOPICS.map((t) => ({ id: t.id, title: t.title }));
     case "pecking": return PECKING_META.map((m) => ({ id: m.id, title: m.title, blurb: `${m.size} items · ${m.source} · as of ${m.asOf}` }));
@@ -46,7 +47,7 @@ export function topicOptions(format: FormatId): TopicOption[] {
 }
 
 /** Drafts play from one topic; party games can mix several. */
-export const singleTopic = (format: FormatId) => !["imposter", "vote", "insync", "partytrivia", "pecking", "sayless", "vowelplay", "vowelparty", "dodge"].includes(format);
+export const singleTopic = (format: FormatId) => !["imposter", "vote", "insync", "partytrivia", "pecking", "sayless", "vowelplay", "vowelparty", "dodge", "toprung"].includes(format);
 
 /** The topic a game's setup starts on when nothing else applies. */
 export function defaultTopic(format: FormatId): string | null {
@@ -85,5 +86,5 @@ export function topicTitle(format: FormatId, pools: string[] | null | undefined)
 }
 
 /** Party games the host sets up on PartySetup (every party format); drafts use SetupScreen. */
-export const usesPartySetup = (format: string): format is Extract<FormatId, "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge"> =>
+export const usesPartySetup = (format: string): format is Extract<FormatId, "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung"> =>
   PARTY_FORMATS.has(format as FormatId);

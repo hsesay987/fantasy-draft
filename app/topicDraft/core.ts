@@ -26,6 +26,8 @@ import * as SL from "./formats/sayless";
 import * as NP from "./formats/npat";
 import * as DIG from "./formats/npatDig";
 import * as DG from "./formats/dodge";
+import * as TR from "./formats/toprung";
+import { mixTitle } from "./party/mixTitle";
 import { dodgeDeckOf } from "./dodge/decks";
 import * as NQ from "./formats/npatQuestion";
 import { NPAT_SETS, categoryOf, setOf } from "./npat/categories";
@@ -40,7 +42,7 @@ import type { Item, State } from "./types";
 import { battle } from "./battle";
 
 export type SnakeRun = { kind: "snake"; draft: State } | { kind: "spin"; spin: spin.SpinState };
-export type GameState = SnakeRun | A.AuctionState | L.LoadoutState | P.PositionState | B.BlindState | K.KeepState | FD.FeudState | J.JeopardyState | IM.ImposterState | V.VoteState | IS.InSyncState | PT.PTState | MF.MafiaState | VP.VPState | PK.PeckState | SL.SLState | NP.NPState | DIG.DigState | DG.DodgeState;
+export type GameState = SnakeRun | A.AuctionState | L.LoadoutState | P.PositionState | B.BlindState | K.KeepState | FD.FeudState | J.JeopardyState | IM.ImposterState | V.VoteState | IS.InSyncState | PT.PTState | MF.MafiaState | VP.VPState | PK.PeckState | SL.SLState | NP.NPState | DIG.DigState | DG.DodgeState | TR.TRState;
 
 /** Every action says who is acting; the server checks that against the seat's token. */
 export type Action =
@@ -76,6 +78,8 @@ export type Action =
   | { type: "spoke"; by: string }
   | { type: "mark"; by: string; verdict: "right" | "wrong" }
   | { type: "giveUp"; by: string }
+  | { type: "walk"; by: string }
+  | { type: "lifeline"; by: string; kind: string }
   | { type: "veto"; by: string };
 
 export type Extra = { kind: "order"; title: string; names: string[] } | null;
@@ -149,6 +153,9 @@ function initBase(setup: GameSetup, now: number): GameState {
       return SL.init({ players: setup.players, decks: poolsOf(setup), rounds: o.saylessRounds ?? 2, wordsPerTurn: o.saylessWords ?? 3, slack: o.saylessSlack ?? 5, teams: o.teams, teamMap: o.teamMap, guard: o.saylessGuard ?? false, answer: o.answer === "buzz" ? "buzz" : "phones", avoid: o.avoid, drinking: o.drinking, seed: setup.seed, now });
     case "dodge":
       return DG.init({ players: setup.players, decks: poolsOf(setup), categories: poolsOf(setup).flatMap((id) => dodgeDeckOf(id)?.categories ?? []), laps: o.dodgeLaps ?? 1, avoid: o.avoid, drinking: o.drinking, seed: setup.seed, now });
+    case "toprung":
+      // One shared climb; the topic reads as its topics' titles. Bots never act: a seat that leaves walks (settle).
+      return TR.init({ players: setup.players, topic: mixTitle(poolsOf(setup).map((id) => catalogMeta(id)?.title ?? id)), categories: setup.quiz?.categories?.length ? setup.quiz.categories : bundledMix(setup), avoid: o.avoid, seed: setup.seed, now });
     case "npat": {
       if (npatIsQuestion(setup)) {
         return NQ.init({ players: setup.players, rounds: o.npatRounds ?? QUESTION_DEFAULT_ROUNDS, teams: o.teams, teamMap: o.teamMap, avoid: o.avoid, drinking: o.drinking, seed: setup.seed, now });
@@ -411,6 +418,15 @@ function applyBase(setup: GameSetup, s: GameState, a: Action, now: number): Game
       if (a.type === "tick") return DG.tick(x, now);
       return s;
     }
+    case "toprung": {
+      const x = s as TR.TRState;
+      if (a.type === "answer") return TR.answer(x, a.by, a.choice, now);
+      if (a.type === "walk") return TR.walk(x, a.by, now);
+      if (a.type === "lifeline") return TR.lifeline(x, a.by, a.kind, now);
+      if (a.type === "next") return TR.next(x, now);
+      if (a.type === "tick") return TR.tick(x, now);
+      return s;
+    }
     case "sayless": {
       const x = s as SL.SLState;
       if (a.type === "clue") return SL.clue(x, a.by, a.text, now);
@@ -589,6 +605,7 @@ function buildTeamsBase(setup: GameSetup, s: GameState): { teams: JudgeTeamInput
     case "sayless":
     case "npat":
     case "dodge":
+    case "toprung":
     case "vote": {
       const pts = (s as { points: Record<string, number> }).points;
       return { extra: null, teams: setup.players.map((player) => ({ player, baseline: pts[player] ?? 0, items: [] })) };

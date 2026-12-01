@@ -37,7 +37,7 @@ const fromFormats: LibraryGame[] = FORMATS.map((f) => ({
 }));
 
 const standalone: LibraryGame[] = [
-  { id: "toprung", kind: "quiz", title: "Top Rung", tagline: "One question a rung, up a lighthouse ladder. A slip drops you to your last safe ledge.", icon: ArrowUpFromLine, href: "/toprung", topicHref: (p) => `/toprung/${p}`, daily: "toprung", players: "Solo" },
+  { id: "toprung-solo", kind: "quiz", title: "Top Rung", tagline: "One question a rung, up a lighthouse ladder. A slip drops you to your last safe ledge.", icon: ArrowUpFromLine, href: "/toprung", topicHref: (p) => `/toprung/${p}`, daily: "toprung", players: "Solo" },
   { id: "pinpoint", kind: "quiz", title: "Pinpoint", tagline: "Guess the hidden pick. Every guess shows how close you are on real facts.", icon: Crosshair, href: "/pinpoint", topicHref: (p) => `/pinpoint/${p}`, players: "Solo, a new pick each day" },
   { id: "vowelplay", kind: "quiz", title: "Vowel Play", tagline: "The vowels are gone. Name it from the letters that are left.", icon: formatMeta("vowelplay")!.icon, href: "/vowelplay", topicHref: (p) => `/vowelplay/${p}`, players: "Solo or head to head" },
   { id: "pecking-solo", kind: "quiz", title: "Pecking Order", tagline: "Guess where things rank on real top lists. Closer scores more.", icon: formatMeta("pecking")!.icon, href: "/pecking", daily: "pecking", players: "Solo" },
@@ -47,7 +47,7 @@ const standalone: LibraryGame[] = [
 ];
 
 const party: LibraryGame[] = [
-  ...PARTY_GAMES.map((f) => ({ id: f.id, kind: "party" as const, title: f.title, tagline: f.tagline, icon: f.icon, href: "/online", daily: f.id === "npat" ? ("npat" as const) : undefined, players: f.id === "mafia" ? "5 to 12 players" : "3 to 12 players" })),
+  ...PARTY_GAMES.map((f) => ({ id: f.id, kind: "party" as const, title: f.title, tagline: f.tagline, icon: f.icon, href: "/online", daily: f.id === "npat" ? ("npat" as const) : undefined, players: f.id === "mafia" ? "5 to 12 players" : f.id === "toprung" ? "2 to 12 players" : "3 to 12 players" })),
   { id: "cards", kind: "party", title: "TopPic Cards", tagline: "Everyone plays their best character card to finish the prompt. Up to 20 players.", icon: Layers, href: "/toppic", players: "3 to 20 players" },
 ];
 

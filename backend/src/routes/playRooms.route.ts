@@ -4,6 +4,7 @@ import { Router } from "express";
 import { newSeed, shuffle } from "../shared/topicDraft/rng";
 import { poolsOf } from "../shared/play/types";
 import { normalizeClue } from "../shared/topicDraft/party/clueText";
+import { BANK_CATEGORIES } from "../shared/topicDraft/formats/toprung";
 import { sanitizeSetup, act, backToLobby, createRoom, getRoom, isHost, joinRoom, leaveRoom, needsQuiz, seatFor, seenIn, seenSeat, setGame, setScreen, setStatLink, snapshot, startRoom, startTournament, endTournament } from "../services/playRooms";
 
 const router = Router();
@@ -24,16 +25,17 @@ const partyQuestions = (setup: any) => [10, 15, 20].reduce((a, b) => (Math.abs(b
 /** Splits `total` as evenly as it can over `n` pools, the first ones getting the extra: 5 over 2 is 3 and 2. */
 const split = (total: number, n: number) => Array.from({ length: n }, (_, i) => Math.floor(total / n) + (i < total % n ? 1 : 0));
 
-/** Jeopardy, Feud and party trivia rooms get their questions from the server's trivia bank so every seat sees the same board. */
+/** Jeopardy, Feud, party trivia and Top Rung rooms get their questions from the server's trivia bank so every seat sees the same board. */
 export async function quizFor(setup: any, seen: string[] = [], seed: number = newSeed()) {
   const fmt = setup?.format, pool = setup?.pool;
-  if ((fmt !== "jeopardy" && fmt !== "feud" && fmt !== "partytrivia") || !isTriviaPool(pool)) return undefined;
+  if ((fmt !== "jeopardy" && fmt !== "feud" && fmt !== "partytrivia" && fmt !== "toprung") || !isTriviaPool(pool)) return undefined;
   try {
     const mine = Array.isArray(setup?.opts?.avoid) ? setup.opts.avoid.filter((x: unknown) => typeof x === "string") : [];
     const avoid = [...seen, ...mine].slice(-400);
     // Party trivia takes four questions per category, plus one spare category, for 10, 15 or 20 questions.
-    if (fmt === "partytrivia") {
-      const want = Math.ceil(partyQuestions(setup) / 4) + 1;
+    // Top Rung takes a fixed bank its ladder deals twelve rungs and their spares from; several topics share it the same way.
+    if (fmt === "partytrivia" || fmt === "toprung") {
+      const want = fmt === "toprung" ? BANK_CATEGORIES : Math.ceil(partyQuestions(setup) / 4) + 1;
       const pools = poolsOf(setup).filter((p) => isTriviaPool(p));
       if (pools.length <= 1) return { categories: await getJeopardy(pool, avoid, undefined, undefined, undefined, want) };
       // Several topics: each gives its share, then a topic that failed is made up from the ones that did not.

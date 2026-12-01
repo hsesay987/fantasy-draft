@@ -1657,3 +1657,38 @@ button.tn-slot:hover { background: var(--px-rose); }
 .dg-recap .c { font: 400 9px/1.4 var(--px-head); color: var(--px-lav); text-transform: uppercase; overflow-wrap: anywhere; }
 .dg-recap .a { font-size: 19px; overflow-wrap: anywhere; } .dg-recap .a b { font-weight: 400; color: var(--px-gold); }
 .party-page .dg-winner h2 { margin: 0; font: 700 34px/1 var(--px-title); color: var(--px-gold); overflow-wrap: anywhere; }
+
+/* Top Rung rooms: the solo climb's question and lifelines, plus a shared ladder with everyone's chip on their rung. */
+.trr-page { max-width: 40rem; gap: 10px; padding-bottom: 72px; }
+.trr-page .tr-sign { flex-wrap: wrap; }
+.trr-page .party-status { font-size: 21px; }
+.trr-mine { margin: 0 4px; font-size: 24px; overflow-wrap: anywhere; } .trr-mine.good { color: var(--px-mint); } .trr-mine.bad { color: var(--px-rose); }
+.trr-outcome { display: grid; gap: 4px; margin: 0 4px; }
+.trr-out { margin: 0; padding: 4px 10px; background: var(--px-ink); font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; border-left: 6px solid var(--px-lav); }
+.trr-out b { font-weight: 400; color: var(--px-lav); }
+.trr-out.up { border-left-color: var(--px-mint); } .trr-out.up b { color: var(--px-mint); }
+.trr-out.down { border-left-color: var(--px-rose); } .trr-out.down b { color: var(--px-rose); }
+.trr-out.walk { border-left-color: var(--px-gold); } .trr-out.walk b { color: var(--px-gold); }
+.trr-ladder { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.trr-ladder li { display: grid; grid-template-columns: 3.2em 4.6em minmax(0, 1fr); align-items: center; gap: 6px; min-height: 30px; padding: 2px 6px; background: var(--px-ink); font-size: 18px; line-height: 1; }
+.trr-ladder li.ledge { box-shadow: inset 4px 0 0 0 var(--px-mint); }
+.trr-ladder li.now { background: #3b2560; box-shadow: inset 4px 0 0 0 var(--px-rose); }
+.trr-ladder li.ground { background: #1d2f3f; }
+.trr-ladder .rg { font: 400 10px/1 var(--px-head); color: var(--px-dim); }
+.trr-ladder .pt { color: var(--px-gold); font-variant-numeric: tabular-nums; }
+.trr-ladder .pt em { font-style: normal; font-size: 14px; color: var(--px-mint); }
+.trr-ladder .who { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.trr-chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 1px 6px 1px 3px; background: var(--px-panel2); color: var(--px-fg); font-size: 17px; }
+.trr-chip .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trr-chip.me .nm { text-decoration: underline; }
+.trr-chip.fell { background: #5a2430; } .trr-chip.walked { background: #4a3a1c; } .trr-chip.top { background: var(--px-gold); color: #2a1a3e; }
+.trr-chip.is-gone { opacity: .45; }
+.trr-st { font-style: normal; font-size: 17px; color: var(--px-dim); }
+.pixel .trr-big h2 { font-size: 32px; }
+.screen-board .trr-page { max-width: none; }
+.screen-board .trr-page > .tr-sign { display: none; }
+@media (min-width: 900px) {
+  .screen-board .trr-page.tv { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  .screen-board .trr-page.tv > .pk-card { grid-column: 2; grid-row: 1 / span 6; }
+  .screen-board .trr-page.tv > :not(.pk-card) { grid-column: 1; }
+}

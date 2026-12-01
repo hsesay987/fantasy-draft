@@ -24,7 +24,8 @@ export function poolIdsFor(format: FormatId): string[] {
     case "imposter": return imposterTopicIds();
     case "vote": return DECKS.map((d) => d.id);
     case "insync": return INSYNC_DECKS.map((d) => d.id);
-    case "partytrivia": return [...TRIVIA_POOLS];
+    case "partytrivia":
+    case "toprung": return [...TRIVIA_POOLS];
     case "vowelplay":
     case "vowelparty": return VOWEL_TOPICS.map((t) => t.id);
     case "pecking": return PECKING_META.map((m) => m.id);

@@ -2,20 +2,13 @@
 // you to your last safe ledge; walking away keeps what you have. Three lifelines, once each per climb. Pure rules plus
 // the saved run. `rung` is the rung being asked, from 1 (when the climb ends it stays on the rung it ended at).
 // Everything random comes from `seed`, so a refresh shows the same climb, the same poll and the same cut.
-import { next, shuffle } from "../topicDraft/rng";
+import { cutTwoOf, LADDER, ledgePoints, PER_TIER, pointsAt, RUNGS, soloPoll, tierOf, type Lifeline } from "../topicDraft/toprung/ladder";
 import { tierPools, TIERS, type TierQuestion } from "../topicDraft/trivia/tiers";
 import type { TriviaCategory } from "../topicDraft/trivia/types";
 
-export const RUNGS = 12;
-export const LADDER = [100, 200, 300, 500, 800, 1200, 1800, 2500, 3500, 5000, 7500, 10000];
-export const LEDGES = [4, 8];
-const PER_TIER = 3;
-
-/** 0-based index into a category's clues: rungs 1-3 are 0, 4-6 are 1, 7-9 are 2, 10-12 are 3. */
-export const tierOf = (rung: number): number => Math.max(0, Math.min(TIERS - 1, Math.floor((rung - 1) / PER_TIER)));
+export { LADDER, LEDGES, RUNGS, tierOf, type Lifeline } from "../topicDraft/toprung/ladder";
 
 export type RungQuestion = TierQuestion;
-export type Lifeline = "cut" | "poll" | "swap";
 export type RungState = {
   rung: number;
   questions: RungQuestion[];
@@ -32,8 +25,6 @@ export type RungState = {
   seed: number;
 };
 
-const pointsAt = (cleared: number) => (cleared > 0 ? LADDER[cleared - 1]! : 0);
-const ledgePoints = (cleared: number) => pointsAt(Math.max(0, ...LEDGES.filter((l) => l <= cleared)));
 const asked = (s: RungState) => s.questions[s.rung - 1]!;
 
 export function init(categories: TriviaCategory[], seed: number): RungState {
@@ -71,33 +62,13 @@ const drawSeed = (s: RungState, salt: number) => (s.seed ^ Math.imul(s.rung, 0x9
 export function cutTwo(s: RungState): RungState {
   if (s.status !== "climbing" || s.used.includes("cut")) return s;
   const q = asked(s);
-  const [wrong] = shuffle(q.options.filter((o) => o !== q.answer), drawSeed(s, 0x2f6e2b1));
-  return { ...s, used: [...s.used, "cut"], hidden: wrong.slice(0, 2) };
-}
-
-/** The crowd's lean to the right answer on rung 1 and rung 12, give or take the wobble. */
-const LEAN_LOW = 0.72, LEAN_HIGH = 0.3, LEAN_WOBBLE = 0.08;
-
-/** Shares of 100 that add up exactly: round down, then hand the leftovers to the largest remainders. */
-function toPercents(weights: [string, number][]): Record<string, number> {
-  const total = weights.reduce((n, [, w]) => n + w, 0);
-  const raw = weights.map(([o, w]) => ({ o, exact: (w / total) * 100, n: Math.floor((w / total) * 100) }));
-  let left = 100 - raw.reduce((n, r) => n + r.n, 0);
-  for (const r of [...raw].sort((a, b) => b.exact - b.n - (a.exact - a.n))) if (left-- > 0) r.n++;
-  return Object.fromEntries(raw.map((r) => [r.o, r.n]));
+  return { ...s, used: [...s.used, "cut"], hidden: cutTwoOf(q, drawSeed(s, 0x2f6e2b1)) };
 }
 
 export function crowdPoll(s: RungState): RungState {
   if (s.status !== "climbing" || s.used.includes("poll")) return s;
   const q = asked(s);
-  let seed = drawSeed(s, 0x51ed270);
-  const draw = () => { const [r, ns] = next(seed); seed = ns; return r; };
-  const lean = LEAN_LOW - (LEAN_LOW - LEAN_HIGH) * ((s.rung - 1) / (RUNGS - 1)) + (draw() - 0.5) * 2 * LEAN_WOBBLE;
-  const wrong = q.options.filter((o) => o !== q.answer).map((o) => [o, 0.25 + draw()] as [string, number]);
-  const spread = wrong.reduce((n, [, w]) => n + w, 0);
-  // The crowd is asked about all four, and only what is still on screen is counted, so a cut sharpens its lean.
-  const shares = [[q.answer, lean] as [string, number], ...wrong.map(([o, w]) => [o, ((1 - lean) * w) / spread] as [string, number])];
-  return { ...s, used: [...s.used, "poll"], poll: toPercents(shares.filter(([o]) => !s.hidden.includes(o))) };
+  return { ...s, used: [...s.used, "poll"], poll: soloPoll(q, s.rung, s.hidden, drawSeed(s, 0x51ed270)) };
 }
 
 export function swap(s: RungState): RungState {

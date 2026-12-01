@@ -76,6 +76,18 @@ describe("where a setup starts", () => {
   });
 });
 
+describe("Top Rung", () => {
+  it("is set up on PartySetup and mixes the same trivia topics as Party Trivia", () => {
+    expect(usesPartySetup("toprung")).toBe(true);
+    expect(singleTopic("toprung")).toBe(false);
+    expect(topicOptions("toprung")).toEqual(topicOptions("partytrivia"));
+    expect(topicOptions("toprung").length).toBeGreaterThan(1);
+    expect(defaultTopic("toprung")).toBe(defaultTopic("partytrivia"));
+    const [a, b] = topicOptions("toprung").map((o) => o.id);
+    expect(startPools("toprung", [a!, b!], [], true)).toEqual([a, b]);
+  });
+});
+
 describe("NPAT", () => {
   it("lists Classic first, then every set, with no answer data behind it", () => {
     const ids = topicOptions("npat").map((o) => o.id);

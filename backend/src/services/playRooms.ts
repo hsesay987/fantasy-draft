@@ -30,6 +30,7 @@ import * as SL from "../shared/topicDraft/formats/sayless";
 import * as NP from "../shared/topicDraft/formats/npat";
 import * as DIG from "../shared/topicDraft/formats/npatDig";
 import * as DG from "../shared/topicDraft/formats/dodge";
+import * as TR from "../shared/topicDraft/formats/toprung";
 import { ANSWER_MAX as DODGE_ANSWER_MAX } from "../shared/topicDraft/dodge/rules";
 import * as NQ from "../shared/topicDraft/formats/npatQuestion";
 import { QUESTIONS_POOL } from "../shared/topicDraft/npat/questions";
@@ -51,7 +52,7 @@ import { GROUP_CALL } from "../shared/topicDraft/party/drinks";
 import { teamsFor } from "../shared/topicDraft/party/teams";
 import type { Item } from "../shared/topicDraft/types";
 
-export const FORMAT_IDS: FormatId[] = ["snake", "spin", "auction", "loadout", "position", "blind", "keep", "feud", "jeopardy", "imposter", "vote", "insync", "partytrivia", "mafia", "vowelplay", "vowelparty", "pecking", "sayless", "npat", "dodge"];
+export const FORMAT_IDS: FormatId[] = ["snake", "spin", "auction", "loadout", "position", "blind", "keep", "feud", "jeopardy", "imposter", "vote", "insync", "partytrivia", "mafia", "vowelplay", "vowelparty", "pecking", "sayless", "npat", "dodge", "toprung"];
 /** Party games take a bigger group; drafts and trivia stay at six. */
 const MAX_SEATS = 12;
 const DRAFT_SEATS = 6;
@@ -281,7 +282,7 @@ function sanitizeParty(format: FormatId, input: any): GameSetup | null {
     }
   }
   const mixed = mixTitle(pools.map((p) => poolTitleFor(format, p)));
-  const title = format === "vowelplay" ? `Vowel Play: ${mixed}` : format === "vowelparty" ? `Vowel Party: ${mixed}` : format === "mafia" ? "Mafia" : format === "imposter" ? `Imposter: ${mixed}` : format === "insync" ? `In-Sync: ${mixed}` : format === "partytrivia" ? `Party Trivia: ${mixed}` : format === "pecking" ? `Pecking Order: ${mixed}` : format === "sayless" ? `Say Less: ${mixed}` : format === "npat" ? `NPAT: ${mixed}` : format === "dodge" ? `Miss Me With That… ${mixed}` : mixed;
+  const title = format === "vowelplay" ? `Vowel Play: ${mixed}` : format === "vowelparty" ? `Vowel Party: ${mixed}` : format === "mafia" ? "Mafia" : format === "imposter" ? `Imposter: ${mixed}` : format === "insync" ? `In-Sync: ${mixed}` : format === "partytrivia" ? `Party Trivia: ${mixed}` : format === "pecking" ? `Pecking Order: ${mixed}` : format === "sayless" ? `Say Less: ${mixed}` : format === "npat" ? `NPAT: ${mixed}` : format === "dodge" ? `Miss Me With That… ${mixed}` : format === "toprung" ? `Top Rung: ${mixed}` : mixed;
   const vowel = format === "vowelplay" || format === "vowelparty";
   const wanted = o.teamSize == null || o.teamSize === "" ? 15 : Number(o.teamSize);
   const opts = {
@@ -291,7 +292,7 @@ function sanitizeParty(format: FormatId, input: any): GameSetup | null {
     ending: (o.ending === "vote" ? "vote" : "guess") as "guess" | "vote",
     ...(format === "imposter" ? { imposterGets: (o.imposterGets === "decoy" || o.imposterGets === "nothing" ? o.imposterGets : "hint") as "hint" | "decoy" | "nothing" } : {}),
     avoid: (Array.isArray(o.avoid) ? o.avoid : []).slice(0, 200).map((x: any) => clean(x, 40)),
-    drinking: format === "vowelplay" ? false : o.drinking === true,
+    drinking: format === "vowelplay" || format === "toprung" ? false : o.drinking === true,
     ...(ELIMINATION_FORMATS.has(format) && o.elimination === true ? { elimination: true } : {}),
     showVotes: o.showVotes !== false,
     teams,
@@ -554,7 +555,7 @@ export function setStatLink(room: Room, token: unknown, link: unknown): { ok: tr
 }
 
 /** A trivia game whose board was already played needs new questions before it starts again. */
-export const needsQuiz = (room: Room) => !!room.setup && (room.setup.format === "jeopardy" || room.setup.format === "feud" || room.setup.format === "partytrivia") && !room.freshQuiz;
+export const needsQuiz = (room: Room) => !!room.setup && (room.setup.format === "jeopardy" || room.setup.format === "feud" || room.setup.format === "partytrivia" || room.setup.format === "toprung") && !room.freshQuiz;
 /** Trivia already asked in this room (to avoid repeats on the next board). */
 export const seenIn = (room: Room) => room.seen;
 
@@ -605,6 +606,7 @@ export function startRoom(room: Room, token: unknown, quiz?: QuizData): { ok: tr
   if (setup.format === "sayless") setup.opts = { ...setup.opts, avoid: room.seen.filter((x) => x.startsWith("sl:")) }; // the engine skips these words
   if (setup.format === "npat") setup.opts = { ...setup.opts, avoid: room.seen.filter((x) => x.startsWith("np:") || x.startsWith("nq:")) }; // letters and questions already played go last
   if (setup.format === "dodge") setup.opts = { ...setup.opts, avoid: room.seen.filter((x) => x.startsWith("dg:")) }; // categories already played go last
+  if (setup.format === "toprung") setup.opts = { ...setup.opts, avoid: room.seen.filter((x) => x.startsWith("tr:")) }; // questions already climbed
   room.pausedAt = undefined;
   room.pausedMs = 0;
   const state = initGame(setup, Date.now());
@@ -649,6 +651,7 @@ function settleParty(room: Room, s: GameState, now: number): GameState {
     case "pecking": return PK.settle(s as PK.PeckState, gone, now);
     case "sayless": return SL.settle(s as SL.SLState, gone, now);
     case "dodge": return DG.settle(s as DG.DodgeState, gone, now);
+    case "toprung": return TR.settle(s as TR.TRState, gone, now); // a climber who leaves walks
     case "npat": return npatIsDig(room.setup) ? DIG.settle(s as DIG.DigState, gone, now) : NP.settle(s as NP.NPState, gone, now);
     default: return s;
   }
@@ -678,7 +681,7 @@ export function leaveRoom(room: Room, token: unknown) {
 }
 
 /** A reveal is the point of these games, so one eager tap can't clear it for the whole table. */
-const HOST_MOVES_ON = new Set<FormatId>(["vote", "insync", "partytrivia", "pecking", "npat", "dodge"]);
+const HOST_MOVES_ON = new Set<FormatId>(["vote", "insync", "partytrivia", "pecking", "npat", "dodge", "toprung"]);
 const PECK_NAME_MAX = 60;
 const VOWEL_GUESS_MAX = 60;
 const VOWEL_GUESSES_PER_SECOND = 3;
@@ -700,7 +703,7 @@ function tooFast(log: Map<string, number[]>, name: string, limit = VOWEL_GUESSES
   log.set(name, [...recent, now]);
   return false;
 }
-const ACTION_TYPES = new Set(["veto", "buzz", "spoke", "mark", "giveUp", "pick", "reroll", "auto", "bid", "pass", "nominate", "buy", "rollFor", "rerollSlot", "assign", "unassign", "autoAssign", "lock", "place", "choose", "answer", "clue", "accuse", "guess", "vote", "guessVote", "move", "next", "nightAct", "dayVote", "skipTalk", "finish"]);
+const ACTION_TYPES = new Set(["veto", "buzz", "spoke", "mark", "giveUp", "pick", "reroll", "auto", "bid", "pass", "nominate", "buy", "rollFor", "rerollSlot", "assign", "unassign", "autoAssign", "lock", "place", "choose", "answer", "clue", "accuse", "guess", "vote", "guessVote", "move", "next", "nightAct", "dayVote", "skipTalk", "finish", "walk", "lifeline"]);
 
 export function act(room: Room, token: unknown, raw: any): { ok: boolean; error?: string; suggest?: string } {
   const seat = seatFor(room, token);
@@ -764,7 +767,7 @@ export function act(room: Room, token: unknown, raw: any): { ok: boolean; error?
   const { seed: _seed, at: _at, now: _now, ...rest } = raw;
   // The engine only lets players skip Mafia's talk; the screen host is no player, so its skip goes in under the first player's name.
   // A dig's host skip from the screen goes in the same way (the dig's `next` doesn't care who sends it).
-  const asFirst = raw.type === "skipTalk" || (raw.type === "next" && (npatIsDig(room.setup) || format === "dodge"));
+  const asFirst = raw.type === "skipTalk" || (raw.type === "next" && (npatIsDig(room.setup) || format === "dodge" || format === "toprung"));
   const by = asFirst && !room.setup.players.includes(seat.name) ? room.setup.players[0] ?? seat.name : seat.name;
   const action = { ...rest, by } as Action;
   const now = gameNow(room);
@@ -1030,6 +1033,11 @@ function finish(room: Room) {
       record.winner = won.length === 1 ? won[0]! : null;
       room.seen = [...room.seen, ...DG.seenKeys(ds)].slice(-400); // only categories that were played
     }
+    if (setup.format === "toprung") {
+      record.winner = triviaWinner(room.state!);
+      // The questions asked, and the bank's categories so the trivia bank deals new ones on a rematch (as party trivia does).
+      room.seen = [...room.seen, ...TR.seenKeys(room.state as TR.TRState), ...(setup.quiz?.categories ?? []).map((c) => `cat:${c.name}`)].slice(-400);
+    }
     recordTournamentGame(room, awardsFor(setup, room.state!, seated));
     if (setup.format === "partytrivia") room.seen = [...room.seen, ...(setup.quiz?.categories ?? []).map((c) => `cat:${c.name}`)].slice(-400);
     if (setup.format === "insync") room.seen = [...room.seen, ...(room.state as IS.InSyncState).pairs.map((q) => q.id)].slice(-400);
@@ -1113,7 +1121,7 @@ function autoplay(room: Room, name: string): Action | null {
     if (x.phase === "clue" && IM.turnPlayer(x) === name) return { type: "clue", by: name, text: "" };
     return null; // votes and guesses run out on their own clocks
   }
-  if (format === "vote" || format === "insync" || format === "partytrivia" || format === "mafia" || format === "vowelplay" || format === "vowelparty" || format === "pecking" || format === "sayless" || format === "npat" || format === "dodge") return null; // every phase ends on its own clock
+  if (format === "vote" || format === "insync" || format === "partytrivia" || format === "mafia" || format === "vowelplay" || format === "vowelparty" || format === "pecking" || format === "sayless" || format === "npat" || format === "dodge" || format === "toprung") return null; // every phase ends on its own clock
   if (format === "auction") {
     const a = s as A.AuctionState;
     if (a.nominate?.offer) return A.nominator(a) === name ? { type: "nominate", by: name, itemId: a.nominate.offer[0]! } : null;
@@ -1195,6 +1203,7 @@ function redact(room: Room, me: string | null): GameState | null {
   if (room.setup?.format === "npat" && npatIsDig(room.setup)) return DIG.redactFor(s as DIG.DigState, me) as unknown as GameState; // own typing only while asking; a category's results from its verdict
   if (room.setup?.format === "npat") return NP.redactFor(s as NP.NPState, me) as unknown as GameState; // other players' answers only from their category's reveal
   if (room.setup?.format === "dodge") return DG.redactFor(s as DG.DodgeState, me) as unknown as GameState; // own typing only while answering; no answers until the reveal
+  if (room.setup?.format === "toprung") return TR.redactFor(s as TR.TRState, me) as unknown as GameState; // never later questions, spares or the seed; the answer from the reveal
   if (room.setup?.format === "mafia") return MF.redactFor(s as MF.MafiaState, me) as unknown as GameState; // same
   if (room.status === "done" || !room.setup) return s;
   if (room.setup.format === "position") {
@@ -1218,13 +1227,13 @@ function withoutLeftDrinks(room: Room, state: GameState | null): GameState | nul
 }
 
 function withoutQuiz(setup: GameSetup): GameSetup {
-  if (setup.format !== "partytrivia") return setup;
+  if (setup.format !== "partytrivia" && setup.format !== "toprung") return setup;
   const { quiz: _quiz, ...rest } = setup;
   return rest;
 }
 
 /** Formats whose setup never sends its seed or avoid list, even when done. */
-const keepsAvoid = (f: FormatId) => f === "vowelplay" || f === "vowelparty" || f === "pecking" || f === "sayless" || f === "npat";
+const keepsAvoid = (f: FormatId) => f === "vowelplay" || f === "vowelparty" || f === "pecking" || f === "sayless" || f === "npat" || f === "toprung";
 
 export function snapshot(room: Room, token: unknown) {
   const seat = seatFor(room, token);
@@ -1243,6 +1252,7 @@ export function snapshot(room: Room, token: unknown) {
     // Vowel Play's avoid list holds names this room already played, and a rematch deals from it once a topic runs short, so it never leaves the server.
     // Pecking Order is the same: its avoid list holds items this room already asked, which a rematch falls back on.
     // Say Less too: with the bundled decks the seed rebuilds the words a game ended before playing.
+    // Top Rung too: its bank (setup.quiz) and the seed hold the spares and the rungs a game ended before climbing.
     setup: room.setup && PARTY_FORMATS.has(room.setup.format) && (room.status !== "done" || keepsAvoid(room.setup.format))
       ? withoutQuiz({ ...room.setup, seed: 0, ...(keepsAvoid(room.setup.format) ? { opts: { ...room.setup.opts, avoid: [] } } : {}) })
       : room.setup,
