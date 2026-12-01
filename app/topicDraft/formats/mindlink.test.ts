@@ -286,6 +286,14 @@ describe("redactFor (Review Focus 1)", () => {
     const rest = JSON.stringify({ ...v, candidates: [] });
     for (const w of ["Fish", "Cloud", "Wave"]) expect(rest).not.toContain(w);
   });
+  it("counts only seated players' votes, so a leaver's vote never reads as more voted than seated", () => {
+    let s = play(game({ mode: "points", players: ["Ann", "Bob", "Cy", "Dee"] }), { Ann: "Fish", Bob: "Fish", Cy: "Cloud", Dee: "Wave" });
+    s = vote(s, "Dee", ["Wave"], 2);
+    s = vote(s, "Ann", ["Fish"], 2);
+    s = settle(s, ["Dee"], 3);
+    expect(s.phase).toBe("vote");
+    expect(redactFor(s, null).voted).toBe(1);
+  });
   it("shows the closed round at the reveal", () => {
     const s = play(game(), { Ann: "Blue", Bob: "Blue", Cy: "Blue" });
     const v = redactFor(s, null);

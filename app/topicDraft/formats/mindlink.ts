@@ -322,7 +322,8 @@ export function redactFor(s: MLState, me: string | null): MLView {
   const mine = writingNow && me !== null ? own(typed, me) ?? "" : "";
   const answered = writingNow ? here(s).filter((p) => matchKey(own(typed, p) ?? "")).length : 0;
   const myVote = me !== null ? own(votes, me) ?? [] : [];
-  const voted = s.phase === "vote" ? Object.keys(votes).length : 0;
+  // Seated players only: a leaver's vote still counts in the tally but not on the "X of Y voted" counter.
+  const voted = s.phase === "vote" ? here(s).filter((p) => has(votes, p)).length : 0;
   let { history, points } = s;
   if (!s.done && s.phase === "vote" && !startVote(s)) {
     const open = history[history.length - 1]!;

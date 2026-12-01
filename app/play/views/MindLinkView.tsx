@@ -21,6 +21,8 @@ type Dispatch = GameCtl["dispatch"];
 type Play = ReturnType<typeof useSound>["play"];
 
 const NOT_SENT = "Not saved, try again";
+/** Unkept picks are sent this long before the vote clock ends, so they land before the server closes the vote. */
+const VOTE_SEND_EARLY_MS = 500;
 const TITLE = "Mind Link";
 
 /** The server clock, read every 250 ms from the latest offset (at once when the offset changes). */
@@ -232,8 +234,9 @@ function VoteDesk({ s, here, me, ctl, play }: { s: MLView; here: string[]; me: s
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const voted = s.myVote.length > 0;
+  const deadline = mlClock(s)?.deadline ?? s.phaseAt;
   const now = useServerNow(ctl.offset);
-  const expired = timeUp(mlClock(s)?.deadline ?? s.phaseAt, now, !!ctl.paused);
+  const expired = timeUp(deadline, now, !!ctl.paused);
   const open = !voted && !expired && !sending;
   const shown = voted ? s.myVote : picks;
 
@@ -250,6 +253,16 @@ function VoteDesk({ s, here, me, ctl, play }: { s: MLView; here: string[]; me: s
       setError(r && !r.ok ? NOT_SENT : null);
     } catch { setError(NOT_SENT); } finally { setSending(false); }
   };
+
+  // Picks tapped but not kept go in just before the clock runs out (the vote has no grace on the server), the same way
+  // Keep these sends them. Re-armed on an offset correction; never armed while paused.
+  const keepRef = useRef(keep);
+  useEffect(() => { keepRef.current = keep; });
+  useEffect(() => {
+    if (ctl.paused) return;
+    const t = setTimeout(() => { void keepRef.current(); }, Math.max(0, deadline - VOTE_SEND_EARLY_MS - (Date.now() + ctl.offset)));
+    return () => clearTimeout(t);
+  }, [deadline, ctl.offset, ctl.paused]);
 
   return (
     <section className="px-box dg-card" aria-label="Your vote">
@@ -273,7 +286,7 @@ export function MindLinkResults({ ctl, onAgain, onRematch }: { setup: GameSetup;
   const me = ctl.me;
   const headline = mlHeadline(s);
   const team = s.mode === "team";
-  const link = s.history.find((h) => h.linked)?.groups[0]?.lead;
+  const link = s.history.find((h) => h.linked)?.groups.filter((g) => g.members.length > 1).sort((a, b) => b.members.length - a.members.length)[0]?.lead;
   const rows = mlRanked(s);
   const first = rows.filter((r) => r.place === 1);
   const cheer = team ? s.won : first.length === 1;
