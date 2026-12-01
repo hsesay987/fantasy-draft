@@ -14,7 +14,7 @@ import { answer, crowdPoll, cutTwo, LADDER, LEDGES, RUNGS, saveClimb, scoreFract
 const SCENE = "A ladder bolted up a tall lighthouse at dusk, with the sea far below and the lamp at the very top";
 const stillMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const LIFELINES: { id: Lifeline; label: string; help: string; icon: SpriteData }[] = [
+export const LIFELINES: { id: Lifeline; label: string; help: string; icon: SpriteData }[] = [
   { id: "cut", label: "Cut Two", help: "Takes away two wrong options", icon: {
     rows: ["X.......X", ".X.....X.", "..X...X..", "...X.X...", "....X....", "...X.X...", ".RR...RR.", "R..R.R..R", ".RR...RR."],
     pal: { X: "#fff3dc", R: "#f4714f" } } },
@@ -25,7 +25,7 @@ const LIFELINES: { id: Lifeline; label: string; help: string; icon: SpriteData }
     rows: ["..A......", ".AA......", "AAAAAAAAA", ".AA......", "..A...B..", "......BB.", "BBBBBBBBB", "......BB.", "......B.."],
     pal: { A: "#ffd27a", B: "#8fc4ff" } } },
 ];
-const TICK: SpriteData = { rows: ["........G", ".......GG", "......GG.", "G....GG..", "GG..GG...", ".GGGG....", "..GG....."], pal: { G: "#0d3b22" } };
+export const TICK: SpriteData = { rows: ["........G", ".......GG", "......GG.", "G....GG..", "GG..GG...", ".GGGG....", "..GG....."], pal: { G: "#0d3b22" } };
 
 /**
  * What is on screen for the question. Marks sit in `open`, and before the reveal the answer gets no class, key,

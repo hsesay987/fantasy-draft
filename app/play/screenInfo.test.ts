@@ -4,6 +4,7 @@ import { DEFAULT_OPTS, type GameSetup } from "./types";
 import * as IM from "../topicDraft/formats/imposter";
 import * as V from "../topicDraft/formats/vote";
 import * as PK from "../topicDraft/formats/pecking";
+import * as TR from "../topicDraft/formats/toprung";
 import { REVEAL_MS as NP_REVEAL_MS, VOTE_MS as NP_VOTE_MS } from "../topicDraft/npat/rules";
 import { JUDGE_MS as SL_JUDGE_MS, REVEAL_MS as SL_REVEAL_MS, SPEAK_MS as SL_SPEAK_MS, WORD_MS as SL_WORD_MS } from "../topicDraft/sayless/rules";
 
@@ -183,5 +184,18 @@ describe("Dodge on the screen", () => {
   it("shows totals, below zero included, and the reveal's gains", () => {
     const b = screenBoard(dg, d({ phase: "reveal", history: [{ gained: { Ann: 2, Bob: -1, Cy: 1, Di: 0 } }] }))!;
     expect(b.rows.map((r) => [r.name, r.score, r.last])).toEqual([["Ann", 2, 2], ["Bob", -1, undefined], ["Cy", 0, 1], ["Di", 0, undefined]]);
+  });
+});
+
+describe("Top Rung on the screen", () => {
+  const tr = setup("toprung");
+  const t = (o: Record<string, unknown>) => st({ phase: "ask", rung: 3, total: 12, points: { Ann: 300, Bob: 0, Cy: 100, Di: 200 }, climbers: {}, history: [], ...o });
+  it("says the rung and nobody's turn, with the answer clock", () => {
+    expect(screenInfo(tr, t({}))).toEqual({ turn: null, phase: "Rung 3 of 12" });
+    expect(screenInfo(tr, t({ phase: "reveal" }))).toEqual({ turn: null, phase: "Reveal" });
+    expect(screenClock(tr, t({}))).toEqual({ deadline: 1000 + TR.ANSWER_MS, total: TR.ANSWER_MS });
+  });
+  it("shows rows from points", () => {
+    expect(screenBoard(tr, t({}))!.rows.map((r) => [r.name, r.score])).toEqual([["Ann", 300], ["Bob", 0], ["Cy", 100], ["Di", 200]]);
   });
 });

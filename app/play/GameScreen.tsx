@@ -38,6 +38,7 @@ import { SayLessResults, SayLessView } from "./views/SayLessView";
 import { NpatResults, NpatView } from "./views/NpatView";
 import { NpatDigResults, NpatDigView } from "./views/NpatDigView";
 import { DodgeResults, DodgeView } from "./views/DodgeView";
+import { TopRungRoomResults, TopRungRoomView } from "./views/TopRungRoomView";
 import { NpatQuestionResults, NpatQuestionView } from "./views/NpatQuestionView";
 import { PauseLayer } from "./views/PauseLayer";
 import { ScreenFrame } from "./views/ScreenFrame";
@@ -132,6 +133,7 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
   if (done && setup.format === "pecking") return <PeckingResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "sayless") return <SayLessResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "dodge") return <DodgeResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
+  if (done && setup.format === "toprung") return <TopRungRoomResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && npatIsQuestion(setup)) return <NpatQuestionResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && npatIsDig(setup)) return <NpatDigResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "npat") return <NpatResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
@@ -193,6 +195,8 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
       return <SayLessView setup={setup} ctl={ctl} />;
     case "dodge":
       return <DodgeView setup={setup} ctl={ctl} />;
+    case "toprung":
+      return <TopRungRoomView setup={setup} ctl={ctl} />;
     case "npat":
       return npatIsQuestion(setup) ? <NpatQuestionView setup={setup} ctl={ctl} /> : npatIsDig(setup) ? <NpatDigView setup={setup} ctl={ctl} /> : <NpatView setup={setup} ctl={ctl} />;
     default:

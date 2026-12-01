@@ -19,6 +19,8 @@ import { npatClock } from "./views/npatBoard";
 import { digClock, digPhase } from "./views/npatDigBoard";
 import { chosen as dodgeChosen, type DodgeView } from "../topicDraft/formats/dodge";
 import { dodgeClock, dodgePhase } from "./views/dodgeBoard";
+import * as TR from "../topicDraft/formats/toprung";
+import { trPhase } from "./views/toprungBoard";
 
 /** What the big screen says above the board: whose turn it is (null when nobody's in particular) and the phase. */
 export type ScreenInfo = { turn: string | null; phase: string };
@@ -80,6 +82,8 @@ export function screenInfo(setup: GameSetup, state: GameState): ScreenInfo {
       const s = state as unknown as DodgeView;
       return { turn: done ? null : dodgeChosen(s), phase: dodgePhase(s) };
     }
+    case "toprung":
+      return { turn: null, phase: trPhase(state as unknown as TR.TRView) };
     case "mafia": {
       const s = state as MF.MafiaState;
       if (done) return { turn: null, phase: "The case is closed" };
@@ -134,6 +138,10 @@ export function screenClock(setup: GameSetup, state: GameState): { deadline: num
     }
     case "dodge":
       return dodgeClock(state as unknown as DodgeView);
+    case "toprung": {
+      const s = state as unknown as TR.TRView;
+      return at(s.phase === "reveal" ? TR.REVEAL_MS : TR.ANSWER_MS, s.phaseAt);
+    }
     case "npat":
       return npatIsDig(setup) ? digClock(state as unknown as DigView) : npatClock(state as unknown as NPView);
     default:
@@ -237,6 +245,10 @@ export function screenBoard(setup: GameSetup, state: GameState, gone: string[] =
       const h = s.phase === "reveal" && !done ? s.history[s.history.length - 1] : undefined;
       const gain = (p: string) => { const n = h ? own(h.gained, p) : undefined; return n && n > 0 ? n : undefined; };
       return { rows: rowsFor(s.players, (p) => own(s.points, p) ?? 0, h ? gain : undefined) };
+    }
+    case "toprung": {
+      const s = state as unknown as TR.TRView;
+      return { rows: rowsFor(s.players, (p) => own(s.points, p) ?? 0) };
     }
     case "vowelplay":
     case "vowelparty": {
