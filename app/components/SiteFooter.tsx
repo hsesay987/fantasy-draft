@@ -26,6 +26,9 @@ export default function SiteFooter() {
           <a href="https://prices.openfoodfacts.org" target="_blank" rel="noopener noreferrer" className={link}>Open Prices</a> and{" "}
           <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer" className={link}>Open Food Facts</a> (ODbL; photos CC BY-SA).
         </p>
+        <p>
+          Some trivia questions come from Open Trivia DB and Wikipedia articles (CC BY-SA 4.0). We shorten and reword them for play; the same licence applies to our versions.
+        </p>
         <p>TopPic is an unofficial fan project. Characters, teams and titles belong to their owners.</p>
       </div>
     </footer>
