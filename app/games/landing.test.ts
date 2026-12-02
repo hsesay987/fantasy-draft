@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LIBRARY } from "../play/library";
+import { THEMES } from "./theme";
 import { LANDINGS, landingFor, landingGames } from "./landing";
 
 describe("game landing pages", () => {
@@ -16,5 +17,8 @@ describe("game landing pages", () => {
       expect(`${l.seoTitle} | TopPic`.length, l.slug).toBeLessThanOrEqual(70);
       expect(l.description.length, l.slug).toBeLessThanOrEqual(160);
     }
+  });
+  it("every game page has its own theme", () => {
+    expect(LANDINGS.filter((l) => !THEMES[l.slug]).map((l) => l.slug)).toEqual([]);
   });
 });
