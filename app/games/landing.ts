@@ -22,7 +22,7 @@ export type Landing = {
 export const LANDINGS: Landing[] = [
   {
     slug: "classic-draft", ids: ["snake"], seoTitle: "Classic Draft: Snake Draft Game for Any Topic",
-    description: "Take turns drafting superheroes, anime, NBA legends or movie icons in snake order, with roles and bans. An AI judge scores every team. Free, solo or with friends.",
+    description: "Take turns drafting superheroes, anime, NBA legends or movie icons in snake order, with roles and bans. An AI judge scores every team. Free to play.",
     about: ["Classic Draft is the snake draft you know from fantasy sports, for anything. Pick a topic, take turns choosing from the pool, and watch the order flip every round so nobody keeps the first pick.", "Add roles and bans to make every pick count. When the rosters are full, the AI judge reads each team against the mission and explains who drafted best."],
     aka: ["snake draft game", "fantasy draft with friends"],
   },
@@ -126,13 +126,13 @@ export const LANDINGS: Landing[] = [
   },
   {
     slug: "vote-games", ids: ["vote"], seoTitle: "Vote Games: Who Would Win, Icks and Who's Wrong",
-    description: "Vote in secret, then guess how your friends voted. Who Would Win, Princess Treatment or Bare Minimum, Who's Wrong, Icks and more. A free party game on your phones.",
+    description: "Vote in secret, then guess how your friends voted. Who Would Win, Princess Treatment, Bare Minimum, Icks and more. A free party game on your phones.",
     about: ["Vote Games is seven decks in one: Who Would Win, Who Would Win: The Room, Princess Treatment or Bare Minimum, Who's Wrong, Icks, Ultimatums and Did That Happen. Each card shows two sides; The Room pits people at your table against each other.", "Everyone votes in secret, then guesses how the room voted. Read your friends right, or be the one nobody can read."],
     aka: ["who would win game", "princess treatment or bare minimum", "would you rather party game", "voting party game"],
   },
   {
     slug: "in-sync", ids: ["insync"], seoTitle: "In-Sync: One Clue, One Hidden Spot, Closest Dial Wins",
-    description: "One player sees a hidden spot between two opposites and gives one clue. Everyone tunes their own dial to find it, and the closest dials score most. A free party game on your phones.",
+    description: "One player sees a hidden spot between two opposites and gives one clue. Everyone tunes a dial to find it; the closest score most. Free party game on phones.",
     about: ["In-Sync puts a hidden spot on a line between two opposites, like cold and hot. One player sees it and gives a single clue.", "Everyone else tunes their own dial and locks it. Your dial scores by how close it lands, and the clue giver scores the average of everyone's dials, so a clear clue pays off."],
     aka: ["wavelength style game", "dial guessing game"],
   },
@@ -144,7 +144,7 @@ export const LANDINGS: Landing[] = [
   },
   {
     slug: "mafia", ids: ["mafia"], seoTitle: "Mafia: The Party Game With No Narrator Needed",
-    description: "Secret roles, a rainy town and every phone tapping at night, so nobody can tell who's up to what. Find the mafia before they outnumber you. Free, 5 to 12 players.",
+    description: "Secret roles, a rainy town and every phone tapping at night. Find the mafia before they outnumber you. A free party game for 5 to 12 players.",
     about: ["Mafia gives everyone a secret card. At night every phone taps a name, so the table can't tell who did what, and nobody has to sit out as narrator.", "Each morning the town hears who's gone. Talk it out, vote someone onto the next bus, and win when the mafia are gone."],
     aka: ["mafia game online", "werewolf party game"],
   },
@@ -172,8 +172,14 @@ export const LANDINGS: Landing[] = [
     aka: ["don't say what they say game", "party word game", "mind reading party game"],
   },
   {
+    slug: "mind-link", ids: ["mindlink"], seoTitle: "Mind Link: Type the Word That Links Them All",
+    description: "A few words go up and everyone secretly types one word that links them. Play as one team until you all match, or score points. Free party game on your phones.",
+    about: ["Mind Link puts two to five words on every screen. Everyone secretly types one word that links them all. For Ocean and Sky, you might type Blue.", "The words people typed become the next round's words, so the room drifts closer together until everyone types the same word. Play as one team and count the rounds, or score a point for every player who matched you."],
+    aka: ["word association game", "think alike party game", "mind meld word game"],
+  },
+  {
     slug: "toppic-cards", ids: ["cards"], seoTitle: "TopPic Cards: Play Your Best Character Card",
-    description: "Everyone plays the character card that best finishes the prompt. The AI judge, a vote or a rotating judge picks the winner. A free card party game for up to 20 players.",
+    description: "Everyone plays the character card that best finishes the prompt. An AI judge, a vote or a rotating judge picks the winner. Free, up to 20 players.",
     about: ["TopPic Cards deals everyone a hand of character cards. Each round a prompt goes up and everyone plays the card that finishes it best.", "The AI judge, a player vote or a rotating judge picks each round's winner, and up to 20 people can play."],
     how: ["Everyone gets a hand of character cards.", "A prompt goes up; play the card that fits it best.", "The AI judge, a vote or a rotating judge picks the winner."],
   },

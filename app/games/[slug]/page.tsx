@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, ChevronLeft, Play } from "lucide-react";
-import { GameTile, IconBadge, PageShell, Section } from "../../components/ui";
+import "../../components/pixel/pixel.css";
+import "../gamePage.css";
 import { DAILY_TITLES } from "../../lib/daily";
 import { gamesOf, kindMeta, type LibraryGame } from "../../play/library";
+import { themeOf } from "../theme";
 import { LANDINGS, howToPlay, landing, landingFor, landingGames, type Landing } from "../landing";
 
 export const dynamicParams = false;
@@ -50,6 +51,9 @@ export default async function GameLanding({ params }: Props) {
   const daily = games.find((g) => g.daily)?.daily;
   const related = gamesOf(main.kind).filter((g) => !l.ids.includes(g.id)).flatMap((g) => { const r = landingFor(g.id); return r ? [{ g, slug: r.slug }] : []; })
     .filter((x, i, all) => all.findIndex((y) => y.slug === x.slug) === i).slice(0, 6);
+  const theme = themeOf(l.slug);
+  const vars = { "--gp-top": theme.top, "--gp-bottom": theme.bottom, "--gp-accent": theme.accent, "--gp-ink": theme.ink } as React.CSSProperties;
+  const Icon = main.icon;
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://toppic.io";
 
   const jsonLd = [
@@ -69,52 +73,58 @@ export default async function GameLanding({ params }: Props) {
   ];
 
   return (
-    <PageShell width="md" className="space-y-10">
+    <div className="pixel gp" style={vars}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <header className="space-y-5">
-        <Link href="/games" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-white"><ChevronLeft className="h-4 w-4" aria-hidden /> All games</Link>
-        <div className="flex items-start gap-4">
-          <IconBadge icon={main.icon} tint={kind.tint} size="lg" />
-          <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wider text-secondary">{kind.title} game · {main.players}</p>
-            <h1 className="text-4xl md:text-5xl">{main.title}</h1>
+      <div className="gp-sky" aria-hidden>
+        {theme.sky === "clouds" && <><i className="gp-cloud a" /><i className="gp-cloud b" /></>}
+        {theme.sky === "stars" && <i className="gp-star" />}
+      </div>
+      <main className="gp-wrap">
+        <Link href="/games" className="gp-back">&lt; All games</Link>
+
+        <header className="gp-hero">
+          <span className="gp-badge" aria-hidden><Icon /></span>
+          <p className="gp-kind">{kind.title} game · {main.players}</p>
+          <h1 className="gp-title">{main.title}</h1>
+          <p className="gp-tag">{main.tagline}</p>
+          <div className="gp-actions">
+            <Link href={main.href} className="gp-play">▼ Play ▼<span className="gp-play-name">{main.title}</span></Link>
+            <div className="gp-row">
+              {daily && <Link href={`/daily/${daily}`} className="gp-alt">Today&apos;s puzzle</Link>}
+              {modes.map((m) => <Link key={m.id} href={m.href} className="gp-alt">Play as a {kindMeta(m.kind).title.toLowerCase()} game</Link>)}
+            </div>
           </div>
-        </div>
-        <p className="max-w-2xl text-lg text-muted-foreground">{main.tagline}</p>
-        <div className="flex flex-wrap gap-3">
-          <Link href={main.href} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-accent px-6 font-semibold text-black"><Play className="h-5 w-5" aria-hidden /> Play {main.title}</Link>
-          {daily && <Link href={`/daily/${daily}`} className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 font-semibold hover:bg-white/10"><CalendarDays className="h-5 w-5" aria-hidden /> Today&apos;s puzzle</Link>}
-          {modes.map((m) => <Link key={m.id} href={m.href} className="inline-flex min-h-12 items-center rounded-xl border border-white/15 bg-white/5 px-6 font-semibold hover:bg-white/10">Play as a {kindMeta(m.kind).title.toLowerCase()} game</Link>)}
-        </div>
-      </header>
+        </header>
 
-      <section className="space-y-3" aria-labelledby="about">
-        <h2 id="about" className="text-xl">What is {main.title}?</h2>
-        {l.about.map((p) => <p key={p.slice(0, 24)} className="leading-relaxed text-muted-foreground">{p}</p>)}
-        {l.aka?.length ? <p className="text-sm text-muted-foreground/80">Also known as: {l.aka.join(", ")}.</p> : null}
-      </section>
-
-      {how.length > 0 && (
-        <section className="surface space-y-3 p-5" aria-labelledby="how">
-          <h2 id="how" className="text-xl">How to play {main.title}</h2>
-          <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">{how.map((s) => <li key={s}>{s}</li>)}</ol>
+        <section className="gp-box" aria-labelledby="about">
+          <h2 id="about">What is it?</h2>
+          {l.about.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+          {l.aka?.length ? <p className="gp-aka">Also known as: {l.aka.join(", ")}.</p> : null}
         </section>
-      )}
 
-      <section className="space-y-4" aria-labelledby="faq">
-        <h2 id="faq" className="text-xl">{main.title} FAQ</h2>
-        <dl className="space-y-4">
-          {faq.map((f) => <div key={f.q}><dt className="font-semibold">{f.q}</dt><dd className="mt-1 text-muted-foreground">{f.a}</dd></div>)}
-        </dl>
-      </section>
+        {how.length > 0 && (
+          <section className="gp-box" aria-labelledby="how">
+            <h2 id="how">How to play</h2>
+            <ol className="gp-steps">{how.map((st) => <li key={st}><span>{st}</span></li>)}</ol>
+          </section>
+        )}
 
-      {related.length > 0 && (
-        <Section title={`More ${kind.title.toLowerCase()} games`}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {related.map(({ g, slug }) => <GameTile key={slug} title={g.title} blurb={g.tagline} icon={g.icon} tint={kind.tint} href={`/games/${slug}`} />)}
-          </div>
-        </Section>
-      )}
-    </PageShell>
+        <section className="gp-box" aria-labelledby="faq">
+          <h2 id="faq">Questions</h2>
+          <dl className="gp-faq">
+            {faq.map((f) => <div key={f.q}><dt>{f.q}</dt><dd>{f.a}</dd></div>)}
+          </dl>
+        </section>
+
+        {related.length > 0 && (
+          <section className="gp-box" aria-labelledby="more">
+            <h2 id="more">More {kind.title.toLowerCase()} games</h2>
+            <div className="gp-more">
+              {related.map(({ g, slug }) => { const RIcon = g.icon; return <Link key={slug} href={`/games/${slug}`} className="gp-card"><RIcon aria-hidden /><div><b>{g.title}</b><span>{g.tagline}</span></div></Link>; })}
+            </div>
+          </section>
+        )}
+      </main>
+    </div>
   );
 }
