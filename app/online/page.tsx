@@ -188,6 +188,8 @@ function OnlinePageInner() {
 
       {error && <div role="alert" className="rounded-xl border border-accent/50 bg-accent/10 px-4 py-3 text-sm text-accent">{error}</div>}
 
+      <PartyLaunch />
+
       <Panel title="Join a room" hint="Got a code from a friend? Paste it here. Works for every kind of room.">
         <form onSubmit={(e) => { e.preventDefault(); handleFindRoom(); }} className="flex max-w-lg gap-2">
           <label className="sr-only" htmlFor="room-code">Room code</label>
@@ -196,8 +198,6 @@ function OnlinePageInner() {
           <button type="submit" disabled={code.length < 4 || finding || loading} className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-accent px-6 font-semibold text-black disabled:opacity-50"><Search className="h-4 w-4" aria-hidden /> {finding ? "Looking…" : "Join"}</button>
         </form>
       </Panel>
-
-      <PartyLaunch />
 
       <section className="space-y-4">
         <div><h2 className="text-2xl">Host a room</h2><p className="text-sm text-muted-foreground">Pick a game to open a room with it, or open an empty room from the home page and switch games all night. Stat drafts need a login.</p></div>
