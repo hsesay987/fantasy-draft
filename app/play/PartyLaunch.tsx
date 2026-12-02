@@ -22,7 +22,7 @@ export function PartyLaunch() {
     setError(null);
     const r = await createRoom(null, name.trim());
     setBusy(false);
-    if (!r.ok) return setError(r.data.error ?? "Couldn't open the room");
+    if (!r.ok) return setError(r.data.error ?? "Couldn't create the room");
     saveToken(r.data.code, r.data.token);
     savePrefs({ name: name.trim() });
     track("room_created", { format: "party", pool: "none", seats_max: 10 });
@@ -32,9 +32,9 @@ export function PartyLaunch() {
   return (
     <section className="space-y-4 rounded-2xl border border-secondary/30 bg-gradient-to-br from-primary/20 to-accent/10 p-5">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-secondary">New · party games</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-secondary">Party games</p>
         <h2 className="text-2xl">Get the group on their phones</h2>
-        <p className="text-sm text-muted-foreground">Open a room, everyone joins with the code, up to 12 players.</p>
+        <p className="text-sm text-muted-foreground">Create a room, everyone joins with the code, up to 12 players.</p>
       </div>
       <ul className="grid gap-2 sm:grid-cols-2">
         {PARTY_GAMES.map((g) => (
@@ -46,8 +46,8 @@ export function PartyLaunch() {
       </ul>
       <form onSubmit={(e) => { e.preventDefault(); void open(); }} className="flex max-w-lg gap-2">
         <label className="sr-only" htmlFor="party-name">Your name</label>
-        <input id="party-name" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="Your name" className="min-h-11 w-full rounded-xl border border-white/10 bg-black/20 px-3 outline-none focus:border-secondary" />
-        <button type="submit" disabled={busy} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-accent px-4 font-semibold text-black disabled:opacity-50"><PartyPopper className="h-4 w-4" aria-hidden /> {busy ? "Opening…" : "Open room"}</button>
+        <input id="party-name" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="Your name" className="min-h-12 w-full rounded-xl border border-white/10 bg-black/20 px-3 outline-none focus:border-secondary" />
+        <button type="submit" disabled={busy} className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-accent px-6 font-semibold text-black disabled:opacity-50"><PartyPopper className="h-4 w-4" aria-hidden /> {busy ? "Creating…" : "Create room"}</button>
       </form>
       {error && <p role="alert" className="text-sm text-accent">{error}</p>}
     </section>
