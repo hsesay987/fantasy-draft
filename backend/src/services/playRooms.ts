@@ -1200,6 +1200,9 @@ function autoplay(room: Room, name: string): Action | null {
   return currentTurn(setup, s) === name ? { type: "auto", by: name } : null;
 }
 
+/** Positions' whole-round clock: the pick timer for each role. */
+export const positionMs = (setup: GameSetup) => (setup.opts.timerSeconds ?? 0) * 1000 * Math.max(1, setup.roles?.length ?? 1);
+
 /** Called ~2x per second: auction clocks, turn timers, and bots for players who left. */
 export function tickRooms(wall = Date.now()) {
   for (const [c, room] of rooms) {
@@ -1218,7 +1221,8 @@ export function tickRooms(wall = Date.now()) {
 
     const timer = setup.opts.timerSeconds;
     const turnBased = setup.format === "snake" || setup.format === "spin" || setup.format === "loadout";
-    const limit = turnBased && timer ? timer * 1000 + 1500 : AFK_TURN_MS;
+    // Blind Rank: the pick timer runs per placement. Without one, a stalled player is auto-played after the AFK wait.
+    const limit = (turnBased || setup.format === "blind") && timer ? timer * 1000 + 1500 : AFK_TURN_MS;
     if ((turnBased || QUICK_FORMATS.has(setup.format)) && now - room.turnStartedAt > limit) {
       const t = timeoutAction(setup, s) ?? (QUICK_FORMATS.has(setup.format) ? autoplay(room, currentTurn(setup, s) ?? "") : null);
       if (t) {
@@ -1228,6 +1232,15 @@ export function tickRooms(wall = Date.now()) {
           const seat = room.seats.find((x) => x.name === who);
           if (seat && !timer) seat.left = true; // AFK with no timer: bot takes over
         }
+      }
+    }
+    // Positions: everyone fills their roles at once, against one clock of the timer per role. At the bell, each
+    // player still filling gets their best fit for the open roles and is locked in, so nobody holds up the room.
+    if (setup.format === "position" && timer && now - room.turnStartedAt > positionMs(setup) + 1500) {
+      for (const p of setup.players) {
+        if ((s as { locked: Record<string, boolean> }).locked[p]) continue;
+        s = applyAction(setup, s, { type: "autoAssign", by: p }, now);
+        s = applyAction(setup, s, { type: "lock", by: p }, now);
       }
     }
     for (const seat of room.seats.filter((x) => x.left && !x.screen)) {
@@ -1303,6 +1316,8 @@ export function snapshot(room: Room, token: unknown) {
     status: room.status,
     version: room.version,
     serverNow: gameNow(room),
+    // When the current turn began on the game clock, so phones can draw the pick timer's countdown.
+    turnStartedAt: room.turnStartedAt,
     paused: !!room.pausedAt,
     // The setup seed rebuilds every shuffle and hidden pick, so a running party game never sends it.
     // Party trivia also carries its question bank (with answers) in setup.quiz, which stays on the server until the game is done.

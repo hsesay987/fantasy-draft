@@ -21,6 +21,8 @@ export type GameCtl = {
   finish: () => void;
   /** Server clock minus this device clock (ms); 0 for local games. */
   offset: number;
+  /** Online rooms: when the current turn began on the server's game clock, for the pick timer. */
+  turnStartedAt?: number;
   pool: Item[];
   byId: (id: string) => Item | undefined;
   /** Can this device act for `player`? (online: only your seat; local: any human.) */

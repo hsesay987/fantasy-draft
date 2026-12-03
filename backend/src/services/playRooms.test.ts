@@ -290,6 +290,55 @@ describe("playing", () => {
     expect(currentTurn(r.setup, r.state!)).not.toBe(who);
   });
 
+  it("Blind Rank: the pick timer auto-places a stalled player, sooner than the AFK wait", () => {
+    const { r, tokens } = room("blind", ["Ann", "Bob"], { opts: { timerSeconds: 10 } });
+    startRoom(r, tokens.Ann);
+    expect((r.state as any).turn).toBe(0);
+    tickRooms(Date.now() + 9_000);
+    expect((r.state as any).turn).toBe(0);
+    tickRooms(Date.now() + 12_000);
+    expect((r.state as any).turn).toBe(1);
+  });
+
+  it("Blind Rank without a timer still waits the full AFK time", () => {
+    const { r, tokens } = room("blind", ["Ann", "Bob"]);
+    startRoom(r, tokens.Ann);
+    tickRooms(Date.now() + 60_000);
+    expect((r.state as any).turn).toBe(0);
+  });
+
+  it("Positions: at the bell, players still filling get their best fit and are locked in", () => {
+    const { r, tokens } = room("position", ["Ann", "Bob"], { opts: { timerSeconds: 10 } });
+    startRoom(r, tokens.Ann);
+    const s = () => r.state as P.PositionState;
+    // Ann locks in her own line-up; Bob does nothing.
+    act(r, tokens.Ann, { type: "autoAssign", by: "Ann" } as any);
+    act(r, tokens.Ann, { type: "lock", by: "Ann" } as any);
+    const annPicks = { ...s().assign.Ann };
+    expect(s().locked.Bob).toBeFalsy();
+    // Two roles at 10 s each: still open at 15 s, filled and finished after 21.5 s.
+    tickRooms(Date.now() + 15_000);
+    expect(s().locked.Bob).toBeFalsy();
+    tickRooms(Date.now() + 22_000);
+    expect(s().locked.Bob).toBe(true);
+    expect(Object.keys(s().assign.Bob!).length).toBe(2);
+    expect(s().assign.Ann).toEqual(annPicks);
+    expect(r.status).toBe("done");
+  });
+
+  it("Positions without a timer never auto-locks", () => {
+    const { r, tokens } = room("position", ["Ann", "Bob"]);
+    startRoom(r, tokens.Ann);
+    tickRooms(Date.now() + 60_000);
+    expect((r.state as P.PositionState).locked.Ann).toBeFalsy();
+  });
+
+  it("snapshot carries when the turn began, for the phones' countdown", () => {
+    const { r, tokens } = room("blind", ["Ann", "Bob"], { opts: { timerSeconds: 10 } });
+    startRoom(r, tokens.Ann);
+    expect(snapshot(r, tokens.Bob).turnStartedAt).toBe(r.turnStartedAt);
+  });
+
   it("snapshot never leaks other seats' tokens", () => {
     const { r, tokens } = room("snake");
     const json = JSON.stringify(snapshot(r, tokens.Ann));

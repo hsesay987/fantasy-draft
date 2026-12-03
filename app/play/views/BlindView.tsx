@@ -8,6 +8,7 @@ import { RollRow, rollMs } from "../../topicDraft/components/RollRow";
 import * as B from "../../topicDraft/formats/blind";
 import { useSound } from "../../components/SoundProvider";
 import { GameFrame } from "../GameFrame";
+import { TurnClock, pickClock } from "./TurnClock";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 
@@ -40,9 +41,12 @@ export function BlindView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
     if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(10);
   };
 
+  // Online with a pick timer: each placement gets the timer. At zero the server places the item in the first free rank.
+  const clock = ctl.online ? pickClock("blind", setup.opts.timerSeconds, 0, ctl.turnStartedAt) : null;
+
   return (
     <PageShell width="md">
-      <GameFrame kicker={`Blind Rank · Reveal ${B.revealIndex(s) + 1}/${s.size}`} headline={mine ? `${player}: where does it go?` : `${player} is ranking…`} mission={setup.mission} mystery={setup.mystery}>
+      <GameFrame kicker={`Blind Rank · Reveal ${B.revealIndex(s) + 1}/${s.size}`} headline={mine ? `${player}: where does it go?` : `${player} is ranking…`} mission={setup.mission} mystery={setup.mystery} right={clock ? <TurnClock key={s.turn} deadline={clock.deadline} total={clock.total} offset={ctl.offset} paused={ctl.paused} /> : undefined}>
         <div className="grid gap-6 md:grid-cols-[320px_1fr]">
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">Next up — no take-backs</p>

@@ -9,6 +9,7 @@ import { AiQuip } from "../../components/AiQuip";
 import * as P from "../../topicDraft/formats/position";
 import { useSound } from "../../components/SoundProvider";
 import { GameFrame } from "../GameFrame";
+import { TurnClock, pickClock } from "./TurnClock";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 import type { Item } from "../../topicDraft/types";
@@ -126,9 +127,12 @@ export function PositionView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl })
     play("pick");
   };
 
+  // Online with a pick timer: one clock for the round, the timer per role. At zero the server fills and locks what's left.
+  const clock = ctl.online && !s.done ? pickClock("position", setup.opts.timerSeconds, s.roles.length, ctl.turnStartedAt) : null;
+
   return (
     <PageShell width="lg">
-      <GameFrame kicker={rolled ? "Positions · Random roll" : "Positions"} headline={`${current}: assign your lineup`} mission={setup.mission} mystery={setup.mystery}>
+      <GameFrame kicker={rolled ? "Positions · Random roll" : "Positions"} headline={`${current}: assign your lineup`} mission={setup.mission} mystery={setup.mystery} right={clock ? <TurnClock deadline={clock.deadline} total={clock.total} offset={ctl.offset} paused={ctl.paused} /> : undefined}>
         <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
           <section aria-label={rolled ? "Rolled options" : "Your hand"} className="space-y-3">
             {rolled ? (
