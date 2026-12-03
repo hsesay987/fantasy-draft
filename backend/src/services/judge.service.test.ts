@@ -1,4 +1,5 @@
-import { beforeEach, afterEach, describe, it, expect } from "vitest";
+import { beforeEach, afterEach, describe, it, expect, vi } from "vitest";
+import * as judgeCap from "./judge.service";
 import { judge, needsAi, sanitize, bossIdeas, fallbackBoss, loadoutTags, type JudgeReq, type LLM } from "./judge.service";
 
 // Existing tests exercise the AI path, so force it; the gate has its own tests below.
@@ -191,5 +192,28 @@ describe("decision model first, AI only when needed", () => {
   it("without a key a needed AI call still returns a usable verdict", async () => {
     const v = await judge({ ...plain, scenario: { ...plain.scenario, custom: true } }, null);
     expect(v.winner).toBe("Ann");
+  });
+});
+
+describe("daily AI cap", () => {
+  const { takeAiCall, resetAiBudget, withAiCap } = judgeCap;
+  afterEach(() => { delete process.env.AI_DAILY_CALLS; resetAiBudget(); });
+
+  it("stops after AI_DAILY_CALLS calls and starts again the next UTC day", () => {
+    process.env.AI_DAILY_CALLS = "2";
+    resetAiBudget();
+    const d1 = new Date("2026-12-03T10:00:00Z");
+    expect(takeAiCall(d1)).toBe(true);
+    expect(takeAiCall(d1)).toBe(true);
+    expect(takeAiCall(d1)).toBe(false);
+    expect(takeAiCall(new Date("2026-12-04T00:00:01Z"))).toBe(true);
+  });
+
+  it("a capped client throws once spent, so the judge falls back to the decision model", async () => {
+    process.env.AI_DAILY_CALLS = "0";
+    resetAiBudget();
+    const inner = { complete: vi.fn(async () => "{}") };
+    await expect(withAiCap(inner).complete("s", "u")).rejects.toThrow("ai daily cap");
+    expect(inner.complete).not.toHaveBeenCalled();
   });
 });

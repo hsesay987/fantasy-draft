@@ -6,14 +6,18 @@ import * as draftService from "../services/draft.service";
 import prisma from "../lib/prisma";
 import * as DraftStyleController from "../controllers/draftStyle.controller";
 
+import { rateLimit } from "../lib/rateLimit";
+
 const router = Router();
+// New drafts write database rows: 60 a minute per IP.
+const newDrafts = rateLimit({ max: 60 });
 
 router.get("/", DraftController.listDrafts);
 router.get("/my", authRequired, DraftController.getMyDrafts);
 router.get("/styles", authOptional, DraftStyleController.listStyles);
 router.get("/:id", DraftController.getDraft);
 // use authOptional so NFL drafts can verify premium access when a token is sent
-router.post("/", authOptional, DraftController.createDraft);
+router.post("/", newDrafts, authOptional, DraftController.createDraft);
 router.post("/styles", authRequired, DraftStyleController.createStyle);
 router.post("/styles/:id/thumb", authOptional, DraftStyleController.thumbStyle);
 router.post("/styles/:id/play", DraftStyleController.markPlayed);

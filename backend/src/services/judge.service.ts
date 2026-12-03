@@ -244,13 +244,57 @@ function anthropicClient(): LLM | null {
  * Judge model order: free/cheap OpenAI-compatible gateways first (JUDGE_BASE_URL, _2, _3), then Anthropic
  * if a key is set, then the deterministic judge. A failing provider falls through to the next one.
  */
-/** Every configured model, in preference order (used by the trivia generator to cross-check one model with another). */
-export function allClients(): LLM[] {
-  return [...gatewayClients(), anthropicClient()].filter(Boolean) as LLM[];
+const DEFAULT_AI_DAILY_CALLS = 3000;
+let aiDay = "";
+let aiSpent = 0;
+let aiCapWarned = "";
+
+/** Today's cap on model calls through these clients: env AI_DAILY_CALLS (0 turns them off), else 3000. */
+function aiDailyCap(): number {
+  const n = Number(process.env.AI_DAILY_CALLS);
+  return process.env.AI_DAILY_CALLS && Number.isFinite(n) && n >= 0 ? n : DEFAULT_AI_DAILY_CALLS;
+}
+
+/**
+ * One budget for every model call the API makes through the judge gateways and Anthropic: draft verdicts, boss ideas,
+ * draft stories and live trivia. Each provider attempt counts. Resets at 00:00 UTC. The NPAT and Dodge judges keep
+ * their own budgets. False once today's calls are spent.
+ */
+export function takeAiCall(now: Date = new Date()): boolean {
+  const day = now.toISOString().slice(0, 10);
+  if (day !== aiDay) { aiDay = day; aiSpent = 0; }
+  if (aiSpent >= aiDailyCap()) {
+    if (aiCapWarned !== day) { aiCapWarned = day; trackServer("ai_gateway_cap", { cap: aiDailyCap() }); }
+    return false;
+  }
+  aiSpent++;
+  return true;
+}
+
+/** Test hook: starts a fresh day. */
+export function resetAiBudget() { aiDay = ""; aiSpent = 0; aiCapWarned = ""; }
+
+/** The same client, but each call first takes one from today's budget and fails once it is spent. */
+export function withAiCap(c: LLM): LLM {
+  return {
+    async complete(system, user, onUsage) {
+      if (!takeAiCall()) throw new Error("ai daily cap reached");
+      return c.complete(system, user, onUsage);
+    },
+  };
+}
+
+/**
+ * Every configured model, in preference order (used by the trivia generator to cross-check one model with another).
+ * Capped by the daily budget unless `capped: false`, which only offline scripts pass.
+ */
+export function allClients(opts: { capped?: boolean } = {}): LLM[] {
+  const all = [...gatewayClients(), anthropicClient()].filter(Boolean) as LLM[];
+  return opts.capped === false ? all : all.map(withAiCap);
 }
 
 export function defaultClient(): LLM | null {
-  const chain = [...gatewayClients(), anthropicClient()].filter(Boolean) as LLM[];
+  const chain = allClients();
   if (!chain.length) return null;
   if (chain.length === 1) return chain[0]!;
   return {

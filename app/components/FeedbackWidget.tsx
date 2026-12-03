@@ -4,6 +4,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { Bug, Loader2, MessageCircle, Send, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "../hooks/useAuth";
+import { useTurnstile } from "./Turnstile";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -24,6 +25,7 @@ export default function FeedbackWidget() {
     "idle"
   );
   const [error, setError] = useState<string | null>(null);
+  const human = useTurnstile();
 
   const currentUrl = useMemo(
     () => (typeof window !== "undefined" ? window.location.href : null),
@@ -48,6 +50,7 @@ export default function FeedbackWidget() {
           category,
           message: message.trim(),
           url: currentUrl,
+          turnstileToken: human.token,
         }),
       });
 
@@ -59,6 +62,8 @@ export default function FeedbackWidget() {
     } catch (err: any) {
       setStatus("error");
       setError(err.message);
+    } finally {
+      human.reset();
     }
   }
 
@@ -155,9 +160,10 @@ export default function FeedbackWidget() {
               </p>
             )}
 
+            {human.widget}
             <button
               type="submit"
-              disabled={status === "sending" || !message.trim()}
+              disabled={status === "sending" || !message.trim() || !human.ready}
               className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-[#8b5cf6] disabled:opacity-60"
             >
               {status === "sending" ? (

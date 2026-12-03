@@ -88,7 +88,7 @@ export function pair(env: NodeJS.ProcessEnv = process.env, fetchImpl: typeof fet
   const named = providers(env).map((p) => client(p, fetchImpl));
   // The judge gateways, named after their provider so the log and each card's `by` say who wrote and checked it.
   const gatewayNames = ["", "_2", "_3"].map((n) => env[`JUDGE_BASE_URL${n}`]).filter(Boolean).map((u) => providerName(u!));
-  const extra = allClients().map((c, i) => patient({ name: gatewayNames[i] ?? (i === gatewayNames.length ? "anthropic" : `gateway${i + 1}`), complete: c.complete.bind(c) }));
+  const extra = allClients({ capped: false }).map((c, i) => patient({ name: gatewayNames[i] ?? (i === gatewayNames.length ? "anthropic" : `gateway${i + 1}`), complete: c.complete.bind(c) }));
   const all = [...named, ...extra];
   return all.length >= 2 ? { a: all[0]!, b: all[1]! } : null;
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { useTurnstile } from "../components/Turnstile";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -12,6 +13,7 @@ export default function ForgotPasswordPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const human = useTurnstile();
 
   async function handleSubmit() {
     setLoading(true);
@@ -22,7 +24,7 @@ export default function ForgotPasswordPage() {
       const res = await fetch(`${API_URL}/auth/forgot-password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, turnstileToken: human.token }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not send reset email.");
@@ -31,6 +33,7 @@ export default function ForgotPasswordPage() {
       setError(err.message);
     } finally {
       setLoading(false);
+      human.reset();
     }
   }
 
@@ -64,9 +67,10 @@ export default function ForgotPasswordPage() {
           className="w-full mb-4 rounded-lg border border-white/10 bg-background px-3 py-2 text-sm"
         />
 
+        {human.widget}
         <button
           onClick={handleSubmit}
-          disabled={loading}
+          disabled={loading || !human.ready}
           className="w-full rounded-xl bg-primary hover:bg-[#8b5cf6] py-3 text-sm font-semibold disabled:opacity-60"
         >
           {loading ? (
