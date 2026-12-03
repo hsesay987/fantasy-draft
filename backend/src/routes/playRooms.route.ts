@@ -7,7 +7,11 @@ import { normalizeClue } from "../shared/topicDraft/party/clueText";
 import { BANK_CATEGORIES } from "../shared/topicDraft/formats/toprung";
 import { sanitizeSetup, act, backToLobby, createRoom, getRoom, isHost, joinRoom, leaveRoom, needsQuiz, seatFor, seenIn, seenSeat, setGame, setScreen, setStatLink, snapshot, startRoom, startTournament, endTournament } from "../services/playRooms";
 
+import { rateLimit } from "../lib/rateLimit";
+
 const router = Router();
+// Joins per IP: a whole party on one Wi-Fi shares an IP, so this is high; it stops name floods, not friends.
+const joins = rateLimit({ max: 60 });
 
 // Light per-IP rate limit on room creation.
 const created = new Map<string, number[]>();
@@ -76,7 +80,7 @@ router.post("/", async (req, res) => {
   res.json({ code: r.room.code, token: r.seat.token, snapshot: snapshot(r.room, r.seat.token) });
 });
 
-router.post("/:code/join", (req, res) => {
+router.post("/:code/join", joins, (req, res) => {
   const r = joinRoom(req.params.code, req.body?.name);
   if ("error" in r) return res.status(r.error === "Room not found" ? 404 : 400).json({ error: r.error });
   res.json({ code: r.room.code, token: r.seat.token, snapshot: snapshot(r.room, r.seat.token) });

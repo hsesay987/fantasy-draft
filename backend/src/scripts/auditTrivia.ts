@@ -11,7 +11,7 @@ import type { Clue } from "../shared/topicDraft/trivia/types";
 
 (async () => {
   const apply = process.argv.includes("--apply");
-  const models = allClients();
+  const models = allClients({ capped: false });
   if (models.length < 2) return console.error("Need at least two AI models configured to audit.");
   const rows = await prisma.triviaCategory.findMany({ where: { source: "ai" } });
   let kept = 0, dropped = 0, removedCats = 0;

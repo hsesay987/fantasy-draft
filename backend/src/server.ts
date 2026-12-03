@@ -29,6 +29,7 @@ import { judge as npatJudge } from "./services/npatJudge.instance";
 import { createNpatHistory, prismaNpatAnswerDb } from "./services/npatHistory.service";
 import { setHistorySource } from "./shared/topicDraft/npat/source";
 import { authOptional } from "./middleware/auth";
+import { rateLimit } from "./lib/rateLimit";
 
 const app = express();
 
@@ -58,6 +59,11 @@ app.use(
     },
   })
 );
+
+// Backstop for every route: 1200 requests a minute per IP. A party of 12 phones on one Wi-Fi polls about 360 a minute,
+// so friends never meet it; a script hammering the API does. Routes add tighter limits of their own.
+const backstop = rateLimit({ max: 1200 });
+app.use((req, res, next) => (req.path === "/health" || req.path === "/billing/webhook" ? next() : backstop(req, res, next)));
 
 app.get("/health", (_req, res) => {
   res.json({ ok: true, uptime: process.uptime() });

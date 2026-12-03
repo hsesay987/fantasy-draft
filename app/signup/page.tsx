@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { GoogleLogin } from "@react-oauth/google";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
+import { useTurnstile } from "../components/Turnstile";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
@@ -23,6 +24,7 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const human = useTurnstile();
 
   async function handleSignup() {
     setLoading(true);
@@ -39,7 +41,7 @@ export default function SignupPage() {
       const res = await fetch(`${API_URL}/auth/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, name }),
+        body: JSON.stringify({ email, password, name, turnstileToken: human.token }),
       });
 
       const data = await res.json();
@@ -52,6 +54,7 @@ export default function SignupPage() {
       setError(err.message);
     } finally {
       setLoading(false);
+      human.reset();
     }
   }
 
@@ -146,9 +149,10 @@ export default function SignupPage() {
           className="w-full mb-4 rounded-lg border border-white/10 bg-background px-3 py-2 text-sm"
         />
 
+        {human.widget}
         <button
           onClick={handleSignup}
-          disabled={loading}
+          disabled={loading || !human.ready}
           className="w-full rounded-xl bg-primary hover:bg-[#8b5cf6] py-3 text-sm font-semibold disabled:opacity-60"
         >
           {loading ? (
