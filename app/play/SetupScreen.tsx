@@ -344,6 +344,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
               <Field label="Bench size (extra cards in hand)"><Stepper value={opts.handExtra} min={0} max={4} onChange={(n) => set("handExtra", n)} label="Bench" /></Field>
               <Field label={opts.roll ? "Respins per player" : "Hand rerolls"}><Stepper value={opts.rerolls} min={0} max={4} onChange={(n) => set("rerolls", n)} label="Respins" /></Field>
               {opts.roll && <Field label="Options per roll"><Stepper value={opts.options} min={2} max={5} onChange={(n) => set("options", n)} label="Options" /></Field>}
+              {mode === "online" && <Field label="Time per role" hint={opts.timerSeconds ? `One clock for the round: ${opts.timerSeconds * Math.max(1, roles.length)}s. At zero, open roles get the best fit.` : "No clock."}><div className="flex flex-wrap gap-2">{[10, 20, 30, 60, null].map((t) => <Chip key={String(t)} selected={opts.timerSeconds === t} onClick={() => set("timerSeconds", t)}>{t ? `${t}s` : "Off"}</Chip>)}</div></Field>}
             </div>
           </>
         )}
@@ -351,6 +352,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
           <Field label={format === "keep" ? "Roster size (keeps)" : "Rounds"}><Stepper value={opts.teamSize} min={format === "keep" ? 2 : 3} max={format === "keep" ? 9 : format === "feud" ? 5 : 8} onChange={(n) => set("teamSize", n)} label={format === "keep" ? "Keeps" : "Rounds"} /></Field>
         )}
         {format === "blind" && <Field label="Ranks"><Stepper value={opts.rankSize} min={4} max={10} onChange={(n) => set("rankSize", n)} label="Ranks" /></Field>}
+        {format === "blind" && mode === "online" && <Field label="Pick timer" hint={opts.timerSeconds ? "At zero, the item goes in your first free rank." : "No clock."}><div className="flex flex-wrap gap-2">{[10, 20, 30, 60, null].map((t) => <Chip key={String(t)} selected={opts.timerSeconds === t} onClick={() => set("timerSeconds", t)}>{t ? `${t}s` : "Off"}</Chip>)}</div></Field>}
         {(format === "snake" || format === "spin" || format === "auction") && (
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Team size"><Stepper value={opts.teamSize} min={2} max={9} onChange={(n) => set("teamSize", n)} label="Team size" /></Field>

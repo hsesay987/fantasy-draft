@@ -60,3 +60,7 @@ backups/
 
 # fetched source data for scripts/buildStats.mjs
 .cache/
+
+# Playwright
+/test-results/
+/playwright-report/

@@ -14,7 +14,8 @@
     "db:backup": "bash scripts/db/backup.sh",
     "db:restore": "bash scripts/db/restore.sh",
     "db:verify": "bash scripts/db/verify.sh",
-    "db:to-neon": "bash scripts/db/to-neon.sh"
+    "db:to-neon": "bash scripts/db/to-neon.sh",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@react-oauth/google": "^0.12.2",
@@ -30,6 +31,7 @@
     "stripe": "^20.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22.20.5",
     "@types/react": "^19",

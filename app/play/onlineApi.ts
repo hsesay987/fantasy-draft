@@ -16,6 +16,8 @@ export type RoomSnapshot = {
   version: number;
   /** The game's clock, which stands still while the host has a party game paused. */
   serverNow: number;
+  /** When the current turn began on the game clock; the pick timer counts from it. */
+  turnStartedAt?: number;
   /** True while the host has the running party game paused. */
   paused?: boolean;
   /** Null until the host picks a game. */

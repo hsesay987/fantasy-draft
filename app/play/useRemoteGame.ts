@@ -87,6 +87,7 @@ export function useRemoteCtl(snap: RoomSnapshot & { setup: NonNullable<RoomSnaps
     online: true,
     finish: () => {},
     offset,
+    turnStartedAt: snap.turnStartedAt,
     pool,
     byId: (id) => map.get(id),
     controls: (p) => !!p && p === snap.me,

@@ -34,3 +34,25 @@ jobs:
           npm run build
         env:
           NEXT_PUBLIC_API_URL: https://api.example.com
+
+  # Two phones in one room, end to end: a local API (rooms are in memory) and the Next dev server.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm ci
+        working-directory: backend
+      - name: Prisma client
+        run: npx prisma generate
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      - name: Browser
+        run: npx playwright install --with-deps chromium
+      - name: Two-player room tests
+        run: npm run e2e
