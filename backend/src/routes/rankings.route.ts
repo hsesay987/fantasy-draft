@@ -1,0 +1,46 @@
+// Community rankings: anyone can read them; voting, writing lists and reporting need an account.
+import { Router, type Response } from "express";
+import { captureError } from "../lib/monitoring";
+import { moderate } from "../lib/moderation";
+import { rateLimit } from "../lib/rateLimit";
+import { adminRequired, authOptional, authRequired, type AuthedRequest } from "../middleware/auth";
+import * as R from "../services/rankings.service";
+import { prismaRankStore as store } from "../services/rankings.store";
+import { getCatalog } from "../shared/topicDraft/catalogs";
+
+const router = Router();
+const reads = rateLimit({ max: 120 });
+const writes = rateLimit({ max: 30 });
+const votes = rateLimit({ max: 120 });
+
+async function send(res: Response, where: string, run: () => Promise<object>) {
+  try {
+    const r = (await run()) as { ok?: boolean; status?: number; error?: string; errors?: string[] };
+    if (r.ok === false) return res.status(r.status ?? 400).json({ error: r.error, errors: r.errors });
+    res.json(r);
+  } catch (e) {
+    captureError(e, { where });
+    res.status(500).json({ error: "Something went wrong on our side. Try again." });
+  }
+}
+
+router.get("/", reads, (_req, res) => send(res, "rank_hub", () => R.hub(store)));
+router.get("/mine", authRequired, (req: AuthedRequest, res) => send(res, "rank_mine", async () => ({ ok: true, lists: await R.mineLists(store, req.userId!) })));
+/** Things in a topic, for the list builder's search: at most 20, by name. */
+router.get("/entities", reads, (req, res) => send(res, "rank_entities", async () => {
+  const q = String(req.query.q ?? "").toLowerCase().trim();
+  const items = getCatalog(String(req.query.topic ?? "")).filter((i) => !q || i.name.toLowerCase().includes(q)).slice(0, 20);
+  return { ok: true, items: items.map((i) => ({ topicId: String(req.query.topic), entitySlug: i.id, name: i.name, imageQuery: i.q ?? null })) };
+}));
+router.get("/:slug", reads, authOptional, (req: AuthedRequest, res) => send(res, "rank_open", () => R.open(store, req.params.slug, req.userId)));
+
+router.post("/entries/:id/vote", votes, authRequired, (req: AuthedRequest, res) => send(res, "rank_vote", () => R.vote(store, req.params.id, req.userId!, req.body?.value)));
+router.post("/", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_create", () => R.saveList(store, req.userId!, req.body)));
+router.put("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_save", () => R.saveList(store, req.userId!, req.body, req.params.id, moderate)));
+router.post("/:id/publish", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_publish", () => R.publishList(store, moderate, req.userId!, req.params.id)));
+router.post("/:id/unpublish", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_unpublish", () => R.unpublishList(store, req.userId!, req.params.id)));
+router.delete("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_delete", () => R.removeList(store, req.userId!, req.params.id)));
+router.delete("/:id/admin", authRequired, adminRequired, (req: AuthedRequest, res) => send(res, "rank_admin_delete", () => R.removeList(store, req.userId!, req.params.id, true)));
+router.post("/:slug/report", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_report", () => R.reportList(store, req.params.slug, req.userId!, req.body?.reason)));
+
+export default router;

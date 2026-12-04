@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { applyAction, buildTeams, currentTurn, initGame, isDone, type GameState } from "./core";
-import { checkCustom, customItems, customMissions, customSetup, customStatName, customSummary, customText, CUSTOM_KINDS, type CustomDraft, type CustomGameData } from "./custom";
+import { checkCustom, customDeck, customItems, customMissions, customSetup, customStatName, customSummary, customText, CUSTOM_KINDS, type CustomDraft, type CustomGameData } from "./custom";
 import * as B from "./formats/blind";
 import * as A from "./formats/auction";
 import * as J from "./formats/jeopardy";
@@ -29,7 +29,7 @@ const ok = (input: unknown): CustomGameData => { const r = checkCustom(input); i
 describe("checking a custom game", () => {
   it("accepts a well-formed game of every kind", () => {
     for (const g of [draft(), summit(), hotair()]) expect(checkCustom(g).ok).toBe(true);
-    expect(CUSTOM_KINDS.map((k) => k.kind)).toEqual(["draft", "summit", "hotair"]);
+    expect(CUSTOM_KINDS.map((k) => k.kind)).toEqual(["draft", "summit", "hotair", "vote", "insync", "sayless", "dodge"]);
   });
 
   it("says what is wrong in the author's terms", () => {
@@ -136,5 +136,54 @@ describe("playing a custom game", () => {
     expect(s.rounds[0]!.board).toEqual(["Alpha", "Bravo", "Charlie", "Delta"]);
     s = applyAction(setup, s, { type: "answer", by: F.turnPlayer(s)!, choice: "alpha" }, 1) as F.FeudState;
     expect(Object.values(s.points).some((p) => p === 50)).toBe(true);
+  });
+});
+
+const n = (k: number, f: (i: number) => unknown) => Array.from({ length: k }, (_, i) => f(i));
+const decks = {
+  vote: () => ({ kind: "vote", title: "Hot takes", description: "", content: { ask: "Which side?", cards: n(8, (i) => ({ prompt: `Prompt ${i + 1}`, a: "Yes", b: "No" })) } }),
+  insync: () => ({ kind: "insync", title: "Office scale", description: "", content: { pairs: n(8, (i) => ({ left: `Cold ${i + 1}`, right: `Hot ${i + 1}` })) } }),
+  sayless: () => ({ kind: "sayless", title: "Our words", description: "", content: { words: n(20, (i) => ({ name: `Word ${i + 1}`, par: 3 })) } }),
+  dodge: () => ({ kind: "dodge", title: "Our lists", description: "", content: { categories: n(12, (i) => `Category ${i + 1}`) } }),
+};
+const errsOf = (g: unknown) => { const r = checkCustom(g); return r.ok ? [] : r.errors; };
+
+describe("party deck kinds", () => {
+  it("accepts a minimal deck of each kind", () => {
+    for (const make of Object.values(decks)) expect(errsOf(make())).toEqual([]);
+  });
+
+  it("enforces sizes, duplicates and pars", () => {
+    const v = decks.vote(); v.content.cards = v.content.cards.slice(0, 7);
+    expect(errsOf(v).join()).toMatch(/Add between 8 and 60 cards/);
+    const d = decks.dodge(); d.content.categories[1] = "category 1";
+    expect(errsOf(d).join()).toMatch(/listed twice/);
+    const i = decks.insync(); (i.content.pairs[0] as { right: string }).right = "cold 1";
+    expect(errsOf(i).join()).toMatch(/same at both ends/);
+    const s = decks.sayless(); (s.content.words[0] as { par: number }).par = 5;
+    expect((ok(s).content as { words: { par: number }[] }).words[0]!.par).toBe(3);
+    const empty = decks.vote(); (empty.content.cards[0] as { b: string }).b = "";
+    expect(errsOf(empty).join()).toMatch(/needs a prompt and two sides/);
+  });
+
+  it("lists every word for moderation and summarises the size", () => {
+    const text = customText(ok(decks.vote()));
+    expect(text).toEqual(expect.arrayContaining(["Which side?", "Prompt 1", "Yes", "No"]));
+    expect(customText(ok(decks.insync()))).toEqual(expect.arrayContaining(["Cold 1", "Hot 1"]));
+    expect(customText(ok(decks.sayless()))).toContain("Word 20");
+    expect(customText(ok(decks.dodge()))).toContain("Category 12");
+    expect(customSummary(ok(decks.vote()))).toBe("8 cards");
+    expect(customSummary(ok(decks.insync()))).toBe("8 pairs");
+    expect(customSummary(ok(decks.sayless()))).toBe("20 words");
+    expect(customSummary(ok(decks.dodge()))).toBe("12 categories");
+  });
+
+  it("turns a deck into what the engines deal from", () => {
+    const v = customDeck(ok(decks.vote()), "abcdefgh");
+    expect(v).toMatchObject({ slug: "abcdefgh", title: "Hot takes" });
+    expect(v.cards![0]).toEqual({ id: "cu-1", prompt: "Prompt 1", a: "Yes", b: "No" });
+    expect(customDeck(ok(decks.insync()), "x").pairs![0]).toEqual({ id: "cu-1", left: "Cold 1", right: "Hot 1" });
+    expect(customDeck(ok(decks.sayless()), "x").words![0]).toEqual({ name: "Word 1", par: 3 });
+    expect(customDeck(ok(decks.dodge()), "x").categories).toHaveLength(12);
   });
 });

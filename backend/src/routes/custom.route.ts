@@ -3,7 +3,7 @@ import { Router, type Response } from "express";
 import { captureError } from "../lib/monitoring";
 import { moderate } from "../lib/moderation";
 import { rateLimit } from "../lib/rateLimit";
-import { adminRequired, authRequired, type AuthedRequest } from "../middleware/auth";
+import { adminRequired, authOptional, authRequired, type AuthedRequest } from "../middleware/auth";
 import * as C from "../services/customGames.service";
 import { prismaCustomStore as store } from "../services/customGames.store";
 
@@ -27,17 +27,19 @@ async function send(res: Response, where: string, run: () => Promise<{ ok: true 
 router.get("/", reads, (req, res) => send(res, "custom_browse", () => C.browse(store, req.query as Record<string, unknown>)));
 router.get("/mine", authRequired, (req: AuthedRequest, res) => send(res, "custom_mine", async () => ({ games: await C.mine(store, req.userId!) })));
 router.get("/reported", authRequired, adminRequired, (_req, res) => send(res, "custom_reported", async () => ({ games: (await store.reported(1)).map((r) => ({ ...C.card(r), id: r.id, reports: r.reports })) })));
-router.get("/:slug", reads, (req: AuthedRequest, res) => send(res, "custom_open", () => C.open(store, req.params.slug, req.userId)));
+// authOptional: an author opens their own unpublished draft to keep editing it.
+router.get("/:slug", reads, authOptional, (req: AuthedRequest, res) => send(res, "custom_open", () => C.open(store, req.params.slug, req.userId)));
 
 router.post("/", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_create", () => C.save(store, req.userId!, req.body)));
-router.put("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_save", () => C.save(store, req.userId!, req.body, req.params.id)));
+router.put("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_save", () => C.save(store, req.userId!, req.body, req.params.id, moderate)));
 router.post("/:id/publish", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_publish", () => C.publish(store, moderate, req.userId!, req.params.id, req.body?.visibility)));
 router.post("/:id/unpublish", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_unpublish", () => C.unpublish(store, req.userId!, req.params.id)));
 router.delete("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_delete", () => C.remove(store, req.userId!, req.params.id)));
 router.delete("/:id/admin", authRequired, adminRequired, (req: AuthedRequest, res) => send(res, "custom_admin_delete", () => C.remove(store, req.userId!, req.params.id, true)));
 
 router.post("/:slug/play", votes, (req, res) => send(res, "custom_play", () => C.played(store, req.params.slug)));
-router.post("/:slug/rate", votes, (req: AuthedRequest, res) => send(res, "custom_rate", () => C.rate(store, req.params.slug, req.userId ?? req.body?.voter, req.body?.value)));
-router.post("/:slug/report", votes, (req: AuthedRequest, res) => send(res, "custom_report", () => C.report(store, req.params.slug, req.userId ?? req.body?.voter, req.body?.reason)));
+// Votes and reports need an account, the same as rankings (one person, one vote).
+router.post("/:slug/rate", votes, authRequired, (req: AuthedRequest, res) => send(res, "custom_rate", () => C.rate(store, req.params.slug, req.userId, req.body?.value)));
+router.post("/:slug/report", votes, authRequired, (req: AuthedRequest, res) => send(res, "custom_report", () => C.report(store, req.params.slug, req.userId, req.body?.reason)));
 
 export default router;

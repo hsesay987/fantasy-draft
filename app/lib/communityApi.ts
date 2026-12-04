@@ -1,0 +1,55 @@
+// Calls for the community: custom games (/custom) and rankings (/rankings). Writes and votes send the account token.
+import { API_URL } from "../play/onlineApi";
+import type { CustomKind } from "../topicDraft/custom";
+import type { RankKind } from "../topicDraft/rankings";
+
+export type Res<T> = { ok: true; data: T } | { ok: false; status: number; error: string; errors?: string[] };
+
+async function call<T>(path: string, init: RequestInit & { token?: string | null } = {}): Promise<Res<T>> {
+  const { token, ...rest } = init;
+  try {
+    const res = await fetch(`${API_URL}${path}`, {
+      ...rest,
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(rest.headers ?? {}) },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return { ok: false, status: res.status, error: data.error || (res.status === 401 ? "Sign in to do that." : "Something went wrong. Try again."), errors: data.errors };
+    return { ok: true, data };
+  } catch {
+    return { ok: false, status: 0, error: "Can't reach the server. Check your connection." };
+  }
+}
+const body = (b: unknown) => JSON.stringify(b);
+
+export type GameCard = { id?: string; slug: string; kind: CustomKind; title: string; description: string; author: string; summary: string; plays: number; likes: number; dislikes: number; status: string; visibility: string; updatedAt: string };
+export type GameFull = GameCard & { content: unknown; mine: boolean };
+
+export const customApi = {
+  browse: (q: { kind?: CustomKind; sort?: "popular" | "new" | "top" } = {}) => call<{ games: GameCard[]; more: boolean }>(`/custom?${new URLSearchParams(q as Record<string, string>)}`),
+  open: (slug: string, token?: string | null) => call<{ game: GameFull }>(`/custom/${encodeURIComponent(slug)}`, { token }),
+  mine: (token: string) => call<{ games: GameCard[] }>("/custom/mine", { token }),
+  save: (token: string, input: unknown, id?: string) => call<{ game: GameCard & { id: string; errors?: string[] } }>(id ? `/custom/${id}` : "/custom", { method: id ? "PUT" : "POST", body: body(input), token }),
+  publish: (token: string, id: string) => call<{ game: GameCard }>(`/custom/${id}/publish`, { method: "POST", body: body({ visibility: "public" }), token }),
+  unpublish: (token: string, id: string) => call<{ game: GameCard }>(`/custom/${id}/unpublish`, { method: "POST", body: "{}", token }),
+  remove: (token: string, id: string) => call<{ ok: true }>(`/custom/${id}`, { method: "DELETE", token }),
+  played: (slug: string) => call<{ ok: true }>(`/custom/${slug}/play`, { method: "POST", body: "{}" }),
+  rate: (token: string, slug: string, value: 1 | -1) => call<{ likes: number; dislikes: number }>(`/custom/${slug}/rate`, { method: "POST", body: body({ value }), token }),
+  report: (token: string, slug: string, reason: string) => call<{ ok: true }>(`/custom/${slug}/report`, { method: "POST", body: body({ reason }), token }),
+};
+
+export type ListCard = { id: string; slug: string; kind: RankKind; topicId: string | null; title: string; description: string; author: string; entries: number; votes: number; status: string; updatedAt: string; publishedAt: string | null };
+export type RankEntry = { id: string; key: string; sortOrder: number; name: string; topicId: string | null; entitySlug: string | null; imageQuery: string | null; ups: number; downs: number; score: number; mine: 1 | -1 | 0 };
+export type FoundEntity = { topicId: string; entitySlug: string; name: string; imageQuery: string | null };
+
+export const rankApi = {
+  hub: () => call<{ builtIn: ListCard[]; categories: ListCard[]; top: ListCard[]; newest: ListCard[] }>("/rankings"),
+  open: (slug: string, token?: string | null) => call<{ list: ListCard & { mine: boolean }; entries: RankEntry[] }>(`/rankings/${encodeURIComponent(slug)}`, { token }),
+  vote: (token: string, entryId: string, value: 1 | -1) => call<{ ups: number; downs: number; score: number; mine: 1 | -1 | 0 }>(`/rankings/entries/${entryId}/vote`, { method: "POST", body: body({ value }), token }),
+  mine: (token: string) => call<{ lists: ListCard[] }>("/rankings/mine", { token }),
+  save: (token: string, input: unknown, id?: string) => call<{ list: ListCard; errors?: string[] }>(id ? `/rankings/${id}` : "/rankings", { method: id ? "PUT" : "POST", body: body(input), token }),
+  publish: (token: string, id: string) => call<{ list: ListCard }>(`/rankings/${id}/publish`, { method: "POST", body: "{}", token }),
+  unpublish: (token: string, id: string) => call<{ list: ListCard }>(`/rankings/${id}/unpublish`, { method: "POST", body: "{}", token }),
+  remove: (token: string, id: string) => call<{ ok: true }>(`/rankings/${id}`, { method: "DELETE", token }),
+  report: (token: string, slug: string, reason: string) => call<{ ok: true }>(`/rankings/${slug}/report`, { method: "POST", body: body({ reason }), token }),
+  entities: (topic: string, q: string) => call<{ items: FoundEntity[] }>(`/rankings/entities?${new URLSearchParams({ topic, q })}`),
+};

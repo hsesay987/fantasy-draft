@@ -8,6 +8,27 @@ import { BANK_CATEGORIES } from "../shared/topicDraft/formats/toprung";
 import { sanitizeSetup, act, backToLobby, createRoom, getRoom, isHost, joinRoom, leaveRoom, needsQuiz, seatFor, seenIn, seenSeat, setGame, setScreen, setStatLink, snapshot, startRoom, startTournament, endTournament } from "../services/playRooms";
 
 import { rateLimit } from "../lib/rateLimit";
+import { customSlugOf, isCustomDeckPool, loadCustomDeck } from "../services/customDeck";
+import { captureError } from "../lib/monitoring";
+import type { SetupCustom } from "../shared/topicDraft/custom";
+
+/** Load the community deck a setup names, if it names one. A deck that can't be played comes back as an error. */
+async function customFor(setup: unknown): Promise<{ custom?: SetupCustom } | { error: string }> {
+  const s = sanitizeSetup(setup);
+  if (!s || !isCustomDeckPool(s.format, s.pool)) return {};
+  // The store loads Prisma, so it is only imported when a community deck is asked for.
+  const { prismaCustomStore } = await import("../services/customGames.store");
+  const r = await loadCustomDeck(prismaCustomStore, s.format, s.pool);
+  return "error" in r ? { error: r.error } : { custom: r.custom };
+}
+/** Count a play on a community deck once per game started; a failed count never stops the game. */
+function countPlay(pool: string | undefined) {
+  const slug = pool ? customSlugOf(pool) : null;
+  if (!slug) return;
+  import("../services/customGames.store")
+    .then(async ({ prismaCustomStore: store }) => { const g = await store.bySlug(slug); if (g) await store.addPlay(g.id); })
+    .catch((e) => captureError(e, { where: "custom_room_play" }));
+}
 
 const router = Router();
 // Joins per IP: a whole party on one Wi-Fi shares an IP, so this is high; it stops name floods, not friends.
@@ -75,7 +96,9 @@ router.post("/", async (req, res) => {
   const mod = await moderate([...(req.body?.setup ? userText(req.body.setup) : []), req.body?.name]);
   if (!mod.ok) return res.status(400).json({ error: mod.reason });
   const quiz = await quizFor(cleanSetup(req.body?.setup));
-  const r = createRoom(req.body?.setup ?? null, req.body?.name, quiz);
+  const deck = await customFor(req.body?.setup);
+  if ("error" in deck) return res.status(400).json({ error: deck.error });
+  const r = createRoom(req.body?.setup ?? null, req.body?.name, quiz, deck.custom);
   if ("error" in r) return res.status(400).json({ error: r.error });
   res.json({ code: r.room.code, token: r.seat.token, snapshot: snapshot(r.room, r.seat.token) });
 });
@@ -101,7 +124,9 @@ router.post("/:code/game", async (req, res) => {
   const mod = await moderate(userText(req.body?.setup));
   if (!mod.ok) return res.status(400).json({ error: mod.reason });
   const quiz = await quizFor(cleanSetup(req.body?.setup), seenIn(room));
-  const r = setGame(room, req.body?.token, req.body?.setup, quiz);
+  const deck = await customFor(req.body?.setup);
+  if ("error" in deck) return res.status(400).json({ error: deck.error });
+  const r = setGame(room, req.body?.token, req.body?.setup, quiz, deck.custom);
   if ("error" in r) return res.status(400).json({ error: r.error });
   res.json(snapshot(room, req.body?.token));
 });
@@ -155,6 +180,7 @@ router.post("/:code/start", async (req, res) => {
   const quiz = needsQuiz(room) && isHost(room, req.body?.token) ? await quizFor(room.setup, seenIn(room)) : undefined;
   const r = startRoom(room, req.body?.token, quiz);
   if ("error" in r) return res.status(400).json({ error: r.error });
+  if (room.setup?.custom) countPlay(room.setup.pool);
   res.json(snapshot(room, req.body?.token));
 });
 

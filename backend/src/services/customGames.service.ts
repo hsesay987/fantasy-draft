@@ -3,7 +3,7 @@
 // file adds ownership, publishing, listing and the counters. All storage goes through `CustomStore`, so the
 // logic is tested without a database.
 import crypto from "crypto";
-import { checkCustom, customSummary, customText, type CustomGameData, type CustomKind } from "../shared/topicDraft/custom";
+import { checkCustom, customSummary, customText, type CustomGameData, type CustomKind, CUSTOM_KINDS } from "../shared/topicDraft/custom";
 import type { Moderation } from "../lib/moderation";
 
 export type Row = {
@@ -52,20 +52,25 @@ const newSlug = () => Array.from(crypto.randomBytes(8), (b) => "abcdefghjkmnpqrs
 const VOTER = /^[A-Za-z0-9_-]{8,64}$/;
 
 /** Create a draft, or save changes to one. An unfinished draft may be saved; it is checked fully on publish. */
-export async function save(store: CustomStore, authorId: string, input: any, id?: string): Promise<{ ok: true; game: Card & { id: string; content: unknown; errors?: string[] } } | Fail> {
+export async function save(store: CustomStore, authorId: string, input: any, id?: string, moderate?: (t: unknown[]) => Promise<Moderation>): Promise<{ ok: true; game: Card & { id: string; content: unknown; errors?: string[] } } | Fail> {
   const checked = checkCustom(input);
   const problems = checked.ok === false ? checked.errors : null;
   // Keep an author's unfinished work: store what they sent, bounded, and report the problems alongside it.
   const raw = JSON.stringify(input?.content ?? {});
   if (raw.length > 200_000) return fail(413, "That game is too big to save.");
   const data: CustomGameData = checked.ok === true ? checked.data : { kind: input?.kind, title: String(input?.title ?? "").slice(0, 60) || "Untitled", description: String(input?.description ?? "").slice(0, 240), content: JSON.parse(raw) };
-  if (!["draft", "summit", "hotair"].includes(data.kind)) return fail(400, "Choose what kind of game this is.");
+  if (!CUSTOM_KINDS.some((k) => k.kind === data.kind)) return fail(400, "Choose what kind of game this is.");
   let row: Row;
   if (id) {
     const existing = await store.byId(id);
     if (!existing || existing.authorId !== authorId || existing.status === "removed") return fail(404, "Game not found.");
     // A published game must stay valid: nobody should open a link to a broken game.
     if (existing.status === "published" && problems) return fail(400, "Fix these before saving a published game.", problems);
+    // A published game is live in rooms and on its page, so an edit is checked like a publish.
+    if (existing.status === "published" && checked.ok === true && moderate) {
+      const mod = await moderate(customText(checked.data));
+      if (!mod.ok) return fail(400, mod.reason ?? "That text isn't allowed.");
+    }
     row = await store.update(id, { kind: data.kind, title: data.title, description: data.description, content: data.content });
   } else {
     if ((await store.countByAuthor(authorId)) >= MAX_PER_AUTHOR) return fail(400, `You can keep up to ${MAX_PER_AUTHOR} custom games. Delete one to make another.`);
@@ -108,11 +113,13 @@ export async function open(store: CustomStore, slug: string, viewerId?: string):
   const row = await store.bySlug(String(slug).toLowerCase().slice(0, 16));
   const own = !!row && row.authorId === viewerId;
   if (!row || row.status === "removed" || (row.status !== "published" && !own)) return fail(404, "That game isn't available. It may have been unpublished.");
-  return { ok: true, game: { ...card(row), content: row.content, mine: own, ...(own ? { id: row.id } : {}) } };
+  // Say Less words are secret: only the author gets them; the room deals them from the server.
+  const content = row.kind === "sayless" && !own ? { words: [] } : row.content;
+  return { ok: true, game: { ...card(row), content, mine: own, ...(own ? { id: row.id } : {}) } };
 }
 
 export function parseList(query: Record<string, unknown>): ListQuery {
-  const kind = ["draft", "summit", "hotair"].includes(String(query.kind)) ? (String(query.kind) as CustomKind) : undefined;
+  const kind = CUSTOM_KINDS.some((k) => k.kind === String(query.kind)) ? (String(query.kind) as CustomKind) : undefined;
   const sort: Sort = query.sort === "new" || query.sort === "top" ? query.sort : "popular";
   const q = String(query.q ?? "").replace(/[%_\\]/g, " ").trim().slice(0, 40) || undefined;
   const page = Math.max(0, Math.min(50, Math.floor(Number(query.page) || 0)));

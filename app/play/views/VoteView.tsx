@@ -21,7 +21,8 @@ export function VoteView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
   const { play } = useSound();
   const s = ctl.state as V.VoteState;
   const card = s.cards[s.round]!;
-  const deck = cardLabels(card, s.deck); // a mixed game labels each card by its own deck
+  // A mixed game labels each card by its own deck; a community deck by its title and question.
+  const deck = setup.custom ? { title: setup.custom.title, ask: setup.custom.ask, tag: undefined, how: "Score by guessing how your friends voted." } : cardLabels(card, s.deck);
   const me = ctl.me ?? "";
   // Watching (the screen host): the ballots show but can't be marked, and there is no guess sheet or personal score.
   const seated = s.players.includes(me);

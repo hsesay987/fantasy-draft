@@ -93,6 +93,12 @@ describe("init and turn order", () => {
     expect(got).not.toContain("sl:quokka");
     expect(got).toHaveLength(4);
   });
+  it("a community deck replays its seen words rather than running dry", () => {
+    const words = ["Kettle", "Toaster", "Ladle", "Whisk", "Colander", "Spatula"].map((name) => ({ name, par: 3 as const }));
+    const s = mk({ words, avoid: words.map((w) => `sl:${w.name}`) });
+    expect(s.done).toBe(false);
+    expect(s.deal.flat()).toHaveLength(6);
+  });
   it("starts the first word with the turn budget", () => {
     const s = mk();
     expect(s.phase).toBe("clue");

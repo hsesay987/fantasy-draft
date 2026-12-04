@@ -116,3 +116,33 @@ describe("game core", () => {
     }
   });
 });
+
+describe("community decks on the setup", () => {
+  const custom = (format: FormatId, deck: Partial<NonNullable<GameSetup["custom"]>>): GameSetup =>
+    ({ ...setupFor(format, ["Ann", "Bob", "Cat"]), pool: "custom:abcdefgh", pools: ["custom:abcdefgh"], custom: { slug: "abcdefgh", title: "Ours", ...deck } });
+  const n = (k: number) => Array.from({ length: k }, (_, i) => i + 1);
+
+  it("Vote deals only the deck's cards", () => {
+    const s = initGame(custom("vote", { cards: n(8).map((i) => ({ id: `cu-${i}`, prompt: `P${i}`, a: "A", b: "B" })) }), 0) as unknown as { cards: { id: string }[] };
+    expect(s.cards.length).toBeGreaterThan(0);
+    expect(s.cards.every((c) => c.id.startsWith("cu-"))).toBe(true);
+  });
+  it("In Sync deals only the deck's pairs", () => {
+    const s = initGame(custom("insync", { pairs: n(8).map((i) => ({ id: `cu-${i}`, left: `L${i}`, right: `R${i}` })) }), 0) as unknown as { pairs: { id: string }[] };
+    expect(s.pairs.length).toBeGreaterThan(0);
+    expect(s.pairs.every((p) => p.id.startsWith("cu-"))).toBe(true);
+  });
+  it("Dodge deals only the deck's categories", () => {
+    const cats = n(12).map((i) => `Ours ${i}`);
+    const s = initGame(custom("dodge", { categories: cats }), 0) as unknown as { categories: string[] };
+    expect(s.categories.length).toBeGreaterThan(0);
+    expect(s.categories.every((c) => cats.includes(c))).toBe(true);
+  });
+  it("Say Less deals only the deck's words", () => {
+    const words = n(30).map((i) => ({ name: `Secret ${i}`, par: 3 as const }));
+    const s = initGame(custom("sayless", { words }), 0) as unknown as { deal: { name: string }[][] };
+    const dealt = s.deal.flat();
+    expect(dealt.length).toBeGreaterThan(0);
+    expect(dealt.every((w) => w.name.startsWith("Secret "))).toBe(true);
+  });
+});

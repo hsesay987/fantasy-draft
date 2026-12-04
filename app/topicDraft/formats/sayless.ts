@@ -90,7 +90,7 @@ function guessersFor(s: Pick<SLState, "players" | "teams" | "turns">, turn: numb
 }
 
 export function init(o: {
-  players: string[]; decks: string[]; rounds: number; wordsPerTurn: number; slack?: number; teams: number; teamMap: Record<string, number>;
+  players: string[]; decks: string[]; /** A community deck's words, used instead of the decks' own. */ words?: SayWord[]; rounds: number; wordsPerTurn: number; slack?: number; teams: number; teamMap: Record<string, number>;
   guard?: boolean; answer?: "phones" | "buzz"; avoid?: string[]; drinking?: boolean; seed: number; now: number;
 }): SLState {
   const built = o.teams >= 2 && o.players.length >= TEAM_MIN_PLAYERS ? buildTeams(o.players, o.teams, o.teamMap ?? {}).filter((t) => t.length > 0) : null;
@@ -102,12 +102,21 @@ export function init(o: {
   // Mixed decks pool their words; a name in more than one deck counts once (the first deck's par).
   const avoid = new Set(o.avoid ?? []);
   const byId = new Map<string, SLWord>();
-  for (const d of o.decks) for (const w of wordsOf(d)) {
+  const source = o.words?.length ? [o.words] : o.decks.map((d) => wordsOf(d));
+  for (const list of source) for (const w of list) {
     const id = `sl:${w.name}`;
     if (!byId.has(id) && !avoid.has(id)) byId.set(id, { ...w, id });
   }
-  const [pool, seed] = shuffle([...byId.values()], o.seed);
   const order = turnOrder(o.players, teams, rounds);
+  let [pool, seed] = shuffle([...byId.values()], o.seed);
+  // A community deck is small: when its fresh words run out, deal the ones this room has seen again.
+  if (o.words?.length && pool.length < order.length * wordsPerTurn) {
+    const seen = new Map<string, SLWord>();
+    for (const w of o.words) { const id = `sl:${w.name}`; if (!byId.has(id) && !seen.has(id)) seen.set(id, { ...w, id }); }
+    const [again, next] = shuffle([...seen.values()], seed);
+    pool = [...pool, ...again];
+    seed = next;
+  }
   const deal: SLWord[][] = [];
   for (let i = 0; i < order.length && i * wordsPerTurn < pool.length; i++) deal.push(pool.slice(i * wordsPerTurn, (i + 1) * wordsPerTurn));
   const turns = order.slice(0, deal.length);

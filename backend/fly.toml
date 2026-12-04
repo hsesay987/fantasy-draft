@@ -20,7 +20,8 @@ primary_region = "iad" # Virginia, closest to Neon us-east-2 (Ohio)
 
 [deploy]
   # Apply Prisma migrations with the DIRECT Neon URL (secret MIGRATE_DATABASE_URL).
-  release_command = "npx prisma migrate deploy"
+  # A failed rankings sync must not block the deploy: it logs and the next deploy (or npm run rankings:sync) catches up.
+  release_command = "sh -c 'npx prisma migrate deploy && (node dist/scripts/syncRankings.js || echo rankings sync failed, deploy continues)'"
 
 [http_service]
   internal_port = 8080

@@ -25,6 +25,7 @@
     "content:grow": "ts-node --transpile-only src/scripts/growContent.ts",
     "prices:ingest": "ts-node --transpile-only src/scripts/ingestPrices.ts",
     "content:seed": "ts-node --transpile-only src/scripts/seedContent.ts",
+    "rankings:sync": "ts-node --transpile-only src/scripts/syncRankings.ts",
     "content:export": "ts-node --transpile-only src/scripts/exportContent.ts",
     "nba:export": "ts-node --transpile-only src/scripts/exportNbaCatalog.ts"
   },
