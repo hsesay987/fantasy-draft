@@ -17,7 +17,7 @@ Why: the community makes content and opinions TopPic cannot write alone. How the
 - Creating and voting both need an account. Signed-out visitors can read everything.
 - Four kinds of ranking: **games** (the game formats), **topics**, **categories** (the things inside one topic, for example every hero in Superheroes), and **player lists**.
 - Players can make their own lists.
-- Build order: first the editor for the three kinds the server already supports (draft pool, Summit board, Hot Air surveys) plus player lists, the creations page and rankings. Then, in later batches: party decks (Vote, In Sync, Say Less, Dodge); questions (Party Trivia, Top Rung, NPAT); criteria for drafts on built-in topics.
+- Build order: this round has the editor for the three kinds the server already supports (draft pool, Summit board, Hot Air surveys), **batch 1: party decks for Vote, In Sync, Say Less and Dodge** (added 2026-12-05), player lists, the creations page and rankings. Later batches: questions (Party Trivia, Top Rung, NPAT); criteria for drafts on built-in topics.
 
 ## What exists today
 
@@ -73,6 +73,26 @@ New formats, topics or entities are added. Removed ones are kept, hidden from th
 - Community browse sorts "Top" by the same Wilson score.
 - `/custom/:slug/rate` now requires an account; anonymous votes already stored stay in the totals.
 
+### Batch 1: party decks
+
+Four new custom kinds in `custom.ts`, each checked by `checkCustom` and moderated on publish like the others:
+
+- `vote` (Vote): 8–60 cards. Each card is a prompt and two sides, `a` and `b` (for example "Pineapple on pizza" / "Fine" / "Crime"). Optional deck question (`ask`, "Who's in the wrong?").
+- `insync` (In Sync): 8–60 pairs of opposite ends (`left`, `right`).
+- `sayless` (Say Less): 20–200 words, each with a par of 2, 3 or 4 (default 3).
+- `dodge` (Dodge): 12–80 categories ("Pizza toppings").
+
+Duplicates (folded case and accents) are errors, as for the existing kinds.
+
+**Playing them.** These games run only in online rooms, so rooms learn custom decks:
+
+- A room game may use the pool `custom:<slug>` for these four formats. When the host sets the game, the server loads the published custom game by slug, checks its kind matches the format, and puts its content on the setup as `setup.custom` (`cards`, `pairs`, `words` or `categories`). An unpublished, removed or wrong-kind slug is refused with a readable error.
+- `initGame` in `core.ts` uses `setup.custom` when present, the same way it already prefers `setup.quiz`.
+- Say Less words stay secret: the room snapshot strips `setup.custom.words` for every seat, as the engine's own state view already hides undealt words.
+- A custom deck is played alone, not mixed with built-in decks. Tournament slots keep to built-in decks this round.
+- The play page `/community/[slug]` for these kinds shows the deck and a "Play in a room" button that opens a new room with that deck chosen. The room's setup screen shows the deck's title as the topic.
+- A play is counted once per room game started.
+
 ### Pages
 
 - `/rankings`: hub with "Best TopPic games", "Best topics", a topic picker for categories, and player lists (Top and New).
@@ -98,7 +118,7 @@ New formats, topics or entities are added. Removed ones are kept, hidden from th
 ## Non-goals (this round)
 
 - Other game kinds (the later batches above).
-- Playing custom games in online rooms. Rooms accept at most 10 custom items and check pools against the built-in list, so this needs its own server change. Follow-up.
+- Playing custom draft pools, Summit boards and Hot Air surveys in online rooms (they play solo or on one device this round). Rooms cap custom draft items at 10, so that is its own change.
 - Anyone-can-add entries on player lists, comments, follows, or creator profiles for other players.
 - Using rankings inside games.
 
@@ -119,5 +139,6 @@ New formats, topics or entities are added. Removed ones are kept, hidden from th
 
 - Only the list's author edits its entries.
 - Custom-game thumbs become account-only too, to match rankings.
-- Online room play of custom games is left for a follow-up.
+- Online room play of custom draft pools, Summit and Hot Air is left for a follow-up; batch 1 decks do play in rooms.
+- Deck size limits for batch 1 (above).
 - Built-in lists keep removed entries hidden, with their votes, instead of deleting them.
