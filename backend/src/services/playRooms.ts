@@ -47,6 +47,8 @@ import type { NpatHistoryStore } from "./npatHistory.service";
 import { VOWEL_TOPICS } from "../shared/topicDraft/party/vowelTopics";
 import { TRIVIA_POOLS } from "../shared/topicDraft/trivia";
 import { deckOf } from "../shared/topicDraft/party/decks";
+import { NOT_PUBLISHED, isCustomDeckPool } from "./customDeck";
+import type { SetupCustom } from "../shared/topicDraft/custom";
 import { insyncDeckOf } from "../shared/topicDraft/party/insyncDecks";
 import { mixTitle, poolIdsFor, poolTitleFor } from "../shared/topicDraft/party/pools";
 import { addGame, awardsFor, standings, type Awards, type Tournament } from "../shared/topicDraft/party/tournament";
@@ -243,6 +245,8 @@ export function sanitizeSetup(input: any): GameSetup | null {
 
 /** A party game's topics, checked the way its setup checks them: de-duplicated, each a known id, no more than the format has. `null` when not valid. */
 function partyPools(format: FormatId, asked: unknown[]): string[] | null {
+  // A community deck plays alone; the route loads its contents (see customDeck.ts).
+  if (asked.length === 1 && isCustomDeckPool(format, asked[0])) return [asked[0] as string];
   // NPAT also takes single categories as `cat:<id>`, mixed in with the sets.
   const valid = format === "npat" ? [...poolIdsFor(format), ...NPAT_CATEGORIES.map((c) => `cat:${c.id}`)] : poolIdsFor(format);
   if (!asked.length || asked.length > Math.max(1, valid.length)) return null;
@@ -349,9 +353,19 @@ export function getRoom(c: string): Room | undefined {
 }
 
 /** A room can be opened with a game already picked, or empty so the host picks one in the lobby. */
-export function createRoom(input: unknown, hostName: string, quiz?: QuizData): { room: Room; seat: Seat } | { error: string } {
-  const setup = input == null ? null : sanitizeSetup(input);
-  if (input != null && !setup) return { error: "Invalid game setup" };
+/** A setup on a community deck gets the loaded deck and its title; without the deck it can't be played. */
+function withCustom(setup: GameSetup, custom?: SetupCustom): GameSetup | { error: string } {
+  if (!isCustomDeckPool(setup.format, setup.pool)) return setup;
+  if (!custom) return { error: NOT_PUBLISHED };
+  return { ...setup, custom, mission: { ...setup.mission, title: setup.mission.title.replace(setup.pool, custom.title) } };
+}
+
+export function createRoom(input: unknown, hostName: string, quiz?: QuizData, custom?: SetupCustom): { room: Room; seat: Seat } | { error: string } {
+  const asked = input == null ? null : sanitizeSetup(input);
+  if (input != null && !asked) return { error: "Invalid game setup" };
+  const made = asked ? withCustom(asked, custom) : null;
+  if (made && "error" in made) return made;
+  const setup = made as GameSetup | null;
   const name = clean(hostName, 20);
   if (!name) return { error: "Enter a name" };
   if (rooms.size >= MAX_ROOMS) return { error: "Server is busy, try again soon" };
@@ -432,12 +446,14 @@ function resetToLobby(room: Room) {
 }
 
 /** The host picks the next game (any time except mid-game). Trivia boards come in as `quiz`. */
-export function setGame(room: Room, token: unknown, input: unknown, quiz?: QuizData): { ok: true } | { error: string } {
+export function setGame(room: Room, token: unknown, input: unknown, quiz?: QuizData, custom?: SetupCustom): { ok: true } | { error: string } {
   refreshScreen(room);
   if (!isHost(room, token)) return { error: "Only the host can pick the game" };
   if (room.status === "playing") return { error: "Finish this game first" };
-  const setup = sanitizeSetup(input);
-  if (!setup) return { error: "Invalid game setup" };
+  const asked = sanitizeSetup(input);
+  if (!asked) return { error: "Invalid game setup" };
+  const setup = withCustom(asked, custom);
+  if ("error" in setup) return setup;
   resetToLobby(room);
   room.setup = { ...setup, id: `room-${Date.now()}`, players: playerNames(room), ...(quiz ? { quiz } : {}) };
   room.freshQuiz = !!quiz;
@@ -462,6 +478,7 @@ function planSlot(entry: unknown): { format: FormatId; pools: string[] | null } 
   if (f === "mafia" || f === "loadout") return { error: "has no topics to pick" };
   if (PARTY_FORMATS.has(f)) {
     const ok = partyPools(f, pools);
+    if (ok?.some((p) => isCustomDeckPool(f, p))) return { error: "can't use a community deck yet" };
     return ok ? { format: f, pools: ok } : { error: "has a topic that game doesn't have" };
   }
   const ids = [...new Set(pools.map((p) => clean(p, 30)))];
@@ -1297,6 +1314,13 @@ function withoutLeftDrinks(room: Room, state: GameState | null): GameState | nul
   return { ...state, drinks: { ...drinks, calls: drinks.calls.filter((c) => !left.has(c.to)) } } as GameState;
 }
 
+/** A community Say Less deck's words are secret: phones get the deck's name, never its words. */
+function withoutCustomWords(setup: GameSetup | null): GameSetup | null {
+  if (!setup?.custom?.words) return setup;
+  const { words: _words, ...custom } = setup.custom;
+  return { ...setup, custom };
+}
+
 function withoutQuiz(setup: GameSetup): GameSetup {
   if (setup.format !== "partytrivia" && setup.format !== "toprung") return setup;
   const { quiz: _quiz, ...rest } = setup;
@@ -1327,9 +1351,9 @@ export function snapshot(room: Room, token: unknown) {
     // Say Less too: with the bundled decks the seed rebuilds the words a game ended before playing.
     // Mind Link too: its avoid list holds the room's earlier words and the seed rebuilds the deck.
     // Top Rung too: its bank (setup.quiz) and the seed hold the spares and the rungs a game ended before climbing.
-    setup: room.setup && PARTY_FORMATS.has(room.setup.format) && (room.status !== "done" || keepsAvoid(room.setup.format))
+    setup: withoutCustomWords(room.setup && PARTY_FORMATS.has(room.setup.format) && (room.status !== "done" || keepsAvoid(room.setup.format))
       ? withoutQuiz({ ...room.setup, seed: 0, ...(keepsAvoid(room.setup.format) ? { opts: { ...room.setup.opts, avoid: [] } } : {}) })
-      : room.setup,
+      : room.setup),
     seats: room.seats.map((s) => ({ name: s.name, host: s === host, left: s.left, screen: !!s.screen })),
     screen: !!seat?.screen,
     me: seat?.name ?? null,
