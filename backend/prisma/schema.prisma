@@ -79,6 +79,8 @@ model User {
   draftStyles         DraftStyle[]
   topPicCardReports   TopPicCardReport[]
   customGames         CustomGame[]
+  rankLists           RankList[]
+  rankVotes           RankVote[]
 }
 
 model VerificationToken {
@@ -836,4 +838,81 @@ model NpatDispute {
   createdAt DateTime @default(now())
 
   @@index([category, letter, answer])
+}
+
+// ───────────────────────────── Community rankings ─────────────────────────────
+
+/// A ranking players vote on. Built-in lists (`games`, `topics`, `category`) are kept by syncRankings.ts;
+/// `player` lists are written by signed-in players and checked by app/topicDraft/rankings.ts.
+model RankList {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  kind        String // "games" | "topics" | "category" | "player"
+  topicId     String?
+  authorId    String?
+  title       String
+  description String    @default("")
+  status      String    @default("draft") // "draft" | "published" | "removed"
+  reports     Int       @default(0)
+  /// Thumbs on all its entries, kept with each vote so lists can be sorted by how much they get voted on.
+  votes       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+
+  author      User?            @relation(fields: [authorId], references: [id])
+  entries     RankEntry[]
+  reportItems RankListReport[]
+
+  @@index([kind, status, publishedAt])
+  @@index([authorId, updatedAt])
+}
+
+/// One thing on a ranking. `ups`, `downs` and `score` (Wilson lower bound) are recounted with every vote.
+/// A built-in entry whose source is gone is hidden, never deleted, so its votes stay.
+model RankEntry {
+  id         String  @id @default(cuid())
+  listId     String
+  key        String
+  name       String
+  topicId    String?
+  entitySlug String?
+  imageQuery String?
+  ups        Int     @default(0)
+  downs      Int     @default(0)
+  score      Float   @default(0)
+  sortOrder  Int     @default(0)
+  hidden     Boolean @default(false)
+
+  list  RankList   @relation(fields: [listId], references: [id], onDelete: Cascade)
+  votes RankVote[]
+
+  @@unique([listId, key])
+  @@index([listId, hidden, score])
+}
+
+/// One signed-in player's thumb on one entry: +1 or -1. Voting again replaces it; voting the same way clears it.
+model RankVote {
+  entryId   String
+  userId    String
+  value     Int
+  updatedAt DateTime @updatedAt
+
+  entry RankEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  user  User      @relation(fields: [userId], references: [id])
+
+  @@id([entryId, userId])
+  @@index([userId])
+}
+
+model RankListReport {
+  id        String   @id @default(cuid())
+  listId    String
+  userId    String
+  reason    String
+  createdAt DateTime @default(now())
+
+  list RankList @relation(fields: [listId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, userId])
 }

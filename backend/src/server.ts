@@ -23,6 +23,7 @@ import toppicRoutes from "./routes/toppic.route";
 import judgeRoutes from "./routes/judge.route";
 import playRoomRoutes from "./routes/playRooms.route";
 import customRoutes from "./routes/custom.route";
+import rankingsRoutes from "./routes/rankings.route";
 import { setRoomJudge, setNpatHistory, setNpatJudge, startTicker } from "./services/playRooms";
 import { dodgeJudge } from "./services/dodgeJudge.service";
 import { judge as npatJudge } from "./services/npatJudge.instance";
@@ -87,6 +88,7 @@ app.use("/trivia", triviaRoutes);
 app.use("/costimation", costimationRoutes);
 app.use("/daily", dailyRoutes);
 app.use("/custom", customRoutes);
+app.use("/rankings", rankingsRoutes);
 app.use("/npat", npatRoutes);
 
 // Sentry must see errors before our own handler responds (no-op without SENTRY_DSN).
