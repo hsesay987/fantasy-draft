@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Flame, Layers, PenLine, Trophy } from "lucide-react";
+import { Flame, Layers, PenLine, Trophy, Vote, Waves, MessageSquareOff, Shuffle } from "lucide-react";
 import { GameTile, PageHeader, PageShell, Section } from "../components/ui";
 import { API_URL } from "../play/onlineApi";
 import { CUSTOM_KINDS, customKind, type CustomKind } from "../topicDraft/custom";
 
 type CommunityCard = { slug: string; kind: CustomKind; title: string; description: string; author: string; summary: string; plays: number; likes: number };
 
-const KIND_ICON = { draft: Layers, summit: Trophy, hotair: Flame } as const;
+const KIND_ICON = { draft: Layers, summit: Trophy, hotair: Flame, vote: Vote, insync: Waves, sayless: MessageSquareOff, dodge: Shuffle } as const;
 
 /** Games players wrote and published. Making and playing them in the browser is still to come, so the tiles say "Soon". */
 export default function CommunityPage() {

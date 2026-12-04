@@ -4,8 +4,11 @@
 import type { Item, Scenario } from "./types";
 import type { QuizData } from "./trivia/types";
 import { DEFAULT_OPTS, type FormatId, type GameSetup } from "../play/types";
+import type { VoteCard } from "./party/decks";
+import type { Pair } from "./party/insyncDecks";
+import type { SayWord } from "./sayless/source";
 
-export type CustomKind = "draft" | "summit" | "hotair";
+export type CustomKind = "draft" | "summit" | "hotair" | "vote" | "insync" | "sayless" | "dodge";
 
 /** A draft pool: things to pick, the stats they are rated on, and the lenses a draft can be judged through. */
 export type CustomDraft = {
@@ -22,19 +25,36 @@ export type CustomSummit = { categories: { name: string; clues: { q: string; rig
 /** Hot Air surveys: a question and its answers, most popular first. */
 export type CustomHotAir = { surveys: { q: string; answers: string[] }[] };
 
-export type CustomContent = CustomDraft | CustomSummit | CustomHotAir;
+/** Vote cards: a prompt and its two sides. `ask` is the question every ballot answers. */
+export type CustomVote = { ask?: string; cards: { prompt: string; a: string; b: string }[] };
+/** In Sync: pairs of opposite ends of a line. */
+export type CustomInSync = { pairs: { left: string; right: string }[] };
+/** Say Less: secret words, each with its par (clue words a good describer needs). */
+export type CustomSayLess = { words: { name: string; par: 2 | 3 | 4 }[] };
+/** Dodge: everyday categories with a few obvious answers. */
+export type CustomDodge = { categories: string[] };
+
+export type CustomContent = CustomDraft | CustomSummit | CustomHotAir | CustomVote | CustomInSync | CustomSayLess | CustomDodge;
+/** A published deck as a room's setup carries it: the engines deal from these instead of a built-in deck. */
+export type SetupCustom = { slug: string; title: string; cards?: VoteCard[]; pairs?: Pair[]; words?: SayWord[]; categories?: string[] };
 export type CustomGameData = { kind: CustomKind; title: string; description: string; content: CustomContent };
 
-export const CUSTOM_KINDS: { kind: CustomKind; title: string; blurb: string; formats: FormatId[] }[] = [
+/** `room`: the game only runs in online rooms, so its deck is played from a room. */
+export const CUSTOM_KINDS: { kind: CustomKind; title: string; blurb: string; formats: FormatId[]; room?: boolean }[] = [
   { kind: "draft", title: "Draft pool", blurb: "Your own things to draft, rated on stats you choose, judged through lenses you write.", formats: ["spin", "snake", "auction", "blind", "keep"] },
   { kind: "summit", title: "Summit board", blurb: "Your own trivia categories, four clues each, easy to hard.", formats: ["jeopardy"] },
   { kind: "hotair", title: "Hot Air surveys", blurb: "Your own “name something…” questions with ranked answers.", formats: ["feud"] },
+  { kind: "vote", title: "Vote deck", blurb: "Your own two-sided questions. The room votes and guesses the majority.", formats: ["vote"], room: true },
+  { kind: "insync", title: "In Sync deck", blurb: "Your own pairs of opposites for the room to tune into.", formats: ["insync"], room: true },
+  { kind: "sayless", title: "Say Less deck", blurb: "Your own secret words to describe in as few clues as possible.", formats: ["sayless"], room: true },
+  { kind: "dodge", title: "Dodge deck", blurb: "Your own categories. Guess the obvious answer, then dodge it.", formats: ["dodge"], room: true },
 ];
 export const customKind = (kind: string) => CUSTOM_KINDS.find((k) => k.kind === kind);
 
 export const LIMITS = {
   title: 60, description: 240, noun: 30, stat: 20, name: 50, group: 30, lensTitle: 50, lensBlurb: 120, question: 160, answer: 50, category: 40,
   stats: [2, 6], items: [8, 120], lenses: [1, 6], categories: [4, 8], clues: 4, wrong: 3, surveys: [5, 20], answers: [3, 5],
+  prompt: 160, side: 40, end: 40, word: 40, dodgeCategory: 50, cards: [8, 60], pairs: [8, 60], words: [20, 200], dodgeCategories: [12, 80],
 } as const;
 
 const text = (v: unknown, max: number): string => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
@@ -99,6 +119,37 @@ export function checkCustom(input: unknown): Checked {
       if (bad) errors.push(`In "${cat.name}", "${bad.q}" needs ${LIMITS.wrong} wrong answers that all differ from the right one.`);
     }
     content = { categories };
+  } else if (kind === "vote") {
+    const cards = list(c.cards).map((x) => { const o = (x ?? {}) as Record<string, unknown>; return { prompt: text(o.prompt, LIMITS.prompt), a: text(o.a, LIMITS.side), b: text(o.b, LIMITS.side) }; })
+      .filter((x) => x.prompt || x.a || x.b);
+    if (!between(cards.length, LIMITS.cards)) errors.push(`Add between ${LIMITS.cards[0]} and ${LIMITS.cards[1]} cards (you have ${cards.length}).`);
+    const half = cards.find((x) => !x.prompt || !x.a || !x.b);
+    if (half) errors.push(`"${half.prompt || half.a || half.b}" needs a prompt and two sides.`);
+    const same = cards.find((x) => x.a && fold(x.a) === fold(x.b));
+    if (same) errors.push(`"${same.prompt}" has the same answer on both sides.`);
+    if (dupes(cards.map((x) => x.prompt)).length) errors.push(`"${dupes(cards.map((x) => x.prompt))[0]}" is listed twice.`);
+    const ask = text(c.ask, LIMITS.prompt);
+    content = { ...(ask ? { ask } : {}), cards };
+  } else if (kind === "insync") {
+    const pairs = list(c.pairs).map((x) => { const o = (x ?? {}) as Record<string, unknown>; return { left: text(o.left, LIMITS.end), right: text(o.right, LIMITS.end) }; }).filter((x) => x.left || x.right);
+    if (!between(pairs.length, LIMITS.pairs)) errors.push(`Add between ${LIMITS.pairs[0]} and ${LIMITS.pairs[1]} pairs (you have ${pairs.length}).`);
+    const half = pairs.find((x) => !x.left || !x.right);
+    if (half) errors.push(`"${half.left || half.right}" needs an opposite end.`);
+    const same = pairs.find((x) => x.left && fold(x.left) === fold(x.right));
+    if (same) errors.push(`"${same.left}" is the same at both ends.`);
+    const keys = pairs.map((x) => `${x.left} / ${x.right}`);
+    if (dupes(keys).length) errors.push(`"${dupes(keys)[0]}" is listed twice.`);
+    content = { pairs };
+  } else if (kind === "sayless") {
+    const words = list(c.words).map((x) => { const o = (x ?? {}) as Record<string, unknown>; const p = Number(o.par); return { name: text(o.name, LIMITS.word), par: (p === 2 || p === 4 ? p : 3) as 2 | 3 | 4 }; }).filter((x) => x.name);
+    if (!between(words.length, LIMITS.words)) errors.push(`Add between ${LIMITS.words[0]} and ${LIMITS.words[1]} words (you have ${words.length}).`);
+    if (dupes(words.map((x) => x.name)).length) errors.push(`"${dupes(words.map((x) => x.name))[0]}" is listed twice.`);
+    content = { words };
+  } else if (kind === "dodge") {
+    const categories = list(c.categories).map((x) => text(x, LIMITS.dodgeCategory)).filter(Boolean);
+    if (!between(categories.length, LIMITS.dodgeCategories)) errors.push(`Add between ${LIMITS.dodgeCategories[0]} and ${LIMITS.dodgeCategories[1]} categories (you have ${categories.length}).`);
+    if (dupes(categories).length) errors.push(`"${dupes(categories)[0]}" is listed twice.`);
+    content = { categories };
   } else {
     const surveys = list(c.surveys).map((s) => {
       const o = (s ?? {}) as Record<string, unknown>;
@@ -116,12 +167,16 @@ export function checkCustom(input: unknown): Checked {
 
 /** Every piece of text a player wrote, for the moderation check before publishing. */
 export function customText(g: CustomGameData): string[] {
-  const c = g.content as Partial<CustomDraft & CustomSummit & CustomHotAir>;
-  return [
+  const c = g.content as Partial<CustomDraft & CustomSummit & CustomHotAir & CustomVote & CustomInSync & CustomSayLess & CustomDodge>;
+  const deck = g.kind === "summit" ? [] : [
+    c.ask ?? "", ...(c.cards ?? []).flatMap((x) => [x.prompt, x.a, x.b]), ...(c.pairs ?? []).flatMap((x) => [x.left, x.right]),
+    ...(c.words ?? []).map((x) => x.name), ...(g.kind === "dodge" ? (c.categories as unknown as string[]) ?? [] : []),
+  ];
+  return [...deck,
     g.title, g.description, c.noun ?? "", ...(c.stats ?? []),
     ...(c.items ?? []).flatMap((i) => [i.name, i.group ?? ""]),
     ...(c.lenses ?? []).flatMap((l) => [l.title, l.blurb ?? ""]),
-    ...(c.categories ?? []).flatMap((cat) => [cat.name, ...cat.clues.flatMap((cl) => [cl.q, cl.right, ...cl.wrong])]),
+    ...(g.kind === "summit" ? c.categories ?? [] : []).flatMap((cat) => [cat.name, ...cat.clues.flatMap((cl) => [cl.q, cl.right, ...cl.wrong])]),
     ...(c.surveys ?? []).flatMap((s) => [s.q, ...s.answers]),
   ].filter(Boolean);
 }
@@ -132,6 +187,11 @@ export function customSummary(g: Pick<CustomGameData, "kind" | "content">): stri
   const n = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
   if (g.kind === "draft") return `${n(c.items?.length ?? 0, "pick")} · ${n(c.stats?.length ?? 0, "stat")} · ${n(c.lenses?.length ?? 0, "lens", "lenses")}`;
   if (g.kind === "summit") return `${n(c.categories?.length ?? 0, "category", "categories")} · ${(c.categories?.length ?? 0) * LIMITS.clues} clues`;
+  const d = g.content as Partial<CustomVote & CustomInSync & CustomSayLess>;
+  if (g.kind === "vote") return n(d.cards?.length ?? 0, "card");
+  if (g.kind === "insync") return n(d.pairs?.length ?? 0, "pair");
+  if (g.kind === "sayless") return n(d.words?.length ?? 0, "word");
+  if (g.kind === "dodge") return n((g.content as CustomDodge).categories?.length ?? 0, "category", "categories");
   return n(c.surveys?.length ?? 0, "question");
 }
 
@@ -182,4 +242,14 @@ export function customSetup(g: CustomGameData, slug: string, play: CustomPlay): 
     mission: missions[Math.min(play.lens ?? 0, missions.length - 1)]!,
     opts: { ...DEFAULT_OPTS, customItems: items, teamSize, rankSize: Math.max(3, Math.min(8, items.length)), budget: teamSize * 5, timerSeconds: null },
   };
+}
+
+/** A published party deck as the engines deal from it. Ids carry `cu-` so they never collide with built-in cards. */
+export function customDeck(g: CustomGameData, slug: string): SetupCustom {
+  const base = { slug, title: g.title };
+  if (g.kind === "vote") return { ...base, cards: (g.content as CustomVote).cards.map((x, i) => ({ id: `cu-${i + 1}`, prompt: x.prompt, a: x.a, b: x.b })) };
+  if (g.kind === "insync") return { ...base, pairs: (g.content as CustomInSync).pairs.map((x, i) => ({ id: `cu-${i + 1}`, left: x.left, right: x.right })) };
+  if (g.kind === "sayless") return { ...base, words: (g.content as CustomSayLess).words.map((x) => ({ name: x.name, par: x.par })) };
+  if (g.kind === "dodge") return { ...base, categories: [...(g.content as CustomDodge).categories] };
+  return base;
 }
