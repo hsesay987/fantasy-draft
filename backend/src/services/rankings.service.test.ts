@@ -66,6 +66,14 @@ describe("player lists", () => {
     expect(await R.publishList(store, okMod, "u2", r.list.id)).toMatchObject({ ok: false, status: 404 });
   });
 
+  it("an edit to a published list is moderated before it goes live", async () => {
+    const list = await published("u1", 6);
+    expect(await R.saveList(store, "u1", { title: "Rude title", entries: typed(6) }, list.id, badMod)).toMatchObject({ ok: false, error: "Please keep it friendly." });
+    expect((await store.listById(list.id))!.title).toBe("Best picks");
+    must(await R.saveList(store, "u1", { title: "Better picks", entries: typed(6) }, list.id, okMod));
+    expect((await store.listById(list.id))!.title).toBe("Better picks");
+  });
+
   it("keeps votes on entries that stay when the author edits", async () => {
     const list = await published("u1", 6);
     const first = must(await R.open(store, list.slug)).entries.find((x) => x.name === "Pick 1")!;

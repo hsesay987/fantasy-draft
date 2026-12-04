@@ -109,7 +109,7 @@ export default function CommunityGamePage() {
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">{formatMeta(meta.formats[0]!)?.title} is played in a room, with everyone on their own phone. This opens a room with this deck chosen.</p>
             <Field label="Your name"><input className={controlCls} value={name} onChange={(e) => setName(e.target.value)} maxLength={20} placeholder="You" /></Field>
-            <Button onClick={playInRoom} disabled={busy || !data}><Users className="mr-2 inline h-4 w-4" />Play in a room</Button>
+            <Button onClick={playInRoom} disabled={busy}><Users className="mr-2 inline h-4 w-4" />Play in a room</Button>
           </div>
         ) : (
           <div className="space-y-4">
@@ -132,7 +132,7 @@ export default function CommunityGamePage() {
             <Button onClick={playHere} disabled={!data}><Play className="mr-2 inline h-4 w-4" />Play</Button>
           </div>
         )}
-        {!data && <p className="mt-3 text-sm text-accent">This game has a problem and can&apos;t be played right now.</p>}
+        {!data && !meta.room && <p className="mt-3 text-sm text-accent">This game has a problem and can&apos;t be played right now.</p>}
       </Panel>
 
       <Panel title="What's in it" hint={game.kind === "sayless" ? "The words are hidden so you can still play it." : undefined}>

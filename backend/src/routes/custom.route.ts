@@ -31,7 +31,7 @@ router.get("/reported", authRequired, adminRequired, (_req, res) => send(res, "c
 router.get("/:slug", reads, authOptional, (req: AuthedRequest, res) => send(res, "custom_open", () => C.open(store, req.params.slug, req.userId)));
 
 router.post("/", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_create", () => C.save(store, req.userId!, req.body)));
-router.put("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_save", () => C.save(store, req.userId!, req.body, req.params.id)));
+router.put("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_save", () => C.save(store, req.userId!, req.body, req.params.id, moderate)));
 router.post("/:id/publish", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_publish", () => C.publish(store, moderate, req.userId!, req.params.id, req.body?.visibility)));
 router.post("/:id/unpublish", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_unpublish", () => C.unpublish(store, req.userId!, req.params.id)));
 router.delete("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_delete", () => C.remove(store, req.userId!, req.params.id)));

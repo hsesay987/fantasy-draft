@@ -82,7 +82,8 @@ export async function vote(store: RankStore, entryId: string, userId: string, va
 }
 
 /** Create a player's list, or save changes to their own. Unfinished lists are kept with their problems; publishing needs a clean one. */
-export async function saveList(store: RankStore, authorId: string, input: unknown, id?: string) {
+/** `moderate` checks an edit to a published list before it goes live (an unchecked edit drops the list to draft instead). */
+export async function saveList(store: RankStore, authorId: string, input: unknown, id?: string, moderate?: (t: unknown[]) => Promise<Moderation>) {
   const checked = checkRankList(input);
   const raw = (input ?? {}) as Record<string, unknown>;
   // An unfinished list is kept with the entries that passed, so a save never loses good work; publishing needs a clean one.
@@ -95,6 +96,10 @@ export async function saveList(store: RankStore, authorId: string, input: unknow
   if (id) {
     const found = await store.listById(id);
     if (!found || found.kind !== "player" || found.authorId !== authorId || found.status === "removed") return fail(404, "List not found.");
+    if (found.status === "published" && checked.ok && moderate) {
+      const mod = await moderate(listText(checked.data));
+      if (!mod.ok) return fail(400, mod.reason ?? "Please keep it friendly.");
+    }
     l = await store.updateList(id, { title: data.title, description: data.description, ...(checked.ok ? {} : { status: found.status === "published" ? "draft" : found.status }) });
   } else {
     if ((await store.countByAuthor(authorId)) >= LIST_LIMITS.perAuthor) return fail(403, `You can keep up to ${LIST_LIMITS.perAuthor} lists. Delete one to make another.`);

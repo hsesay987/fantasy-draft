@@ -59,6 +59,27 @@ describe("writing a custom game", () => {
     expect(await C.save(store, "u1", { kind: "nonsense", title: "Nope", content: {} })).toMatchObject({ ok: false, status: 400 });
   });
 
+  it("other players never get a Say Less deck's words; its author does", async () => {
+    const store = memory();
+    const words = Array.from({ length: 20 }, (_, i) => ({ name: `Secret word ${i + 1}`, par: 3 }));
+    const g = must(await C.save(store, "u1", { kind: "sayless", title: "Hush deck", content: { words } })).game;
+    must(await C.publish(store, clean, "u1", g.id, "public"));
+    const seen = JSON.stringify(must(await C.open(store, g.slug, "u2")).game);
+    expect(seen).not.toContain("Secret word");
+    expect(JSON.stringify(must(await C.open(store, g.slug)).game)).not.toContain("Secret word");
+    expect(JSON.stringify(must(await C.open(store, g.slug, "u1")).game)).toContain("Secret word 1");
+  });
+
+  it("an edit to a published game is moderated before it goes live", async () => {
+    const store = memory();
+    const g = await published(store);
+    const deny = async () => ({ ok: false, reason: "That text isn't allowed." });
+    expect(await C.save(store, "u1", hotair("Rude title"), g.id, deny)).toMatchObject({ ok: false, error: "That text isn't allowed." });
+    expect(store.rows[0]!.title).toBe("Family answers");
+    must(await C.save(store, "u1", hotair("Nice title"), g.id, clean));
+    expect(store.rows[0]!.title).toBe("Nice title");
+  });
+
   it("will not publish until it is valid, and not if moderation objects", async () => {
     const store = memory();
     const half = must(await C.save(store, "u1", { kind: "hotair", title: "Half done", content: { surveys: [] } })).game;

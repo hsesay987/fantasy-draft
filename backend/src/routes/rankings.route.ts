@@ -36,7 +36,7 @@ router.get("/:slug", reads, authOptional, (req: AuthedRequest, res) => send(res,
 
 router.post("/entries/:id/vote", votes, authRequired, (req: AuthedRequest, res) => send(res, "rank_vote", () => R.vote(store, req.params.id, req.userId!, req.body?.value)));
 router.post("/", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_create", () => R.saveList(store, req.userId!, req.body)));
-router.put("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_save", () => R.saveList(store, req.userId!, req.body, req.params.id)));
+router.put("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_save", () => R.saveList(store, req.userId!, req.body, req.params.id, moderate)));
 router.post("/:id/publish", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_publish", () => R.publishList(store, moderate, req.userId!, req.params.id)));
 router.post("/:id/unpublish", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_unpublish", () => R.unpublishList(store, req.userId!, req.params.id)));
 router.delete("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_delete", () => R.removeList(store, req.userId!, req.params.id)));

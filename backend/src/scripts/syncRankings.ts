@@ -13,4 +13,5 @@ async function main() {
 
 main()
   .catch((e) => { console.error(e); process.exitCode = 1; })
-  .finally(() => prisma.$disconnect());
+  // Exit now: disconnecting leaves the pg pool idling for seconds, which holds up the release machine.
+  .finally(async () => { await prisma.$disconnect(); process.exit(process.exitCode ?? 0); });

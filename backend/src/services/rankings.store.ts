@@ -17,9 +17,11 @@ export const prismaRankStore: RankStore = {
     const vs = await prisma.rankVote.findMany({ where: { userId, entry: { listId } }, select: { entryId: true, value: true } });
     return Object.fromEntries(vs.map((v) => [v.entryId, v.value === 1 ? 1 : -1]));
   },
-  // The counts are recounted from the votes inside one transaction, so they cannot drift from the rows.
+  // Votes on one entry take turns (the entry row is locked first), and the counts are recounted from the votes,
+  // so two voters at once, or one voter in two tabs, cannot make the totals drift.
   vote: (entryId, userId, value, score) =>
     prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "RankEntry" WHERE id = ${entryId} FOR UPDATE`;
       const key = { entryId_userId: { entryId, userId } };
       const before = await tx.rankVote.findUnique({ where: key });
       if (value === 0) { if (before) await tx.rankVote.delete({ where: key }); }

@@ -107,8 +107,16 @@ export function init(o: {
     const id = `sl:${w.name}`;
     if (!byId.has(id) && !avoid.has(id)) byId.set(id, { ...w, id });
   }
-  const [pool, seed] = shuffle([...byId.values()], o.seed);
   const order = turnOrder(o.players, teams, rounds);
+  let [pool, seed] = shuffle([...byId.values()], o.seed);
+  // A community deck is small: when its fresh words run out, deal the ones this room has seen again.
+  if (o.words?.length && pool.length < order.length * wordsPerTurn) {
+    const seen = new Map<string, SLWord>();
+    for (const w of o.words) { const id = `sl:${w.name}`; if (!byId.has(id) && !seen.has(id)) seen.set(id, { ...w, id }); }
+    const [again, next] = shuffle([...seen.values()], seed);
+    pool = [...pool, ...again];
+    seed = next;
+  }
   const deal: SLWord[][] = [];
   for (let i = 0; i < order.length && i * wordsPerTurn < pool.length; i++) deal.push(pool.slice(i * wordsPerTurn, (i + 1) * wordsPerTurn));
   const turns = order.slice(0, deal.length);
