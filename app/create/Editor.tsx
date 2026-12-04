@@ -1,0 +1,132 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { PenLine } from "lucide-react";
+import { Button, PageHeader, PageShell, Panel, controlCls } from "../components/ui";
+import { Field } from "../play/setupParts";
+import { SignInGate } from "../components/SignInGate";
+import { useAuth } from "../hooks/useAuth";
+import { customApi } from "../lib/communityApi";
+import { LIMITS, checkCustom, customKind, customSummary, type CustomKind } from "../topicDraft/custom";
+import { EXAMPLES, LINE_HELP, blankFields, fromContent, toInput, type EditorFields } from "./lines";
+
+const area = `${controlCls} min-h-48 py-2 font-mono text-sm leading-6`;
+
+/** Write or edit one custom game. Everything is checked as you type with the same rules the server uses. */
+export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
+  const meta = customKind(kind)!;
+  const router = useRouter();
+  const { user, token } = useAuth();
+  const [f, setF] = useState<EditorFields>(() => blankFields(kind));
+  const [id, setId] = useState<string | undefined>();
+  const [status, setStatus] = useState<string>("draft");
+  const [loading, setLoading] = useState(!!slug);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ tone: "ok" | "bad"; text: string; errors?: string[] } | null>(null);
+
+  useEffect(() => {
+    if (!slug || !token) return;
+    let live = true;
+    customApi.open(slug, token).then((r) => {
+      if (!live) return;
+      setLoading(false);
+      if (!r.ok || !r.data.game.mine) return setNote({ tone: "bad", text: r.ok ? "You can only edit your own games." : r.error });
+      const g = r.data.game;
+      setF(fromContent({ kind: g.kind, title: g.title, description: g.description, content: g.content as never }));
+      setId(g.id);
+      setStatus(g.status);
+    });
+    return () => { live = false; };
+  }, [slug, token]);
+
+  const input = useMemo(() => toInput(kind, f), [kind, f]);
+  const checked = useMemo(() => checkCustom(input), [input]);
+  const set = (k: keyof EditorFields) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const help = LINE_HELP[kind];
+  const count = f.body.split("\n").filter((l) => l.trim()).length;
+
+  if (!user) return <Shell kind={kind}><SignInGate what="make your own games" /></Shell>;
+  if (loading) return <Shell kind={kind}><p className="text-sm text-muted-foreground">Loading…</p></Shell>;
+
+  async function save(publish: boolean) {
+    if (!token || busy) return;
+    setBusy(true);
+    setNote(null);
+    const saved = await customApi.save(token, input, id);
+    if (!saved.ok) { setBusy(false); return setNote({ tone: "bad", text: saved.error, errors: saved.errors }); }
+    const g = saved.data.game;
+    setId(g.id);
+    setStatus(g.status);
+    if (!slug) router.replace(`/create/${kind}/${g.slug}`);
+    if (!publish) { setBusy(false); return setNote({ tone: "ok", text: g.errors?.length ? "Saved. Fix the problems below before you publish." : "Saved." }); }
+    const pub = await customApi.publish(token, g.id);
+    setBusy(false);
+    if (!pub.ok) return setNote({ tone: "bad", text: pub.error, errors: pub.errors });
+    router.push(`/community/${g.slug}`);
+  }
+
+  return (
+    <Shell kind={kind}>
+      <Panel title="About it">
+        <div className="grid gap-4">
+          <Field label="Title"><input className={controlCls} value={f.title} onChange={set("title")} maxLength={LIMITS.title} placeholder={EXAMPLES[kind].title} /></Field>
+          <Field label="Description" hint="Optional. One line on what it's about."><input className={controlCls} value={f.description} onChange={set("description")} maxLength={LIMITS.description} placeholder={EXAMPLES[kind].description} /></Field>
+          {kind === "draft" && (
+            <>
+              <Field label="What the things are called"><input className={controlCls} value={f.noun ?? ""} onChange={set("noun")} maxLength={LIMITS.noun} placeholder="Toppings" /></Field>
+              <Field label="Stats" hint="2 to 6, split by commas. Every thing gets a score from 0 to 100 for each."><input className={controlCls} value={f.stats ?? ""} onChange={set("stats")} placeholder="Flavour, Crunch, Mess" /></Field>
+            </>
+          )}
+          {kind === "vote" && <Field label="The question every card asks" hint="Optional."><input className={controlCls} value={f.ask ?? ""} onChange={set("ask")} maxLength={LIMITS.prompt} placeholder="Which side are you on?" /></Field>}
+        </div>
+      </Panel>
+
+      <Panel title={help.label} hint={help.hint}>
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <code className="rounded bg-white/5 px-2 py-1">{help.format}</code>
+            <span>{count} {count === 1 ? "line" : "lines"}</span>
+          </div>
+          <textarea className={area} value={f.body} onChange={set("body")} spellCheck={false} aria-label={help.label} placeholder={EXAMPLES[kind].body.split("\n").slice(0, 4).join("\n")} />
+          {!f.body.trim() && <button type="button" className="text-sm font-semibold text-secondary underline" onClick={() => setF({ ...EXAMPLES[kind] })}>Start from an example</button>}
+        </div>
+      </Panel>
+
+      {kind === "draft" && (
+        <Panel title="Ways to judge a draft" hint="1 to 6 lenses. Each says how much every stat counts, 0 to 3, in the order of your stats.">
+          <textarea className={`${area} min-h-24`} value={f.lenses ?? ""} onChange={set("lenses")} spellCheck={false} aria-label="Lenses" placeholder={"Date night | 3 | 0 | 2\nMovie night | 2 | 3 | 0"} />
+        </Panel>
+      )}
+
+      <div className="surface space-y-3 p-4" aria-live="polite">
+        {checked.ok ? <p className="text-sm text-emerald-300">Ready to publish: {customSummary(checked.data)}.</p> : (
+          <ul className="list-disc space-y-1 pl-5 text-sm text-amber-200">{checked.errors.map((e) => <li key={e}>{e}</li>)}</ul>
+        )}
+        {note && (
+          <div className={`text-sm ${note.tone === "ok" ? "text-emerald-300" : "text-accent"}`}>
+            {note.text}
+            {note.errors?.length ? <ul className="mt-1 list-disc pl-5">{note.errors.map((e) => <li key={e}>{e}</li>)}</ul> : null}
+          </div>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <Button variant="ghost" onClick={() => save(false)} disabled={busy}>Save draft</Button>
+          <Button onClick={() => save(true)} disabled={busy || !checked.ok}>{status === "published" ? "Save and update" : "Publish"}</Button>
+          <Link href="/creations" className="inline-flex min-h-11 items-center px-3 text-sm text-muted-foreground underline">My creations</Link>
+        </div>
+        {meta.room && <p className="text-xs text-muted-foreground">This game is played in a room: once it&apos;s published, its page has a button that opens a room with your deck.</p>}
+      </div>
+    </Shell>
+  );
+}
+
+function Shell({ kind, children }: { kind: CustomKind; children: React.ReactNode }) {
+  const meta = customKind(kind)!;
+  return (
+    <PageShell width="md" className="space-y-6">
+      <PageHeader title={`New ${meta.title.toLowerCase()}`} subtitle={meta.blurb} icon={PenLine} back={{ href: "/community", label: "Community" }} />
+      {children}
+    </PageShell>
+  );
+}

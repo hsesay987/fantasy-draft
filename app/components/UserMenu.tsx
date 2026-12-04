@@ -68,6 +68,15 @@ export default function UserMenu() {
           </button>
           <button
             onClick={() => {
+              router.push("/creations");
+              setOpen(false);
+            }}
+            className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-white/10"
+          >
+            My creations
+          </button>
+          <button
+            onClick={() => {
               router.push("/account/subscription");
               setOpen(false);
             }}

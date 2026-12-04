@@ -11,6 +11,12 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 const hasGoogle = Boolean(GOOGLE_CLIENT_ID);
 
+/** Where to go after signing in: the page that sent them here (`?next=/creations`), only ever a path on this site. */
+function nextPath() {
+  const n = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("next");
+  return n && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/\\") ? n : "/";
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const { setAuth } = useAuth();
@@ -38,7 +44,7 @@ export default function LoginPage() {
       if (!res.ok) throw new Error(data.error || "Login failed");
 
       setAuth(data.token, data.user);
-      router.push("/");
+      router.push(nextPath());
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -63,7 +69,7 @@ export default function LoginPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Google login failed");
       setAuth(data.token, data.user);
-      router.push("/");
+      router.push(nextPath());
     } catch (err: any) {
       setError(err.message);
     } finally {

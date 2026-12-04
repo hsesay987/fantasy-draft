@@ -3,7 +3,7 @@ import { Router, type Response } from "express";
 import { captureError } from "../lib/monitoring";
 import { moderate } from "../lib/moderation";
 import { rateLimit } from "../lib/rateLimit";
-import { adminRequired, authRequired, type AuthedRequest } from "../middleware/auth";
+import { adminRequired, authOptional, authRequired, type AuthedRequest } from "../middleware/auth";
 import * as C from "../services/customGames.service";
 import { prismaCustomStore as store } from "../services/customGames.store";
 
@@ -27,7 +27,8 @@ async function send(res: Response, where: string, run: () => Promise<{ ok: true 
 router.get("/", reads, (req, res) => send(res, "custom_browse", () => C.browse(store, req.query as Record<string, unknown>)));
 router.get("/mine", authRequired, (req: AuthedRequest, res) => send(res, "custom_mine", async () => ({ games: await C.mine(store, req.userId!) })));
 router.get("/reported", authRequired, adminRequired, (_req, res) => send(res, "custom_reported", async () => ({ games: (await store.reported(1)).map((r) => ({ ...C.card(r), id: r.id, reports: r.reports })) })));
-router.get("/:slug", reads, (req: AuthedRequest, res) => send(res, "custom_open", () => C.open(store, req.params.slug, req.userId)));
+// authOptional: an author opens their own unpublished draft to keep editing it.
+router.get("/:slug", reads, authOptional, (req: AuthedRequest, res) => send(res, "custom_open", () => C.open(store, req.params.slug, req.userId)));
 
 router.post("/", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_create", () => C.save(store, req.userId!, req.body)));
 router.put("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_save", () => C.save(store, req.userId!, req.body, req.params.id)));

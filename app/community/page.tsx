@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Flame, Layers, PenLine, Trophy, Vote, Waves, MessageSquareOff, Shuffle } from "lucide-react";
+import { FolderHeart, ListOrdered, Flame, Layers, PenLine, Trophy, Vote, Waves, MessageSquareOff, Shuffle } from "lucide-react";
 import { GameTile, PageHeader, PageShell, Section } from "../components/ui";
 import { API_URL } from "../play/onlineApi";
 import { CUSTOM_KINDS, customKind, type CustomKind } from "../topicDraft/custom";
@@ -10,7 +11,7 @@ type CommunityCard = { slug: string; kind: CustomKind; title: string; descriptio
 
 const KIND_ICON = { draft: Layers, summit: Trophy, hotair: Flame, vote: Vote, insync: Waves, sayless: MessageSquareOff, dodge: Shuffle } as const;
 
-/** Games players wrote and published. Making and playing them in the browser is still to come, so the tiles say "Soon". */
+/** Games and decks players wrote and published, and the way in to making your own. */
 export default function CommunityPage() {
   const [games, setGames] = useState<CommunityCard[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -26,11 +27,16 @@ export default function CommunityPage() {
 
   return (
     <PageShell width="lg" className="space-y-10">
-      <PageHeader title="Community" subtitle="Games other players wrote: their own draft pools, Summit boards and Hot Air surveys." icon={PenLine} />
+      <PageHeader title="Community" subtitle="Games, decks and ranked lists made by players. Make your own, or vote on everything in Rankings." icon={PenLine}>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/rankings" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white"><ListOrdered className="h-4 w-4" />Rankings</Link>
+          <Link href="/creations" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 text-sm font-semibold"><FolderHeart className="h-4 w-4" />My creations</Link>
+        </div>
+      </PageHeader>
 
-      <Section title="Make your own" hint="Write a game, publish it, and anyone can play it.">
+      <Section title="Make your own" hint="Needs a free account. Write it, publish it, and anyone can play it.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {CUSTOM_KINDS.map((k) => <GameTile key={k.kind} title={k.title} blurb={k.blurb} icon={KIND_ICON[k.kind]} tint="custom" soon />)}
+          {CUSTOM_KINDS.map((k) => <GameTile key={k.kind} title={k.title} blurb={k.blurb} icon={KIND_ICON[k.kind]} tint="custom" href={`/create/${k.kind}`} />)}
         </div>
       </Section>
 
@@ -44,7 +50,7 @@ export default function CommunityPage() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {games.map((g) => (
-              <GameTile key={g.slug} title={g.title} blurb={g.description || g.summary} icon={KIND_ICON[g.kind]} tint="custom"
+              <GameTile key={g.slug} href={`/community/${g.slug}`} title={g.title} blurb={g.description || g.summary} icon={KIND_ICON[g.kind]} tint="custom"
                 badge={customKind(g.kind)?.title} meta={`by ${g.author} · ${g.plays} plays · ${g.likes} likes`} />
             ))}
           </div>

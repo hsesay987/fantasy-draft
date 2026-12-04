@@ -3,7 +3,7 @@
 // file adds ownership, publishing, listing and the counters. All storage goes through `CustomStore`, so the
 // logic is tested without a database.
 import crypto from "crypto";
-import { checkCustom, customSummary, customText, type CustomGameData, type CustomKind } from "../shared/topicDraft/custom";
+import { checkCustom, customSummary, customText, type CustomGameData, type CustomKind, CUSTOM_KINDS } from "../shared/topicDraft/custom";
 import type { Moderation } from "../lib/moderation";
 
 export type Row = {
@@ -112,7 +112,7 @@ export async function open(store: CustomStore, slug: string, viewerId?: string):
 }
 
 export function parseList(query: Record<string, unknown>): ListQuery {
-  const kind = ["draft", "summit", "hotair"].includes(String(query.kind)) ? (String(query.kind) as CustomKind) : undefined;
+  const kind = CUSTOM_KINDS.some((k) => k.kind === String(query.kind)) ? (String(query.kind) as CustomKind) : undefined;
   const sort: Sort = query.sort === "new" || query.sort === "top" ? query.sort : "popular";
   const q = String(query.q ?? "").replace(/[%_\\]/g, " ").trim().slice(0, 40) || undefined;
   const page = Math.max(0, Math.min(50, Math.floor(Number(query.page) || 0)));

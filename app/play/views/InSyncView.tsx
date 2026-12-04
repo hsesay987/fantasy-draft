@@ -96,7 +96,7 @@ export function InSyncView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
   const have = s.locks.filter((p) => guessers.includes(p)).length;
   const lockedByMe = s.locks.includes(me);
   const phaseMs = s.phase === "reveal" ? IS.REVEAL_MS : s.phase === "tune" ? IS.TUNE_MS : IS.CLUE_MS;
-  const deck = insyncDeckOf(s.deck);
+  const deck = insyncDeckOf(s.deck) ?? (s.deck.startsWith("custom:") ? { title: "Community deck" } : undefined);
   const held = last && !landed; // this round's points wait for the animation too
   const shownScore = held ? s.score - last.points : s.score;
   const shownMax = held ? s.maxScore - 4 : s.maxScore;
@@ -266,7 +266,7 @@ function Crew({ players, host, locks, me, gone }: { players: string[]; host: str
 /** End of the show: one group score, a playful rank, and the log of every round. */
 export function InSyncResults({ ctl, onAgain, onRematch }: { ctl: GameCtl; onAgain?: () => void; onRematch?: () => void }) {
   const s = ctl.state as IS.InSyncState;
-  const deck = insyncDeckOf(s.deck);
+  const deck = insyncDeckOf(s.deck) ?? (s.deck.startsWith("custom:") ? { title: "Community deck" } : undefined);
   const rank = IS.rankFor(s.score, s.maxScore);
   const top = s.maxScore > 0 && s.score / s.maxScore >= 0.7;
   const pts = s.points;
