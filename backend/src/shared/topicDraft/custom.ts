@@ -38,7 +38,7 @@ export type CustomDodge = { categories: string[] };
 
 export type CustomContent = CustomDraft | CustomSummit | CustomHotAir | CustomVote | CustomInSync | CustomSayLess | CustomDodge;
 /** A published deck as a room's setup carries it: the engines deal from these instead of a built-in deck. */
-export type SetupCustom = { slug: string; title: string; cards?: VoteCard[]; pairs?: Pair[]; words?: SayWord[]; categories?: string[] };
+export type SetupCustom = { slug: string; title: string; ask?: string; cards?: VoteCard[]; pairs?: Pair[]; words?: SayWord[]; categories?: string[] };
 export type CustomGameData = { kind: CustomKind; title: string; description: string; content: CustomContent };
 
 /** `room`: the game only runs in online rooms, so its deck is played from a room. */
@@ -249,7 +249,7 @@ export function customSetup(g: CustomGameData, slug: string, play: CustomPlay): 
 /** A published party deck as the engines deal from it. Ids carry `cu-` so they never collide with built-in cards. */
 export function customDeck(g: CustomGameData, slug: string): SetupCustom {
   const base = { slug, title: g.title };
-  if (g.kind === "vote") return { ...base, cards: (g.content as CustomVote).cards.map((x, i) => ({ id: `cu-${i + 1}`, prompt: x.prompt, a: x.a, b: x.b })) };
+  if (g.kind === "vote") return { ...base, ...((g.content as CustomVote).ask ? { ask: (g.content as CustomVote).ask } : {}), cards: (g.content as CustomVote).cards.map((x, i) => ({ id: `cu-${i + 1}`, prompt: x.prompt, a: x.a, b: x.b })) };
   if (g.kind === "insync") return { ...base, pairs: (g.content as CustomInSync).pairs.map((x, i) => ({ id: `cu-${i + 1}`, left: x.left, right: x.right })) };
   if (g.kind === "sayless") return { ...base, words: (g.content as CustomSayLess).words.map((x) => ({ name: x.name, par: x.par })) };
   if (g.kind === "dodge") return { ...base, categories: [...(g.content as CustomDodge).categories] };

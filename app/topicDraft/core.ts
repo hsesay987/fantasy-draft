@@ -135,9 +135,9 @@ function initBase(setup: GameSetup, now: number): GameState {
     case "imposter":
       return IM.init({ players: setup.players, pool, topic: catalogMeta(setup.pool)?.title ?? setup.pool, topics: poolsOf(setup).length > 1 ? poolsOf(setup).map((id) => ({ id, title: catalogMeta(id)?.title ?? id, pool: poolFor({ ...setup, pool: id }) })) : undefined, rounds: o.teamSize, ending: o.ending, gets: o.imposterGets ?? "nothing", drinking: o.drinking, seed: setup.seed, now });
     case "vote":
-      return V.init({ players: setup.players, deck: setup.pool, cards: poolsOf(setup).flatMap((id) => deckOf(id)?.cards ?? []), rounds: o.teamSize, avoid: o.avoid, showVotes: o.showVotes, drinking: o.drinking, seed: setup.seed, now });
+      return V.init({ players: setup.players, deck: setup.pool, cards: setup.custom?.cards ?? poolsOf(setup).flatMap((id) => deckOf(id)?.cards ?? []), rounds: o.teamSize, avoid: o.avoid, showVotes: o.showVotes, drinking: o.drinking, seed: setup.seed, now });
     case "insync":
-      return IS.init({ players: setup.players, deck: setup.pool, pairs: poolsOf(setup).flatMap((id) => insyncDeckOf(id)?.pairs ?? []), rounds: Math.max(4, setup.players.length), avoid: o.avoid, drinking: o.drinking, seed: setup.seed, now });
+      return IS.init({ players: setup.players, deck: setup.pool, pairs: setup.custom?.pairs ?? poolsOf(setup).flatMap((id) => insyncDeckOf(id)?.pairs ?? []), rounds: Math.max(4, setup.players.length), avoid: o.avoid, drinking: o.drinking, seed: setup.seed, now });
     case "partytrivia":
       return PT.init({ players: setup.players, categories: setup.quiz?.categories?.length ? setup.quiz.categories : bundledMix(setup), count: o.teamSize, teams: o.teams, teamMap: o.teamMap, drinking: o.drinking, answer: o.answer, seed: setup.seed, now });
     case "mafia":
@@ -151,9 +151,9 @@ function initBase(setup: GameSetup, now: number): GameState {
     case "pecking":
       return PK.init({ players: setup.players, lists: poolsOf(setup).flatMap((id) => listFor(id) ?? []), mode: o.peckMode ?? "mixed", count: o.teamSize, avoid: o.avoid, drinking: o.drinking, seed: setup.seed, now });
     case "sayless":
-      return SL.init({ players: setup.players, decks: poolsOf(setup), rounds: o.saylessRounds ?? 2, wordsPerTurn: o.saylessWords ?? 3, slack: o.saylessSlack ?? 5, teams: o.teams, teamMap: o.teamMap, guard: o.saylessGuard ?? false, answer: o.answer === "buzz" ? "buzz" : "phones", avoid: o.avoid, drinking: o.drinking, seed: setup.seed, now });
+      return SL.init({ players: setup.players, decks: poolsOf(setup), words: setup.custom?.words, rounds: o.saylessRounds ?? 2, wordsPerTurn: o.saylessWords ?? 3, slack: o.saylessSlack ?? 5, teams: o.teams, teamMap: o.teamMap, guard: o.saylessGuard ?? false, answer: o.answer === "buzz" ? "buzz" : "phones", avoid: o.avoid, drinking: o.drinking, seed: setup.seed, now });
     case "dodge":
-      return DG.init({ players: setup.players, decks: poolsOf(setup), categories: poolsOf(setup).flatMap((id) => dodgeDeckOf(id)?.categories ?? []), laps: o.dodgeLaps ?? 1, avoid: o.avoid, drinking: o.drinking, seed: setup.seed, now });
+      return DG.init({ players: setup.players, decks: poolsOf(setup), categories: setup.custom?.categories ?? poolsOf(setup).flatMap((id) => dodgeDeckOf(id)?.categories ?? []), laps: o.dodgeLaps ?? 1, avoid: o.avoid, drinking: o.drinking, seed: setup.seed, now });
     case "toprung":
       // One shared climb; the topic reads as its topics' titles. Bots never act: a seat that leaves walks (settle).
       return TR.init({ players: setup.players, topic: mixTitle(poolsOf(setup).map((id) => catalogMeta(id)?.title ?? id)), categories: setup.quiz?.categories?.length ? setup.quiz.categories : bundledMix(setup), avoid: o.avoid, seed: setup.seed, now });

@@ -3,6 +3,7 @@ import type { LoadoutMission } from "../topicDraft/formats/loadout";
 import type { Role } from "../topicDraft/formats/position";
 import type { PeckMode } from "../topicDraft/formats/pecking";
 import type { QuizData } from "../topicDraft/trivia/types";
+import type { SetupCustom } from "../topicDraft/custom";
 
 export type FormatId = "snake" | "spin" | "auction" | "loadout" | "position" | "blind" | "keep" | "feud" | "jeopardy" | "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink";
 
@@ -97,6 +98,8 @@ export type GameSetup = {
   opts: Opts;
   /** Jeopardy and Family Feud: the questions for this game, chosen by the server so rooms share them. */
   quiz?: QuizData;
+  /** A community deck (Vote, In Sync, Say Less, Dodge): the server loads it by slug and the engines deal from it. */
+  custom?: SetupCustom;
   seed: number;
 };
 
