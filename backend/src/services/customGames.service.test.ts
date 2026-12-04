@@ -50,6 +50,15 @@ describe("writing a custom game", () => {
     expect(r.game.slug).toMatch(/^[a-z2-9]{8}$/);
   });
 
+  it("saves and publishes every kind, party decks included", async () => {
+    const store = memory();
+    const dodge = { kind: "dodge", title: "Kitchen dodge", description: "", content: { categories: Array.from({ length: 12 }, (_, i) => `Kitchen thing ${i + 1}`) } };
+    const g = must(await C.save(store, "u1", dodge)).game;
+    expect(g.kind).toBe("dodge");
+    must(await C.publish(store, clean, "u1", g.id, "public"));
+    expect(await C.save(store, "u1", { kind: "nonsense", title: "Nope", content: {} })).toMatchObject({ ok: false, status: 400 });
+  });
+
   it("will not publish until it is valid, and not if moderation objects", async () => {
     const store = memory();
     const half = must(await C.save(store, "u1", { kind: "hotair", title: "Half done", content: { surveys: [] } })).game;

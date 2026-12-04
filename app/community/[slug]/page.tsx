@@ -35,9 +35,9 @@ export default function CommunityGamePage() {
 
   useEffect(() => {
     let live = true;
-    setName(loadPrefs().name ?? "");
     customApi.open(slug, token).then((r) => {
       if (!live) return;
+      setName((n) => n || (loadPrefs().name ?? ""));
       if (!r.ok) return setError(r.error);
       setGame(r.data.game);
       setFormat(customKind(r.data.game.kind)?.formats[0] ?? "");
@@ -60,7 +60,8 @@ export default function CommunityGamePage() {
     if (!data) return;
     savePrefs({ name: me });
     const aiPlayers = Array.from({ length: bots }, (_, i) => `AI ${i + 1}`);
-    const setup = customSetup(data, slug, { format: format as never, players: [me, ...aiPlayers], aiPlayers, lens, seed: newSeed(), id: `g${Date.now()}` });
+    const seed = newSeed();
+    const setup = customSetup(data, slug, { format: format as never, players: [me, ...aiPlayers], aiPlayers, lens, seed, id: `custom-${slug}-${seed}` });
     saveSetup(setup);
     customApi.played(slug);
     router.push(`/play/${setup.format}/game`);

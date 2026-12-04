@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { FolderHeart, Plus } from "lucide-react";
 import { PageHeader, PageShell, Section } from "../components/ui";
 import { SignInGate } from "../components/SignInGate";
@@ -14,6 +14,22 @@ type Row = { key: string; id: string; title: string; what: string; detail: strin
 const STATUS: Record<string, string> = { published: "Published", draft: "Draft" };
 const chip = (s: string) => `rounded-full px-2 py-0.5 text-xs font-semibold ${s === "published" ? "bg-emerald-500/15 text-emerald-300" : "bg-white/10 text-muted-foreground"}`;
 
+/** A player's games and lists as rows, newest edits first within each. */
+async function loadRows(token: string): Promise<{ rows: Row[] } | { error: string }> {
+  const [g, l] = await Promise.all([customApi.mine(token), rankApi.mine(token)]);
+  if (!g.ok) return { error: g.error };
+  if (!l.ok) return { error: l.error };
+  const games = g.data.games.map((x: GameCard): Row => ({
+    key: `g${x.id}`, id: x.id!, title: x.title, what: customKind(x.kind)?.title ?? x.kind, kind: "game", status: x.status,
+    detail: `${x.summary} · ${x.plays} plays · ${x.likes} likes`, open: `/community/${x.slug}`, edit: `/create/${x.kind}/${x.slug}`,
+  }));
+  const lists = l.data.lists.map((x: ListCard): Row => ({
+    key: `l${x.id}`, id: x.id, title: x.title, what: "Ranked list", kind: "list", status: x.status,
+    detail: `${x.entries} entries · ${x.votes} votes`, open: `/rankings/${x.slug}`, edit: `/rankings/${x.slug}/edit`,
+  }));
+  return { rows: [...games, ...lists] };
+}
+
 /** Everything a signed-in player has made: their custom games and their ranked lists, with what they can do to each. */
 export default function CreationsPage() {
   const { user, token } = useAuth();
@@ -22,22 +38,18 @@ export default function CreationsPage() {
   const [confirm, setConfirm] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    if (!token) return;
-    const [g, l] = await Promise.all([customApi.mine(token), rankApi.mine(token)]);
-    if (!g.ok || !l.ok) return setError((!g.ok ? g.error : !l.ok ? l.error : null) ?? "Couldn't load your creations.");
-    const games = g.data.games.map((x: GameCard): Row => ({
-      key: `g${x.id}`, id: x.id!, title: x.title, what: customKind(x.kind)?.title ?? x.kind, kind: "game", status: x.status,
-      detail: `${x.summary} · ${x.plays} plays · ${x.likes} likes`, open: `/community/${x.slug}`, edit: `/create/${x.kind}/${x.slug}`,
-    }));
-    const lists = l.data.lists.map((x: ListCard): Row => ({
-      key: `l${x.id}`, id: x.id, title: x.title, what: "Ranked list", kind: "list", status: x.status,
-      detail: `${x.entries} entries · ${x.votes} votes`, open: `/rankings/${x.slug}`, edit: `/rankings/${x.slug}/edit`,
-    }));
-    setRows([...games, ...lists]);
-  }, [token]);
+  const [version, setVersion] = useState(0);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (!token) return;
+    let live = true;
+    loadRows(token).then((r) => {
+      if (!live) return;
+      if ("error" in r) setError(r.error);
+      else setRows(r.rows);
+    });
+    return () => { live = false; };
+  }, [token, version]);
 
   async function act(r: Row, what: "publish" | "unpublish" | "remove") {
     if (!token) return;
@@ -48,7 +60,7 @@ export default function CreationsPage() {
     setBusy(null);
     setConfirm(null);
     if (!res.ok) return setError(res.errors?.length ? `${res.error} ${res.errors[0]}` : res.error);
-    void load();
+    setVersion((v) => v + 1);
   }
 
   return (

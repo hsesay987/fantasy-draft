@@ -38,7 +38,7 @@ export const customApi = {
 };
 
 export type ListCard = { id: string; slug: string; kind: RankKind; topicId: string | null; title: string; description: string; author: string; entries: number; votes: number; status: string; updatedAt: string; publishedAt: string | null };
-export type RankEntry = { id: string; key: string; name: string; topicId: string | null; entitySlug: string | null; imageQuery: string | null; ups: number; downs: number; score: number; mine: 1 | -1 | 0 };
+export type RankEntry = { id: string; key: string; sortOrder: number; name: string; topicId: string | null; entitySlug: string | null; imageQuery: string | null; ups: number; downs: number; score: number; mine: 1 | -1 | 0 };
 export type FoundEntity = { topicId: string; entitySlug: string; name: string; imageQuery: string | null };
 
 export const rankApi = {

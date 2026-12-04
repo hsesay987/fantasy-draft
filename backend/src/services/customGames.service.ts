@@ -59,7 +59,7 @@ export async function save(store: CustomStore, authorId: string, input: any, id?
   const raw = JSON.stringify(input?.content ?? {});
   if (raw.length > 200_000) return fail(413, "That game is too big to save.");
   const data: CustomGameData = checked.ok === true ? checked.data : { kind: input?.kind, title: String(input?.title ?? "").slice(0, 60) || "Untitled", description: String(input?.description ?? "").slice(0, 240), content: JSON.parse(raw) };
-  if (!["draft", "summit", "hotair"].includes(data.kind)) return fail(400, "Choose what kind of game this is.");
+  if (!CUSTOM_KINDS.some((k) => k.kind === data.kind)) return fail(400, "Choose what kind of game this is.");
   let row: Row;
   if (id) {
     const existing = await store.byId(id);

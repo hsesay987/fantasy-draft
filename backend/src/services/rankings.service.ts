@@ -56,7 +56,7 @@ export function card(l: ListRow) {
 }
 export type Card = ReturnType<typeof card>;
 
-const view = (e: EntryRow, mine: 1 | -1 | 0 = 0) => ({ id: e.id, key: e.key, name: e.name, topicId: e.topicId, entitySlug: e.entitySlug, imageQuery: e.imageQuery, ups: e.ups, downs: e.downs, score: e.score, mine });
+const view = (e: EntryRow, mine: 1 | -1 | 0 = 0) => ({ id: e.id, key: e.key, sortOrder: e.sortOrder, name: e.name, topicId: e.topicId, entitySlug: e.entitySlug, imageQuery: e.imageQuery, ups: e.ups, downs: e.downs, score: e.score, mine });
 /** Best first: score, then more votes, then the order the list was written in. */
 const ranked = (es: EntryRow[]) => [...es].sort((a, b) => b.score - a.score || b.ups + b.downs - (a.ups + a.downs) || a.sortOrder - b.sortOrder);
 
