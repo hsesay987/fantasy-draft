@@ -37,7 +37,8 @@ router.delete("/:id", writes, authRequired, (req: AuthedRequest, res) => send(re
 router.delete("/:id/admin", authRequired, adminRequired, (req: AuthedRequest, res) => send(res, "custom_admin_delete", () => C.remove(store, req.userId!, req.params.id, true)));
 
 router.post("/:slug/play", votes, (req, res) => send(res, "custom_play", () => C.played(store, req.params.slug)));
-router.post("/:slug/rate", votes, (req: AuthedRequest, res) => send(res, "custom_rate", () => C.rate(store, req.params.slug, req.userId ?? req.body?.voter, req.body?.value)));
-router.post("/:slug/report", votes, (req: AuthedRequest, res) => send(res, "custom_report", () => C.report(store, req.params.slug, req.userId ?? req.body?.voter, req.body?.reason)));
+// Votes and reports need an account, the same as rankings (one person, one vote).
+router.post("/:slug/rate", votes, authRequired, (req: AuthedRequest, res) => send(res, "custom_rate", () => C.rate(store, req.params.slug, req.userId, req.body?.value)));
+router.post("/:slug/report", votes, authRequired, (req: AuthedRequest, res) => send(res, "custom_report", () => C.report(store, req.params.slug, req.userId, req.body?.reason)));
 
 export default router;
