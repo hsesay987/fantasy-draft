@@ -44,6 +44,7 @@ import { NpatQuestionResults, NpatQuestionView } from "./views/NpatQuestionView"
 import { PauseLayer } from "./views/PauseLayer";
 import { ScreenFrame } from "./views/ScreenFrame";
 import { PARTY_FORMATS } from "./types";
+import { identityHeaders, showLimit } from "../lib/plan";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -94,7 +95,7 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
   // "Write the showdown": local games and rooms make the same call with the finished teams.
   const writeShowdown = useCallback(() => {
     const { teams } = buildTeams(setup, ctl.state);
-    return fetchShowdown(API_URL, token ?? null, setup.format, { title: setup.mission.title, blurb: setup.mission.blurb, weights: setup.mission.weights, custom: setup.mission.id === "custom" || setup.loadout?.id === "custom" }, teams);
+    return fetchShowdown(API_URL, token ?? null, setup.format, { title: setup.mission.title, blurb: setup.mission.blurb, weights: setup.mission.weights, custom: setup.mission.id === "custom" || setup.loadout?.id === "custom" }, teams, identityHeaders(), (reason) => showLimit({ reason, kind: "prompt" }));
   }, [setup, ctl.state, token]);
 
   useEffect(() => {

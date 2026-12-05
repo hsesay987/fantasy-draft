@@ -549,7 +549,7 @@ describe("party rooms", () => {
       const { room, toks } = seated(["Ann", "Bob", "Cy"]);
       startRoom(room, toks.Ann);
       const start = room.state.phaseAt;
-      tickRooms(start + 46_000);
+      tickRooms(start + 61_000);
       expect(room.state.round).toBe(1);
       expect(room.state.history[0].skipped).toBe(true);
       const g = room.state.players[room.state.giverAt % room.state.players.length];
