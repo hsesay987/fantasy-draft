@@ -29,9 +29,9 @@ export function GameTile({
     <>
       <IconBadge icon={icon} topic={topic} tint={tint} />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <span className="truncate font-display text-base">{title}</span>
-          {(badge || soon) && <span className="shrink-0 rounded-full bg-white/8 px-2 py-0.5 text-[11px] font-semibold text-secondary">{soon ? "Soon" : badge}</span>}
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="min-w-0 truncate font-display text-base">{title}</span>
+          {(badge || soon) && <span className="min-w-0 truncate rounded-full bg-white/8 px-2 py-0.5 text-[11px] font-semibold text-secondary">{soon ? "Soon" : badge}</span>}
         </span>
         {blurb && <span className="mt-0.5 line-clamp-2 block text-sm text-muted-foreground">{blurb}</span>}
         {meta && <span className="mt-1 block text-xs text-muted-foreground/80">{meta}</span>}

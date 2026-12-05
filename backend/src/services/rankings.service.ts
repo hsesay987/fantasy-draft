@@ -70,7 +70,7 @@ export async function open(store: RankStore, slug: string, viewerId?: string) {
   const mine = !!viewerId && l?.authorId === viewerId;
   if (!l || l.status === "removed" || (l.status !== "published" && !mine)) return fail(404, "List not found.");
   const [es, votes] = await Promise.all([store.entries(l.id), viewerId ? store.myVotes(l.id, viewerId) : Promise.resolve({} as Record<string, 1 | -1>)]);
-  return { ok: true as const, list: { ...card(l), mine }, entries: ranked(es).map((e) => view(e, votes[e.id] ?? 0)) };
+  return { ok: true as const, list: { ...card(l), mine, ...(mine ? { matureSource: l.matureSource } : {}) }, entries: ranked(es).map((e) => view(e, votes[e.id] ?? 0)) };
 }
 
 /** Thumb an entry. The same thumb again clears it; the other thumb replaces it. */

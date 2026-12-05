@@ -126,13 +126,14 @@ export async function mine(store: CustomStore, authorId: string) {
 }
 
 /** One game with its content. Drafts and hidden games open only for their author; removed games open for nobody. */
-export async function open(store: CustomStore, slug: string, viewerId?: string): Promise<{ ok: true; game: Card & { content: unknown; mine: boolean; id?: string } } | Fail> {
+export async function open(store: CustomStore, slug: string, viewerId?: string): Promise<{ ok: true; game: Card & { content: unknown; mine: boolean; id?: string; matureSource?: string | null } } | Fail> {
   const row = await store.bySlug(String(slug).toLowerCase().slice(0, 16));
   const own = !!row && row.authorId === viewerId;
   if (!row || row.status === "removed" || (row.status !== "published" && !own)) return fail(404, "That game isn't available. It may have been unpublished.");
   // Say Less words are secret: only the author gets them; the room deals them from the server.
   const content = row.kind === "sayless" && !own ? { words: [] } : row.content;
-  return { ok: true, game: { ...card(row), content, mine: own, ...(own ? { id: row.id } : {}) } };
+  // The author also sees who set the mature label, so their editor's tick shows only their own choice.
+  return { ok: true, game: { ...card(row), content, mine: own, ...(own ? { id: row.id, matureSource: row.matureSource } : {}) } };
 }
 
 export function parseList(query: Record<string, unknown>): ListQuery {

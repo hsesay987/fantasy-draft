@@ -18,6 +18,7 @@ const DRAFT_TOPICS = CATALOG_META.filter((m) => m.kind === "character" && draftS
 import { EXAMPLES, LINE_HELP, blankFields, fromContent, toInput, type EditorFields } from "./lines";
 import { ROW_NOUN, columnsFor } from "./rows";
 import { RowEditor, SectionEditor } from "./RowEditor";
+import { MatureTick } from "../community/mature";
 
 const area = `${controlCls} min-h-48 py-2 font-mono text-sm leading-6`;
 
@@ -34,6 +35,9 @@ export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
   // "form": labelled boxes per row; "text": the raw lines, for pasting a whole list at once.
   const [view, setView] = useState<"form" | "text">("form");
   const [note, setNote] = useState<{ tone: "ok" | "bad"; text: string; errors?: string[] } | null>(null);
+  // The author's own 18+ tick, and who else labelled it (the filter or an admin), which the tick can't undo.
+  const [mature, setMature] = useState(false);
+  const [labelledBy, setLabelledBy] = useState<string | null>(null);
 
   useEffect(() => {
     if (!slug || !token) return;
@@ -46,6 +50,8 @@ export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
       setF(fromContent({ kind: g.kind, title: g.title, description: g.description, content: g.content as never }));
       setId(g.id);
       setStatus(g.status);
+      setMature(!!g.mature && g.matureSource === "author");
+      setLabelledBy(g.mature && g.matureSource !== "author" ? g.matureSource ?? "filter" : null);
     });
     return () => { live = false; };
   }, [slug, token]);
@@ -64,11 +70,12 @@ export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
     if (!token || busy) return;
     setBusy(true);
     setNote(null);
-    const saved = await customApi.save(token, input, id);
+    const saved = await customApi.save(token, { ...input, mature }, id);
     if (!saved.ok) { setBusy(false); return setNote({ tone: "bad", text: saved.error, errors: saved.errors }); }
     const g = saved.data.game;
     setId(g.id);
     setStatus(g.status);
+    if (!g.mature) setLabelledBy(null);
     if (!slug) router.replace(`/create/${kind}/${g.slug}`);
     if (!publish) { setBusy(false); return setNote({ tone: "ok", text: g.errors?.length ? "Saved. Fix the problems below before you publish." : "Saved." }); }
     const pub = await customApi.publish(token, g.id);
@@ -97,6 +104,8 @@ export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
             </Field>
           )}
           {kind === "vote" && <Field label="The question every card asks" hint="Optional."><input className={controlCls} value={f.ask ?? ""} onChange={set("ask")} maxLength={LIMITS.prompt} placeholder="Which side are you on?" /></Field>}
+          <MatureTick on={mature} onChange={setMature} />
+          {labelledBy && <p className="-mt-2 text-xs text-muted-foreground">{labelledBy === "admin" ? "An admin" : "Our filter"} labelled this 18+, so it stays mature whatever you tick.</p>}
         </div>
       </Panel>
 
@@ -154,6 +163,7 @@ export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
           <Button onClick={() => save(true)} disabled={busy || !checked.ok}>{status === "published" ? "Save and update" : "Publish"}</Button>
           <Link href="/creations" className="inline-flex min-h-11 items-center px-3 text-sm text-muted-foreground underline">My creations</Link>
         </div>
+        {status === "hidden" && <p className="text-sm text-accent">An admin took this game down. You can still edit it, but it can&apos;t be published again.</p>}
         {meta.room && <p className="text-xs text-muted-foreground">This game is played in a room: once it&apos;s published, its page has a button that opens a room with your deck.</p>}
       </div>
     </Shell>
