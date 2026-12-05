@@ -23,6 +23,8 @@ export type RungState = {
   status: "climbing" | "fell" | "walked" | "top";
   points: number;
   seed: number;
+  /** A second chance was used on this climb (one per climb). */
+  retried?: boolean;
 };
 
 const asked = (s: RungState) => s.questions[s.rung - 1]!;
@@ -50,6 +52,17 @@ export function answer(s: RungState, choice: string): RungState {
   const points = pointsAt(s.rung);
   if (s.rung >= s.questions.length) return { ...s, picks, points, status: "top", hidden: [], poll: null };
   return { ...s, picks, points, rung: s.rung + 1, hidden: [], poll: null };
+}
+
+/**
+ * A second chance after a slip: back on the rung that was missed, with the wrong answer taken out of the options.
+ * Once per climb; a climb that did not fall is returned as it is.
+ */
+export function retry(s: RungState): RungState {
+  if (s.status !== "fell" || s.retried) return s;
+  const q = asked(s);
+  const wrong = s.picks[s.picks.length - 1]!;
+  return { ...s, status: "climbing", picks: s.picks.slice(0, -1), points: s.rung > 1 ? pointsAt(s.rung - 1) : 0, hidden: [...s.hidden, wrong].filter((x) => q.options.includes(x)), retried: true };
 }
 
 export function walk(s: RungState): RungState {

@@ -101,6 +101,12 @@ type Room = {
   /** False once the current trivia board has been played, so a rematch gets new questions. */
   freshQuiz: boolean;
   statLink: StatLink | null;
+  /** Listed on the public rooms page (only a signed-in host can list one; only signed-in players can join one). */
+  isPublic?: boolean;
+  /** Who made the room, for counting its games against their daily cap ("u:<id>", "g:<id>" or "ip:<ip>"). */
+  hostSubject?: string;
+  /** The creator's tier when the room was made: Pro unlocks every setting (see plans.ts proOnlySetup). */
+  hostTier?: "guest" | "free" | "pro";
   /** Vowel Play and Say Less: recent guess times per seat name, for the rate limit. Lives and dies with the room. */
   guessAt?: Map<string, number[]>;
   /** Say Less: recent clue times per seat name, kept apart from guesses so one never uses up the other. */
@@ -360,7 +366,7 @@ function withCustom(setup: GameSetup, custom?: SetupCustom): GameSetup | { error
   return { ...setup, custom, mission: { ...setup.mission, title: setup.mission.title.replace(setup.pool, custom.title) } };
 }
 
-export function createRoom(input: unknown, hostName: string, quiz?: QuizData, custom?: SetupCustom): { room: Room; seat: Seat } | { error: string } {
+export function createRoom(input: unknown, hostName: string, quiz?: QuizData, custom?: SetupCustom, host: { isPublic?: boolean; subject?: string; tier?: "guest" | "free" | "pro" } = {}): { room: Room; seat: Seat } | { error: string } {
   const asked = input == null ? null : sanitizeSetup(input);
   if (input != null && !asked) return { error: "Invalid game setup" };
   const made = asked ? withCustom(asked, custom) : null;
@@ -373,6 +379,7 @@ export function createRoom(input: unknown, hostName: string, quiz?: QuizData, cu
   const room: Room = {
     code: code(), setup: setup && { ...setup, id: `room-${Date.now()}`, players: [name], ...(quiz ? { quiz } : {}) }, seats: [seat], status: "lobby", state: null,
     turnMarker: "", turnStartedAt: 0, verdict: null, version: 1, createdAt: Date.now(), touchedAt: Date.now(), played: [], seen: [], freshQuiz: !!quiz, statLink: null,
+    isPublic: !!host.isPublic, hostSubject: host.subject, hostTier: host.tier,
   };
   rooms.set(room.code, room);
   trackServer("room_created_server", { format: setup?.format ?? "none", pool: setup?.pool ?? "none" }, room.code);
@@ -579,6 +586,20 @@ export function setStatLink(room: Room, token: unknown, link: unknown): { ok: tr
 export const needsQuiz = (room: Room) => !!room.setup && (room.setup.format === "jeopardy" || room.setup.format === "feud" || room.setup.format === "partytrivia" || room.setup.format === "toprung") && !room.freshQuiz;
 /** Trivia already asked in this room (to avoid repeats on the next board). */
 export const seenIn = (room: Room) => room.seen;
+
+/** Who made a room and how (public, tier), for the route's gates. */
+export const roomHostInfo = (c: string) => { const r = getRoom(c); return r ? { isPublic: !!r.isPublic, subject: r.hostSubject, tier: r.hostTier } : null; };
+
+/** Public rooms waiting in the lobby with a free seat, newest first, for the public rooms list. */
+export function listPublic(limit = 40): { code: string; host: string; format: FormatId | null; pool: string | null; title: string | null; players: number; seats: number }[] {
+  return [...rooms.values()]
+    .filter((r) => r.isPublic && r.status === "lobby")
+    .map((r) => ({ r, players: r.seats.filter((s) => !s.left && !s.screen).length, seats: seatCap(r.setup?.format) }))
+    .filter((x) => x.players > 0 && x.players < x.seats)
+    .sort((a, b) => b.r.createdAt - a.r.createdAt)
+    .slice(0, limit)
+    .map(({ r, players, seats }) => ({ code: r.code, host: hostSeat(r)?.name ?? r.seats[0]?.name ?? "Host", format: r.setup?.format ?? null, pool: r.setup?.pool ?? null, title: r.setup?.mission?.title ?? null, players, seats }));
+}
 
 export function joinRoom(c: string, name: string): { room: Room; seat: Seat } | { error: string } {
   const room = getRoom(c);

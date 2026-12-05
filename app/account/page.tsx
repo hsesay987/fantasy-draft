@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { CheckCircle, Loader2, MailWarning, ShieldCheck } from "lucide-react";
+import { AvatarEditor } from "./AvatarEditor";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -195,6 +196,8 @@ export default function AccountPage() {
             </div>
           )}
         </div>
+
+        <AvatarEditor />
 
         <div className="grid md:grid-cols-2 gap-6">
           <div className="rounded-2xl border border-white/10 bg-card/70 p-6 shadow-xl">

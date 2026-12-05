@@ -4,6 +4,7 @@ import Stripe from "stripe";
 import prisma from "../lib/prisma";
 import { AuthedRequest } from "../middleware/auth";
 import { sendReceiptEmail } from "../lib/email";
+import { PRO_PRICE } from "../shared/topicDraft/plans";
 
 const stripeSecret = process.env.STRIPE_SECRET_KEY;
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
@@ -101,8 +102,8 @@ export async function getStatus(req: AuthedRequest, res: Response) {
     },
     offer: {
       trialDays,
-      monthlyPrice: PRICE_MONTHLY ? "$3.99/mo" : null,
-      yearlyPrice: PRICE_YEARLY ? "$30/yr" : null,
+      monthlyPrice: PRICE_MONTHLY ? PRO_PRICE.monthly : null,
+      yearlyPrice: PRICE_YEARLY ? PRO_PRICE.yearly : null,
     },
   });
 }

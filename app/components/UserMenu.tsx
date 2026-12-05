@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { LogIn, LogOut, User } from "lucide-react";
 import { useAuth } from "@/app/hooks/useAuth";
 import { useEffect, useRef, useState } from "react";
+import { UserAvatar } from "./UserAvatar";
 
 export default function UserMenu() {
   const { user, setAuth } = useAuth();
@@ -42,7 +43,7 @@ export default function UserMenu() {
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-2 text-sm text-muted-foreground hover:text-white"
       >
-        <User className="w-4 h-4" />
+        <UserAvatar avatar={user.avatar} size={24} />
         <span className="max-w-[140px] truncate">
           {user.name || user.email}
         </span>

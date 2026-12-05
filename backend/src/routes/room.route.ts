@@ -28,6 +28,22 @@ type RoomSettings = {
   [key: string]: any;
 };
 
+// PUBLIC ROOMS: stat-draft lobbies that a signed-in host listed publicly, newest first.
+router.get("/public", async (_req, res) => {
+  try {
+    const rooms = await prisma.room.findMany({
+      where: { isPublic: true, status: "lobby", createdAt: { gt: new Date(Date.now() - 6 * 3600_000) } },
+      orderBy: { createdAt: "desc" },
+      take: 40,
+      select: { code: true, name: true, league: true, gameType: true, createdAt: true, host: { select: { name: true } }, _count: { select: { participants: true } } },
+    });
+    res.json({ rooms: rooms.map((r) => ({ code: r.code, name: r.name, league: r.league, gameType: r.gameType, host: r.host?.name ?? "Host", players: r._count.participants })) });
+  } catch (e) {
+    console.error("public rooms", e);
+    res.status(500).json({ error: "Could not load public rooms" });
+  }
+});
+
 // CREATE ROOM
 router.post("/", authRequired, async (req: AuthedRequest, res) => {
   try {

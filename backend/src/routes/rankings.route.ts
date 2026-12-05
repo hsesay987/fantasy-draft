@@ -7,6 +7,7 @@ import { adminRequired, authOptional, authRequired, type AuthedRequest } from ".
 import * as R from "../services/rankings.service";
 import { prismaRankStore as store } from "../services/rankings.store";
 import { getCatalog } from "../shared/topicDraft/catalogs";
+import { uses } from "./usage.route";
 
 const router = Router();
 const reads = rateLimit({ max: 120 });
@@ -35,7 +36,7 @@ router.get("/entities", reads, (req, res) => send(res, "rank_entities", async ()
 router.get("/:slug", reads, authOptional, (req: AuthedRequest, res) => send(res, "rank_open", () => R.open(store, req.params.slug, req.userId)));
 
 router.post("/entries/:id/vote", votes, authRequired, (req: AuthedRequest, res) => send(res, "rank_vote", () => R.vote(store, req.params.id, req.userId!, req.body?.value)));
-router.post("/", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_create", () => R.saveList(store, req.userId!, req.body)));
+router.post("/", writes, authRequired, uses("creation"), (req: AuthedRequest, res) => send(res, "rank_create", () => R.saveList(store, req.userId!, req.body)));
 router.put("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_save", () => R.saveList(store, req.userId!, req.body, req.params.id, moderate)));
 router.post("/:id/publish", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_publish", () => R.publishList(store, moderate, req.userId!, req.params.id)));
 router.post("/:id/unpublish", writes, authRequired, (req: AuthedRequest, res) => send(res, "rank_unpublish", () => R.unpublishList(store, req.userId!, req.params.id)));

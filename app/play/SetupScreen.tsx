@@ -21,6 +21,8 @@ import { createRoom, fetchQuiz, saveToken, setRoomGame } from "./onlineApi";
 import { track } from "../lib/analytics";
 import { loadSeen } from "../lib/seenTrivia";
 import { BossPicker, Collapse, CustomItems, Field, LoadoutEditor, RolesEditor, Stepper, inputCls } from "./setupParts";
+import { limitFrom, takeUse } from "../lib/plan";
+import { useAuth } from "../hooks/useAuth";
 
 type Mode = "solo" | "ai" | "local" | "online";
 const ROLL_COPY: Record<FormatId, string> = {
@@ -100,6 +102,8 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
   const [mystery, setMystery] = useState(false);
   const [mode, setMode] = useState<Mode>(room || search.get("online") === "1" ? "online" : format === "blind" ? "solo" : "ai");
   const [name, setName] = useState("You");
+  const { user: signedIn } = useAuth();
+  const [listPublic, setListPublic] = useState(false);
   const [rivals, setRivals] = useState(1);
   const [localNames, setLocalNames] = useState(["Player 1", "Player 2"]);
   const [opts, setOpts] = useState<Opts>(() => baseOpts(initialPool, format).opts);
@@ -192,6 +196,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
       setNetError(null);
       const r = await setRoomGame(room.code, room.token, setup);
       setCreating(false);
+      if (limitFrom(r.status, r.data)) return;
       if (!r.ok) return setNetError(r.data.error ?? "Couldn't set the game");
       room.onDone();
       return;
@@ -199,8 +204,9 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
     if (mode === "online") {
       setCreating(true);
       setNetError(null);
-      const r = await createRoom(setup, name.trim() || "Host");
+      const r = await createRoom(setup, name.trim() || "Host", listPublic);
       setCreating(false);
+      if (limitFrom(r.status, r.data)) return;
       if (!r.ok) return setNetError(r.data.error ?? "Couldn't create the room");
       saveToken(r.data.code, r.data.token);
       track("room_created", { format, pool: setup.pool, seats_max: 6 });
@@ -212,6 +218,11 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
       setup.quiz = (await fetchQuiz(format, pool, setup.opts.avoid, opts.teamSize)) ?? undefined;
       setCreating(false);
     }
+    // A new solo game counts once against today's cap (guests and free accounts); resuming one does not.
+    setCreating(true);
+    const allowed = await takeUse("game");
+    setCreating(false);
+    if (!allowed) return;
     saveSetup(setup);
     router.push(`/play/${format}/game`);
   }
@@ -315,6 +326,9 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
           <Chip selected={mode === "online"} onClick={() => setMode("online")}>Online</Chip>
         </div>
         {mode === "online" && <p className="text-sm text-muted-foreground">You&apos;ll get a room code to share. Friends join from any device — 2 to 6 players.</p>}
+        {mode === "online" && !room && (signedIn
+          ? <div className="flex flex-wrap gap-2"><Chip selected={!listPublic} onClick={() => setListPublic(false)}>Private (code only)</Chip><Chip selected={listPublic} onClick={() => setListPublic(true)}>Public: list it for anyone</Chip></div>
+          : <p className="text-xs text-muted-foreground">Sign in to list your room publicly so anyone can join.</p>)}
         {mode !== "local" ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Your name"><input className={inputCls} maxLength={20} value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" /></Field>

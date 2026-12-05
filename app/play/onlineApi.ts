@@ -4,6 +4,7 @@ import type { Story, Verdict } from "./judging";
 import type { FormatId, GameSetup } from "./types";
 import type { Tournament, standings } from "../topicDraft/party/tournament";
 import type { QuizData } from "../topicDraft/trivia/types";
+import { identityHeaders } from "../lib/plan";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -65,7 +66,7 @@ export const clearToken = (code: string) => {
 
 async function call<T>(path: string, init?: RequestInit): Promise<{ ok: boolean; status: number; data: T & { error?: string } }> {
   try {
-    const res = await fetch(`${API_URL}/play-rooms${path}`, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) } });
+    const res = await fetch(`${API_URL}/play-rooms${path}`, { ...init, headers: { "Content-Type": "application/json", ...identityHeaders(), ...(init?.headers ?? {}) } });
     return { ok: res.ok, status: res.status, data: await res.json().catch(() => ({} as never)) };
   } catch {
     return { ok: false, status: 0, data: { error: "Can't reach the game server" } as never };
@@ -73,7 +74,10 @@ async function call<T>(path: string, init?: RequestInit): Promise<{ ok: boolean;
 }
 
 /** Open a room. Pass a setup to pick the first game now, or null to pick it in the lobby. */
-export const createRoom = (setup: GameSetup | null, name: string) => call<{ code: string; token: string; snapshot: RoomSnapshot }>("", { method: "POST", body: JSON.stringify({ setup, name }) });
+/** `isPublic` lists the room on the public rooms page (the API asks for an account). */
+export const createRoom = (setup: GameSetup | null, name: string, isPublic = false) => call<{ code: string; token: string; snapshot: RoomSnapshot; pro?: boolean }>("", { method: "POST", body: JSON.stringify({ setup, name, public: isPublic }) });
+export type PublicRoom = { code: string; host: string; format: string | null; pool: string | null; title: string | null; players: number; seats: number };
+export const publicRooms = () => call<{ rooms: PublicRoom[] }>("/public");
 export const joinRoom = (code: string, name: string) => call<{ code: string; token: string; snapshot: RoomSnapshot }>(`/${code.toUpperCase()}/join`, { method: "POST", body: JSON.stringify({ name }) });
 export const getRoom = (code: string, token: string | null) => call<RoomSnapshot>(`/${code.toUpperCase()}${token ? `?token=${token}` : ""}`);
 export const startRoom = (code: string, token: string) => call<RoomSnapshot>(`/${code.toUpperCase()}/start`, { method: "POST", body: JSON.stringify({ token }) });
