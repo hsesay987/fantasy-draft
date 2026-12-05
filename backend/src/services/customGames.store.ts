@@ -1,6 +1,7 @@
 // Postgres storage for custom games (see customGames.service.ts for the rules).
 import prisma from "../lib/prisma";
 import type { CustomStore, Row } from "./customGames.service";
+import { REVIEW_PRISMA as REVIEW } from "./review";
 
 const withAuthor = { author: { select: { name: true } } } as const;
 const row = (g: any): Row => ({ ...g, authorName: g.author?.name ?? null });
@@ -12,9 +13,9 @@ export const prismaCustomStore: CustomStore = {
   bySlug: async (slug) => { const g = await prisma.customGame.findUnique({ where: { slug }, include: withAuthor }); return g ? row(g) : null; },
   byAuthor: async (authorId) => (await prisma.customGame.findMany({ where: { authorId }, orderBy: { updatedAt: "desc" }, include: withAuthor })).map(row),
   countByAuthor: (authorId) => prisma.customGame.count({ where: { authorId, status: { not: "removed" } } }),
-  list: async ({ kind, sort, q, skip, take, hideReportedAt }) =>
+  list: async ({ kind, sort, q, skip, take, hideReportedAt, mature }) =>
     (await prisma.customGame.findMany({
-      where: { status: "published", visibility: "public", reports: { lt: hideReportedAt }, ...(kind ? { kind } : {}), ...(q ? { OR: [{ title: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }] } : {}) },
+      where: { status: "published", visibility: "public", reports: { lt: hideReportedAt }, ...(mature ? {} : { mature: false }), ...(kind ? { kind } : {}), ...(q ? { OR: [{ title: { contains: q, mode: "insensitive" } }, { description: { contains: q, mode: "insensitive" } }] } : {}) },
       orderBy: sort === "new" ? [{ publishedAt: "desc" }] : sort === "top" ? [{ likes: "desc" }, { plays: "desc" }] : [{ plays: "desc" }, { publishedAt: "desc" }],
       skip, take, include: withAuthor,
     })).map(row),
@@ -35,4 +36,5 @@ export const prismaCustomStore: CustomStore = {
       return true;
     }),
   reported: async (min) => (await prisma.customGame.findMany({ where: { reports: { gte: min }, status: { not: "removed" } }, orderBy: { reports: "desc" }, take: 100, include: withAuthor })).map(row),
+  review: async ({ filter, kind, take }) => (await prisma.customGame.findMany({ where: { ...REVIEW[filter], ...(kind ? { kind } : {}) }, orderBy: { updatedAt: "desc" }, take, include: withAuthor })).map(row),
 };

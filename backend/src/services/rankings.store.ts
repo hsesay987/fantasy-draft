@@ -1,5 +1,6 @@
 // Postgres storage for rankings (see rankings.service.ts for the rules).
 import prisma from "../lib/prisma";
+import { REVIEW_PRISMA } from "./review";
 import type { EntryRow, ListRow, RankStore } from "./rankings.service";
 
 const include = { author: { select: { name: true } }, _count: { select: { entries: { where: { hidden: false } } } } } as const;
@@ -57,12 +58,13 @@ export const prismaRankStore: RankStore = {
     }, { timeout: 30_000 }),
   byAuthor: async (authorId) => (await prisma.rankList.findMany({ where: { authorId }, orderBy: { updatedAt: "desc" }, include })).map(row),
   countByAuthor: (authorId) => prisma.rankList.count({ where: { authorId, status: { not: "removed" } } }),
-  browse: async ({ kind, sort, hideReportedAt, take, skip }) =>
+  browse: async ({ kind, sort, hideReportedAt, take, skip, mature }) =>
     (await prisma.rankList.findMany({
-      where: { kind, status: "published", reports: { lt: hideReportedAt } },
+      where: { kind, status: "published", reports: { lt: hideReportedAt }, ...(mature ? {} : { mature: false }) },
       orderBy: sort === "new" ? [{ publishedAt: "desc" }] : [{ votes: "desc" }, { publishedAt: "desc" }],
       take, skip, include,
     })).map(row),
+  review: async ({ filter, take }) => (await prisma.rankList.findMany({ where: { kind: "player", ...REVIEW_PRISMA[filter] }, orderBy: { updatedAt: "desc" }, take, include })).map(row),
   report: (listId, userId, reason) =>
     prisma.$transaction(async (tx) => {
       if (await tx.rankListReport.findUnique({ where: { listId_userId: { listId, userId } } })) return false;

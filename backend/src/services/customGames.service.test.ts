@@ -10,14 +10,14 @@ function memory(): CustomStore & { rows: Row[] } {
   const find = (id: string) => rows.find((r) => r.id === id)!;
   return {
     rows,
-    create: async (d) => { const r: Row = { ...d, id: `g${++n}`, authorName: "Ann", status: "draft", visibility: "public", plays: 0, likes: 0, dislikes: 0, reports: 0, updatedAt: new Date(n), publishedAt: null }; rows.push(r); return r; },
+    create: async (d) => { const r: Row = { ...d, id: `g${++n}`, authorName: "Ann", status: "draft", visibility: "public", plays: 0, likes: 0, dislikes: 0, reports: 0, mature: false, matureSource: null, reviewedAt: null, updatedAt: new Date(n), publishedAt: null }; rows.push(r); return r; },
     update: async (id, patch) => Object.assign(find(id), patch, { updatedAt: new Date(++n) }),
     byId: async (id) => rows.find((r) => r.id === id) ?? null,
     bySlug: async (slug) => rows.find((r) => r.slug === slug) ?? null,
     byAuthor: async (a) => rows.filter((r) => r.authorId === a),
     countByAuthor: async (a) => rows.filter((r) => r.authorId === a && r.status !== "removed").length,
-    list: async ({ kind, sort, q, skip, take, hideReportedAt }) =>
-      rows.filter((r) => r.status === "published" && r.visibility === "public" && r.reports < hideReportedAt && (!kind || r.kind === kind) && (!q || r.title.toLowerCase().includes(q.toLowerCase())))
+    list: async ({ kind, sort, q, skip, take, hideReportedAt, mature }) =>
+      rows.filter((r) => r.status === "published" && r.visibility === "public" && r.reports < hideReportedAt && (mature || !r.mature) && (!kind || r.kind === kind) && (!q || r.title.toLowerCase().includes(q.toLowerCase())))
         .sort((a, b) => (sort === "new" ? b.publishedAt!.getTime() - a.publishedAt!.getTime() : sort === "top" ? b.likes - a.likes : b.plays - a.plays)).slice(skip, skip + take),
     addPlay: async (id) => { find(id).plays++; },
     rate: async (id, voter, value) => {
@@ -27,6 +27,7 @@ function memory(): CustomStore & { rows: Row[] } {
     },
     report: async (id, reporter) => { const k = `${id}|${reporter}`; if (reports.has(k)) return false; reports.add(k); find(id).reports++; return true; },
     reported: async (min) => rows.filter((r) => r.reports >= min),
+    review: async ({ filter, kind }) => rows.filter((r) => (!kind || r.kind === kind) && C.REVIEW_WHERE[filter](r)),
   };
 }
 
@@ -145,7 +146,7 @@ describe("finding and opening games", () => {
     expect((await C.browse(store, {})).games.map((g) => g.title)).toEqual(["Road trip", "Pizza night"]);
     expect((await C.browse(store, { q: "pizza" })).games.map((g) => g.title)).toEqual(["Pizza night"]);
     expect((await C.browse(store, { kind: "draft" })).games).toEqual([]);
-    expect(C.parseList({ sort: "junk", kind: "x", page: "-3", q: "50%_off" })).toEqual({ kind: undefined, sort: "popular", q: "50  off", skip: 0, take: C.PAGE + 1 });
+    expect(C.parseList({ sort: "junk", kind: "x", page: "-3", q: "50%_off" })).toEqual({ kind: undefined, sort: "popular", q: "50  off", skip: 0, take: C.PAGE + 1, mature: false });
     for (let i = 0; i < C.PAGE; i++) await published(store, `u${i + 5}`, `Filler ${i}`);
     const first = await C.browse(store, {});
     expect(first.games).toHaveLength(C.PAGE);
@@ -182,5 +183,84 @@ describe("playing, rating and reporting", () => {
     expect((await C.browse(store, {})).games).toHaveLength(0);
     expect(must(await C.open(store, g.slug)).game.title).toBe("Family answers");
     expect(await C.report(store, g.slug, voter(9), "because")).toMatchObject({ ok: false, status: 400 });
+  });
+});
+
+describe("the mature label", () => {
+  const spicy = async () => ({ ok: true, mature: true });
+
+  it("an author can mark their game mature; it leaves the listings unless the viewer asks for mature games", async () => {
+    const store = memory();
+    const g = must(await C.save(store, "u1", { ...hotair("After dark"), mature: true })).game;
+    must(await C.publish(store, clean, "u1", g.id, "public"));
+    await published(store, "u2", "Daytime");
+    expect((await C.browse(store, {})).games.map((x) => x.title)).toEqual(["Daytime"]);
+    expect((await C.browse(store, { mature: "1" })).games.map((x) => x.title).sort()).toEqual(["After dark", "Daytime"]);
+    const opened = must(await C.open(store, g.slug)).game;
+    expect(opened).toMatchObject({ mature: true });
+  });
+
+  it("the filter labels grown-up text mature instead of refusing it, and the author can't untick that", async () => {
+    const store = memory();
+    const g = must(await C.save(store, "u1", hotair("Spicy"))).game;
+    expect(must(await C.publish(store, spicy, "u1", g.id, "public")).game).toMatchObject({ mature: true });
+    expect(store.rows[0]).toMatchObject({ matureSource: "filter" });
+    must(await C.save(store, "u1", { ...hotair("Spicy"), mature: false }, g.id, spicy));
+    expect(store.rows[0]).toMatchObject({ mature: true, matureSource: "filter" });
+  });
+});
+
+describe("admin review", () => {
+  it("lists published work nobody has looked at, and an edit puts it back on the list", async () => {
+    const store = memory();
+    const g = await published(store);
+    expect((await C.reviewList(store, { filter: "unreviewed" })).games.map((x) => x.id)).toEqual([g.id]);
+    must(await C.review(store, g.id, "approve"));
+    expect((await C.reviewList(store, { filter: "unreviewed" })).games).toEqual([]);
+    must(await C.save(store, "u1", hotair("Family answers, again"), g.id, clean));
+    expect((await C.reviewList(store, { filter: "unreviewed" })).games.map((x) => x.id)).toEqual([g.id]);
+  });
+
+  it("can mark a game mature or not, and that call stands until the content changes", async () => {
+    const store = memory();
+    const g = await published(store);
+    must(await C.review(store, g.id, "mature"));
+    expect(store.rows[0]).toMatchObject({ mature: true, matureSource: "admin" });
+    expect((await C.reviewList(store, { filter: "mature" })).games.map((x) => x.id)).toEqual([g.id]);
+    // The author can't untick an admin's mature label by saving.
+    must(await C.save(store, "u1", { ...hotair(), mature: false }, g.id, clean));
+    expect(store.rows[0]).toMatchObject({ mature: true });
+    must(await C.review(store, g.id, "notmature"));
+    expect(store.rows[0]).toMatchObject({ mature: false, matureSource: "admin" });
+  });
+
+  it("hides a game: gone from its link and the listings, and its author can't put it back up", async () => {
+    const store = memory();
+    const g = await published(store);
+    must(await C.review(store, g.id, "hide"));
+    expect(await C.open(store, g.slug, "u2")).toMatchObject({ ok: false, status: 404 });
+    expect(must(await C.open(store, g.slug, "u1")).game.status).toBe("hidden");
+    expect((await C.browse(store, {})).games).toEqual([]);
+    expect(await C.publish(store, clean, "u1", g.id, "public")).toMatchObject({ ok: false, status: 403 });
+    expect(await C.unpublish(store, "u1", g.id)).toMatchObject({ ok: false, status: 403 });
+    expect((await C.reviewList(store, { filter: "hidden" })).games.map((x) => x.id)).toEqual([g.id]);
+    // Approving puts it back, reports cleared so it shows in the listings again.
+    store.rows[0]!.reports = 7;
+    must(await C.review(store, g.id, "approve"));
+    expect(store.rows[0]).toMatchObject({ status: "published", reports: 0 });
+    expect((await C.browse(store, {})).games).toHaveLength(1);
+  });
+
+  it("lists reported work, opens anything in full and refuses unknown actions", async () => {
+    const store = memory();
+    const g = await published(store);
+    const secret = must(await C.save(store, "u2", { kind: "sayless", title: "Secret words", description: "", content: { words: Array.from({ length: 20 }, (_, i) => ({ name: `Secret word ${i + 1}`, par: 3 })) } })).game;
+    must(await C.publish(store, clean, "u2", secret.id, "public"));
+    must(await C.report(store, g.slug, voter(1), "spam"));
+    expect((await C.reviewList(store, { filter: "reported" })).games.map((x) => x.id)).toEqual([g.id]);
+    expect((await C.reviewList(store, { filter: "all", kind: "sayless" })).games.map((x) => x.id)).toEqual([secret.id]);
+    expect((must(await C.adminOpen(store, secret.slug)).game.content as { words: unknown[] }).words).toHaveLength(20);
+    expect(await C.review(store, g.id, "explode")).toMatchObject({ ok: false, status: 400 });
+    expect(await C.review(store, "nope", "approve")).toMatchObject({ ok: false, status: 404 });
   });
 });

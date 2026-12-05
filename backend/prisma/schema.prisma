@@ -754,13 +754,19 @@ model CustomGame {
   title       String
   description String    @default("")
   content     Json
-  status      String    @default("draft") // "draft" | "published" | "removed"
+  status      String    @default("draft") // "draft" | "published" | "hidden" (by an admin) | "removed"
   /// "public" games are listed; "unlisted" ones open only from their link.
   visibility  String    @default("public")
   plays       Int       @default(0)
   likes       Int       @default(0)
   dislikes    Int       @default(0)
   reports     Int       @default(0)
+  /// For grown-ups (swearing, crude or sexual jokes). Hidden from listings unless the viewer asks for it.
+  mature       Boolean   @default(false)
+  /// Who said so: "author" | "filter" | "admin". An admin's call stands until the content changes.
+  matureSource String?
+  /// When an admin last looked at it. Any change to a published game clears it.
+  reviewedAt   DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   publishedAt DateTime?
@@ -772,6 +778,7 @@ model CustomGame {
   @@index([status, visibility, plays])
   @@index([status, visibility, publishedAt])
   @@index([authorId, updatedAt])
+  @@index([status, reviewedAt])
 }
 
 /// One player's thumbs up (+1) or down (-1) on a custom game. Voting again replaces it.
@@ -852,8 +859,11 @@ model RankList {
   authorId    String?
   title       String
   description String    @default("")
-  status      String    @default("draft") // "draft" | "published" | "removed"
+  status      String    @default("draft") // "draft" | "published" | "hidden" (by an admin) | "removed"
   reports     Int       @default(0)
+  mature       Boolean   @default(false)
+  matureSource String?
+  reviewedAt   DateTime?
   /// Thumbs on all its entries, kept with each vote so lists can be sorted by how much they get voted on.
   votes       Int       @default(0)
   createdAt   DateTime  @default(now())
