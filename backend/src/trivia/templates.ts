@@ -140,4 +140,31 @@ const celebrities: Spec = {
   surveys: [],
 };
 
-export const SPECS: Record<string, Spec> = { films, shows, videogames, disney, anime, football, superheroes: hero("superheroes", "hero", "Hero"), history, music, books, mythology, celebrities };
+// Players: where they went to college and who drafted them, boarded by the decade they were born in.
+const bornIn = (e: Entity) => { const y = first(e, "born"); return y ? `${decade(y)}` : null; };
+const players = (pool: string, league: string, college: string): Spec => ({
+  pool,
+  templates: [
+    { fact: "college", ask: (e) => `Which college did ${e.label} attend?`, group: bornIn, name: (g) => `${league} ${college}: Born in the ${g}`, shared: true },
+    { fact: "drafted", ask: (e) => `Which team drafted ${e.label}?`, group: bornIn, name: (g) => `${league} Draft: Born in the ${g}`, shared: true },
+    { fact: "born", ask: (e) => `In what year was ${e.label} born?`, group: (e) => first(e, "drafted"), name: (g) => `Born: ${g} Draft Picks`, year: true },
+    { fact: "position", ask: (e) => `What position did ${e.label} play?`, group: bornIn, name: (g) => `${league} Positions: Born in the ${g}`, shared: true },
+  ],
+  // No "went to <college>" surveys: the best-known people with an NFL or NBA team on their record include wrestlers and
+  // actors who only ever signed a camp contract, and they would top the answers.
+  surveys: [{ fact: "drafted", ask: (v) => `Name a player drafted by the ${v}` }],
+});
+
+const cartoonShows: Spec = {
+  pool: "cartoon-shows",
+  templates: [
+    byEra("network", (e) => `Which network first aired ${quote(e)}?`, (g) => `Cartoon Networks: ${g} Shows`),
+    { fact: "year", ask: (e) => `In what year did ${quote(e)} premiere?`, group: (e) => first(e, "network"), name: (g) => `Premieres: ${g}`, year: true },
+    byEra("creator", (e) => `Who created ${quote(e)}?`, (g) => `Cartoon Creators: ${g} Shows`),
+  ],
+  surveys: [{ fact: "network", ask: (v) => `Name a cartoon that aired on ${v}`, ok: (v) => /^[A-Z0-9]/.test(v) }, { fact: "creator", ask: (v) => `Name a cartoon created by ${v}` }],
+};
+
+export const SPECS: Record<string, Spec> = {
+  nfl: players("nfl", "NFL", "Colleges"), nba: players("nba", "NBA", "Colleges"), "cartoon-shows": cartoonShows,
+  "football-clubs": { ...football, pool: "football-clubs" }, "anime-series": { ...anime, pool: "anime-series" }, films, shows, videogames, disney, anime, football, superheroes: hero("superheroes", "hero", "Hero"), history, music, books, mythology, celebrities };

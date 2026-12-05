@@ -29,6 +29,8 @@
 //   (top 100, peaks with 500 m+ prominence).
 // - nba-points: the NBA catalog has no career totals, so career points come from Wikipedia's
 //   "List of NBA career scoring leaders", which ranks the top 50 (not 100).
+// - nfl-passing, nfl-receiving: Wikipedia's career leaders lists (regular season), the top 100 passers and the
+//   receivers that list ranks.
 // - pokemon-bst: PokéAPI, every species' default form, base stat total.
 import fs from "node:fs";
 import path from "node:path";
@@ -256,6 +258,23 @@ const SPECS: Record<string, Spec> = {
       const t = (await wikiTables("List of NBA career scoring leaders")).find((t) => t[0]?.some((c) => c.text === "Total points"))!;
       const p = colOf(t[0]!, /^Player/), v = colOf(t[0]!, /^Total points/);
       return t.slice(1).map((r) => ({ name: (r[p]?.links[0] ?? r[p]!.text).replace(/[\^*†]/g, "").trim(), value: num(r[v]?.text) }));
+    },
+  },
+  "nfl-passing": {
+    title: "NFL all-time passing yards", stat: "Career passing yards", unit: "yds", fmt: "int", source: "Wikipedia: List of National Football League career passing yards leaders", top: 100,
+    build: async () => {
+      // The first ranked table is the regular season (the second is the playoffs).
+      const t = (await wikiTables("List of National Football League career passing yards leaders")).find((t) => t.length > 60 && t[0]?.some((c) => /Yds$/.test(c.text)))!;
+      const p = colOf(t[0]!, /^Player/), v = colOf(t[0]!, /Yds$/);
+      return t.slice(1).map((r) => ({ name: (r[p]?.links[0] ?? r[p]!.text).replace(/[\^*†‡]/g, "").trim(), value: num(r[v]?.text) }));
+    },
+  },
+  "nfl-receiving": {
+    title: "NFL all-time receiving yards", stat: "Career receiving yards", unit: "yds", fmt: "int", source: "Wikipedia: List of National Football League career receiving yards leaders",
+    build: async () => {
+      const t = (await wikiTables("List of National Football League career receiving yards leaders")).find((t) => t.length > 40 && t[0]?.some((c) => /^Yards/.test(c.text)))!;
+      const p = colOf(t[0]!, /^Player/), v = colOf(t[0]!, /^Yards/);
+      return t.slice(1).map((r) => ({ name: (r[p]?.links[0] ?? r[p]!.text).replace(/[\^*†‡]/g, "").trim(), value: num(r[v]?.text) }));
     },
   },
   "pokemon-bst": {

@@ -12,10 +12,12 @@ import country from "./data/country.json";
 import pokemon from "./data/pokemon.json";
 import musician from "./data/musician.json";
 import tv from "./data/tv.json";
+import nbaplayer from "./data/nbaplayer.json";
+import nflplayer from "./data/nflplayer.json";
 import { setListSource, type NpatEntry } from "./source";
 
 export const NPAT_LISTS: Record<string, NpatEntry[]> = {
-  name, place, animal, thing, superhero, footballer, film, food, country, pokemon, musician, tv,
+  name, place, animal, thing, superhero, footballer, film, food, country, pokemon, musician, tv, nbaplayer, nflplayer,
 } as Record<string, NpatEntry[]>;
 
 /** The entries for a category, most familiar first; empty for an unknown category. */

@@ -51,7 +51,7 @@ router.post("/", authRequired, async (req: AuthedRequest, res) => {
       return res.status(400).json({ error: "Invalid league" });
     }
 
-    const premiumRequired = league === "NFL" || league === "CARTOON";
+    const premiumRequired = league === "CARTOON";
     if (premiumRequired && !isPremiumUser(host)) {
       return res
         .status(403)
@@ -182,8 +182,7 @@ router.post("/:code/join", authRequired, async (req: AuthedRequest, res) => {
       return res.status(404).json({ error: "Room not found" });
     }
 
-    const premiumRequired =
-      room.league === "NFL" || room.league === "CARTOON";
+    const premiumRequired = room.league === "CARTOON";
     if (premiumRequired && !isPremiumUser(user)) {
       return res
         .status(403)

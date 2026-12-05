@@ -36,7 +36,12 @@ import movies from "./data/movies.json";
 import mythology from "./data/mythology.json";
 import animals from "./data/animals.json";
 import celebrities from "./data/celebrities.json";
+import nfl from "./data/nfl.json";
+import footballClubs from "./data/football-clubs.json";
+import cartoonShows from "./data/cartoon-shows.json";
+import animeSeries from "./data/anime-series.json";
+import desserts from "./data/desserts.json";
 
 export const PINPOINT_DATA: Record<string, PinpointData> = Object.fromEntries(
-  ([food, geography, flags, books, music, films, shows, history, football, nba, pokemon, anime, superheroes, villains, videogames, disney, movies, mythology, animals, celebrities] as PinpointData[]).map((d) => [d.pool, d])
+  ([food, geography, flags, books, music, films, shows, history, football, nba, pokemon, anime, superheroes, villains, videogames, disney, movies, mythology, animals, celebrities, nfl, footballClubs, cartoonShows, animeSeries, desserts] as unknown as PinpointData[]).map((d) => [d.pool, d])
 );

@@ -162,6 +162,33 @@ export const STAT_FAMILIES: Record<string, StatDef[]> = {
     d("influence", "influence", "Most influential", "INF", E, "editorial", "How much they shape culture and other people."),
     d("longevity", "longevity", "Longest career", "LNG", E, "editorial", "Years at or near the top."),
   ],
+  // NFL players. Eras and positions differ too much for one box score, so every number is a rubric rating that two
+  // models made blind and agreed on (see backend/src/content), against all-time greats at each position.
+  gridiron: [
+    d("passing", "passing", "Best passer", "PAS", E, "editorial", "Arm, accuracy and reading a defence."),
+    d("rushing", "running", "Best runner", "RUN", E, "editorial", "Carrying the ball: vision, power and breakaway speed."),
+    d("receiving", "receiving", "Best receiver", "REC", E, "editorial", "Hands, routes and yards after the catch."),
+    d("defense", "defense", "Best defender", "DEF", E, "editorial", "Sacks, tackles, coverage and takeaways."),
+    d("athleticism", "athleticism", "Most athletic", "ATH", E, "editorial", "Speed, strength and agility for their size."),
+    d("impact", "impact", "Biggest impact", "IMP", E, "editorial", "MVPs, All-Pro teams, Super Bowls and how they changed the game."),
+  ],
+  // Whole franchises and clubs. Trophies are rated from the real counts; the rest are judgements.
+  teams: [
+    d("titles", "trophies", "Most decorated", "TRO", E, "editorial", "Championships and major trophies, from the real counts."),
+    d("legacy", "history", "Greatest history", "HIS", E, "editorial", "Legends, eras and moments that made the franchise."),
+    d("fans", "fanbase", "Biggest fanbase", "FAN", E, "editorial", "How many people follow them, at home and around the world."),
+    d("recent", "recent form", "In form", "FRM", E, "editorial", "How good they have been over the last few seasons."),
+    d("look", "look", "Best look", "LOK", E, "editorial", "Badge or logo, colours and kit."),
+    d("home", "home ground", "Best home ground", "HOM", E, "editorial", "The stadium or arena, and the noise on a big night."),
+  ],
+  desserts: [
+    d("taste", "taste", "Tastiest", "TST", E, "editorial", "Depth and balance of flavour."),
+    d("sweetness", "sweetness", "Sweetest", "SWT", E, "editorial", "How sweet it is as usually served."),
+    d("richness", "richness", "Richest", "RCH", E, "editorial", "Butter, cream, chocolate: how heavy it is."),
+    d("comfort", "comfort", "Most comforting", "CMF", E, "editorial", "Warm, familiar, made-at-home feeling."),
+    d("presentation", "presentation", "Best looking", "LOK", E, "editorial", "How it looks on the plate."),
+    d("lightness", "lightness", "Lightest", "LGT", E, "editorial", "Fresh and easy after a big meal."),
+  ],
   // Loadout gear: invented objects, so every number is editorial by nature.
   gear: [
     d("damage", "damage", "Hardest hitting", "DMG", E, "editorial", "Harm done per use."),
@@ -183,6 +210,7 @@ export const FAMILY_OF: Record<string, keyof typeof STAT_FAMILIES> = {
   fictional: "characters", superheroes: "characters", villains: "characters", "heroes-villains": "characters", anime: "characters", videogames: "characters", disney: "characters", movies: "characters",
   pokemon: "pokemon", nba: "basketball", football: "football", films: "films", shows: "shows", food: "food", geography: "countries", flags: "flags", books: "books", music: "music", history: "history",
   mythology: "mythology", animals: "animals", celebrities: "celebrities",
+  nfl: "gridiron", "nba-teams": "teams", "nfl-teams": "teams", "football-clubs": "teams", cartoons: "characters", "cartoon-shows": "shows", "anime-series": "shows", desserts: "desserts",
   weapons: "gear", gadgets: "gear", allies: "gear", vehicles: "gear", traps: "gear",
 };
 

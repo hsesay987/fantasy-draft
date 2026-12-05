@@ -9,6 +9,8 @@ import cities from "./data/cities.json";
 import filmsBoxoffice from "./data/films-boxoffice.json";
 import buildings from "./data/buildings.json";
 import nbaPoints from "./data/nba-points.json";
+import nflPassing from "./data/nfl-passing.json";
+import nflReceiving from "./data/nfl-receiving.json";
 import pokemonBst from "./data/pokemon-bst.json";
 import rivers from "./data/rivers.json";
 import mountains from "./data/mountains.json";
@@ -22,7 +24,7 @@ export type { PeckItem, PeckList };
 export { spanOf };
 
 export const PECKING_LISTS: PeckList[] = [
-  countriesPopulation, countriesArea, countriesGdp, cities, filmsBoxoffice, buildings, nbaPoints, pokemonBst, rivers, mountains,
+  countriesPopulation, countriesArea, countriesGdp, cities, filmsBoxoffice, buildings, nbaPoints, nflPassing, nflReceiving, pokemonBst, rivers, mountains,
 ] as PeckList[];
 export const PECKING_LIST_IDS: string[] = PECKING_LISTS.map((l) => l.id);
 export const peckingList = (id: string): PeckList | undefined => PECKING_LISTS.find((l) => l.id === id);

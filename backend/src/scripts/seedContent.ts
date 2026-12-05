@@ -12,6 +12,8 @@ const DIR = path.join(__dirname, "../shared/topicDraft/catalogs");
 const SECTION: Record<string, string> = {
   fictional: "characters", superheroes: "characters", villains: "characters", "heroes-villains": "characters", anime: "characters", pokemon: "characters", videogames: "characters", disney: "characters", movies: "characters",
   nba: "sports", football: "sports", films: "screen", shows: "screen", music: "screen", books: "screen", geography: "world", flags: "world", food: "world", history: "world",
+  mythology: "characters", animals: "world", celebrities: "screen", cartoons: "characters",
+  nfl: "sports", "nba-teams": "sports", "nfl-teams": "sports", "football-clubs": "sports", "cartoon-shows": "screen", "anime-series": "screen", desserts: "world",
 };
 /** Pools made of other pools; they hold no entities of their own. */
 const INCLUDES: Record<string, string[]> = { fictional: FICTIONAL_MEMBERS, "heroes-villains": ["superheroes", "villains"] };

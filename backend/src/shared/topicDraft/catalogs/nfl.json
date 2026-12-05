@@ -1,0 +1,5437 @@
+[
+ {
+  "id": "nfl-tom-brady",
+  "name": "Tom Brady",
+  "universe": "New England Patriots",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 97,
+   "rushing": 22,
+   "receiving": 4,
+   "defense": 2,
+   "athleticism": 45,
+   "impact": 99
+  },
+  "tags": [
+   "qb",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "quarterback",
+   "team": "New England Patriots",
+   "colors": [
+    "navy",
+    "red"
+   ],
+   "teams": [
+    "New England Patriots",
+    "Tampa Bay Buccaneers"
+   ],
+   "college": "Michigan",
+   "from": 2000,
+   "to": 2022
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-patrick-mahomes",
+  "name": "Patrick Mahomes",
+  "universe": "Kansas City Chiefs",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 96,
+   "rushing": 58,
+   "receiving": 4,
+   "defense": 2,
+   "athleticism": 74,
+   "impact": 96
+  },
+  "tags": [
+   "qb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "quarterback",
+   "team": "Kansas City Chiefs",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "Kansas City Chiefs"
+   ],
+   "college": "Texas Tech",
+   "from": 2017
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-aaron-rodgers",
+  "name": "Aaron Rodgers",
+  "universe": "Green Bay Packers",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 96,
+   "rushing": 30,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 62,
+   "impact": 94
+  },
+  "tags": [
+   "qb",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "quarterback",
+   "team": "Green Bay Packers",
+   "colors": [
+    "dark green",
+    "gold"
+   ],
+   "teams": [
+    "Green Bay Packers",
+    "New York Jets",
+    "Pittsburgh Steelers"
+   ],
+   "college": "California",
+   "from": 2005
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-josh-allen",
+  "name": "Josh Allen",
+  "universe": "Buffalo Bills",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 90,
+   "rushing": 62,
+   "receiving": 4,
+   "defense": 2,
+   "athleticism": 82,
+   "impact": 88
+  },
+  "tags": [
+   "qb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "quarterback",
+   "team": "Buffalo Bills",
+   "colors": [
+    "royal blue",
+    "red"
+   ],
+   "teams": [
+    "Buffalo Bills"
+   ],
+   "college": "Wyoming",
+   "from": 2018
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-lamar-jackson",
+  "name": "Lamar Jackson",
+  "universe": "Baltimore Ravens",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 85,
+   "rushing": 96,
+   "receiving": 5,
+   "defense": 2,
+   "athleticism": 97,
+   "impact": 88
+  },
+  "tags": [
+   "qb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "quarterback",
+   "team": "Baltimore Ravens",
+   "colors": [
+    "purple",
+    "black"
+   ],
+   "teams": [
+    "Baltimore Ravens"
+   ],
+   "college": "Louisville",
+   "from": 2018
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-joe-burrow",
+  "name": "Joe Burrow",
+  "universe": "Cincinnati Bengals",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 92,
+   "rushing": 22,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 55,
+   "impact": 85
+  },
+  "tags": [
+   "qb",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "quarterback",
+   "team": "Cincinnati Bengals",
+   "colors": [
+    "orange",
+    "black"
+   ],
+   "teams": [
+    "Cincinnati Bengals"
+   ],
+   "college": "LSU",
+   "from": 2020
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-russell-wilson",
+  "name": "Russell Wilson",
+  "universe": "Seattle Seahawks",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 89,
+   "rushing": 72,
+   "receiving": 5,
+   "defense": 3,
+   "athleticism": 80,
+   "impact": 86
+  },
+  "tags": [
+   "qb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 71,
+   "pos": "quarterback",
+   "team": "Seattle Seahawks",
+   "colors": [
+    "navy",
+    "action green"
+   ],
+   "teams": [
+    "Seattle Seahawks",
+    "Denver Broncos",
+    "Pittsburgh Steelers",
+    "New York Giants"
+   ],
+   "college": "Wisconsin",
+   "from": 2012
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-peyton-manning",
+  "name": "Peyton Manning",
+  "universe": "Indianapolis Colts",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 98,
+   "rushing": 8,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 45,
+   "impact": 98
+  },
+  "tags": [
+   "qb",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "quarterback",
+   "team": "Indianapolis Colts",
+   "colors": [
+    "royal blue",
+    "white"
+   ],
+   "teams": [
+    "Indianapolis Colts",
+    "Denver Broncos"
+   ],
+   "college": "Tennessee",
+   "from": 1998,
+   "to": 2015,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-drew-brees",
+  "name": "Drew Brees",
+  "universe": "New Orleans Saints",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 97,
+   "rushing": 8,
+   "receiving": 4,
+   "defense": 2,
+   "athleticism": 45,
+   "impact": 94
+  },
+  "tags": [
+   "qb",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "quarterback",
+   "team": "New Orleans Saints",
+   "colors": [
+    "old gold",
+    "black"
+   ],
+   "teams": [
+    "San Diego Chargers",
+    "New Orleans Saints"
+   ],
+   "college": "Purdue",
+   "from": 2001,
+   "to": 2020
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-matthew-stafford",
+  "name": "Matthew Stafford",
+  "universe": "Detroit Lions",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 90,
+   "rushing": 10,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 50,
+   "impact": 82
+  },
+  "tags": [
+   "qb",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "quarterback",
+   "team": "Detroit Lions",
+   "colors": [
+    "Honolulu blue",
+    "silver"
+   ],
+   "teams": [
+    "Detroit Lions",
+    "Los Angeles Rams"
+   ],
+   "college": "Georgia",
+   "from": 2009
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-justin-herbert",
+  "name": "Justin Herbert",
+  "universe": "Los Angeles Chargers",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 88,
+   "rushing": 25,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 65,
+   "impact": 78
+  },
+  "tags": [
+   "qb",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 78,
+   "pos": "quarterback",
+   "team": "Los Angeles Chargers",
+   "colors": [
+    "powder blue",
+    "gold"
+   ],
+   "teams": [
+    "Los Angeles Chargers"
+   ],
+   "college": "Oregon",
+   "from": 2020
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-dak-prescott",
+  "name": "Dak Prescott",
+  "universe": "Dallas Cowboys",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 85,
+   "rushing": 49,
+   "receiving": 5,
+   "defense": 4,
+   "athleticism": 73,
+   "impact": 71
+  },
+  "tags": [
+   "qb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "quarterback",
+   "team": "Dallas Cowboys",
+   "colors": [
+    "navy",
+    "silver"
+   ],
+   "teams": [
+    "Dallas Cowboys"
+   ],
+   "college": "Mississippi State",
+   "from": 2016
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-jalen-hurts",
+  "name": "Jalen Hurts",
+  "universe": "Philadelphia Eagles",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 85,
+   "rushing": 88,
+   "receiving": 4,
+   "defense": 2,
+   "athleticism": 89,
+   "impact": 77
+  },
+  "tags": [
+   "qb",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "quarterback",
+   "team": "Philadelphia Eagles",
+   "colors": [
+    "midnight green",
+    "silver"
+   ],
+   "teams": [
+    "Philadelphia Eagles"
+   ],
+   "college": "Oklahoma",
+   "from": 2020
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-kirk-cousins",
+  "name": "Kirk Cousins",
+  "universe": "Minnesota Vikings",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 84,
+   "rushing": 10,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 45,
+   "impact": 68
+  },
+  "tags": [
+   "qb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "quarterback",
+   "team": "Minnesota Vikings",
+   "colors": [
+    "purple",
+    "gold"
+   ],
+   "teams": [
+    "Washington Redskins",
+    "Minnesota Vikings",
+    "Atlanta Falcons"
+   ],
+   "college": "Michigan State",
+   "from": 2012
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-cam-newton",
+  "name": "Cam Newton",
+  "universe": "Carolina Panthers",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 78,
+   "rushing": 89,
+   "receiving": 10,
+   "defense": 2,
+   "athleticism": 91,
+   "impact": 81
+  },
+  "tags": [
+   "qb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "quarterback",
+   "team": "Carolina Panthers",
+   "colors": [
+    "black",
+    "Panther blue"
+   ],
+   "teams": [
+    "Carolina Panthers",
+    "New England Patriots"
+   ],
+   "college": "Auburn",
+   "from": 2011,
+   "to": 2021
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-andrew-luck",
+  "name": "Andrew Luck",
+  "universe": "Indianapolis Colts",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 87,
+   "rushing": 30,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 68,
+   "impact": 78
+  },
+  "tags": [
+   "qb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "quarterback",
+   "team": "Indianapolis Colts",
+   "colors": [
+    "royal blue",
+    "white"
+   ],
+   "teams": [
+    "Indianapolis Colts"
+   ],
+   "college": "Stanford",
+   "from": 2012,
+   "to": 2018
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-brock-purdy",
+  "name": "Brock Purdy",
+  "universe": "San Francisco 49ers",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 84,
+   "rushing": 22,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 50,
+   "impact": 72
+  },
+  "tags": [
+   "qb",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "quarterback",
+   "team": "San Francisco 49ers",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "San Francisco 49ers"
+   ],
+   "college": "Iowa State",
+   "from": 2022
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-tua-tagovailoa",
+  "name": "Tua Tagovailoa",
+  "universe": "Miami Dolphins",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 85,
+   "rushing": 28,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 65,
+   "impact": 68
+  },
+  "tags": [
+   "qb",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "quarterback",
+   "team": "Miami Dolphins",
+   "colors": [
+    "aqua",
+    "orange"
+   ],
+   "teams": [
+    "Miami Dolphins"
+   ],
+   "college": "Alabama",
+   "from": 2020
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-trevor-lawrence",
+  "name": "Trevor Lawrence",
+  "universe": "Jacksonville Jaguars",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 82,
+   "rushing": 30,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 65,
+   "impact": 70
+  },
+  "tags": [
+   "qb",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 78,
+   "pos": "quarterback",
+   "team": "Jacksonville Jaguars",
+   "colors": [
+    "teal",
+    "black"
+   ],
+   "teams": [
+    "Jacksonville Jaguars"
+   ],
+   "college": "Clemson",
+   "from": 2021
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-ryan-fitzpatrick",
+  "name": "Ryan Fitzpatrick",
+  "universe": "Buffalo Bills",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 72,
+   "rushing": 22,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 45,
+   "impact": 58
+  },
+  "tags": [
+   "qb",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "quarterback",
+   "team": "Buffalo Bills",
+   "colors": [
+    "royal blue",
+    "red"
+   ],
+   "teams": [
+    "St. Louis Rams",
+    "Cincinnati Bengals",
+    "Buffalo Bills",
+    "Tennessee Titans",
+    "Houston Texans",
+    "New York Jets",
+    "Tampa Bay Buccaneers",
+    "Miami Dolphins",
+    "Washington Football Team"
+   ],
+   "college": "Harvard",
+   "from": 2005,
+   "to": 2021
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-joe-montana",
+  "name": "Joe Montana",
+  "universe": "San Francisco 49ers",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 95,
+   "rushing": 15,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 55,
+   "impact": 98
+  },
+  "tags": [
+   "qb",
+   "hall-of-fame",
+   "1970s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "quarterback",
+   "team": "San Francisco 49ers",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "San Francisco 49ers",
+    "Kansas City Chiefs"
+   ],
+   "college": "Notre Dame",
+   "from": 1979,
+   "to": 1994,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-john-elway",
+  "name": "John Elway",
+  "universe": "Denver Broncos",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 93,
+   "rushing": 35,
+   "receiving": 4,
+   "defense": 2,
+   "athleticism": 68,
+   "impact": 96
+  },
+  "tags": [
+   "qb",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "quarterback",
+   "team": "Denver Broncos",
+   "colors": [
+    "orange",
+    "navy"
+   ],
+   "teams": [
+    "Denver Broncos"
+   ],
+   "college": "Stanford",
+   "from": 1983,
+   "to": 1998,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-dan-marino",
+  "name": "Dan Marino",
+  "universe": "Miami Dolphins",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 98,
+   "rushing": 16,
+   "receiving": 5,
+   "defense": 3,
+   "athleticism": 87,
+   "impact": 95
+  },
+  "tags": [
+   "qb",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "quarterback",
+   "team": "Miami Dolphins",
+   "colors": [
+    "aqua",
+    "orange"
+   ],
+   "teams": [
+    "Miami Dolphins"
+   ],
+   "college": "Pittsburgh",
+   "from": 1983,
+   "to": 1999,
+   "hof": true
+  },
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "nfl-brett-favre",
+  "name": "Brett Favre",
+  "universe": "Green Bay Packers",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 94,
+   "rushing": 33,
+   "receiving": 4,
+   "defense": 2,
+   "athleticism": 68,
+   "impact": 94
+  },
+  "tags": [
+   "qb",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "quarterback",
+   "team": "Green Bay Packers",
+   "colors": [
+    "dark green",
+    "gold"
+   ],
+   "teams": [
+    "Atlanta Falcons",
+    "Green Bay Packers",
+    "New York Jets",
+    "Minnesota Vikings"
+   ],
+   "college": "Southern Miss",
+   "from": 1991,
+   "to": 2010,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-steve-young",
+  "name": "Steve Young",
+  "universe": "San Francisco 49ers",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 93,
+   "rushing": 84,
+   "receiving": 5,
+   "defense": 2,
+   "athleticism": 87,
+   "impact": 92
+  },
+  "tags": [
+   "qb",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "quarterback",
+   "team": "San Francisco 49ers",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "Tampa Bay Buccaneers",
+    "San Francisco 49ers"
+   ],
+   "college": "BYU",
+   "from": 1985,
+   "to": 1999,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-troy-aikman",
+  "name": "Troy Aikman",
+  "universe": "Dallas Cowboys",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 94,
+   "rushing": 17,
+   "receiving": 3,
+   "defense": 3,
+   "athleticism": 79,
+   "impact": 91
+  },
+  "tags": [
+   "qb",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 78,
+   "pos": "quarterback",
+   "team": "Dallas Cowboys",
+   "colors": [
+    "navy",
+    "silver"
+   ],
+   "teams": [
+    "Dallas Cowboys"
+   ],
+   "college": "UCLA",
+   "from": 1989,
+   "to": 2000,
+   "hof": true
+  },
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "nfl-kurt-warner",
+  "name": "Kurt Warner",
+  "universe": "St. Louis Rams",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 94,
+   "rushing": 10,
+   "receiving": 4,
+   "defense": 2,
+   "athleticism": 43,
+   "impact": 88
+  },
+  "tags": [
+   "qb",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "quarterback",
+   "team": "St. Louis Rams",
+   "colors": [
+    "navy",
+    "gold"
+   ],
+   "teams": [
+    "St. Louis Rams",
+    "New York Giants",
+    "Arizona Cardinals"
+   ],
+   "college": "Northern Iowa",
+   "from": 1998,
+   "to": 2009,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-ben-roethlisberger",
+  "name": "Ben Roethlisberger",
+  "universe": "Pittsburgh Steelers",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 92,
+   "rushing": 36,
+   "receiving": 5,
+   "defense": 3,
+   "athleticism": 68,
+   "impact": 89
+  },
+  "tags": [
+   "qb",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "quarterback",
+   "team": "Pittsburgh Steelers",
+   "colors": [
+    "black",
+    "gold"
+   ],
+   "teams": [
+    "Pittsburgh Steelers"
+   ],
+   "college": "Miami (OH)",
+   "from": 2004,
+   "to": 2021
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-eli-manning",
+  "name": "Eli Manning",
+  "universe": "New York Giants",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 84,
+   "rushing": 19,
+   "receiving": 5,
+   "defense": 3,
+   "athleticism": 44,
+   "impact": 80
+  },
+  "tags": [
+   "qb",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "quarterback",
+   "team": "New York Giants",
+   "colors": [
+    "blue",
+    "red"
+   ],
+   "teams": [
+    "New York Giants"
+   ],
+   "college": "Ole Miss",
+   "from": 2004,
+   "to": 2019
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-philip-rivers",
+  "name": "Philip Rivers",
+  "universe": "San Diego Chargers",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 90,
+   "rushing": 6,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 42,
+   "impact": 80
+  },
+  "tags": [
+   "qb",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "quarterback",
+   "team": "San Diego Chargers",
+   "colors": [
+    "navy",
+    "gold"
+   ],
+   "teams": [
+    "San Diego Chargers",
+    "Indianapolis Colts"
+   ],
+   "college": "NC State",
+   "from": 2004,
+   "to": 2020
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-michael-vick",
+  "name": "Michael Vick",
+  "universe": "Atlanta Falcons",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 78,
+   "rushing": 96,
+   "receiving": 9,
+   "defense": 3,
+   "athleticism": 99,
+   "impact": 83
+  },
+  "tags": [
+   "qb",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "quarterback",
+   "team": "Atlanta Falcons",
+   "colors": [
+    "red",
+    "black"
+   ],
+   "teams": [
+    "Atlanta Falcons",
+    "Philadelphia Eagles",
+    "New York Jets",
+    "Pittsburgh Steelers"
+   ],
+   "college": "Virginia Tech",
+   "from": 2001,
+   "to": 2015
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-jim-kelly",
+  "name": "Jim Kelly",
+  "universe": "Buffalo Bills",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 90,
+   "rushing": 35,
+   "receiving": 5,
+   "defense": 2,
+   "athleticism": 68,
+   "impact": 88
+  },
+  "tags": [
+   "qb",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "quarterback",
+   "team": "Buffalo Bills",
+   "colors": [
+    "royal blue",
+    "red"
+   ],
+   "teams": [
+    "Buffalo Bills"
+   ],
+   "college": "Miami (FL)",
+   "from": 1986,
+   "to": 1996,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-terry-bradshaw",
+  "name": "Terry Bradshaw",
+  "universe": "Pittsburgh Steelers",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 85,
+   "rushing": 20,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 60,
+   "impact": 90
+  },
+  "tags": [
+   "qb",
+   "hall-of-fame",
+   "1970s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "quarterback",
+   "team": "Pittsburgh Steelers",
+   "colors": [
+    "black",
+    "gold"
+   ],
+   "teams": [
+    "Pittsburgh Steelers"
+   ],
+   "college": "Louisiana Tech",
+   "from": 1970,
+   "to": 1983,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-joe-namath",
+  "name": "Joe Namath",
+  "universe": "New York Jets",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 84,
+   "rushing": 13,
+   "receiving": 4,
+   "defense": 2,
+   "athleticism": 65,
+   "impact": 88
+  },
+  "tags": [
+   "qb",
+   "hall-of-fame",
+   "1960s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "quarterback",
+   "team": "New York Jets",
+   "colors": [
+    "green",
+    "white"
+   ],
+   "teams": [
+    "New York Jets",
+    "Los Angeles Rams"
+   ],
+   "college": "Alabama",
+   "from": 1965,
+   "to": 1977,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-johnny-unitas",
+  "name": "Johnny Unitas",
+  "universe": "Baltimore Colts",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 93,
+   "rushing": 12,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 50,
+   "impact": 96
+  },
+  "tags": [
+   "qb",
+   "hall-of-fame",
+   "1950s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "quarterback",
+   "team": "Baltimore Colts",
+   "colors": [
+    "blue",
+    "white"
+   ],
+   "teams": [
+    "Baltimore Colts",
+    "San Diego Chargers"
+   ],
+   "college": "Louisville",
+   "from": 1956,
+   "to": 1973,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-roger-staubach",
+  "name": "Roger Staubach",
+  "universe": "Dallas Cowboys",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 88,
+   "rushing": 40,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 65,
+   "impact": 92
+  },
+  "tags": [
+   "qb",
+   "hall-of-fame",
+   "1960s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "quarterback",
+   "team": "Dallas Cowboys",
+   "colors": [
+    "navy",
+    "silver"
+   ],
+   "teams": [
+    "Dallas Cowboys"
+   ],
+   "college": "Navy",
+   "from": 1969,
+   "to": 1979,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-c-j-stroud",
+  "name": "C. J. Stroud",
+  "universe": "Houston Texans",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 86,
+   "rushing": 20,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 55,
+   "impact": 74
+  },
+  "tags": [
+   "qb",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "quarterback",
+   "team": "Houston Texans",
+   "colors": [
+    "deep steel blue",
+    "battle red"
+   ],
+   "teams": [
+    "Houston Texans"
+   ],
+   "college": "Ohio State",
+   "from": 2023
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-jayden-daniels",
+  "name": "Jayden Daniels",
+  "universe": "Washington Commanders",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 84,
+   "rushing": 70,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 82,
+   "impact": 76
+  },
+  "tags": [
+   "qb",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "quarterback",
+   "team": "Washington Commanders",
+   "colors": [
+    "burgundy",
+    "gold"
+   ],
+   "teams": [
+    "Washington Commanders"
+   ],
+   "college": "LSU",
+   "from": 2024
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-jordan-love",
+  "name": "Jordan Love",
+  "universe": "Green Bay Packers",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 82,
+   "rushing": 22,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 58,
+   "impact": 68
+  },
+  "tags": [
+   "qb",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "quarterback",
+   "team": "Green Bay Packers",
+   "colors": [
+    "dark green",
+    "gold"
+   ],
+   "teams": [
+    "Green Bay Packers"
+   ],
+   "college": "Utah State",
+   "from": 2020
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-caleb-williams",
+  "name": "Caleb Williams",
+  "universe": "Chicago Bears",
+  "archetype": "quarterback",
+  "stats": {
+   "passing": 78,
+   "rushing": 40,
+   "receiving": 3,
+   "defense": 2,
+   "athleticism": 68,
+   "impact": 64
+  },
+  "tags": [
+   "qb",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "quarterback",
+   "team": "Chicago Bears",
+   "colors": [
+    "navy",
+    "orange"
+   ],
+   "teams": [
+    "Chicago Bears"
+   ],
+   "college": "USC",
+   "from": 2024
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-adrian-peterson",
+  "name": "Adrian Peterson",
+  "universe": "Minnesota Vikings",
+  "archetype": "running back",
+  "stats": {
+   "passing": 3,
+   "rushing": 97,
+   "receiving": 40,
+   "defense": 2,
+   "athleticism": 95,
+   "impact": 93
+  },
+  "tags": [
+   "rb",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "running back",
+   "team": "Minnesota Vikings",
+   "colors": [
+    "purple",
+    "gold"
+   ],
+   "teams": [
+    "Minnesota Vikings",
+    "New Orleans Saints",
+    "Arizona Cardinals",
+    "Washington Redskins",
+    "Detroit Lions",
+    "Tennessee Titans",
+    "Seattle Seahawks"
+   ],
+   "college": "Oklahoma",
+   "from": 2007,
+   "to": 2021
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-derrick-henry",
+  "name": "Derrick Henry",
+  "universe": "Tennessee Titans",
+  "archetype": "running back",
+  "stats": {
+   "passing": 4,
+   "rushing": 96,
+   "receiving": 33,
+   "defense": 4,
+   "athleticism": 91,
+   "impact": 87
+  },
+  "tags": [
+   "rb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "running back",
+   "team": "Tennessee Titans",
+   "colors": [
+    "navy",
+    "light blue"
+   ],
+   "teams": [
+    "Tennessee Titans",
+    "Baltimore Ravens"
+   ],
+   "college": "Alabama",
+   "from": 2016
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-christian-mccaffrey",
+  "name": "Christian McCaffrey",
+  "universe": "Carolina Panthers",
+  "archetype": "running back",
+  "stats": {
+   "passing": 9,
+   "rushing": 94,
+   "receiving": 88,
+   "defense": 5,
+   "athleticism": 91,
+   "impact": 88
+  },
+  "tags": [
+   "rb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 71,
+   "pos": "running back",
+   "team": "Carolina Panthers",
+   "colors": [
+    "black",
+    "Panther blue"
+   ],
+   "teams": [
+    "Carolina Panthers",
+    "San Francisco 49ers"
+   ],
+   "college": "Stanford",
+   "from": 2017
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-lesean-mccoy",
+  "name": "LeSean McCoy",
+  "universe": "Philadelphia Eagles",
+  "archetype": "running back",
+  "stats": {
+   "passing": 4,
+   "rushing": 90,
+   "receiving": 69,
+   "defense": 5,
+   "athleticism": 87,
+   "impact": 79
+  },
+  "tags": [
+   "rb",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 71,
+   "pos": "running back",
+   "team": "Philadelphia Eagles",
+   "colors": [
+    "midnight green",
+    "silver"
+   ],
+   "teams": [
+    "Philadelphia Eagles",
+    "Buffalo Bills",
+    "Kansas City Chiefs",
+    "Tampa Bay Buccaneers"
+   ],
+   "college": "Pittsburgh",
+   "from": 2009,
+   "to": 2020
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-ezekiel-elliott",
+  "name": "Ezekiel Elliott",
+  "universe": "Dallas Cowboys",
+  "archetype": "running back",
+  "stats": {
+   "passing": 3,
+   "rushing": 86,
+   "receiving": 50,
+   "defense": 2,
+   "athleticism": 82,
+   "impact": 78
+  },
+  "tags": [
+   "rb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "running back",
+   "team": "Dallas Cowboys",
+   "colors": [
+    "navy",
+    "silver"
+   ],
+   "teams": [
+    "Dallas Cowboys",
+    "New England Patriots"
+   ],
+   "college": "Ohio State",
+   "from": 2016
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-saquon-barkley",
+  "name": "Saquon Barkley",
+  "universe": "New York Giants",
+  "archetype": "running back",
+  "stats": {
+   "passing": 4,
+   "rushing": 94,
+   "receiving": 79,
+   "defense": 3,
+   "athleticism": 96,
+   "impact": 80
+  },
+  "tags": [
+   "rb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "running back",
+   "team": "New York Giants",
+   "colors": [
+    "blue",
+    "red"
+   ],
+   "teams": [
+    "New York Giants",
+    "Philadelphia Eagles"
+   ],
+   "college": "Penn State",
+   "from": 2018
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-alvin-kamara",
+  "name": "Alvin Kamara",
+  "universe": "New Orleans Saints",
+  "archetype": "running back",
+  "stats": {
+   "passing": 9,
+   "rushing": 88,
+   "receiving": 87,
+   "defense": 5,
+   "athleticism": 87,
+   "impact": 79
+  },
+  "tags": [
+   "rb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 70,
+   "pos": "running back",
+   "team": "New Orleans Saints",
+   "colors": [
+    "old gold",
+    "black"
+   ],
+   "teams": [
+    "New Orleans Saints"
+   ],
+   "college": "Tennessee",
+   "from": 2017
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-jonathan-taylor",
+  "name": "Jonathan Taylor",
+  "universe": "Indianapolis Colts",
+  "archetype": "running back",
+  "stats": {
+   "passing": 3,
+   "rushing": 90,
+   "receiving": 35,
+   "defense": 2,
+   "athleticism": 88,
+   "impact": 80
+  },
+  "tags": [
+   "rb",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 70,
+   "pos": "running back",
+   "team": "Indianapolis Colts",
+   "colors": [
+    "royal blue",
+    "white"
+   ],
+   "teams": [
+    "Indianapolis Colts"
+   ],
+   "college": "Wisconsin",
+   "from": 2020
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-marshawn-lynch",
+  "name": "Marshawn Lynch",
+  "universe": "Seattle Seahawks",
+  "archetype": "running back",
+  "stats": {
+   "passing": 3,
+   "rushing": 90,
+   "receiving": 35,
+   "defense": 2,
+   "athleticism": 88,
+   "impact": 88
+  },
+  "tags": [
+   "rb",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 71,
+   "pos": "running back",
+   "team": "Seattle Seahawks",
+   "colors": [
+    "navy",
+    "action green"
+   ],
+   "teams": [
+    "Buffalo Bills",
+    "Seattle Seahawks",
+    "Oakland Raiders"
+   ],
+   "college": "California",
+   "from": 2007,
+   "to": 2019
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-le-veon-bell",
+  "name": "Le'Veon Bell",
+  "universe": "Pittsburgh Steelers",
+  "archetype": "running back",
+  "stats": {
+   "passing": 4,
+   "rushing": 89,
+   "receiving": 74,
+   "defense": 4,
+   "athleticism": 80,
+   "impact": 75
+  },
+  "tags": [
+   "rb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "running back",
+   "team": "Pittsburgh Steelers",
+   "colors": [
+    "black",
+    "gold"
+   ],
+   "teams": [
+    "Pittsburgh Steelers",
+    "New York Jets",
+    "Kansas City Chiefs",
+    "Baltimore Ravens",
+    "Tampa Bay Buccaneers"
+   ],
+   "college": "Michigan State",
+   "from": 2013,
+   "to": 2021
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-todd-gurley",
+  "name": "Todd Gurley",
+  "universe": "Los Angeles Rams",
+  "archetype": "running back",
+  "stats": {
+   "passing": 4,
+   "rushing": 87,
+   "receiving": 69,
+   "defense": 4,
+   "athleticism": 83,
+   "impact": 79
+  },
+  "tags": [
+   "rb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "running back",
+   "team": "Los Angeles Rams",
+   "colors": [
+    "royal blue",
+    "yellow"
+   ],
+   "teams": [
+    "St. Louis Rams",
+    "Los Angeles Rams",
+    "Atlanta Falcons"
+   ],
+   "college": "Georgia",
+   "from": 2015,
+   "to": 2020
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-josh-jacobs",
+  "name": "Josh Jacobs",
+  "universe": "Las Vegas Raiders",
+  "archetype": "running back",
+  "stats": {
+   "passing": 3,
+   "rushing": 85,
+   "receiving": 45,
+   "defense": 2,
+   "athleticism": 82,
+   "impact": 74
+  },
+  "tags": [
+   "rb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 70,
+   "pos": "running back",
+   "team": "Las Vegas Raiders",
+   "colors": [
+    "silver",
+    "black"
+   ],
+   "teams": [
+    "Las Vegas Raiders",
+    "Green Bay Packers"
+   ],
+   "college": "Alabama",
+   "from": 2019
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-bijan-robinson",
+  "name": "Bijan Robinson",
+  "universe": "Atlanta Falcons",
+  "archetype": "running back",
+  "stats": {
+   "passing": 3,
+   "rushing": 86,
+   "receiving": 65,
+   "defense": 2,
+   "athleticism": 88,
+   "impact": 74
+  },
+  "tags": [
+   "rb",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 71,
+   "pos": "running back",
+   "team": "Atlanta Falcons",
+   "colors": [
+    "red",
+    "black"
+   ],
+   "teams": [
+    "Atlanta Falcons"
+   ],
+   "college": "Texas",
+   "from": 2023
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-jamaal-charles",
+  "name": "Jamaal Charles",
+  "universe": "Kansas City Chiefs",
+  "archetype": "running back",
+  "stats": {
+   "passing": 4,
+   "rushing": 91,
+   "receiving": 69,
+   "defense": 4,
+   "athleticism": 95,
+   "impact": 79
+  },
+  "tags": [
+   "rb",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 71,
+   "pos": "running back",
+   "team": "Kansas City Chiefs",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "Kansas City Chiefs",
+    "Denver Broncos",
+    "Jacksonville Jaguars"
+   ],
+   "college": "Texas",
+   "from": 2008,
+   "to": 2018
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-emmitt-smith",
+  "name": "Emmitt Smith",
+  "universe": "Dallas Cowboys",
+  "archetype": "running back",
+  "stats": {
+   "passing": 4,
+   "rushing": 96,
+   "receiving": 55,
+   "defense": 4,
+   "athleticism": 83,
+   "impact": 95
+  },
+  "tags": [
+   "rb",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 69,
+   "pos": "running back",
+   "team": "Dallas Cowboys",
+   "colors": [
+    "navy",
+    "silver"
+   ],
+   "teams": [
+    "Dallas Cowboys",
+    "Arizona Cardinals"
+   ],
+   "college": "Florida",
+   "from": 1990,
+   "to": 2004,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-barry-sanders",
+  "name": "Barry Sanders",
+  "universe": "Detroit Lions",
+  "archetype": "running back",
+  "stats": {
+   "passing": 4,
+   "rushing": 98,
+   "receiving": 55,
+   "defense": 3,
+   "athleticism": 97,
+   "impact": 92
+  },
+  "tags": [
+   "rb",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 68,
+   "pos": "running back",
+   "team": "Detroit Lions",
+   "colors": [
+    "Honolulu blue",
+    "silver"
+   ],
+   "teams": [
+    "Detroit Lions"
+   ],
+   "college": "Oklahoma State",
+   "from": 1989,
+   "to": 1998,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-walter-payton",
+  "name": "Walter Payton",
+  "universe": "Chicago Bears",
+  "archetype": "running back",
+  "stats": {
+   "passing": 9,
+   "rushing": 96,
+   "receiving": 58,
+   "defense": 4,
+   "athleticism": 93,
+   "impact": 95
+  },
+  "tags": [
+   "rb",
+   "hall-of-fame",
+   "1970s"
+  ],
+  "facts": {
+   "heightIn": 70,
+   "pos": "running back",
+   "team": "Chicago Bears",
+   "colors": [
+    "navy",
+    "orange"
+   ],
+   "teams": [
+    "Chicago Bears"
+   ],
+   "college": "Jackson State",
+   "from": 1975,
+   "to": 1987,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-jim-brown",
+  "name": "Jim Brown",
+  "universe": "Cleveland Browns",
+  "archetype": "running back",
+  "stats": {
+   "passing": 3,
+   "rushing": 99,
+   "receiving": 40,
+   "defense": 2,
+   "athleticism": 95,
+   "impact": 99
+  },
+  "tags": [
+   "rb",
+   "hall-of-fame",
+   "1950s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "running back",
+   "team": "Cleveland Browns",
+   "colors": [
+    "brown",
+    "orange"
+   ],
+   "teams": [
+    "Cleveland Browns"
+   ],
+   "college": "Syracuse",
+   "from": 1957,
+   "to": 1965,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-ladainian-tomlinson",
+  "name": "LaDainian Tomlinson",
+  "universe": "San Diego Chargers",
+  "archetype": "running back",
+  "stats": {
+   "passing": 9,
+   "rushing": 96,
+   "receiving": 82,
+   "defense": 5,
+   "athleticism": 89,
+   "impact": 92
+  },
+  "tags": [
+   "rb",
+   "hall-of-fame",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 70,
+   "pos": "running back",
+   "team": "San Diego Chargers",
+   "colors": [
+    "navy",
+    "gold"
+   ],
+   "teams": [
+    "San Diego Chargers",
+    "New York Jets"
+   ],
+   "college": "TCU",
+   "from": 2001,
+   "to": 2011,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-marshall-faulk",
+  "name": "Marshall Faulk",
+  "universe": "St. Louis Rams",
+  "archetype": "running back",
+  "stats": {
+   "passing": 10,
+   "rushing": 95,
+   "receiving": 88,
+   "defense": 5,
+   "athleticism": 89,
+   "impact": 91
+  },
+  "tags": [
+   "rb",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 70,
+   "pos": "running back",
+   "team": "St. Louis Rams",
+   "colors": [
+    "navy",
+    "gold"
+   ],
+   "teams": [
+    "Indianapolis Colts",
+    "St. Louis Rams"
+   ],
+   "college": "San Diego State",
+   "from": 1994,
+   "to": 2005,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-eric-dickerson",
+  "name": "Eric Dickerson",
+  "universe": "Los Angeles Rams",
+  "archetype": "running back",
+  "stats": {
+   "passing": 4,
+   "rushing": 97,
+   "receiving": 53,
+   "defense": 3,
+   "athleticism": 94,
+   "impact": 89
+  },
+  "tags": [
+   "rb",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "running back",
+   "team": "Los Angeles Rams",
+   "colors": [
+    "royal blue",
+    "yellow"
+   ],
+   "teams": [
+    "Los Angeles Rams",
+    "Indianapolis Colts",
+    "Los Angeles Raiders",
+    "Atlanta Falcons"
+   ],
+   "college": "SMU",
+   "from": 1983,
+   "to": 1993,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-curtis-martin",
+  "name": "Curtis Martin",
+  "universe": "New York Jets",
+  "archetype": "running back",
+  "stats": {
+   "passing": 3,
+   "rushing": 90,
+   "receiving": 40,
+   "defense": 2,
+   "athleticism": 80,
+   "impact": 84
+  },
+  "tags": [
+   "rb",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 71,
+   "pos": "running back",
+   "team": "New York Jets",
+   "colors": [
+    "green",
+    "white"
+   ],
+   "teams": [
+    "New England Patriots",
+    "New York Jets"
+   ],
+   "college": "Pittsburgh",
+   "from": 1995,
+   "to": 2005,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-terrell-davis",
+  "name": "Terrell Davis",
+  "universe": "Denver Broncos",
+  "archetype": "running back",
+  "stats": {
+   "passing": 3,
+   "rushing": 92,
+   "receiving": 35,
+   "defense": 2,
+   "athleticism": 84,
+   "impact": 86
+  },
+  "tags": [
+   "rb",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 71,
+   "pos": "running back",
+   "team": "Denver Broncos",
+   "colors": [
+    "orange",
+    "navy"
+   ],
+   "teams": [
+    "Denver Broncos"
+   ],
+   "college": "Georgia",
+   "from": 1995,
+   "to": 2001,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-edgerrin-james",
+  "name": "Edgerrin James",
+  "universe": "Indianapolis Colts",
+  "archetype": "running back",
+  "stats": {
+   "passing": 4,
+   "rushing": 94,
+   "receiving": 70,
+   "defense": 4,
+   "athleticism": 87,
+   "impact": 88
+  },
+  "tags": [
+   "rb",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "running back",
+   "team": "Indianapolis Colts",
+   "colors": [
+    "royal blue",
+    "white"
+   ],
+   "teams": [
+    "Indianapolis Colts",
+    "Arizona Cardinals",
+    "Seattle Seahawks"
+   ],
+   "college": "Miami (FL)",
+   "from": 1999,
+   "to": 2009,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-nick-chubb",
+  "name": "Nick Chubb",
+  "universe": "Cleveland Browns",
+  "archetype": "running back",
+  "stats": {
+   "passing": 4,
+   "rushing": 95,
+   "receiving": 46,
+   "defense": 3,
+   "athleticism": 91,
+   "impact": 80
+  },
+  "tags": [
+   "rb",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 71,
+   "pos": "running back",
+   "team": "Cleveland Browns",
+   "colors": [
+    "brown",
+    "orange"
+   ],
+   "teams": [
+    "Cleveland Browns",
+    "Houston Texans"
+   ],
+   "college": "Georgia",
+   "from": 2018
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-jahmyr-gibbs",
+  "name": "Jahmyr Gibbs",
+  "universe": "Detroit Lions",
+  "archetype": "running back",
+  "stats": {
+   "passing": 3,
+   "rushing": 86,
+   "receiving": 65,
+   "defense": 2,
+   "athleticism": 92,
+   "impact": 74
+  },
+  "tags": [
+   "rb",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 69,
+   "pos": "running back",
+   "team": "Detroit Lions",
+   "colors": [
+    "Honolulu blue",
+    "silver"
+   ],
+   "teams": [
+    "Detroit Lions"
+   ],
+   "college": "Alabama",
+   "from": 2023
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-calvin-johnson",
+  "name": "Calvin Johnson",
+  "universe": "Detroit Lions",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 2,
+   "rushing": 8,
+   "receiving": 97,
+   "defense": 2,
+   "athleticism": 98,
+   "impact": 94
+  },
+  "tags": [
+   "wr",
+   "hall-of-fame",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "wide receiver",
+   "team": "Detroit Lions",
+   "colors": [
+    "Honolulu blue",
+    "silver"
+   ],
+   "teams": [
+    "Detroit Lions"
+   ],
+   "college": "Georgia Tech",
+   "from": 2007,
+   "to": 2015,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-julio-jones",
+  "name": "Julio Jones",
+  "universe": "Atlanta Falcons",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 18,
+   "receiving": 96,
+   "defense": 3,
+   "athleticism": 91,
+   "impact": 85
+  },
+  "tags": [
+   "wr",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "wide receiver",
+   "team": "Atlanta Falcons",
+   "colors": [
+    "red",
+    "black"
+   ],
+   "teams": [
+    "Atlanta Falcons",
+    "Tennessee Titans",
+    "Tampa Bay Buccaneers",
+    "Philadelphia Eagles"
+   ],
+   "college": "Alabama",
+   "from": 2011,
+   "to": 2023
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-antonio-brown",
+  "name": "Antonio Brown",
+  "universe": "Pittsburgh Steelers",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 23,
+   "receiving": 96,
+   "defense": 3,
+   "athleticism": 88,
+   "impact": 84
+  },
+  "tags": [
+   "wr",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 70,
+   "pos": "wide receiver",
+   "team": "Pittsburgh Steelers",
+   "colors": [
+    "black",
+    "gold"
+   ],
+   "teams": [
+    "Pittsburgh Steelers",
+    "New England Patriots",
+    "Tampa Bay Buccaneers"
+   ],
+   "college": "Central Michigan",
+   "from": 2010,
+   "to": 2021
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-deandre-hopkins",
+  "name": "DeAndre Hopkins",
+  "universe": "Houston Texans",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 13,
+   "receiving": 94,
+   "defense": 5,
+   "athleticism": 84,
+   "impact": 86
+  },
+  "tags": [
+   "wr",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "wide receiver",
+   "team": "Houston Texans",
+   "colors": [
+    "deep steel blue",
+    "battle red"
+   ],
+   "teams": [
+    "Houston Texans",
+    "Arizona Cardinals",
+    "Tennessee Titans",
+    "Kansas City Chiefs",
+    "Baltimore Ravens"
+   ],
+   "college": "Clemson",
+   "from": 2013
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-tyreek-hill",
+  "name": "Tyreek Hill",
+  "universe": "Kansas City Chiefs",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 2,
+   "rushing": 15,
+   "receiving": 94,
+   "defense": 2,
+   "athleticism": 99,
+   "impact": 90
+  },
+  "tags": [
+   "wr",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 70,
+   "pos": "wide receiver",
+   "team": "Kansas City Chiefs",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "Kansas City Chiefs",
+    "Miami Dolphins"
+   ],
+   "college": "West Alabama",
+   "from": 2016
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-davante-adams",
+  "name": "Davante Adams",
+  "universe": "Green Bay Packers",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 10,
+   "receiving": 96,
+   "defense": 3,
+   "athleticism": 85,
+   "impact": 89
+  },
+  "tags": [
+   "wr",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "wide receiver",
+   "team": "Green Bay Packers",
+   "colors": [
+    "dark green",
+    "gold"
+   ],
+   "teams": [
+    "Green Bay Packers",
+    "Las Vegas Raiders",
+    "New York Jets",
+    "Los Angeles Rams"
+   ],
+   "college": "Fresno State",
+   "from": 2014
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-stefon-diggs",
+  "name": "Stefon Diggs",
+  "universe": "Buffalo Bills",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 10,
+   "receiving": 92,
+   "defense": 3,
+   "athleticism": 84,
+   "impact": 82
+  },
+  "tags": [
+   "wr",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "wide receiver",
+   "team": "Buffalo Bills",
+   "colors": [
+    "royal blue",
+    "red"
+   ],
+   "teams": [
+    "Minnesota Vikings",
+    "Buffalo Bills",
+    "Houston Texans",
+    "New England Patriots"
+   ],
+   "college": "Maryland",
+   "from": 2015
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-cooper-kupp",
+  "name": "Cooper Kupp",
+  "universe": "Los Angeles Rams",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 7,
+   "rushing": 23,
+   "receiving": 95,
+   "defense": 5,
+   "athleticism": 82,
+   "impact": 86
+  },
+  "tags": [
+   "wr",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "wide receiver",
+   "team": "Los Angeles Rams",
+   "colors": [
+    "royal blue",
+    "yellow"
+   ],
+   "teams": [
+    "Los Angeles Rams",
+    "Seattle Seahawks"
+   ],
+   "college": "Eastern Washington",
+   "from": 2017
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-justin-jefferson",
+  "name": "Justin Jefferson",
+  "universe": "Minnesota Vikings",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 10,
+   "receiving": 97,
+   "defense": 3,
+   "athleticism": 90,
+   "impact": 85
+  },
+  "tags": [
+   "wr",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "wide receiver",
+   "team": "Minnesota Vikings",
+   "colors": [
+    "purple",
+    "gold"
+   ],
+   "teams": [
+    "Minnesota Vikings"
+   ],
+   "college": "LSU",
+   "from": 2020
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-ja-marr-chase",
+  "name": "Ja'Marr Chase",
+  "universe": "Cincinnati Bengals",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 2,
+   "rushing": 10,
+   "receiving": 93,
+   "defense": 2,
+   "athleticism": 90,
+   "impact": 86
+  },
+  "tags": [
+   "wr",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "wide receiver",
+   "team": "Cincinnati Bengals",
+   "colors": [
+    "orange",
+    "black"
+   ],
+   "teams": [
+    "Cincinnati Bengals"
+   ],
+   "college": "LSU",
+   "from": 2021
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-odell-beckham-jr",
+  "name": "Odell Beckham Jr.",
+  "universe": "New York Giants",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 2,
+   "rushing": 8,
+   "receiving": 88,
+   "defense": 2,
+   "athleticism": 90,
+   "impact": 82
+  },
+  "tags": [
+   "wr",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 71,
+   "pos": "wide receiver",
+   "team": "New York Giants",
+   "colors": [
+    "blue",
+    "red"
+   ],
+   "teams": [
+    "New York Giants",
+    "Cleveland Browns",
+    "Los Angeles Rams",
+    "Baltimore Ravens",
+    "Miami Dolphins"
+   ],
+   "college": "LSU",
+   "from": 2014,
+   "to": 2024
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-mike-evans",
+  "name": "Mike Evans",
+  "universe": "Tampa Bay Buccaneers",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 10,
+   "receiving": 93,
+   "defense": 4,
+   "athleticism": 80,
+   "impact": 84
+  },
+  "tags": [
+   "wr",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "wide receiver",
+   "team": "Tampa Bay Buccaneers",
+   "colors": [
+    "red",
+    "pewter"
+   ],
+   "teams": [
+    "Tampa Bay Buccaneers"
+   ],
+   "college": "Texas A&M",
+   "from": 2014
+  },
+  "q": "Mike Evans (wide receiver)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-keenan-allen",
+  "name": "Keenan Allen",
+  "universe": "Los Angeles Chargers",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 2,
+   "rushing": 6,
+   "receiving": 88,
+   "defense": 2,
+   "athleticism": 78,
+   "impact": 76
+  },
+  "tags": [
+   "wr",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "wide receiver",
+   "team": "Los Angeles Chargers",
+   "colors": [
+    "powder blue",
+    "gold"
+   ],
+   "teams": [
+    "San Diego Chargers",
+    "Los Angeles Chargers",
+    "Chicago Bears"
+   ],
+   "college": "California",
+   "from": 2013
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-a-j-green",
+  "name": "A. J. Green",
+  "universe": "Cincinnati Bengals",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 10,
+   "receiving": 89,
+   "defense": 5,
+   "athleticism": 83,
+   "impact": 79
+  },
+  "tags": [
+   "wr",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "wide receiver",
+   "team": "Cincinnati Bengals",
+   "colors": [
+    "orange",
+    "black"
+   ],
+   "teams": [
+    "Cincinnati Bengals",
+    "Arizona Cardinals"
+   ],
+   "college": "Georgia",
+   "from": 2011,
+   "to": 2022
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-dez-bryant",
+  "name": "Dez Bryant",
+  "universe": "Dallas Cowboys",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 17,
+   "receiving": 85,
+   "defense": 4,
+   "athleticism": 84,
+   "impact": 78
+  },
+  "tags": [
+   "wr",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "wide receiver",
+   "team": "Dallas Cowboys",
+   "colors": [
+    "navy",
+    "silver"
+   ],
+   "teams": [
+    "Dallas Cowboys",
+    "Baltimore Ravens"
+   ],
+   "college": "Oklahoma State",
+   "from": 2010,
+   "to": 2020
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-larry-fitzgerald",
+  "name": "Larry Fitzgerald",
+  "universe": "Arizona Cardinals",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 10,
+   "receiving": 96,
+   "defense": 7,
+   "athleticism": 84,
+   "impact": 90
+  },
+  "tags": [
+   "wr",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "wide receiver",
+   "team": "Arizona Cardinals",
+   "colors": [
+    "cardinal red",
+    "black"
+   ],
+   "teams": [
+    "Arizona Cardinals"
+   ],
+   "college": "Pittsburgh",
+   "from": 2004,
+   "to": 2020
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-michael-thomas",
+  "name": "Michael Thomas",
+  "universe": "New Orleans Saints",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 8,
+   "receiving": 89,
+   "defense": 4,
+   "athleticism": 78,
+   "impact": 79
+  },
+  "tags": [
+   "wr",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "wide receiver",
+   "team": "New Orleans Saints",
+   "colors": [
+    "old gold",
+    "black"
+   ],
+   "teams": [
+    "New Orleans Saints"
+   ],
+   "college": "Ohio State",
+   "from": 2016,
+   "to": 2023
+  },
+  "q": "Michael Thomas (wide receiver, born 1993)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-brandon-marshall",
+  "name": "Brandon Marshall",
+  "universe": "Denver Broncos",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 10,
+   "receiving": 86,
+   "defense": 5,
+   "athleticism": 74,
+   "impact": 78
+  },
+  "tags": [
+   "wr",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "wide receiver",
+   "team": "Denver Broncos",
+   "colors": [
+    "orange",
+    "navy"
+   ],
+   "teams": [
+    "Denver Broncos",
+    "Miami Dolphins",
+    "Chicago Bears",
+    "New York Jets",
+    "New York Giants",
+    "Seattle Seahawks"
+   ],
+   "college": "UCF",
+   "from": 2006,
+   "to": 2018
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-ceedee-lamb",
+  "name": "CeeDee Lamb",
+  "universe": "Dallas Cowboys",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 2,
+   "rushing": 12,
+   "receiving": 92,
+   "defense": 2,
+   "athleticism": 88,
+   "impact": 84
+  },
+  "tags": [
+   "wr",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "wide receiver",
+   "team": "Dallas Cowboys",
+   "colors": [
+    "navy",
+    "silver"
+   ],
+   "teams": [
+    "Dallas Cowboys"
+   ],
+   "college": "Oklahoma",
+   "from": 2020
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-amon-ra-st-brown",
+  "name": "Amon-Ra St. Brown",
+  "universe": "Detroit Lions",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 2,
+   "rushing": 8,
+   "receiving": 90,
+   "defense": 2,
+   "athleticism": 80,
+   "impact": 80
+  },
+  "tags": [
+   "wr",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "wide receiver",
+   "team": "Detroit Lions",
+   "colors": [
+    "Honolulu blue",
+    "silver"
+   ],
+   "teams": [
+    "Detroit Lions"
+   ],
+   "college": "USC",
+   "from": 2021
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-jerry-rice",
+  "name": "Jerry Rice",
+  "universe": "San Francisco 49ers",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 30,
+   "receiving": 99,
+   "defense": 4,
+   "athleticism": 86,
+   "impact": 98
+  },
+  "tags": [
+   "wr",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "wide receiver",
+   "team": "San Francisco 49ers",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "San Francisco 49ers",
+    "Oakland Raiders",
+    "Seattle Seahawks"
+   ],
+   "college": "Mississippi Valley State",
+   "from": 1985,
+   "to": 2004,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-randy-moss",
+  "name": "Randy Moss",
+  "universe": "Minnesota Vikings",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 23,
+   "receiving": 98,
+   "defense": 4,
+   "athleticism": 98,
+   "impact": 95
+  },
+  "tags": [
+   "wr",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "wide receiver",
+   "team": "Minnesota Vikings",
+   "colors": [
+    "purple",
+    "gold"
+   ],
+   "teams": [
+    "Minnesota Vikings",
+    "Oakland Raiders",
+    "New England Patriots",
+    "Tennessee Titans",
+    "San Francisco 49ers"
+   ],
+   "college": "Marshall",
+   "from": 1998,
+   "to": 2012,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-terrell-owens",
+  "name": "Terrell Owens",
+  "universe": "San Francisco 49ers",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 2,
+   "rushing": 10,
+   "receiving": 95,
+   "defense": 2,
+   "athleticism": 94,
+   "impact": 94
+  },
+  "tags": [
+   "wr",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "wide receiver",
+   "team": "San Francisco 49ers",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "San Francisco 49ers",
+    "Philadelphia Eagles",
+    "Dallas Cowboys",
+    "Buffalo Bills",
+    "Cincinnati Bengals"
+   ],
+   "college": "Chattanooga",
+   "from": 1996,
+   "to": 2010,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-marvin-harrison",
+  "name": "Marvin Harrison",
+  "universe": "Indianapolis Colts",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 2,
+   "rushing": 6,
+   "receiving": 94,
+   "defense": 2,
+   "athleticism": 82,
+   "impact": 90
+  },
+  "tags": [
+   "wr",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "wide receiver",
+   "team": "Indianapolis Colts",
+   "colors": [
+    "royal blue",
+    "white"
+   ],
+   "teams": [
+    "Indianapolis Colts"
+   ],
+   "college": "Syracuse",
+   "from": 1996,
+   "to": 2008,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-reggie-wayne",
+  "name": "Reggie Wayne",
+  "universe": "Indianapolis Colts",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 14,
+   "receiving": 93,
+   "defense": 5,
+   "athleticism": 83,
+   "impact": 86
+  },
+  "tags": [
+   "wr",
+   "hall-of-fame",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "wide receiver",
+   "team": "Indianapolis Colts",
+   "colors": [
+    "royal blue",
+    "white"
+   ],
+   "teams": [
+    "Indianapolis Colts"
+   ],
+   "college": "Miami (FL)",
+   "from": 2001,
+   "to": 2014,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-steve-smith-sr",
+  "name": "Steve Smith Sr.",
+  "universe": "Carolina Panthers",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 2,
+   "rushing": 10,
+   "receiving": 90,
+   "defense": 2,
+   "athleticism": 85,
+   "impact": 84
+  },
+  "tags": [
+   "wr",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 69,
+   "pos": "wide receiver",
+   "team": "Carolina Panthers",
+   "colors": [
+    "black",
+    "Panther blue"
+   ],
+   "teams": [
+    "Carolina Panthers",
+    "Baltimore Ravens"
+   ],
+   "college": "Utah",
+   "from": 2001,
+   "to": 2016
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-andre-johnson",
+  "name": "Andre Johnson",
+  "universe": "Houston Texans",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 18,
+   "receiving": 94,
+   "defense": 3,
+   "athleticism": 87,
+   "impact": 86
+  },
+  "tags": [
+   "wr",
+   "hall-of-fame",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "wide receiver",
+   "team": "Houston Texans",
+   "colors": [
+    "deep steel blue",
+    "battle red"
+   ],
+   "teams": [
+    "Houston Texans",
+    "Indianapolis Colts",
+    "Tennessee Titans"
+   ],
+   "college": "Miami (FL)",
+   "from": 2003,
+   "to": 2016,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-cris-carter",
+  "name": "Cris Carter",
+  "universe": "Minnesota Vikings",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 10,
+   "receiving": 95,
+   "defense": 4,
+   "athleticism": 79,
+   "impact": 88
+  },
+  "tags": [
+   "wr",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "wide receiver",
+   "team": "Minnesota Vikings",
+   "colors": [
+    "purple",
+    "gold"
+   ],
+   "teams": [
+    "Philadelphia Eagles",
+    "Minnesota Vikings",
+    "Miami Dolphins"
+   ],
+   "college": "Ohio State",
+   "from": 1987,
+   "to": 2002,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-michael-irvin",
+  "name": "Michael Irvin",
+  "universe": "Dallas Cowboys",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 18,
+   "receiving": 92,
+   "defense": 4,
+   "athleticism": 84,
+   "impact": 89
+  },
+  "tags": [
+   "wr",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "wide receiver",
+   "team": "Dallas Cowboys",
+   "colors": [
+    "navy",
+    "silver"
+   ],
+   "teams": [
+    "Dallas Cowboys"
+   ],
+   "college": "Miami (FL)",
+   "from": 1988,
+   "to": 1999,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-tim-brown",
+  "name": "Tim Brown",
+  "universe": "Los Angeles Raiders",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 4,
+   "rushing": 28,
+   "receiving": 94,
+   "defense": 5,
+   "athleticism": 89,
+   "impact": 90
+  },
+  "tags": [
+   "wr",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "wide receiver",
+   "team": "Los Angeles Raiders",
+   "colors": [
+    "silver",
+    "black"
+   ],
+   "teams": [
+    "Los Angeles Raiders",
+    "Oakland Raiders",
+    "Tampa Bay Buccaneers"
+   ],
+   "college": "Notre Dame",
+   "from": 1988,
+   "to": 2004,
+   "hof": true
+  },
+  "q": "Tim Brown (American football)",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-isaac-bruce",
+  "name": "Isaac Bruce",
+  "universe": "St. Louis Rams",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 2,
+   "rushing": 6,
+   "receiving": 88,
+   "defense": 2,
+   "athleticism": 82,
+   "impact": 84
+  },
+  "tags": [
+   "wr",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "wide receiver",
+   "team": "St. Louis Rams",
+   "colors": [
+    "navy",
+    "gold"
+   ],
+   "teams": [
+    "Los Angeles Rams",
+    "St. Louis Rams",
+    "San Francisco 49ers"
+   ],
+   "college": "Memphis",
+   "from": 1994,
+   "to": 2009,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-puka-nacua",
+  "name": "Puka Nacua",
+  "universe": "Los Angeles Rams",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 2,
+   "rushing": 10,
+   "receiving": 88,
+   "defense": 2,
+   "athleticism": 82,
+   "impact": 74
+  },
+  "tags": [
+   "wr",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "wide receiver",
+   "team": "Los Angeles Rams",
+   "colors": [
+    "royal blue",
+    "yellow"
+   ],
+   "teams": [
+    "Los Angeles Rams"
+   ],
+   "college": "BYU",
+   "from": 2023
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-garrett-wilson",
+  "name": "Garrett Wilson",
+  "universe": "New York Jets",
+  "archetype": "wide receiver",
+  "stats": {
+   "passing": 2,
+   "rushing": 6,
+   "receiving": 85,
+   "defense": 2,
+   "athleticism": 84,
+   "impact": 70
+  },
+  "tags": [
+   "wr",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "wide receiver",
+   "team": "New York Jets",
+   "colors": [
+    "green",
+    "white"
+   ],
+   "teams": [
+    "New York Jets"
+   ],
+   "college": "Ohio State",
+   "from": 2022
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-rob-gronkowski",
+  "name": "Rob Gronkowski",
+  "universe": "New England Patriots",
+  "archetype": "tight end",
+  "stats": {
+   "passing": 3,
+   "rushing": 20,
+   "receiving": 88,
+   "defense": 10,
+   "athleticism": 82,
+   "impact": 88
+  },
+  "tags": [
+   "te",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 78,
+   "pos": "tight end",
+   "team": "New England Patriots",
+   "colors": [
+    "navy",
+    "red"
+   ],
+   "teams": [
+    "New England Patriots",
+    "Tampa Bay Buccaneers"
+   ],
+   "college": "Arizona",
+   "from": 2010,
+   "to": 2021
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-travis-kelce",
+  "name": "Travis Kelce",
+  "universe": "Kansas City Chiefs",
+  "archetype": "tight end",
+  "stats": {
+   "passing": 5,
+   "rushing": 19,
+   "receiving": 94,
+   "defense": 8,
+   "athleticism": 84,
+   "impact": 92
+  },
+  "tags": [
+   "te",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "tight end",
+   "team": "Kansas City Chiefs",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "Kansas City Chiefs"
+   ],
+   "college": "Cincinnati",
+   "from": 2013
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-george-kittle",
+  "name": "George Kittle",
+  "universe": "San Francisco 49ers",
+  "archetype": "tight end",
+  "stats": {
+   "passing": 4,
+   "rushing": 19,
+   "receiving": 89,
+   "defense": 13,
+   "athleticism": 85,
+   "impact": 80
+  },
+  "tags": [
+   "te",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "tight end",
+   "team": "San Francisco 49ers",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "San Francisco 49ers"
+   ],
+   "college": "Iowa",
+   "from": 2017
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-jimmy-graham",
+  "name": "Jimmy Graham",
+  "universe": "New Orleans Saints",
+  "archetype": "tight end",
+  "stats": {
+   "passing": 3,
+   "rushing": 23,
+   "receiving": 85,
+   "defense": 8,
+   "athleticism": 85,
+   "impact": 79
+  },
+  "tags": [
+   "te",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 79,
+   "pos": "tight end",
+   "team": "New Orleans Saints",
+   "colors": [
+    "old gold",
+    "black"
+   ],
+   "teams": [
+    "New Orleans Saints",
+    "Seattle Seahawks",
+    "Green Bay Packers",
+    "Chicago Bears"
+   ],
+   "college": "Miami (FL)",
+   "from": 2010,
+   "to": 2023
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-tony-gonzalez",
+  "name": "Tony Gonzalez",
+  "universe": "Kansas City Chiefs",
+  "archetype": "tight end",
+  "stats": {
+   "passing": 4,
+   "rushing": 10,
+   "receiving": 96,
+   "defense": 6,
+   "athleticism": 88,
+   "impact": 93
+  },
+  "tags": [
+   "te",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "tight end",
+   "team": "Kansas City Chiefs",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "Kansas City Chiefs",
+    "Atlanta Falcons"
+   ],
+   "college": "California",
+   "from": 1997,
+   "to": 2013,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-kyle-pitts",
+  "name": "Kyle Pitts",
+  "universe": "Atlanta Falcons",
+  "archetype": "tight end",
+  "stats": {
+   "passing": 2,
+   "rushing": 10,
+   "receiving": 84,
+   "defense": 4,
+   "athleticism": 91,
+   "impact": 68
+  },
+  "tags": [
+   "te",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 78,
+   "pos": "tight end",
+   "team": "Atlanta Falcons",
+   "colors": [
+    "red",
+    "black"
+   ],
+   "teams": [
+    "Atlanta Falcons"
+   ],
+   "college": "Florida",
+   "from": 2021
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-shannon-sharpe",
+  "name": "Shannon Sharpe",
+  "universe": "Denver Broncos",
+  "archetype": "tight end",
+  "stats": {
+   "passing": 3,
+   "rushing": 15,
+   "receiving": 92,
+   "defense": 8,
+   "athleticism": 82,
+   "impact": 90
+  },
+  "tags": [
+   "te",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "tight end",
+   "team": "Denver Broncos",
+   "colors": [
+    "orange",
+    "navy"
+   ],
+   "teams": [
+    "Denver Broncos",
+    "Baltimore Ravens"
+   ],
+   "college": "Savannah State",
+   "from": 1990,
+   "to": 2003,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-antonio-gates",
+  "name": "Antonio Gates",
+  "universe": "San Diego Chargers",
+  "archetype": "tight end",
+  "stats": {
+   "passing": 3,
+   "rushing": 17,
+   "receiving": 92,
+   "defense": 5,
+   "athleticism": 82,
+   "impact": 86
+  },
+  "tags": [
+   "te",
+   "hall-of-fame",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "tight end",
+   "team": "San Diego Chargers",
+   "colors": [
+    "navy",
+    "gold"
+   ],
+   "teams": [
+    "San Diego Chargers",
+    "Los Angeles Chargers"
+   ],
+   "college": "Kent State",
+   "from": 2003,
+   "to": 2018,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-jason-witten",
+  "name": "Jason Witten",
+  "universe": "Dallas Cowboys",
+  "archetype": "tight end",
+  "stats": {
+   "passing": 4,
+   "rushing": 10,
+   "receiving": 89,
+   "defense": 7,
+   "athleticism": 72,
+   "impact": 88
+  },
+  "tags": [
+   "te",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 78,
+   "pos": "tight end",
+   "team": "Dallas Cowboys",
+   "colors": [
+    "navy",
+    "silver"
+   ],
+   "teams": [
+    "Dallas Cowboys",
+    "Las Vegas Raiders"
+   ],
+   "college": "Tennessee",
+   "from": 2003,
+   "to": 2020
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-mark-andrews",
+  "name": "Mark Andrews",
+  "universe": "Baltimore Ravens",
+  "archetype": "tight end",
+  "stats": {
+   "passing": 2,
+   "rushing": 11,
+   "receiving": 86,
+   "defense": 5,
+   "athleticism": 82,
+   "impact": 81
+  },
+  "tags": [
+   "te",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "tight end",
+   "team": "Baltimore Ravens",
+   "colors": [
+    "purple",
+    "black"
+   ],
+   "teams": [
+    "Baltimore Ravens"
+   ],
+   "college": "Oklahoma",
+   "from": 2018
+  },
+  "q": "Mark Andrews (American football)",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-brock-bowers",
+  "name": "Brock Bowers",
+  "universe": "Las Vegas Raiders",
+  "archetype": "tight end",
+  "stats": {
+   "passing": 2,
+   "rushing": 10,
+   "receiving": 86,
+   "defense": 8,
+   "athleticism": 84,
+   "impact": 74
+  },
+  "tags": [
+   "te",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "tight end",
+   "team": "Las Vegas Raiders",
+   "colors": [
+    "silver",
+    "black"
+   ],
+   "teams": [
+    "Las Vegas Raiders"
+   ],
+   "college": "Georgia",
+   "from": 2024
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-mike-ditka",
+  "name": "Mike Ditka",
+  "universe": "Chicago Bears",
+  "archetype": "tight end",
+  "stats": {
+   "passing": 4,
+   "rushing": 10,
+   "receiving": 79,
+   "defense": 10,
+   "athleticism": 73,
+   "impact": 82
+  },
+  "tags": [
+   "te",
+   "hall-of-fame",
+   "1960s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "tight end",
+   "team": "Chicago Bears",
+   "colors": [
+    "navy",
+    "orange"
+   ],
+   "teams": [
+    "Chicago Bears",
+    "Philadelphia Eagles",
+    "Dallas Cowboys"
+   ],
+   "college": "Pittsburgh",
+   "from": 1961,
+   "to": 1972,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-aaron-donald",
+  "name": "Aaron Donald",
+  "universe": "Los Angeles Rams",
+  "archetype": "defensive tackle",
+  "stats": {
+   "passing": 2,
+   "rushing": 3,
+   "receiving": 2,
+   "defense": 97,
+   "athleticism": 92,
+   "impact": 95
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "defensive tackle",
+   "team": "Los Angeles Rams",
+   "colors": [
+    "royal blue",
+    "yellow"
+   ],
+   "teams": [
+    "St. Louis Rams",
+    "Los Angeles Rams"
+   ],
+   "college": "Pittsburgh",
+   "from": 2014,
+   "to": 2023
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-j-j-watt",
+  "name": "J. J. Watt",
+  "universe": "Houston Texans",
+  "archetype": "defensive end",
+  "stats": {
+   "passing": 2,
+   "rushing": 5,
+   "receiving": 6,
+   "defense": 96,
+   "athleticism": 89,
+   "impact": 91
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "defensive end",
+   "team": "Houston Texans",
+   "colors": [
+    "deep steel blue",
+    "battle red"
+   ],
+   "teams": [
+    "Houston Texans",
+    "Arizona Cardinals"
+   ],
+   "college": "Wisconsin",
+   "from": 2011,
+   "to": 2022
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-t-j-watt",
+  "name": "T. J. Watt",
+  "universe": "Pittsburgh Steelers",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 2,
+   "rushing": 5,
+   "receiving": 3,
+   "defense": 96,
+   "athleticism": 91,
+   "impact": 89
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "linebacker",
+   "team": "Pittsburgh Steelers",
+   "colors": [
+    "black",
+    "gold"
+   ],
+   "teams": [
+    "Pittsburgh Steelers"
+   ],
+   "college": "Wisconsin",
+   "from": 2017
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-von-miller",
+  "name": "Von Miller",
+  "universe": "Denver Broncos",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 3,
+   "defense": 94,
+   "athleticism": 90,
+   "impact": 90
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "linebacker",
+   "team": "Denver Broncos",
+   "colors": [
+    "orange",
+    "navy"
+   ],
+   "teams": [
+    "Denver Broncos",
+    "Los Angeles Rams",
+    "Buffalo Bills",
+    "Washington Commanders"
+   ],
+   "college": "Texas A&M",
+   "from": 2011
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-khalil-mack",
+  "name": "Khalil Mack",
+  "universe": "Oakland Raiders",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 2,
+   "rushing": 9,
+   "receiving": 2,
+   "defense": 95,
+   "athleticism": 91,
+   "impact": 88
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "linebacker",
+   "team": "Oakland Raiders",
+   "colors": [
+    "silver",
+    "black"
+   ],
+   "teams": [
+    "Oakland Raiders",
+    "Chicago Bears",
+    "Los Angeles Chargers"
+   ],
+   "college": "Buffalo",
+   "from": 2014
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-myles-garrett",
+  "name": "Myles Garrett",
+  "universe": "Cleveland Browns",
+  "archetype": "defensive end",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 2,
+   "defense": 96,
+   "athleticism": 96,
+   "impact": 88
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "defensive end",
+   "team": "Cleveland Browns",
+   "colors": [
+    "brown",
+    "orange"
+   ],
+   "teams": [
+    "Cleveland Browns"
+   ],
+   "college": "Texas A&M",
+   "from": 2017
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-nick-bosa",
+  "name": "Nick Bosa",
+  "universe": "San Francisco 49ers",
+  "archetype": "defensive end",
+  "stats": {
+   "passing": 2,
+   "rushing": 3,
+   "receiving": 3,
+   "defense": 94,
+   "athleticism": 89,
+   "impact": 85
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "defensive end",
+   "team": "San Francisco 49ers",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "San Francisco 49ers"
+   ],
+   "college": "Ohio State",
+   "from": 2019
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-joey-bosa",
+  "name": "Joey Bosa",
+  "universe": "Los Angeles Chargers",
+  "archetype": "defensive end",
+  "stats": {
+   "passing": 2,
+   "rushing": 3,
+   "receiving": 2,
+   "defense": 91,
+   "athleticism": 87,
+   "impact": 84
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "defensive end",
+   "team": "Los Angeles Chargers",
+   "colors": [
+    "powder blue",
+    "gold"
+   ],
+   "teams": [
+    "San Diego Chargers",
+    "Los Angeles Chargers",
+    "Buffalo Bills"
+   ],
+   "college": "Ohio State",
+   "from": 2016
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-micah-parsons",
+  "name": "Micah Parsons",
+  "universe": "Dallas Cowboys",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 2,
+   "rushing": 10,
+   "receiving": 4,
+   "defense": 94,
+   "athleticism": 96,
+   "impact": 84
+  },
+  "tags": [
+   "def",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "linebacker",
+   "team": "Dallas Cowboys",
+   "colors": [
+    "navy",
+    "silver"
+   ],
+   "teams": [
+    "Dallas Cowboys",
+    "Green Bay Packers"
+   ],
+   "college": "Penn State",
+   "from": 2021
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-luke-kuechly",
+  "name": "Luke Kuechly",
+  "universe": "Carolina Panthers",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 3,
+   "defense": 96,
+   "athleticism": 87,
+   "impact": 89
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "linebacker",
+   "team": "Carolina Panthers",
+   "colors": [
+    "black",
+    "Panther blue"
+   ],
+   "teams": [
+    "Carolina Panthers"
+   ],
+   "college": "Boston College",
+   "from": 2012,
+   "to": 2019
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-ray-lewis",
+  "name": "Ray Lewis",
+  "universe": "Baltimore Ravens",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 5,
+   "defense": 98,
+   "athleticism": 91,
+   "impact": 95
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "linebacker",
+   "team": "Baltimore Ravens",
+   "colors": [
+    "purple",
+    "black"
+   ],
+   "teams": [
+    "Baltimore Ravens"
+   ],
+   "college": "Miami (FL)",
+   "from": 1996,
+   "to": 2012,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-bobby-wagner",
+  "name": "Bobby Wagner",
+  "universe": "Seattle Seahawks",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 4,
+   "defense": 95,
+   "athleticism": 88,
+   "impact": 90
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "linebacker",
+   "team": "Seattle Seahawks",
+   "colors": [
+    "navy",
+    "action green"
+   ],
+   "teams": [
+    "Seattle Seahawks",
+    "Los Angeles Rams",
+    "Washington Commanders"
+   ],
+   "college": "Utah State",
+   "from": 2012
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-patrick-willis",
+  "name": "Patrick Willis",
+  "universe": "San Francisco 49ers",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 5,
+   "defense": 96,
+   "athleticism": 94,
+   "impact": 88
+  },
+  "tags": [
+   "def",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "linebacker",
+   "team": "San Francisco 49ers",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "San Francisco 49ers"
+   ],
+   "college": "Ole Miss",
+   "from": 2007,
+   "to": 2014
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-deion-sanders",
+  "name": "Deion Sanders",
+  "universe": "Dallas Cowboys",
+  "archetype": "cornerback",
+  "stats": {
+   "passing": 3,
+   "rushing": 22,
+   "receiving": 45,
+   "defense": 95,
+   "athleticism": 99,
+   "impact": 93
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "cornerback",
+   "team": "Dallas Cowboys",
+   "colors": [
+    "navy",
+    "silver"
+   ],
+   "teams": [
+    "Atlanta Falcons",
+    "San Francisco 49ers",
+    "Dallas Cowboys",
+    "Washington Redskins",
+    "Baltimore Ravens"
+   ],
+   "college": "Florida State",
+   "from": 1989,
+   "to": 2005,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-darrelle-revis",
+  "name": "Darrelle Revis",
+  "universe": "New York Jets",
+  "archetype": "cornerback",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 9,
+   "defense": 96,
+   "athleticism": 93,
+   "impact": 92
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 71,
+   "pos": "cornerback",
+   "team": "New York Jets",
+   "colors": [
+    "green",
+    "white"
+   ],
+   "teams": [
+    "New York Jets",
+    "Tampa Bay Buccaneers",
+    "New England Patriots",
+    "Kansas City Chiefs"
+   ],
+   "college": "Pittsburgh",
+   "from": 2007,
+   "to": 2017,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-richard-sherman",
+  "name": "Richard Sherman",
+  "universe": "Seattle Seahawks",
+  "archetype": "cornerback",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 9,
+   "defense": 92,
+   "athleticism": 84,
+   "impact": 85
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "cornerback",
+   "team": "Seattle Seahawks",
+   "colors": [
+    "navy",
+    "action green"
+   ],
+   "teams": [
+    "Seattle Seahawks",
+    "San Francisco 49ers",
+    "Tampa Bay Buccaneers"
+   ],
+   "college": "Stanford",
+   "from": 2011,
+   "to": 2021
+  },
+  "q": "Richard Sherman (American football)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-tyrann-mathieu",
+  "name": "Tyrann Mathieu",
+  "universe": "Arizona Cardinals",
+  "archetype": "safety",
+  "stats": {
+   "passing": 2,
+   "rushing": 10,
+   "receiving": 12,
+   "defense": 88,
+   "athleticism": 86,
+   "impact": 80
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 69,
+   "pos": "safety",
+   "team": "Arizona Cardinals",
+   "colors": [
+    "cardinal red",
+    "black"
+   ],
+   "teams": [
+    "Arizona Cardinals",
+    "Houston Texans",
+    "Kansas City Chiefs",
+    "New Orleans Saints"
+   ],
+   "college": "LSU",
+   "from": 2013
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-ed-reed",
+  "name": "Ed Reed",
+  "universe": "Baltimore Ravens",
+  "archetype": "safety",
+  "stats": {
+   "passing": 2,
+   "rushing": 6,
+   "receiving": 15,
+   "defense": 97,
+   "athleticism": 90,
+   "impact": 94
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 71,
+   "pos": "safety",
+   "team": "Baltimore Ravens",
+   "colors": [
+    "purple",
+    "black"
+   ],
+   "teams": [
+    "Baltimore Ravens",
+    "Houston Texans",
+    "New York Jets"
+   ],
+   "college": "Miami (FL)",
+   "from": 2002,
+   "to": 2013,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-brian-urlacher",
+  "name": "Brian Urlacher",
+  "universe": "Chicago Bears",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 4,
+   "rushing": 4,
+   "receiving": 5,
+   "defense": 94,
+   "athleticism": 89,
+   "impact": 91
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "linebacker",
+   "team": "Chicago Bears",
+   "colors": [
+    "navy",
+    "orange"
+   ],
+   "teams": [
+    "Chicago Bears"
+   ],
+   "college": "New Mexico",
+   "from": 2000,
+   "to": 2012,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-charles-woodson",
+  "name": "Charles Woodson",
+  "universe": "Oakland Raiders",
+  "archetype": "cornerback",
+  "stats": {
+   "passing": 4,
+   "rushing": 9,
+   "receiving": 18,
+   "defense": 95,
+   "athleticism": 92,
+   "impact": 92
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "cornerback",
+   "team": "Oakland Raiders",
+   "colors": [
+    "silver",
+    "black"
+   ],
+   "teams": [
+    "Oakland Raiders",
+    "Green Bay Packers"
+   ],
+   "college": "Michigan",
+   "from": 1998,
+   "to": 2015,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-lawrence-taylor",
+  "name": "Lawrence Taylor",
+  "universe": "New York Giants",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 3,
+   "defense": 99,
+   "athleticism": 95,
+   "impact": 98
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "linebacker",
+   "team": "New York Giants",
+   "colors": [
+    "blue",
+    "red"
+   ],
+   "teams": [
+    "New York Giants"
+   ],
+   "college": "North Carolina",
+   "from": 1981,
+   "to": 1993,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-reggie-white",
+  "name": "Reggie White",
+  "universe": "Philadelphia Eagles",
+  "archetype": "defensive end",
+  "stats": {
+   "passing": 2,
+   "rushing": 3,
+   "receiving": 2,
+   "defense": 98,
+   "athleticism": 93,
+   "impact": 97
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "defensive end",
+   "team": "Philadelphia Eagles",
+   "colors": [
+    "midnight green",
+    "silver"
+   ],
+   "teams": [
+    "Philadelphia Eagles",
+    "Green Bay Packers",
+    "Carolina Panthers"
+   ],
+   "college": "Tennessee",
+   "from": 1985,
+   "to": 2000,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-bruce-smith",
+  "name": "Bruce Smith",
+  "universe": "Buffalo Bills",
+  "archetype": "defensive end",
+  "stats": {
+   "passing": 2,
+   "rushing": 3,
+   "receiving": 2,
+   "defense": 97,
+   "athleticism": 91,
+   "impact": 93
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 76,
+   "pos": "defensive end",
+   "team": "Buffalo Bills",
+   "colors": [
+    "royal blue",
+    "red"
+   ],
+   "teams": [
+    "Buffalo Bills",
+    "Washington Redskins"
+   ],
+   "college": "Virginia Tech",
+   "from": 1985,
+   "to": 2003,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-michael-strahan",
+  "name": "Michael Strahan",
+  "universe": "New York Giants",
+  "archetype": "defensive end",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 3,
+   "defense": 96,
+   "athleticism": 91,
+   "impact": 92
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "defensive end",
+   "team": "New York Giants",
+   "colors": [
+    "blue",
+    "red"
+   ],
+   "teams": [
+    "New York Giants"
+   ],
+   "college": "Texas Southern",
+   "from": 1993,
+   "to": 2007,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-junior-seau",
+  "name": "Junior Seau",
+  "universe": "San Diego Chargers",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 2,
+   "rushing": 5,
+   "receiving": 4,
+   "defense": 96,
+   "athleticism": 89,
+   "impact": 93
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "linebacker",
+   "team": "San Diego Chargers",
+   "colors": [
+    "navy",
+    "gold"
+   ],
+   "teams": [
+    "San Diego Chargers",
+    "Miami Dolphins",
+    "New England Patriots"
+   ],
+   "college": "USC",
+   "from": 1990,
+   "to": 2009,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-troy-polamalu",
+  "name": "Troy Polamalu",
+  "universe": "Pittsburgh Steelers",
+  "archetype": "safety",
+  "stats": {
+   "passing": 2,
+   "rushing": 5,
+   "receiving": 10,
+   "defense": 95,
+   "athleticism": 92,
+   "impact": 92
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 70,
+   "pos": "safety",
+   "team": "Pittsburgh Steelers",
+   "colors": [
+    "black",
+    "gold"
+   ],
+   "teams": [
+    "Pittsburgh Steelers"
+   ],
+   "college": "USC",
+   "from": 2003,
+   "to": 2014,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-champ-bailey",
+  "name": "Champ Bailey",
+  "universe": "Denver Broncos",
+  "archetype": "cornerback",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 23,
+   "defense": 95,
+   "athleticism": 94,
+   "impact": 91
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "cornerback",
+   "team": "Denver Broncos",
+   "colors": [
+    "orange",
+    "navy"
+   ],
+   "teams": [
+    "Washington Redskins",
+    "Denver Broncos"
+   ],
+   "college": "Georgia",
+   "from": 1999,
+   "to": 2013,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-ronnie-lott",
+  "name": "Ronnie Lott",
+  "universe": "San Francisco 49ers",
+  "archetype": "safety",
+  "stats": {
+   "passing": 2,
+   "rushing": 5,
+   "receiving": 10,
+   "defense": 97,
+   "athleticism": 90,
+   "impact": 95
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "safety",
+   "team": "San Francisco 49ers",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "San Francisco 49ers",
+    "Los Angeles Raiders",
+    "New York Jets"
+   ],
+   "college": "USC",
+   "from": 1981,
+   "to": 1994,
+   "hof": true
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-rod-woodson",
+  "name": "Rod Woodson",
+  "universe": "Pittsburgh Steelers",
+  "archetype": "cornerback",
+  "stats": {
+   "passing": 3,
+   "rushing": 10,
+   "receiving": 33,
+   "defense": 95,
+   "athleticism": 96,
+   "impact": 93
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "cornerback",
+   "team": "Pittsburgh Steelers",
+   "colors": [
+    "black",
+    "gold"
+   ],
+   "teams": [
+    "Pittsburgh Steelers",
+    "San Francisco 49ers",
+    "Baltimore Ravens",
+    "Oakland Raiders"
+   ],
+   "college": "Purdue",
+   "from": 1987,
+   "to": 2003,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-brian-dawkins",
+  "name": "Brian Dawkins",
+  "universe": "Philadelphia Eagles",
+  "archetype": "safety",
+  "stats": {
+   "passing": 4,
+   "rushing": 4,
+   "receiving": 4,
+   "defense": 94,
+   "athleticism": 93,
+   "impact": 93
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "safety",
+   "team": "Philadelphia Eagles",
+   "colors": [
+    "midnight green",
+    "silver"
+   ],
+   "teams": [
+    "Philadelphia Eagles",
+    "Denver Broncos"
+   ],
+   "college": "Clemson",
+   "from": 1996,
+   "to": 2011,
+   "hof": true
+  },
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "nfl-derrick-brooks",
+  "name": "Derrick Brooks",
+  "universe": "Tampa Bay Buccaneers",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 7,
+   "defense": 96,
+   "athleticism": 89,
+   "impact": 90
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1990s"
+  ],
+  "facts": {
+   "heightIn": 72,
+   "pos": "linebacker",
+   "team": "Tampa Bay Buccaneers",
+   "colors": [
+    "red",
+    "pewter"
+   ],
+   "teams": [
+    "Tampa Bay Buccaneers"
+   ],
+   "college": "Florida State",
+   "from": 1995,
+   "to": 2008,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-dick-butkus",
+  "name": "Dick Butkus",
+  "universe": "Chicago Bears",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 4,
+   "defense": 97,
+   "athleticism": 91,
+   "impact": 95
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1960s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "linebacker",
+   "team": "Chicago Bears",
+   "colors": [
+    "navy",
+    "orange"
+   ],
+   "teams": [
+    "Chicago Bears"
+   ],
+   "college": "Illinois",
+   "from": 1965,
+   "to": 1973,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-mike-singletary",
+  "name": "Mike Singletary",
+  "universe": "Chicago Bears",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 2,
+   "rushing": 5,
+   "receiving": 3,
+   "defense": 96,
+   "athleticism": 84,
+   "impact": 91
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "1980s"
+  ],
+  "facts": {
+   "heightIn": 71,
+   "pos": "linebacker",
+   "team": "Chicago Bears",
+   "colors": [
+    "navy",
+    "orange"
+   ],
+   "teams": [
+    "Chicago Bears"
+   ],
+   "college": "Baylor",
+   "from": 1981,
+   "to": 1992,
+   "hof": true
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-julius-peppers",
+  "name": "Julius Peppers",
+  "universe": "Carolina Panthers",
+  "archetype": "defensive end",
+  "stats": {
+   "passing": 2,
+   "rushing": 5,
+   "receiving": 4,
+   "defense": 94,
+   "athleticism": 96,
+   "impact": 90
+  },
+  "tags": [
+   "def",
+   "hall-of-fame",
+   "2000s"
+  ],
+  "facts": {
+   "heightIn": 79,
+   "pos": "defensive end",
+   "team": "Carolina Panthers",
+   "colors": [
+    "black",
+    "Panther blue"
+   ],
+   "teams": [
+    "Carolina Panthers",
+    "Chicago Bears",
+    "Green Bay Packers"
+   ],
+   "college": "North Carolina",
+   "from": 2002,
+   "to": 2018,
+   "hof": true
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-chris-jones",
+  "name": "Chris Jones",
+  "universe": "Kansas City Chiefs",
+  "archetype": "defensive tackle",
+  "stats": {
+   "passing": 2,
+   "rushing": 3,
+   "receiving": 3,
+   "defense": 92,
+   "athleticism": 87,
+   "impact": 87
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 78,
+   "pos": "defensive tackle",
+   "team": "Kansas City Chiefs",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "Kansas City Chiefs"
+   ],
+   "college": "Mississippi State",
+   "from": 2016
+  },
+  "q": "Chris Jones (defensive tackle, born 1994)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-maxx-crosby",
+  "name": "Maxx Crosby",
+  "universe": "Las Vegas Raiders",
+  "archetype": "defensive end",
+  "stats": {
+   "passing": 2,
+   "rushing": 3,
+   "receiving": 2,
+   "defense": 93,
+   "athleticism": 89,
+   "impact": 79
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 77,
+   "pos": "defensive end",
+   "team": "Las Vegas Raiders",
+   "colors": [
+    "silver",
+    "black"
+   ],
+   "teams": [
+    "Las Vegas Raiders"
+   ],
+   "college": "Eastern Michigan",
+   "from": 2019
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-fred-warner",
+  "name": "Fred Warner",
+  "universe": "San Francisco 49ers",
+  "archetype": "linebacker",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 4,
+   "defense": 95,
+   "athleticism": 88,
+   "impact": 85
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "linebacker",
+   "team": "San Francisco 49ers",
+   "colors": [
+    "red",
+    "gold"
+   ],
+   "teams": [
+    "San Francisco 49ers"
+   ],
+   "college": "BYU",
+   "from": 2018
+  },
+  "q": "Fred Warner (American football)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-jalen-ramsey",
+  "name": "Jalen Ramsey",
+  "universe": "Jacksonville Jaguars",
+  "archetype": "cornerback",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 10,
+   "defense": 94,
+   "athleticism": 94,
+   "impact": 87
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 73,
+   "pos": "cornerback",
+   "team": "Jacksonville Jaguars",
+   "colors": [
+    "teal",
+    "black"
+   ],
+   "teams": [
+    "Jacksonville Jaguars",
+    "Los Angeles Rams",
+    "Miami Dolphins",
+    "Pittsburgh Steelers"
+   ],
+   "college": "Florida State",
+   "from": 2016
+  },
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nfl-sauce-gardner",
+  "name": "Sauce Gardner",
+  "universe": "New York Jets",
+  "archetype": "cornerback",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 8,
+   "defense": 94,
+   "athleticism": 93,
+   "impact": 80
+  },
+  "tags": [
+   "def",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 75,
+   "pos": "cornerback",
+   "team": "New York Jets",
+   "colors": [
+    "green",
+    "white"
+   ],
+   "teams": [
+    "New York Jets",
+    "Indianapolis Colts"
+   ],
+   "college": "Cincinnati",
+   "from": 2022
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-derwin-james",
+  "name": "Derwin James",
+  "universe": "Los Angeles Chargers",
+  "archetype": "safety",
+  "stats": {
+   "passing": 2,
+   "rushing": 5,
+   "receiving": 8,
+   "defense": 90,
+   "athleticism": 90,
+   "impact": 78
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 74,
+   "pos": "safety",
+   "team": "Los Angeles Chargers",
+   "colors": [
+    "powder blue",
+    "gold"
+   ],
+   "teams": [
+    "Los Angeles Chargers"
+   ],
+   "college": "Florida State",
+   "from": 2018
+  },
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nfl-aidan-hutchinson",
+  "name": "Aidan Hutchinson",
+  "universe": "Detroit Lions",
+  "archetype": "defensive end",
+  "stats": {
+   "passing": 2,
+   "rushing": 4,
+   "receiving": 3,
+   "defense": 85,
+   "athleticism": 88,
+   "impact": 70
+  },
+  "tags": [
+   "def",
+   "2020s"
+  ],
+  "facts": {
+   "heightIn": 79,
+   "pos": "defensive end",
+   "team": "Detroit Lions",
+   "colors": [
+    "Honolulu blue",
+    "silver"
+   ],
+   "teams": [
+    "Detroit Lions"
+   ],
+   "college": "Michigan",
+   "from": 2022
+  },
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nfl-earl-thomas",
+  "name": "Earl Thomas",
+  "universe": "Seattle Seahawks",
+  "archetype": "safety",
+  "stats": {
+   "passing": 2,
+   "rushing": 5,
+   "receiving": 10,
+   "defense": 95,
+   "athleticism": 89,
+   "impact": 85
+  },
+  "tags": [
+   "def",
+   "2010s"
+  ],
+  "facts": {
+   "heightIn": 70,
+   "pos": "safety",
+   "team": "Seattle Seahawks",
+   "colors": [
+    "navy",
+    "action green"
+   ],
+   "teams": [
+    "Seattle Seahawks",
+    "Baltimore Ravens"
+   ],
+   "college": "Texas",
+   "from": 2010,
+   "to": 2019
+  },
+  "ratedBy": "groq+gemini"
+ }
+]

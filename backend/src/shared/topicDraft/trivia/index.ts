@@ -20,6 +20,15 @@ import { music } from "./music";
 import { mythology } from "./mythology";
 import { animals } from "./animals";
 import { celebrities } from "./celebrities";
+import { nba } from "./nba";
+import { nfl } from "./nfl";
+import { cartoons } from "./cartoons";
+import { nbaTeams } from "./nbaTeams";
+import { nflTeams } from "./nflTeams";
+import { footballClubs } from "./footballClubs";
+import { cartoonShows } from "./cartoonShows";
+import { animeSeries } from "./animeSeries";
+import { desserts } from "./desserts";
 import sourcedJson from "./sourced.json";
 
 const SETS: Record<string, TriviaSet> = {
@@ -27,6 +36,7 @@ const SETS: Record<string, TriviaSet> = {
   villains,
   "heroes-villains": { quiz: [...superheroes.quiz, ...villains.quiz], surveys: [...superheroes.surveys, ...villains.surveys] },
   anime, pokemon, videogames, disney, movies, history, football, films, shows, food, geography, flags, books, music, mythology, animals, celebrities,
+  nba, nfl, cartoons, desserts, "nba-teams": nbaTeams, "nfl-teams": nflTeams, "football-clubs": footballClubs, "cartoon-shows": cartoonShows, "anime-series": animeSeries,
 };
 
 // A pool made of other pools: it plays with their questions combined.
