@@ -131,3 +131,12 @@ describe("batch 2: boards and questions in rooms", () => {
     expect(cats.every((c) => c.startsWith("Office question"))).toBe(true);
   });
 });
+
+describe("batch 3: community draft missions in rooms", () => {
+  it("keeps a mission's own weights for the topic's stats, and drops unknown ones", () => {
+    const s = sanitizeSetup({ format: "snake", pool: "superheroes", mission: { id: "cm-0", title: "Survive the all-hands", blurb: "Sit still.", weights: { intellect: 3, durability: 3, speed: 2, sneaky: 9 } } });
+    expect(s?.mission).toMatchObject({ id: "cm-0", title: "Survive the all-hands", weights: { intellect: 3, durability: 3, speed: 2 } });
+    expect(s?.mission.weights).not.toHaveProperty("sneaky");
+  });
+});
+

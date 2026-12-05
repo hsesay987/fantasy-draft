@@ -12,7 +12,10 @@ import { createRoom, saveToken } from "../../play/onlineApi";
 import { formatMeta } from "../../play/formats";
 import { loadPrefs, savePrefs, saveSetup } from "../../play/storage";
 import { newSeed } from "../../topicDraft/rng";
-import { checkCustom, customKind, customSetup, type CustomDraft, type CustomGameData } from "../../topicDraft/custom";
+import { checkCustom, criteriaMissions, customKind, customSetup, type CustomCriteria, type CustomDraft, type CustomGameData } from "../../topicDraft/custom";
+import { catalogMeta } from "../../topicDraft/catalogs";
+import { statLabel } from "../../topicDraft/stats";
+import { formatsFor } from "../../play/categories";
 import { fromContent } from "../../create/lines";
 
 const REASONS = [["offensive", "Offensive"], ["wrong", "Wrong answers"], ["spam", "Spam"], ["copied", "Copied"], ["other", "Something else"]] as const;
@@ -109,7 +112,28 @@ export default function CommunityGamePage() {
       )}
 
       <Panel title="Play it">
-        {meta.room ? (
+        {game.kind === "criteria" ? (() => {
+          const c = data?.content as CustomCriteria | undefined;
+          const formats = c ? meta.formats.filter((f) => formatsFor(c.topic).includes(f)) : [];
+          const missions = c ? criteriaMissions(c) : [];
+          const go = () => c && router.push(`/play/${formats.includes(format as never) ? format : formats[0]}?pool=${c.topic}&missions=${slug}&mission=cm-${lens}`);
+          return (
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">Missions for {catalogMeta(c?.topic ?? "")?.title ?? "a topic"}. This opens the draft setup with them added, so you can play alone, against AI or online.</p>
+              <Field label="Game">
+                <select className={controlCls} value={format} onChange={(e) => setFormat(e.target.value)}>
+                  {formats.map((f) => <option key={f} value={f}>{formatMeta(f)?.title ?? f}</option>)}
+                </select>
+              </Field>
+              <Field label="Mission">
+                <select className={controlCls} value={lens} onChange={(e) => setLens(Number(e.target.value))}>
+                  {missions.map((m, i) => <option key={m.id} value={i}>{m.title}</option>)}
+                </select>
+              </Field>
+              <Button onClick={go} disabled={!c || !formats.length}><Play className="mr-2 inline h-4 w-4" />Set up the draft</Button>
+            </div>
+          );
+        })() : meta.room ? (
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">{formatMeta(roomFormat as never)?.title} is played in a room, with everyone on their own phone. This opens a room with this deck chosen.</p>
             <Field label="Your name"><input className={controlCls} value={name} onChange={(e) => setName(e.target.value)} maxLength={20} placeholder="You" /></Field>
@@ -151,7 +175,17 @@ export default function CommunityGamePage() {
       </Panel>
 
       <Panel title="What's in it" hint={game.kind === "sayless" ? "The words are hidden so you can still play it." : undefined}>
-        {game.kind === "sayless" ? <p className="text-sm text-muted-foreground">{game.summary}.</p> : (
+        {game.kind === "sayless" ? <p className="text-sm text-muted-foreground">{game.summary}.</p> : game.kind === "criteria" && data ? (
+          <ul className="space-y-3 text-sm">
+            {criteriaMissions(data.content as CustomCriteria).map((m) => (
+              <li key={m.id}>
+                <p className="font-semibold">{m.title}</p>
+                {m.blurb && <p className="text-muted-foreground">{m.blurb}</p>}
+                <p className="text-xs text-muted-foreground">{Object.entries(m.weights).sort((a, b) => b[1] - a[1]).map(([k, w]) => { const l = statLabel(k, (data.content as CustomCriteria).topic); return `${l.charAt(0).toUpperCase()}${l.slice(1)} ×${w}`; }).join(" · ")}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
           <ul className="max-h-80 space-y-1 overflow-y-auto text-sm">
             {lines.slice(0, 120).map((l, i) => <li key={i} className={l.startsWith("#") ? "pt-2 font-semibold" : "text-muted-foreground"}>{l.replace(/^#\s*/, "").replace(/ \| /g, " · ")}</li>)}
           </ul>

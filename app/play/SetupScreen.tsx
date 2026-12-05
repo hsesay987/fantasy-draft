@@ -20,6 +20,8 @@ import { loadPrefs, resumable, saveSetup, savePrefs } from "./storage";
 import { createRoom, fetchQuiz, saveToken, setRoomGame } from "./onlineApi";
 import { track } from "../lib/analytics";
 import { loadSeen } from "../lib/seenTrivia";
+import { customApi } from "../lib/communityApi";
+import { missionsWith } from "./communityMissions";
 import { BossPicker, Collapse, CustomItems, Field, LoadoutEditor, RolesEditor, Stepper, inputCls } from "./setupParts";
 
 type Mode = "solo" | "ai" | "local" | "online";
@@ -94,7 +96,10 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
     return q && category(q) && formatsFor(q).includes(format) ? q : defaultTopic(format) ?? "superheroes";
   })();
   const [pool, setPool] = useState(initialPool);
-  const [missionId, setMissionId] = useState(() => baseOpts(initialPool, format).missionId);
+  const [missionId, setMissionId] = useState(() => search.get("mission") ?? baseOpts(initialPool, format).missionId);
+  // A community mission set reached from its page (`?missions=<slug>`): its missions join the topic's own.
+  const missionSet = search.get("missions");
+  const [deck, setDeck] = useState<{ slug: string; kind: string; title: string; content: unknown } | null>(null);
   const [cTitle, setCTitle] = useState("");
   const [cBlurb, setCBlurb] = useState("");
   const [mystery, setMystery] = useState(false);
@@ -116,6 +121,13 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
   }, []);
 
   useEffect(() => {
+    if (!missionSet) return;
+    let live = true;
+    customApi.open(missionSet).then((r) => { if (live && r.ok) setDeck({ ...r.data.game, slug: missionSet }); });
+    return () => { live = false; };
+  }, [missionSet]);
+
+  useEffect(() => {
     const p = loadPrefs();
     if (p.name) setName(p.name);
     setResume(resumable()?.setup ?? null);
@@ -127,7 +139,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
     const list = topicOptions(format);
     return list.some((o) => o.id === pool) || !catMeta || !formatsFor(pool).includes(format) ? list : [...list, { id: pool, title: catMeta.title }];
   }, [format, pool, catMeta]);
-  const missions = useMemo(() => (format === "blind" ? metricsFor(pool) : missionsFor(pool)), [pool, format]);
+  const missions = useMemo(() => (format === "blind" ? metricsFor(pool) : missionsWith(pool, missionsFor(pool), deck)), [pool, format, deck]);
 
   /** Switching topic re-applies that topic's defaults. */
   const changePool = (id: string) => {
@@ -186,6 +198,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
       seed: newSeed(),
     };
     savePrefs({ pool, name });
+    if (deck && mission.id.startsWith("cm-")) customApi.played(deck.slug);
     track("game_started", { format, pool: setup.pool, mode, roll: opts.roll || format === "spin", mystery, preset, team_size: format === "loadout" ? loadout.slots.length : opts.teamSize, players: players.length });
     if (room) {
       setCreating(true);

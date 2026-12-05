@@ -9,8 +9,15 @@ import { Field } from "../play/setupParts";
 import { SignInGate } from "../components/SignInGate";
 import { useAuth } from "../hooks/useAuth";
 import { customApi } from "../lib/communityApi";
-import { LIMITS, checkCustom, customKind, customSummary, type CustomKind } from "../topicDraft/custom";
+import { LIMITS, checkCustom, customKind, customSummary, draftStats, type CustomKind } from "../topicDraft/custom";
+import { CATALOG_META } from "../topicDraft/catalogs";
+import { statLabel } from "../topicDraft/stats";
+
+/** Built-in topics a player can write draft missions for. */
+const DRAFT_TOPICS = CATALOG_META.filter((m) => m.kind === "character" && draftStats(m.id).length);
 import { EXAMPLES, LINE_HELP, blankFields, fromContent, toInput, type EditorFields } from "./lines";
+import { ROW_NOUN, columnsFor } from "./rows";
+import { RowEditor, SectionEditor } from "./RowEditor";
 
 const area = `${controlCls} min-h-48 py-2 font-mono text-sm leading-6`;
 
@@ -24,6 +31,8 @@ export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
   const [status, setStatus] = useState<string>("draft");
   const [loading, setLoading] = useState(!!slug);
   const [busy, setBusy] = useState(false);
+  // "form": labelled boxes per row; "text": the raw lines, for pasting a whole list at once.
+  const [view, setView] = useState<"form" | "text">("form");
   const [note, setNote] = useState<{ tone: "ok" | "bad"; text: string; errors?: string[] } | null>(null);
 
   useEffect(() => {
@@ -44,6 +53,7 @@ export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
   const input = useMemo(() => toInput(kind, f), [kind, f]);
   const checked = useMemo(() => checkCustom(input), [input]);
   const set = (k: keyof EditorFields) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
+  const put = (k: keyof EditorFields) => (v: string) => setF((x) => ({ ...x, [k]: v }));
   const help = LINE_HELP[kind];
   const count = f.body.split("\n").filter((l) => l.trim()).length;
 
@@ -79,24 +89,53 @@ export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
               <Field label="Stats" hint="2 to 6, split by commas. Every thing gets a score from 0 to 100 for each."><input className={controlCls} value={f.stats ?? ""} onChange={set("stats")} placeholder="Flavour, Crunch, Mess" /></Field>
             </>
           )}
+          {kind === "criteria" && (
+            <Field label="Topic" hint={view === "text" ? `Weights go in this order: ${draftStats(f.topic ?? "").map((k) => statLabel(k, f.topic)).join(", ")}.` : "Each mission says how much every stat of this topic counts."}>
+              <select className={controlCls} value={f.topic ?? ""} onChange={set("topic")}>
+                {DRAFT_TOPICS.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
+              </select>
+            </Field>
+          )}
           {kind === "vote" && <Field label="The question every card asks" hint="Optional."><input className={controlCls} value={f.ask ?? ""} onChange={set("ask")} maxLength={LIMITS.prompt} placeholder="Which side are you on?" /></Field>}
         </div>
       </Panel>
 
-      <Panel title={help.label} hint={help.hint}>
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <code className="rounded bg-white/5 px-2 py-1">{help.format}</code>
-            <span>{count} {count === 1 ? "line" : "lines"}</span>
+      <Panel title={help.label} hint={view === "text" ? help.hint : undefined}>
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div role="tablist" aria-label="How to edit" className="inline-flex rounded-full border border-white/10 p-0.5 text-sm">
+              {(["form", "text"] as const).map((v) => (
+                <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
+                  className={`min-h-9 rounded-full px-4 ${view === v ? "bg-white/10 font-semibold" : "text-muted-foreground"}`}>{v === "form" ? "Form" : "Paste as text"}</button>
+              ))}
+            </div>
+            {!f.body.trim() && <button type="button" className="text-sm font-semibold text-secondary underline" onClick={() => setF({ ...EXAMPLES[kind] })}>Start from an example</button>}
           </div>
-          <textarea className={area} value={f.body} onChange={set("body")} spellCheck={false} aria-label={help.label} placeholder={EXAMPLES[kind].body.split("\n").slice(0, 4).join("\n")} />
-          {!f.body.trim() && <button type="button" className="text-sm font-semibold text-secondary underline" onClick={() => setF({ ...EXAMPLES[kind] })}>Start from an example</button>}
+          {view === "text" ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <code className="rounded bg-white/5 px-2 py-1">{help.format}</code>
+                <span>{count} {count === 1 ? "line" : "lines"}</span>
+              </div>
+              <textarea className={area} value={f.body} onChange={set("body")} spellCheck={false} aria-label={help.label} placeholder={EXAMPLES[kind].body.split("\n").slice(0, 4).join("\n")} />
+            </>
+          ) : kind === "summit" ? (
+            <SectionEditor body={f.body} onChange={put("body")} max={LIMITS.categories[1]} />
+          ) : kind === "draft" && !(f.stats ?? "").trim() ? (
+            <p className="text-sm text-muted-foreground">Name your stats above first: each thing gets a score for every stat.</p>
+          ) : (
+            <RowEditor cols={columnsFor(kind, f)} body={f.body} onChange={put("body")} noun={ROW_NOUN[kind].one} many={ROW_NOUN[kind].many} max={ROW_NOUN[kind].max} />
+          )}
         </div>
       </Panel>
 
       {kind === "draft" && (
-        <Panel title="Ways to judge a draft" hint="1 to 6 lenses. Each says how much every stat counts, 0 to 3, in the order of your stats.">
-          <textarea className={`${area} min-h-24`} value={f.lenses ?? ""} onChange={set("lenses")} spellCheck={false} aria-label="Lenses" placeholder={"Date night | 3 | 0 | 2\nMovie night | 2 | 3 | 0"} />
+        <Panel title="Ways to judge a draft" hint={view === "text" ? "1 to 6 lenses. Each says how much every stat counts, 0 to 3, in the order of your stats." : "1 to 6 lenses. Pick how much each stat counts, from 0 (not at all) to 3 (a lot)."}>
+          {view === "text" || !(f.stats ?? "").trim() ? (
+            <textarea className={`${area} min-h-24`} value={f.lenses ?? ""} onChange={set("lenses")} spellCheck={false} aria-label="Lenses" placeholder={"Date night | 3 | 0 | 2\nMovie night | 2 | 3 | 0"} />
+          ) : (
+            <RowEditor cols={columnsFor("lenses", f)} body={f.lenses ?? ""} onChange={put("lenses")} noun="lens" many="lenses" max={ROW_NOUN.lenses.max} />
+          )}
         </Panel>
       )}
 

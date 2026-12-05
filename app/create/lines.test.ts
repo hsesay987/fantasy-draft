@@ -24,6 +24,10 @@ describe("editor lines", () => {
     expect(toInput("sayless", { ...blankFields("sayless"), body: "Moon\nBlack hole | 4" }).content).toEqual({ words: [{ name: "Moon", par: 3 }, { name: "Black hole", par: 4 }] });
     expect(toInput("insync", { ...blankFields("insync"), body: "Cold | Hot" }).content).toEqual({ pairs: [{ left: "Cold", right: "Hot" }] });
     expect(toInput("dodge", { ...blankFields("dodge"), body: "Fruits\nColors" }).content).toEqual({ categories: ["Fruits", "Colors"] });
+    expect(toInput("criteria", { ...blankFields("criteria"), topic: "superheroes", body: "Heist | In and out. | 0 | 3 | 2\nBrawl | 3 | 0 | 0 | 1 | 3" }).content).toEqual({
+      topic: "superheroes",
+      missions: [{ title: "Heist", blurb: "In and out.", weights: [0, 3, 2] }, { title: "Brawl", weights: [3, 0, 0, 1, 3] }],
+    });
     expect(toInput("npat", { ...blankFields("npat"), body: "Something sticky\n\nA hobby" }).content).toEqual({ questions: ["Something sticky", "A hobby"] });
     const draft = toInput("draft", { ...blankFields("draft"), stats: "Flavour, Crunch", body: "Bacon | Meat | 90 | 70\nOlive | 40 | 20", lenses: "Date night | 3 | 1" }).content as { items: unknown[]; lenses: unknown[] };
     expect(draft.items).toEqual([{ name: "Bacon", group: "Meat", values: [90, 70] }, { name: "Olive", values: [40, 20] }]);
