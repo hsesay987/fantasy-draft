@@ -125,7 +125,7 @@ function Shell({ kind, children }: { kind: CustomKind; children: React.ReactNode
   const meta = customKind(kind)!;
   return (
     <PageShell width="md" className="space-y-6">
-      <PageHeader title={`New ${meta.title.toLowerCase()}`} subtitle={meta.blurb} icon={PenLine} back={{ href: "/community", label: "Community" }} />
+      <PageHeader title={`New ${meta.title.replace(/^[A-Z][a-z]/, (w) => w.toLowerCase())}`} subtitle={meta.blurb} icon={PenLine} back={{ href: "/community", label: "Community" }} />
       {children}
     </PageShell>
   );

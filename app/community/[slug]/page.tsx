@@ -28,6 +28,7 @@ export default function CommunityGamePage() {
   const [bots, setBots] = useState(1);
   const [lens, setLens] = useState(0);
   const [format, setFormat] = useState<string>("");
+  const [roomFormat, setRoomFormat] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [thumbs, setThumbs] = useState<{ likes: number; dislikes: number; mine: 1 | -1 | 0 }>({ likes: 0, dislikes: 0, mine: 0 });
@@ -41,6 +42,7 @@ export default function CommunityGamePage() {
       if (!r.ok) return setError(r.error);
       setGame(r.data.game);
       setFormat(customKind(r.data.game.kind)?.formats[0] ?? "");
+      setRoomFormat(customKind(r.data.game.kind)?.rooms?.[0] ?? customKind(r.data.game.kind)?.formats[0] ?? "");
       setBots(r.data.game.kind === "draft" ? 1 : 0);
       setThumbs({ likes: r.data.game.likes, dislikes: r.data.game.dislikes, mine: 0 });
     });
@@ -73,7 +75,9 @@ export default function CommunityGamePage() {
     setMsg(null);
     savePrefs({ name: me });
     const pool = `custom:${slug}`;
-    const r = await createRoom({ format: meta.formats[0]!, pool, pools: [pool], opts: {} } as never, me);
+    // A community NPAT deck is a list of questions: the server plays it in question style whatever is asked.
+    const opts = roomFormat === "npat" ? { npatStyle: "question" } : {};
+    const r = await createRoom({ format: roomFormat, pool, pools: [pool], opts } as never, me);
     setBusy(false);
     if (!r.ok) return setMsg(r.data.error ?? "Couldn't open a room.");
     saveToken(r.data.code, r.data.token);
@@ -107,7 +111,7 @@ export default function CommunityGamePage() {
       <Panel title="Play it">
         {meta.room ? (
           <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">{formatMeta(meta.formats[0]!)?.title} is played in a room, with everyone on their own phone. This opens a room with this deck chosen.</p>
+            <p className="text-sm text-muted-foreground">{formatMeta(roomFormat as never)?.title} is played in a room, with everyone on their own phone. This opens a room with this deck chosen.</p>
             <Field label="Your name"><input className={controlCls} value={name} onChange={(e) => setName(e.target.value)} maxLength={20} placeholder="You" /></Field>
             <Button onClick={playInRoom} disabled={busy}><Users className="mr-2 inline h-4 w-4" />Play in a room</Button>
           </div>
@@ -130,6 +134,17 @@ export default function CommunityGamePage() {
             <Field label="Your name"><input className={controlCls} value={name} onChange={(e) => setName(e.target.value)} maxLength={20} placeholder="You" /></Field>
             <Field label="AI opponents"><Stepper value={bots} min={game.kind === "draft" ? 1 : 0} max={3} onChange={setBots} label="AI opponents" /></Field>
             <Button onClick={playHere} disabled={!data}><Play className="mr-2 inline h-4 w-4" />Play</Button>
+            {meta.rooms?.length ? (
+              <div className="space-y-3 border-t border-white/10 pt-4">
+                <p className="text-sm text-muted-foreground">Or play it in a room, with everyone on their own phone.</p>
+                <Field label="Room game">
+                  <select className={controlCls} value={roomFormat} onChange={(e) => setRoomFormat(e.target.value)}>
+                    {meta.rooms.map((f) => <option key={f} value={f}>{formatMeta(f)?.title ?? f}</option>)}
+                  </select>
+                </Field>
+                <Button variant="ghost" onClick={playInRoom} disabled={busy || !data}><Users className="mr-2 inline h-4 w-4" />Play in a room</Button>
+              </div>
+            ) : null}
           </div>
         )}
         {!data && !meta.room && <p className="mt-3 text-sm text-accent">This game has a problem and can&apos;t be played right now.</p>}
