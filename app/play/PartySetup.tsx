@@ -1,5 +1,7 @@
 "use client";
 
+import { pickOptions } from "./communityPicks";
+import { useCommunityPicks } from "./useCommunityPicks";
 import { ELIMINATION_FORMATS } from "../topicDraft/party/elimination";
 import { useState } from "react";
 import { Button, Chip, PageHeader, PageShell, Panel } from "../components/ui";
@@ -31,6 +33,7 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
   const meta = formatMeta(format)!;
   const decks = format === "insync" ? INSYNC_DECKS : DECKS;
   const options = topicOptions(format);
+  const picks = pickOptions(useCommunityPicks(), format);
   // A planned tournament game opens on its slot's topics, else its own default; otherwise the room's last mix when it fits.
   const [pools, setPools] = useState<string[]>(() => {
     const start = startPools(format, room.slotPools, room.pools?.length ? room.pools : room.pool ? [room.pool] : [], !!room.inTournament);
@@ -118,23 +121,23 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
 
       {format === "imposter" ? (
         <Panel title="Topic" hint="The secret is picked from the topics you select. Pick several to mix them.">
-          <PoolPicker options={options} value={pools} onChange={setPools} />
+          <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
         </Panel>
       ) : format === "partytrivia" || format === "toprung" ? (
         <Panel title="Topic" hint="Questions come from the topics you select. Pick several to mix them.">
-          <PoolPicker options={options} value={pools} onChange={setPools} />
+          <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
         </Panel>
       ) : format === "pecking" ? (
         <Panel title="Lists" hint="Questions come from the lists you select. Pick several to mix them.">
-          <PoolPicker options={options} value={pools} onChange={setPools} />
+          <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
         </Panel>
       ) : format === "sayless" ? (
         <Panel title="Lists and topics" hint="Words come from what you select. Pick several to mix them. Each deck has a par, the clue count a good describer hits.">
-          <PoolPicker options={options} value={pools} onChange={setPools} />
+          <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
         </Panel>
       ) : format === "dodge" ? (
         <Panel title="Decks" hint="Categories come from the decks you select. Pick several to mix them.">
-          <PoolPicker options={options} value={pools} onChange={setPools} />
+          <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
         </Panel>
       ) : format === "npat" ? (
         <>
@@ -168,7 +171,7 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
         </>
       ) : vowel ? (
         <Panel title="Topic" hint="Names come from the topics you select. Each word shows its own topic as the only hint.">
-          <PoolPicker options={options} value={pools} onChange={setPools} />
+          <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
         </Panel>
       ) : format === "mafia" ? (
         <MafiaTown seats={seats.length} />
@@ -192,7 +195,7 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
         </>
       ) : (
         <Panel title={decks.length > 1 ? "Decks" : "Deck"} hint="Pick one deck, or several to mix them.">
-          <PoolPicker options={options} value={pools} onChange={setPools} />
+          <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
         </Panel>
       )}
 

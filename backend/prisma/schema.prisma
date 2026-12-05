@@ -767,6 +767,8 @@ model CustomGame {
   matureSource String?
   /// When an admin last looked at it. Any change to a published game clears it.
   reviewedAt   DateTime?
+  /// When an admin added it to the game as a "Community pick". An edit, unpublish, 18+ label or hide clears it.
+  featuredAt   DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   publishedAt DateTime?
@@ -779,6 +781,7 @@ model CustomGame {
   @@index([status, visibility, publishedAt])
   @@index([authorId, updatedAt])
   @@index([status, reviewedAt])
+  @@index([status, featuredAt])
 }
 
 /// One player's thumbs up (+1) or down (-1) on a custom game. Voting again replaces it.

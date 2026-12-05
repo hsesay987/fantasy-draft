@@ -22,6 +22,8 @@ import { track } from "../lib/analytics";
 import { loadSeen } from "../lib/seenTrivia";
 import { customApi } from "../lib/communityApi";
 import { missionsWith } from "./communityMissions";
+import { pickMissions, pickSlugOf } from "./communityPicks";
+import { useCommunityPicks } from "./useCommunityPicks";
 import { BossPicker, Collapse, CustomItems, Field, LoadoutEditor, RolesEditor, Stepper, inputCls } from "./setupParts";
 
 type Mode = "solo" | "ai" | "local" | "online";
@@ -139,7 +141,9 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
     const list = topicOptions(format);
     return list.some((o) => o.id === pool) || !catMeta || !formatsFor(pool).includes(format) ? list : [...list, { id: pool, title: catMeta.title }];
   }, [format, pool, catMeta]);
-  const missions = useMemo(() => (format === "blind" ? metricsFor(pool) : missionsWith(pool, missionsFor(pool), deck)), [pool, format, deck]);
+  // Community picks: draft missions an admin added to the game join their topic's own, after them.
+  const picks = useCommunityPicks();
+  const missions = useMemo(() => (format === "blind" ? metricsFor(pool) : missionsWith(pool, [...missionsFor(pool), ...pickMissions(picks, pool)], deck)), [pool, format, deck, picks]);
 
   /** Switching topic re-applies that topic's defaults. */
   const changePool = (id: string) => {
@@ -199,6 +203,8 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
     };
     savePrefs({ pool, name });
     if (deck && mission.id.startsWith("cm-")) customApi.played(deck.slug);
+    const picked = pickSlugOf(mission.id);
+    if (picked) customApi.played(picked);
     track("game_started", { format, pool: setup.pool, mode, roll: opts.roll || format === "spin", mystery, preset, team_size: format === "loadout" ? loadout.slots.length : opts.teamSize, players: players.length });
     if (room) {
       setCreating(true);
@@ -306,7 +312,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
           </Panel>
           {format !== "feud" && format !== "jeopardy" && <Panel title={format === "blind" ? "Rank by" : SCREEN_POOLS.has(pool) ? "Judged on" : "Mission"} hint={format === "blind" ? "The category you rank by." : "What the AI judge scores you on."}>
             <div className="flex flex-wrap gap-2">
-              {missions.map((m) => <Chip key={m.id} selected={missionId === m.id} onClick={() => setMissionId(m.id)}>{m.title}</Chip>)}
+              {missions.map((m) => <Chip key={m.id} selected={missionId === m.id} onClick={() => setMissionId(m.id)}>{m.title}{pickSlugOf(m.id) && <span className="ml-1.5 text-xs font-normal text-muted-foreground">Community pick</span>}</Chip>)}
               {format === "blind" && <Chip selected={missionId === "surprise"} onClick={() => setMissionId("surprise")}>🎲 Surprise me — hidden until the end</Chip>}
               {format !== "blind" && !SCREEN_POOLS.has(pool) && <Chip selected={missionId === "custom"} onClick={() => setMissionId("custom")}>Write your own</Chip>}
             </div>

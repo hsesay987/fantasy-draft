@@ -108,7 +108,7 @@ export default function CommunityGamePage() {
   return (
     <PageShell width="md" className="space-y-6">
       <PageHeader title={game.title} subtitle={game.description || meta.blurb} icon={PenLine} back={{ href: "/community", label: "Community" }}>
-        <p className="text-sm text-muted-foreground">{game.mature && <span className="mr-2 rounded-full bg-white/8 px-2 py-0.5 text-[11px] font-bold text-secondary">18+</span>}{meta.title} by {game.author} · {game.summary} · {game.plays} plays</p>
+        <p className="text-sm text-muted-foreground">{game.mature && <span className="mr-2 rounded-full bg-white/8 px-2 py-0.5 text-[11px] font-bold text-secondary">18+</span>}{game.featured && <span className="mr-2 rounded-full bg-primary/30 px-2 py-0.5 text-[11px] font-bold text-secondary">Community pick</span>}{meta.title} by {game.author} · {game.summary} · {game.plays} plays</p>
       </PageHeader>
 
       {game.status === "hidden" && (

@@ -62,6 +62,12 @@ export const CUSTOM_KINDS: { kind: CustomKind; title: string; blurb: string; for
   { kind: "criteria", title: "Draft missions", blurb: "Your own missions for a TopPic topic: say how much each stat counts, then draft against them.", formats: ["snake", "spin", "auction", "keep"] },
 ];
 export const customKind = (kind: string) => CUSTOM_KINDS.find((k) => k.kind === kind);
+/**
+ * Kinds an admin can add to the game itself, as a "Community pick": party decks join a room game's deck list, a Summit
+ * board joins Party Trivia's and Top Rung's topics, draft missions join their topic's missions. Draft pools and Hot Air
+ * surveys have no list in the game to join.
+ */
+export const IN_GAME_KINDS: CustomKind[] = ["vote", "insync", "sayless", "dodge", "summit", "criteria"];
 
 export const LIMITS = {
   title: 60, description: 240, noun: 30, stat: 20, name: 50, group: 30, lensTitle: 50, lensBlurb: 120, question: 160, answer: 50, category: 40,
