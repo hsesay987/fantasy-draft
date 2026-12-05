@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { FORMATS, PARTY_GAMES, ROOM_GAMES } from "../play/formats";
 import { TOPICS } from "../play/categories";
-import { builtInLists, checkRankList, GAME_TITLES, listText, wilson } from "./rankings";
+import { builtInLists, checkRankList, GAME_TITLES, listText, statOfList, wilson } from "./rankings";
+import { getCatalog } from "./catalogs";
+import { statDefs } from "./stats";
 
 const typed = (k: number) => Array.from({ length: k }, (_, i) => ({ name: `Pick ${i + 1}` }));
 
@@ -28,6 +30,19 @@ describe("built-in lists", () => {
     expect(heroes.entries.find((e) => e.name === "Superman")).toMatchObject({ key: "superman", imageQuery: expect.stringContaining("Superman") });
     expect(lists.some((l) => l.slug === "topic-fictional" || l.slug === "topic-nfl")).toBe(false);
     for (const l of lists) expect(new Set(l.entries.map((e) => e.key)).size).toBe(l.entries.length);
+  });
+  it("has a stat list per topic for each stat people rate by opinion, with everything in the topic", () => {
+    const power = lists.find((l) => l.slug === "stat-superheroes-power")!;
+    expect(power).toMatchObject({ kind: "stat", topicId: "superheroes", title: "Strongest: Superheroes" });
+    expect(power.entries).toHaveLength(getCatalog("superheroes").length);
+    expect(power.entries.find((e) => e.name === "Superman")).toMatchObject({ key: "superman", entitySlug: "superman" });
+    expect(statOfList(power)).toBe("power");
+    expect(statOfList({ slug: "topic-superheroes", topicId: "superheroes" })).toBeNull();
+    // Measured stats come from a cited source, so players don't rank them: NBA scoring, Pokémon attack.
+    expect(lists.some((l) => l.slug === "stat-nba-scoring" || l.slug === "stat-pokemon-power")).toBe(false);
+    for (const l of lists.filter((x) => x.kind === "stat")) {
+      expect(statDefs(l.topicId!).find((d) => d.key === statOfList(l))).toMatchObject({ method: "editorial" });
+    }
   });
 });
 

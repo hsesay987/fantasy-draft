@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import * as R from "./rankings.service";
 import { memoryRankStore } from "./rankings.memory";
-import type { BuiltInList } from "../shared/topicDraft/rankings";
+import { builtInLists, type BuiltInList } from "../shared/topicDraft/rankings";
 
 const typed = (k: number, from = 1) => Array.from({ length: k }, (_, i) => ({ name: `Pick ${i + from}` }));
 const okMod = async () => ({ ok: true as const });
@@ -168,5 +168,71 @@ describe("mature lists and admin review", () => {
     const builtIn = (await store.listBySlug("topic-test"))!;
     expect(await R.reviewRankList(store, builtIn.id, "hide")).toMatchObject({ ok: false, status: 404 });
     expect((await R.reviewLists(store, { filter: "all" })).lists).toEqual([]);
+  });
+});
+
+describe("stat rankings for tuning", () => {
+  const ids = ["superman", "batman", "wonder-woman", "the-flash", "aquaman", "cyborg"];
+  const powerList = (): BuiltInList => {
+    const l = builtInLists().find((x) => x.slug === "stat-superheroes-power")!;
+    return { ...l, entries: l.entries.filter((e) => ids.includes(e.key)) };
+  };
+  async function voted(thumbs: Record<string, number>) {
+    await R.syncBuiltIns(store, [powerList()]);
+    const open = must(await R.open(store, "stat-superheroes-power"));
+    for (const [key, n] of Object.entries(thumbs)) {
+      const e = open.entries.find((x) => x.key === key)!;
+      for (let i = 0; i < Math.abs(n); i++) must(await R.vote(store, e.id, `voter-${key}-${i}`, n > 0 ? 1 : -1));
+    }
+  }
+
+  it("puts each thing's stat next to its community rank, biggest disagreement first", async () => {
+    // Players think Batman is the strongest and Superman the weakest: the opposite of the stats.
+    await voted({ batman: 9, cyborg: 4, superman: -6 });
+    const t = must(await R.tuning(store, "stat-superheroes-power"));
+    expect(t.stat).toMatchObject({ key: "power", label: "raw power" });
+    expect(t.rows.slice(0, 3).map((r) => r.key).sort()).toEqual(["batman", "superman"].concat("cyborg").sort());
+    const bat = t.rows.find((r) => r.key === "batman")!;
+    expect(bat).toMatchObject({ name: "Batman", value: 30, ups: 9, communityRank: 1, statRank: 3 });
+    expect(bat.gap).toBe(2); // the community puts it 2 places higher than its stat
+    expect(t.rows.find((r) => r.key === "superman")).toMatchObject({ communityRank: 3, statRank: 1, gap: -2 });
+    // Things nobody voted on come last, with no rank to compare.
+    expect(t.rows.at(-1)).toMatchObject({ communityRank: null, gap: null });
+    expect(Math.abs(t.rows[0]!.gap!)).toBeGreaterThanOrEqual(Math.abs(t.rows[1]!.gap ?? 0));
+  });
+
+  it("things players rate the same share a rank, so a tie never looks like a disagreement", async () => {
+    await voted({ batman: 1, cyborg: 1, aquaman: 1 });
+    const t = must(await R.tuning(store, "stat-superheroes-power"));
+    expect(t.rows.filter((r) => r.gap != null).map((r) => [r.key, r.communityRank])).toEqual(expect.arrayContaining([["batman", 1], ["cyborg", 1], ["aquaman", 1]]));
+    expect(t.rows.find((r) => r.key === "aquaman")).toMatchObject({ statRank: 1, gap: 0 });
+  });
+
+  it("only stat lists can be tuned", async () => {
+    await R.syncBuiltIns(store, [{ slug: "topic-test", kind: "category", topicId: "test", title: "Best of Test", description: "", entries: [{ key: "alpha", name: "Alpha" }] }]);
+    expect(await R.tuning(store, "topic-test")).toMatchObject({ ok: false, status: 404 });
+    expect(await R.tuning(store, "nope")).toMatchObject({ ok: false, status: 404 });
+  });
+
+  it("exports any list as CSV, in rank order, with stat columns on a stat list", async () => {
+    await voted({ batman: 3 });
+    const stat = must(await R.csv(store, "stat-superheroes-power"));
+    const lines = stat.csv.trim().split("\n");
+    expect(lines[0]).toBe("rank,name,key,ups,downs,score,stat,stat_rank,gap");
+    expect(lines[1]).toMatch(/^1,Batman,batman,3,0,0\.\d+,30,1,0$/);
+    expect(lines).toHaveLength(1 + ids.length);
+    expect(stat.filename).toBe("stat-superheroes-power.csv");
+    const list = await published();
+    const p = must(await R.csv(store, list.slug));
+    expect(p.csv.split("\n")[0]).toBe("rank,name,key,ups,downs,score");
+    expect(await R.csv(store, "nope")).toMatchObject({ ok: false, status: 404 });
+  });
+
+  it("quotes names that would break a CSV row", async () => {
+    const saved = must(await R.saveList(store, "u1", { title: "Odd names", entries: [{ name: "Tom, Jerry" }, { name: 'The "Rock"' }, ...typed(3)] }));
+    must(await R.publishList(store, okMod, "u1", saved.list.id));
+    const { csv } = must(await R.csv(store, saved.list.slug));
+    expect(csv).toContain('"Tom, Jerry"');
+    expect(csv).toContain('"The ""Rock"""');
   });
 });

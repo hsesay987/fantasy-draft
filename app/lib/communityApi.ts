@@ -53,8 +53,24 @@ export type AdminList = ListCard & { authorId: string | null; reports: number; m
 export type RankEntry = { id: string; key: string; sortOrder: number; name: string; topicId: string | null; entitySlug: string | null; imageQuery: string | null; ups: number; downs: number; score: number; mine: 1 | -1 | 0 };
 export type FoundEntity = { topicId: string; entitySlug: string; name: string; imageQuery: string | null };
 
+export type RankHub = { builtIn: ListCard[]; categories: ListCard[]; stats: ListCard[]; top: ListCard[]; newest: ListCard[] };
+/** One row of a stat list next to the stat: `gap` above 0 means players rank it higher than its stat does. */
+export type TuningRow = { key: string; name: string; value: number | null; ups: number; downs: number; score: number; statRank: number | null; communityRank: number | null; gap: number | null };
+export type Tuning = { list: ListCard; stat: { key: string; label: string; best: string }; rows: TuningRow[] };
+
+/** An admin's CSV of a list, as text, for the browser to save. */
+async function csvOf(token: string, slug: string): Promise<Res<{ csv: string; filename: string }>> {
+  try {
+    const res = await fetch(`${API_URL}/rankings/admin/csv/${encodeURIComponent(slug)}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) return { ok: false, status: res.status, error: (await res.json().catch(() => ({}))).error || "Couldn't make the CSV." };
+    return { ok: true, data: { csv: await res.text(), filename: `${slug}.csv` } };
+  } catch {
+    return { ok: false, status: 0, error: "Can't reach the server. Check your connection." };
+  }
+}
+
 export const rankApi = {
-  hub: (mature = false) => call<{ builtIn: ListCard[]; categories: ListCard[]; top: ListCard[]; newest: ListCard[] }>(mature ? "/rankings?mature=1" : "/rankings"),
+  hub: (mature = false) => call<RankHub>(mature ? "/rankings?mature=1" : "/rankings"),
   open: (slug: string, token?: string | null) => call<{ list: ListCard & { mine: boolean; matureSource?: string | null }; entries: RankEntry[] }>(`/rankings/${encodeURIComponent(slug)}`, { token }),
   vote: (token: string, entryId: string, value: 1 | -1) => call<{ ups: number; downs: number; score: number; mine: 1 | -1 | 0 }>(`/rankings/entries/${entryId}/vote`, { method: "POST", body: body({ value }), token }),
   mine: (token: string) => call<{ lists: ListCard[] }>("/rankings/mine", { token }),
@@ -65,5 +81,7 @@ export const rankApi = {
   report: (token: string, slug: string, reason: string) => call<{ ok: true }>(`/rankings/${slug}/report`, { method: "POST", body: body({ reason }), token }),
   review: (token: string, filter: ReviewFilter) => call<{ lists: AdminList[] }>(`/rankings/admin/review?${new URLSearchParams({ filter })}`, { token }),
   decide: (token: string, id: string, action: ReviewAction) => call<{ list: AdminList }>(`/rankings/admin/${id}/review`, { method: "POST", body: body({ action }), token }),
+  tuning: (token: string, slug: string) => call<Tuning>(`/rankings/admin/tuning/${encodeURIComponent(slug)}`, { token }),
+  csv: csvOf,
   entities: (topic: string, q: string) => call<{ items: FoundEntity[] }>(`/rankings/entities?${new URLSearchParams({ topic, q })}`),
 };
