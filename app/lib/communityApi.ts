@@ -21,11 +21,14 @@ async function call<T>(path: string, init: RequestInit & { token?: string | null
 }
 const body = (b: unknown) => JSON.stringify(b);
 
-export type GameCard = { id?: string; slug: string; kind: CustomKind; title: string; description: string; author: string; summary: string; plays: number; likes: number; dislikes: number; status: string; visibility: string; updatedAt: string; mature?: boolean };
+export type GameCard = { id?: string; slug: string; kind: CustomKind; title: string; description: string; author: string; summary: string; plays: number; likes: number; dislikes: number; status: string; visibility: string; updatedAt: string; mature?: boolean; featured?: boolean };
 export type GameFull = GameCard & { content: unknown; mine: boolean; matureSource?: string | null };
 export type ReviewFilter = "unreviewed" | "mature" | "reported" | "hidden" | "all";
 export type ReviewAction = "approve" | "mature" | "notmature" | "hide" | "remove";
-export type AdminGame = GameCard & { id: string; reports: number; matureSource: string | null; reviewedAt: string | null };
+export type AdminGame = GameCard & { id: string; reports: number; matureSource: string | null; reviewedAt: string | null; featuredAt: string | null };
+/** Games also have "In the game": the decks an admin added to the game as Community picks. */
+export type GameFilter = ReviewFilter | "featured";
+export type GameAction = ReviewAction | "feature" | "unfeature";
 
 export const customApi = {
   browse: (q: { kind?: CustomKind; sort?: "popular" | "new" | "top"; mature?: "1" } = {}) => call<{ games: GameCard[]; more: boolean }>(`/custom?${new URLSearchParams(q as Record<string, string>)}`),
@@ -38,9 +41,11 @@ export const customApi = {
   played: (slug: string) => call<{ ok: true }>(`/custom/${slug}/play`, { method: "POST", body: "{}" }),
   rate: (token: string, slug: string, value: 1 | -1) => call<{ likes: number; dislikes: number }>(`/custom/${slug}/rate`, { method: "POST", body: body({ value }), token }),
   report: (token: string, slug: string, reason: string) => call<{ ok: true }>(`/custom/${slug}/report`, { method: "POST", body: body({ reason }), token }),
-  review: (token: string, filter: ReviewFilter, kind?: CustomKind) => call<{ games: AdminGame[] }>(`/custom/admin/review?${new URLSearchParams({ filter, ...(kind ? { kind } : {}) })}`, { token }),
+  review: (token: string, filter: GameFilter, kind?: CustomKind) => call<{ games: AdminGame[] }>(`/custom/admin/review?${new URLSearchParams({ filter, ...(kind ? { kind } : {}) })}`, { token }),
+  /** The decks an admin added to the game. */
+  featured: () => call<{ games: (GameCard & { content?: unknown })[] }>("/custom/featured"),
   adminOpen: (token: string, slug: string) => call<{ game: AdminGame & { content: unknown } }>(`/custom/admin/open/${encodeURIComponent(slug)}`, { token }),
-  decide: (token: string, id: string, action: ReviewAction) => call<{ game: AdminGame }>(`/custom/admin/${id}/review`, { method: "POST", body: body({ action }), token }),
+  decide: (token: string, id: string, action: GameAction) => call<{ game: AdminGame }>(`/custom/admin/${id}/review`, { method: "POST", body: body({ action }), token }),
 };
 
 export type ListCard = { id: string; slug: string; kind: RankKind; topicId: string | null; title: string; description: string; author: string; entries: number; votes: number; status: string; updatedAt: string; publishedAt: string | null; mature?: boolean };

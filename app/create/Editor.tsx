@@ -38,6 +38,8 @@ export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
   // The author's own 18+ tick, and who else labelled it (the filter or an admin), which the tick can't undo.
   const [mature, setMature] = useState(false);
   const [labelledBy, setLabelledBy] = useState<string | null>(null);
+  // In the game as a Community pick: saving a change takes it out until an admin adds it again.
+  const [featured, setFeatured] = useState(false);
 
   useEffect(() => {
     if (!slug || !token) return;
@@ -52,6 +54,7 @@ export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
       setStatus(g.status);
       setMature(!!g.mature && g.matureSource === "author");
       setLabelledBy(g.mature && g.matureSource !== "author" ? g.matureSource ?? "filter" : null);
+      setFeatured(!!g.featured);
     });
     return () => { live = false; };
   }, [slug, token]);
@@ -75,6 +78,7 @@ export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
     const g = saved.data.game;
     setId(g.id);
     setStatus(g.status);
+    setFeatured(!!g.featured);
     if (!g.mature) setLabelledBy(null);
     if (!slug) router.replace(`/create/${kind}/${g.slug}`);
     if (!publish) { setBusy(false); return setNote({ tone: "ok", text: g.errors?.length ? "Saved. Fix the problems below before you publish." : "Saved." }); }
@@ -106,6 +110,7 @@ export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
           {kind === "vote" && <Field label="The question every card asks" hint="Optional."><input className={controlCls} value={f.ask ?? ""} onChange={set("ask")} maxLength={LIMITS.prompt} placeholder="Which side are you on?" /></Field>}
           <MatureTick on={mature} onChange={setMature} />
           {labelledBy && <p className="-mt-2 text-xs text-muted-foreground">{labelledBy === "admin" ? "An admin" : "Our filter"} labelled this 18+, so it stays mature whatever you tick.</p>}
+          {featured && <p className="rounded-lg bg-primary/20 p-3 text-sm">This deck is in the game as a Community pick. Saving a change takes it out until an admin looks at it again.</p>}
         </div>
       </Panel>
 

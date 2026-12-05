@@ -31,6 +31,8 @@ router.get("/reported", authRequired, adminRequired, (_req, res) => send(res, "c
 router.get("/admin/review", authRequired, adminRequired, (req, res) => send(res, "custom_review_list", () => C.reviewList(store, req.query as Record<string, unknown>)));
 router.get("/admin/open/:slug", authRequired, adminRequired, (req, res) => send(res, "custom_review_open", () => C.adminOpen(store, req.params.slug)));
 router.post("/admin/:id/review", authRequired, adminRequired, (req, res) => send(res, "custom_review", () => C.review(store, req.params.id, req.body?.action)));
+// The decks an admin added to the game. Before "/:slug": "featured" is a valid share code shape.
+router.get("/featured", reads, (_req, res) => send(res, "custom_featured", () => C.featured(store)));
 // authOptional: an author opens their own unpublished draft to keep editing it.
 router.get("/:slug", reads, authOptional, (req: AuthedRequest, res) => send(res, "custom_open", () => C.open(store, req.params.slug, req.userId)));
 
