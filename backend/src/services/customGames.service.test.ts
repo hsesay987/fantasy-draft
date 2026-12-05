@@ -10,7 +10,7 @@ function memory(): CustomStore & { rows: Row[] } {
   const find = (id: string) => rows.find((r) => r.id === id)!;
   return {
     rows,
-    create: async (d) => { const r: Row = { ...d, id: `g${++n}`, authorName: "Ann", status: "draft", visibility: "public", plays: 0, likes: 0, dislikes: 0, reports: 0, mature: false, matureSource: null, reviewedAt: null, updatedAt: new Date(n), publishedAt: null }; rows.push(r); return r; },
+    create: async (d) => { const r: Row = { ...d, id: `g${++n}`, authorName: "Ann", status: "draft", visibility: "public", plays: 0, likes: 0, dislikes: 0, reports: 0, mature: false, matureSource: null, reviewedAt: null, featuredAt: null, updatedAt: new Date(n), publishedAt: null }; rows.push(r); return r; },
     update: async (id, patch) => Object.assign(find(id), patch, { updatedAt: new Date(++n) }),
     byId: async (id) => rows.find((r) => r.id === id) ?? null,
     bySlug: async (slug) => rows.find((r) => r.slug === slug) ?? null,
@@ -28,6 +28,7 @@ function memory(): CustomStore & { rows: Row[] } {
     report: async (id, reporter) => { const k = `${id}|${reporter}`; if (reports.has(k)) return false; reports.add(k); find(id).reports++; return true; },
     reported: async (min) => rows.filter((r) => r.reports >= min),
     review: async ({ filter, kind }) => rows.filter((r) => (!kind || r.kind === kind) && C.REVIEW_WHERE[filter](r)),
+    featured: async () => rows.filter((r) => r.status === "published" && !r.mature && r.featuredAt).sort((a, b) => b.featuredAt!.getTime() - a.featuredAt!.getTime()),
   };
 }
 
@@ -262,5 +263,72 @@ describe("admin review", () => {
     expect((must(await C.adminOpen(store, secret.slug)).game.content as { words: unknown[] }).words).toHaveLength(20);
     expect(await C.review(store, g.id, "explode")).toMatchObject({ ok: false, status: 400 });
     expect(await C.review(store, "nope", "approve")).toMatchObject({ ok: false, status: 404 });
+  });
+});
+
+describe("adding a deck to the game", () => {
+  const vote = (title = "Pizza votes") => ({ kind: "vote", title, description: "", content: { cards: Array.from({ length: 8 }, (_, i) => ({ prompt: `Pizza question ${i + 1}`, a: "Yes", b: "No" })) } });
+  async function deck(store: CustomStore, input: object = vote()) {
+    const g = must(await C.save(store, "u1", input)).game;
+    must(await C.publish(store, clean, "u1", g.id, "public"));
+    return g;
+  }
+  const picks = async (store: CustomStore) => (await C.featured(store)).games.map((x) => x.slug);
+
+  it("an admin adds a published deck to the game and can take it out again", async () => {
+    const store = memory();
+    const g = await deck(store);
+    expect(await picks(store)).toEqual([]);
+    const r = must(await C.review(store, g.id, "feature")).game;
+    expect(r.featuredAt).toEqual(expect.any(String));
+    expect(await picks(store)).toEqual([g.slug]);
+    expect((await C.reviewList(store, { filter: "featured" })).games.map((x) => x.id)).toEqual([g.id]);
+    expect((await C.browse(store, {})).games[0]).toMatchObject({ featured: true });
+    must(await C.review(store, g.id, "approve"));
+    expect(await picks(store)).toEqual([g.slug]);
+    must(await C.review(store, g.id, "unfeature"));
+    expect(await picks(store)).toEqual([]);
+  });
+
+  it("only a published, non-18+ deck of a kind the game can deal goes in", async () => {
+    const store = memory();
+    const survey = await published(store);
+    expect(await C.review(store, survey.id, "feature")).toMatchObject({ ok: false, status: 400 });
+    const draft = must(await C.save(store, "u1", vote("Draft votes"))).game;
+    expect(await C.review(store, draft.id, "feature")).toMatchObject({ ok: false, status: 400 });
+    const grown = await deck(store, { ...vote("Grown votes"), mature: true });
+    expect(await C.review(store, grown.id, "feature")).toMatchObject({ ok: false, status: 400 });
+    expect(await picks(store)).toEqual([]);
+  });
+
+  it("marking it 18+, hiding it, its author unpublishing or changing it takes it out", async () => {
+    const store = memory();
+    for (const leave of [
+      (id: string) => C.review(store, id, "mature"),
+      (id: string) => C.review(store, id, "hide"),
+      (id: string) => C.review(store, id, "remove"),
+      (id: string) => C.unpublish(store, "u1", id),
+      (id: string) => C.save(store, "u1", vote("Pizza votes, edited"), id, clean),
+    ]) {
+      const g = await deck(store);
+      must(await C.review(store, g.id, "feature"));
+      expect(await picks(store)).toContain(g.slug);
+      must(await leave(g.id));
+      expect(await picks(store)).not.toContain(g.slug);
+      expect(store.rows.find((r) => r.id === g.id)!.featuredAt).toBeNull();
+    }
+  });
+
+  it("a draft-missions pick carries its missions; a Say Less pick never carries its words", async () => {
+    const store = memory();
+    const words = Array.from({ length: 20 }, (_, i) => ({ name: `Secret word ${i + 1}`, par: 3 }));
+    const hush = await deck(store, { kind: "sayless", title: "Hush deck", description: "", content: { words } });
+    const missions = await deck(store, { kind: "criteria", title: "Speed run", description: "", content: { topic: "superheroes", missions: [{ title: "Fastest team", weights: [3, 0, 0, 0, 0, 0] }] } });
+    must(await C.review(store, hush.id, "feature"));
+    must(await C.review(store, missions.id, "feature"));
+    const out = (await C.featured(store)).games;
+    expect(JSON.stringify(out)).not.toContain("Secret word");
+    expect(out.find((x) => x.slug === missions.slug)).toMatchObject({ kind: "criteria", content: { topic: "superheroes" } });
+    expect(out.find((x) => x.slug === hush.slug)).not.toHaveProperty("content");
   });
 });
