@@ -83,6 +83,9 @@ export type Opts = {
   vowelAnswer: "voice" | "type";
   /** Party games with one right answer: everyone answers on their phone, or buzz in at the table. */
   answer: "phones" | "buzz";
+  /** Pool lists: the host's default for stat bars and for browsing the whole pool vs search only. Each viewer can change theirs. */
+  poolStats?: boolean;
+  poolView?: "browse" | "search";
 };
 
 export type GameSetup = {

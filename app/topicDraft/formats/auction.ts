@@ -127,7 +127,17 @@ export function placeBid(s: AuctionState, p: string, amount: number, now: number
   if (!validateBid(s, p, amount).ok) return s;
   const first = s.bid.by == null;
   const remaining = Math.max(0, (s.deadline ?? now) - now);
-  return { ...s, bid: { amount, by: p }, deadline: first ? now + s.baseMs : now + Math.max(remaining, s.bumpMs) };
+  const n: AuctionState = { ...s, bid: { amount, by: p }, deadline: first ? now + s.baseMs : now + Math.max(remaining, s.bumpMs) };
+  return lotOver(n) ? closeLot(n, now) : n;
+}
+
+/** True when the lot has a high bid and no one else can still beat it: every other player with an open slot has passed or can't afford one more dollar. */
+export function lotOver(s: AuctionState): boolean {
+  if (s.done || s.deadline == null || s.nominate?.offer || s.bid.by == null) return false;
+  const need = s.bid.amount + 1;
+  return activePlayers(s)
+    .filter((x) => x !== s.bid.by)
+    .every((x) => s.passed[x] || maxBid(s, x) < need);
 }
 
 function fillRemaining(s: AuctionState): AuctionState {
@@ -192,14 +202,13 @@ export function pass(s: AuctionState, p: string, now: number): AuctionState {
     if (openTurn >= activePlayers(s).length) return closeLot({ ...s, openTurn }, now); // nobody wanted it
     return { ...s, openTurn, deadline: now + s.openMs };
   }
-  const passed = { ...s.passed, [p]: true };
-  const out = activePlayers(s).filter((x) => x !== s.bid.by).every((x) => passed[x]);
-  const n = { ...s, passed };
-  return out ? closeLot(n, now) : n;
+  const n = { ...s, passed: { ...s.passed, [p]: true } };
+  return lotOver(n) ? closeLot(n, now) : n;
 }
 
-/** Resolve the current lot if its timer has expired. */
+/** Resolve the current lot if its timer has expired, or right away when nobody else can bid. */
 export function settle(s: AuctionState, now: number): AuctionState {
+  if (lotOver(s)) return closeLot(s, now);
   if (s.done || s.deadline == null || now < s.deadline) return s;
   if (s.nominate?.offer) {
     const who = nominator(s);
