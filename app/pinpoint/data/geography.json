@@ -48,7 +48,7 @@
   "united-states": {
    "continent": "North America",
    "population": 340110988,
-   "area": 9826675,
+   "area": 9833517,
    "gdp": 84534,
    "language": [
     "Hawaiian",
@@ -60,7 +60,7 @@
   "china": {
    "continent": "Asia",
    "population": 1404890000,
-   "area": 9596961,
+   "area": 9562910,
    "gdp": 12786,
    "language": [
     "Putonghua"
@@ -90,7 +90,7 @@
   "india": {
    "continent": "Asia",
    "population": 1326093247,
-   "area": 3287263,
+   "area": 3287593,
    "gdp": 2553,
    "language": [
     "Hindi",
@@ -131,7 +131,7 @@
   "brazil": {
    "continent": "South America",
    "population": 214211951,
-   "area": 8515767,
+   "area": 8509360.85,
    "gdp": 8964,
    "language": [
     "Portuguese"
@@ -151,7 +151,7 @@
   "russia": {
    "continent": "Europe",
    "population": 146119928,
-   "area": 17075400,
+   "area": 17098246,
    "gdp": 15333,
    "language": [
     "Russian"
@@ -161,7 +161,7 @@
   "australia": {
    "continent": "Oceania",
    "population": 27614411,
-   "area": 7692024,
+   "area": 7688287,
    "gdp": 63627,
    "language": [
     "English"
@@ -182,7 +182,7 @@
   "mexico": {
    "continent": "North America",
    "population": 132274416,
-   "area": 1972550,
+   "area": 1960647,
    "gdp": 10691,
    "language": [
     "Spanish",
@@ -290,7 +290,7 @@
   "indonesia": {
    "continent": "Asia",
    "population": 275439000,
-   "area": 1904570,
+   "area": 1916907,
    "gdp": 4789,
    "language": [
     "Indonesian"
@@ -310,7 +310,7 @@
   "argentina": {
    "continent": "South America",
    "population": 47327407,
-   "area": 2780400,
+   "area": 2780085,
    "gdp": 13370,
    "language": [
     "Spanish"
@@ -320,7 +320,7 @@
   "peru": {
    "continent": "South America",
    "population": 34157732,
-   "area": 1285216,
+   "area": 1285215.6,
    "gdp": 7103,
    "language": [
     "Spanish",
@@ -332,7 +332,7 @@
   "south-africa": {
    "continent": "Africa",
    "population": 62027503,
-   "area": 1221037,
+   "area": 1220813,
    "gdp": 6543,
    "language": [
     "English",
@@ -565,6 +565,718 @@
    "gdp": 14186,
    "language": [
     "Maldivian"
+   ],
+   "drives": "Left"
+  },
+  "bolivia": {
+   "continent": "South America",
+   "population": 12244159,
+   "area": 1098581,
+   "gdp": 3518,
+   "language": [
+    "Spanish",
+    "Aymara",
+    "Quechua"
+   ],
+   "drives": "Right"
+  },
+  "ecuador": {
+   "continent": "South America",
+   "population": 16938986,
+   "area": 257204.27,
+   "gdp": 6792,
+   "language": [
+    "Spanish",
+    "Northern Quichua",
+    "Shuar"
+   ],
+   "drives": "Right"
+  },
+  "paraguay": {
+   "continent": "South America",
+   "population": 6811297,
+   "area": 406756,
+   "gdp": 6125,
+   "language": [
+    "Spanish",
+    "Guarani"
+   ],
+   "drives": "Right"
+  },
+  "uruguay": {
+   "continent": "South America",
+   "population": 3444263,
+   "area": 176215,
+   "gdp": 20665,
+   "drives": "Right"
+  },
+  "venezuela": {
+   "continent": "South America",
+   "population": 31250306,
+   "area": 912050,
+   "language": [
+    "Spanish",
+    "Venezuelan Sign Language"
+   ],
+   "drives": "Right"
+  },
+  "costa-rica": {
+   "continent": "North America",
+   "population": 5265575,
+   "area": 51179.92,
+   "gdp": 12986,
+   "language": [
+    "Spanish"
+   ],
+   "drives": "Right"
+  },
+  "panama": {
+   "continent": "North America",
+   "population": 4570133,
+   "area": 74177.3,
+   "gdp": 16744,
+   "language": [
+    "Spanish"
+   ],
+   "drives": "Right"
+  },
+  "guatemala": {
+   "continent": "North America",
+   "population": 17263239,
+   "area": 108889,
+   "gdp": 5503,
+   "language": [
+    "Spanish"
+   ],
+   "drives": "Right"
+  },
+  "dominican-republic": {
+   "continent": "North America",
+   "population": 10760028,
+   "area": 48670.82,
+   "gdp": 10561,
+   "language": [
+    "Spanish"
+   ],
+   "drives": "Right"
+  },
+  "bahamas": {
+   "continent": "North America",
+   "population": 399440,
+   "area": 13878,
+   "gdp": 32289,
+   "language": [
+    "English"
+   ],
+   "drives": "Left"
+  },
+  "trinidad-and-tobago": {
+   "continent": "North America",
+   "population": 1369125,
+   "area": 5128,
+   "gdp": 20377,
+   "language": [
+    "English"
+   ],
+   "drives": "Left"
+  },
+  "ghana": {
+   "continent": "Africa",
+   "population": 32833031,
+   "area": 238535,
+   "gdp": 2218,
+   "language": [
+    "English"
+   ],
+   "drives": "Right"
+  },
+  "senegal": {
+   "continent": "Africa",
+   "population": 16876720,
+   "area": 196722,
+   "gdp": 1640,
+   "language": [
+    "French",
+    "Wolof",
+    "Badyara"
+   ],
+   "drives": "Right"
+  },
+  "ethiopia": {
+   "continent": "Africa",
+   "population": 128691692,
+   "area": 1129819,
+   "gdp": 985,
+   "language": [
+    "Amharic"
+   ],
+   "drives": "Right"
+  },
+  "tanzania": {
+   "continent": "Africa",
+   "population": 57310019,
+   "area": 947303,
+   "gdp": 1321,
+   "language": [
+    "Swahili",
+    "English"
+   ],
+   "drives": "Left"
+  },
+  "uganda": {
+   "continent": "Africa",
+   "population": 47123531,
+   "area": 241038,
+   "gdp": 967,
+   "language": [
+    "English",
+    "Swahili"
+   ],
+   "drives": "Left"
+  },
+  "rwanda": {
+   "continent": "Africa",
+   "population": 14569341,
+   "area": 26338,
+   "gdp": 978,
+   "language": [
+    "Kinyarwanda",
+    "English",
+    "French"
+   ],
+   "drives": "Right"
+  },
+  "cameroon": {
+   "continent": "Africa",
+   "population": 28372687,
+   "area": 475442,
+   "gdp": 1563,
+   "language": [
+    "French",
+    "English"
+   ],
+   "drives": "Right"
+  },
+  "ivory-coast": {
+   "continent": "Africa",
+   "population": 31165654,
+   "area": 322463,
+   "gdp": 2247,
+   "language": [
+    "French"
+   ],
+   "drives": "Right"
+  },
+  "algeria": {
+   "continent": "Africa",
+   "population": 46164219,
+   "area": 2381741,
+   "gdp": 4157,
+   "language": [
+    "Arabic",
+    "Standard Algerian Berber"
+   ],
+   "drives": "Right"
+  },
+  "tunisia": {
+   "continent": "Africa",
+   "population": 11565204,
+   "area": 163610,
+   "gdp": 4035,
+   "language": [
+    "Arabic"
+   ],
+   "drives": "Right"
+  },
+  "zimbabwe": {
+   "continent": "Africa",
+   "population": 15178979,
+   "area": 390757,
+   "gdp": 1362,
+   "language": [
+    "English",
+    "Shona",
+    "Northern Ndebele"
+   ],
+   "drives": "Left"
+  },
+  "zambia": {
+   "continent": "Africa",
+   "population": 19610769,
+   "area": 752618,
+   "gdp": 1519,
+   "language": [
+    "English"
+   ],
+   "drives": "Left"
+  },
+  "angola": {
+   "continent": "Africa",
+   "population": 36749906,
+   "area": 1246700,
+   "language": [
+    "Portuguese"
+   ],
+   "drives": "Right"
+  },
+  "mozambique": {
+   "continent": "Africa",
+   "population": 29668834,
+   "area": 801590,
+   "gdp": 602,
+   "language": [
+    "Portuguese"
+   ],
+   "drives": "Left"
+  },
+  "sierra-leone": {
+   "continent": "Africa",
+   "population": 7557212,
+   "area": 71740,
+   "gdp": 525,
+   "language": [
+    "English",
+    "Krio"
+   ],
+   "drives": "Right"
+  },
+  "dr-congo": {
+   "continent": "Africa",
+   "population": 105789731,
+   "area": 2345410,
+   "gdp": 549,
+   "language": [
+    "French"
+   ],
+   "drives": "Right"
+  },
+  "madagascar": {
+   "continent": "Africa",
+   "population": 31964956,
+   "area": 587295,
+   "gdp": 468,
+   "language": [
+    "Malagasy",
+    "French"
+   ],
+   "drives": "Right"
+  },
+  "botswana": {
+   "continent": "Africa",
+   "population": 2480244,
+   "area": 581737,
+   "gdp": 8206,
+   "language": [
+    "English"
+   ],
+   "drives": "Left"
+  },
+  "namibia": {
+   "continent": "Africa",
+   "population": 2533794,
+   "area": 825615,
+   "gdp": 4976,
+   "language": [
+    "English"
+   ],
+   "drives": "Left"
+  },
+  "sudan": {
+   "continent": "Africa",
+   "population": 40533330,
+   "area": 1878000,
+   "gdp": 1275,
+   "language": [
+    "Arabic",
+    "English"
+   ],
+   "drives": "Right"
+  },
+  "mali": {
+   "continent": "Africa",
+   "population": 22395489,
+   "area": 1241231,
+   "gdp": 841,
+   "language": [
+    "Bambara",
+    "Bobo",
+    "Bozo"
+   ],
+   "drives": "Right"
+  },
+  "libya": {
+   "continent": "Africa",
+   "population": 7381023,
+   "area": 1759540,
+   "gdp": 6199,
+   "language": [
+    "Arabic"
+   ],
+   "drives": "Right"
+  },
+  "mauritius": {
+   "continent": "Africa",
+   "population": 1264613,
+   "area": 2040,
+   "gdp": 10199,
+   "language": [
+    "English",
+    "French"
+   ],
+   "drives": "Left"
+  },
+  "seychelles": {
+   "continent": "Africa",
+   "population": 119773,
+   "area": 459,
+   "gdp": 13262,
+   "language": [
+    "French",
+    "English",
+    "Seychellois Creole"
+   ],
+   "drives": "Left"
+  },
+  "belgium": {
+   "continent": "Europe",
+   "population": 11825551,
+   "area": 30688,
+   "gdp": 54525,
+   "language": [
+    "Dutch",
+    "French",
+    "German"
+   ],
+   "drives": "Right"
+  },
+  "denmark": {
+   "continent": "Europe",
+   "population": 5822863,
+   "area": 42925.46,
+   "gdp": 67905,
+   "language": [
+    "Danish"
+   ],
+   "drives": "Right"
+  },
+  "austria": {
+   "continent": "Europe",
+   "population": 8979894,
+   "area": 83878.99,
+   "gdp": 56981,
+   "language": [
+    "German",
+    "Austrian Sign Language"
+   ],
+   "drives": "Right"
+  },
+  "czech-republic": {
+   "continent": "Europe",
+   "population": 10909500,
+   "area": 78871,
+   "gdp": 22978,
+   "language": [
+    "Czech"
+   ],
+   "drives": "Right"
+  },
+  "hungary": {
+   "continent": "Europe",
+   "population": 9603634,
+   "area": 93011.4,
+   "gdp": 25666,
+   "language": [
+    "Hungarian"
+   ],
+   "drives": "Right"
+  },
+  "romania": {
+   "continent": "Europe",
+   "population": 19053815,
+   "area": 238397,
+   "gdp": 15811,
+   "language": [
+    "Romanian"
+   ],
+   "drives": "Right"
+  },
+  "croatia": {
+   "continent": "Europe",
+   "population": 3871833,
+   "area": 56594,
+   "gdp": 18328,
+   "language": [
+    "Croatian"
+   ],
+   "drives": "Right"
+  },
+  "serbia": {
+   "continent": "Europe",
+   "population": 6605168,
+   "area": 88499,
+   "gdp": 9614,
+   "language": [
+    "Serbian"
+   ],
+   "drives": "Right"
+  },
+  "bulgaria": {
+   "continent": "Europe",
+   "population": 6423207,
+   "area": 110993.6,
+   "gdp": 13862,
+   "language": [
+    "Bulgarian"
+   ],
+   "drives": "Right"
+  },
+  "estonia": {
+   "continent": "Europe",
+   "population": 1369995,
+   "area": 45335,
+   "gdp": 27811,
+   "language": [
+    "Estonian"
+   ],
+   "drives": "Right"
+  },
+  "latvia": {
+   "continent": "Europe",
+   "population": 1845096,
+   "area": 64593.77,
+   "gdp": 22304,
+   "language": [
+    "Latvian"
+   ],
+   "drives": "Right"
+  },
+  "lithuania": {
+   "continent": "Europe",
+   "population": 2860002,
+   "area": 65300,
+   "gdp": 24592,
+   "language": [
+    "Lithuanian"
+   ],
+   "drives": "Right"
+  },
+  "malta": {
+   "continent": "Europe",
+   "population": 553214,
+   "area": 316,
+   "gdp": 32113,
+   "language": [
+    "Maltese",
+    "English"
+   ],
+   "drives": "Left"
+  },
+  "cyprus": {
+   "continent": "Europe",
+   "population": 1344976,
+   "area": 9242.45,
+   "gdp": 21145,
+   "language": [
+    "Modern Greek",
+    "Turkish"
+   ],
+   "drives": "Left"
+  },
+  "georgia": {
+   "continent": "Europe",
+   "population": 3929581,
+   "area": 69700,
+   "gdp": 6262,
+   "language": [
+    "Georgian"
+   ],
+   "drives": "Right"
+  },
+  "philippines": {
+   "continent": "Asia",
+   "population": 112729484,
+   "area": 343448,
+   "gdp": 3586,
+   "language": [
+    "Filipino",
+    "English",
+    "Taglish"
+   ],
+   "drives": "Right"
+  },
+  "malaysia": {
+   "continent": "Asia",
+   "population": 34231700,
+   "area": 330803,
+   "gdp": 11869,
+   "language": [
+    "Malay"
+   ],
+   "drives": "Left"
+  },
+  "bangladesh": {
+   "continent": "Asia",
+   "population": 171466990,
+   "area": 147570,
+   "gdp": 2661,
+   "language": [
+    "Bangla"
+   ],
+   "drives": "Left"
+  },
+  "sri-lanka": {
+   "continent": "Asia",
+   "population": 21444000,
+   "area": 65610,
+   "gdp": 3470,
+   "language": [
+    "Sinhala",
+    "Tamil"
+   ],
+   "drives": "Left"
+  },
+  "qatar": {
+   "continent": "Asia",
+   "population": 2639211,
+   "area": 11437,
+   "gdp": 89912,
+   "language": [
+    "Arabic"
+   ],
+   "drives": "Right"
+  },
+  "kuwait": {
+   "continent": "Asia",
+   "population": 4464000,
+   "area": 17818,
+   "gdp": 41344,
+   "language": [
+    "Arabic"
+   ],
+   "drives": "Right"
+  },
+  "oman": {
+   "continent": "Asia",
+   "population": 4829480,
+   "area": 309500,
+   "gdp": 23743,
+   "language": [
+    "Arabic"
+   ],
+   "drives": "Right"
+  },
+  "jordan": {
+   "continent": "Asia",
+   "population": 10428241,
+   "area": 89341,
+   "gdp": 4550,
+   "language": [
+    "Arabic"
+   ],
+   "drives": "Right"
+  },
+  "lebanon": {
+   "continent": "Asia",
+   "population": 6100075,
+   "area": 10452,
+   "gdp": 3792,
+   "language": [
+    "Arabic"
+   ],
+   "drives": "Right"
+  },
+  "kazakhstan": {
+   "continent": "Europe",
+   "population": 20139914,
+   "area": 2724910,
+   "gdp": 10955,
+   "language": [
+    "Kazakh",
+    "Russian"
+   ],
+   "drives": "Right"
+  },
+  "uzbekistan": {
+   "continent": "Asia",
+   "population": 34915100,
+   "area": 448978,
+   "gdp": 1983,
+   "language": [
+    "Uzbek"
+   ],
+   "drives": "Right"
+  },
+  "mongolia": {
+   "continent": "Asia",
+   "population": 3409939,
+   "area": 1564116,
+   "gdp": 4930,
+   "language": [
+    "Mongolian"
+   ],
+   "drives": "Right"
+  },
+  "cambodia": {
+   "continent": "Asia",
+   "population": 17423880,
+   "area": 181035,
+   "gdp": 1719,
+   "language": [
+    "Khmer"
+   ],
+   "drives": "Right"
+  },
+  "myanmar": {
+   "continent": "Asia",
+   "population": 53370609,
+   "area": 676577.2,
+   "gdp": 1112,
+   "language": [
+    "Burmese"
+   ],
+   "drives": "Right"
+  },
+  "north-korea": {
+   "continent": "Asia",
+   "population": 26418204,
+   "area": 120540,
+   "language": [
+    "North Korean standard language",
+    "Korean"
+   ],
+   "drives": "Right"
+  },
+  "bhutan": {
+   "continent": "Asia",
+   "population": 787424,
+   "area": 38394,
+   "gdp": 4546,
+   "language": [
+    "Dzongkha"
+   ],
+   "drives": "Left"
+  },
+  "fiji": {
+   "continent": "Oceania",
+   "population": 926276,
+   "area": 18274,
+   "gdp": 5337,
+   "language": [
+    "English",
+    "Fijian",
+    "Fiji Hindi"
+   ],
+   "drives": "Left"
+  },
+  "papua-new-guinea": {
+   "continent": "Oceania",
+   "population": 8935000,
+   "area": 462840,
+   "gdp": 3428,
+   "language": [
+    "English",
+    "Tok Pisin",
+    "Hiri Motu"
    ],
    "drives": "Left"
   }

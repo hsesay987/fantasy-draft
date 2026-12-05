@@ -26,6 +26,14 @@ import traps from "./traps.json";
 import mythology from "./mythology.json";
 import animals from "./animals.json";
 import celebrities from "./celebrities.json";
+import nfl from "./nfl.json";
+import cartoons from "./cartoons.json";
+import nbaTeams from "./nba-teams.json";
+import nflTeams from "./nfl-teams.json";
+import footballClubs from "./football-clubs.json";
+import cartoonShows from "./cartoon-shows.json";
+import animeSeries from "./anime-series.json";
+import desserts from "./desserts.json";
 
 /** Stats every fictional character has. Pokémon carry four of them, straight from their base stats. */
 export const STD_KEYS = ["power", "intellect", "speed", "durability", "combat"];
@@ -50,6 +58,7 @@ const dedupe = (...lists: Item[][]): Item[] => {
 const IMAGE_KIND: Record<string, string> = {
   superheroes: "herowiki", villains: "herowiki", "heroes-villains": "herowiki", anime: "anilist", pokemon: "poke", videogames: "wiki", disney: "wiki", movies: "wiki", history: "wiki", football: "wiki", films: "wiki", shows: "wiki", nba: "wiki",
   food: "wiki", geography: "wiki", books: "wiki", music: "wiki", flags: "flag", mythology: "wiki", animals: "wiki", celebrities: "wiki",
+  nfl: "wiki", cartoons: "wiki", "nba-teams": "wiki", "nfl-teams": "wiki", "football-clubs": "wiki", "cartoon-shows": "wiki", "anime-series": "wiki", desserts: "wiki",
 };
 
 /** Attach an image lookup key to every item so pictures can be fetched lazily. A catalog row may carry its own `q`
@@ -85,6 +94,14 @@ const DATA: Record<string, Item[]> = {
   mythology: withQuery(mythology as Item[], "mythology"),
   animals: withQuery(animals as Item[], "animals"),
   celebrities: withQuery(celebrities as Item[], "celebrities"),
+  nfl: withQuery(nfl as Item[], "nfl"),
+  cartoons: withQuery(cartoons as Item[], "cartoons"),
+  "nba-teams": withQuery(nbaTeams as Item[], "nba-teams"),
+  "nfl-teams": withQuery(nflTeams as Item[], "nfl-teams"),
+  "football-clubs": withQuery(footballClubs as Item[], "football-clubs"),
+  "cartoon-shows": withQuery(cartoonShows as Item[], "cartoon-shows"),
+  "anime-series": withQuery(animeSeries as Item[], "anime-series"),
+  desserts: withQuery(desserts as Item[], "desserts"),
   weapons: withQuery(weapons as Item[], "weapons"),
   gadgets: withQuery(gadgets as Item[], "gadgets"),
   allies: withQuery(allies as Item[], "allies"),
@@ -121,6 +138,14 @@ export const CATALOG_META: CatalogMeta[] = [
   { id: "mythology", title: "Mythology", blurb: "Gods, heroes and monsters from myths around the world.", statKeys: STD_KEYS, kind: "character" },
   { id: "animals", title: "Animals", blurb: "Predators, giants and the toughest little creatures alive.", statKeys: STD_KEYS, kind: "character" },
   { id: "celebrities", title: "Celebrities", blurb: "Music, film, TV and sport\u2019s biggest names.", statKeys: keysOf("celebrities"), kind: "character" },
+  { id: "nfl", title: "NFL", blurb: "Gridiron greats by position, with real teams, colleges and eras.", statKeys: keysOf("nfl"), kind: "character" },
+  { id: "nba-teams", title: "NBA Teams", blurb: "All 30 franchises, from dynasties to rebuilds.", statKeys: keysOf("nba-teams"), kind: "character" },
+  { id: "nfl-teams", title: "NFL Teams", blurb: "All 32 franchises, from the Packers to the Texans.", statKeys: keysOf("nfl-teams"), kind: "character" },
+  { id: "football-clubs", title: "Football Clubs", blurb: "Europe\u2019s giants and the world\u2019s best-loved clubs.", statKeys: keysOf("football-clubs"), kind: "character" },
+  { id: "cartoons", title: "Cartoons", blurb: "Cartoon characters old and new, from Looney Tunes to Rick and Morty.", statKeys: STD_KEYS, kind: "character" },
+  { id: "cartoon-shows", title: "Cartoon Shows", blurb: "Animated series, from Saturday mornings to prime time.", statKeys: keysOf("cartoon-shows"), kind: "character" },
+  { id: "anime-series", title: "Anime Series", blurb: "The shows themselves: shōnen hits, classics and slice of life.", statKeys: keysOf("anime-series"), kind: "character" },
+  { id: "desserts", title: "Desserts", blurb: "Cakes, pastries, ices and sweets from around the world.", statKeys: keysOf("desserts"), kind: "character" },
   { id: "weapons", title: "Weapons", blurb: "Blades, blasters and artifacts.", statKeys: keysOf("weapons"), kind: "item" },
   { id: "gadgets", title: "Gadgets", blurb: "Tech and gear.", statKeys: keysOf("gadgets"), kind: "item" },
   { id: "allies", title: "Allies & Sidekicks", blurb: "Villain help and loyal partners.", statKeys: keysOf("allies"), kind: "item" },

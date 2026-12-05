@@ -6,14 +6,18 @@ import { Chip } from "../../components/ui";
 import { HeroCard } from "./HeroCard";
 import type { Item, State } from "../types";
 import { itemScore } from "../scorer";
+import { PoolOptions, SearchPrompt, poolVisible, type PoolPrefs } from "./PoolOptions";
 
 const label = (k: string) => k.charAt(0).toUpperCase() + k.slice(1);
 
 const NOWRAP = "shrink-0 whitespace-nowrap";
 
 export function PoolGrid({
-  state, selectedId, onSelect, onQuickPick, disabled, only, highlightId, pool, weights,
+  state, selectedId, onSelect, onQuickPick, disabled, only, highlightId, pool, weights, prefs, onPrefs,
 }: {
+  /** The viewer's pool options (stats on/off, browse or search only). */
+  prefs: PoolPrefs;
+  onPrefs: (p: Partial<PoolPrefs>) => void;
   /** Mission weights, enables the "Mission fit" sort. */
   weights?: Record<string, number>;
   state: State;
@@ -62,6 +66,9 @@ export function PoolGrid({
       );
   }, [pool, state.pool, q, uni, activeSort, only, weights]);
 
+  // Search only: the grid stays hidden until enough letters are typed (Spin offers always show).
+  const show = !!only || poolVisible(prefs, q);
+
   return (
     <div className="space-y-3">
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -77,6 +84,7 @@ export function PoolGrid({
           />
         </label>
       </div>
+      <PoolOptions prefs={prefs} onChange={onPrefs} search={!only} />
       <div className="flex items-center gap-2 overflow-x-auto pb-1" role="group" aria-label="Sort by">
         <span className="shrink-0 text-xs uppercase tracking-wider text-muted-foreground">Sort</span>
         {/* This row scrolls sideways, so chips keep their width instead of squashing onto several lines. */}
@@ -90,6 +98,7 @@ export function PoolGrid({
           <Chip key={u} selected={uni === u} onClick={() => setUni(uni === u ? null : u)}>{u}</Chip>
         ))}
       </div>
+      {!show ? <SearchPrompt query={q} /> : (
       <div className={`grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3 ${disabled ? "pointer-events-none opacity-60" : ""}`}>
         {items.map((i) => (
           <HeroCard
@@ -100,10 +109,12 @@ export function PoolGrid({
             banned={state.banned.includes(i.id)}
             onClick={() => onSelect(i.id)}
             onDoubleClick={onQuickPick ? () => onQuickPick(i.id) : undefined}
+            hideStats={!prefs.stats}
           />
         ))}
       </div>
-      {!items.length && <p className="py-10 text-center text-muted-foreground">No one matches that search.</p>}
+      )}
+      {show && !items.length && <p className="py-10 text-center text-muted-foreground">No one matches that search.</p>}
     </div>
   );
 }

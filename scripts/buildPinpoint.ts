@@ -598,6 +598,82 @@ SPECS.celebrities = {
   }),
 };
 
+// NFL: the catalog's own facts, checked against the NFL data files and Wikidata when the catalog was built.
+SPECS.nfl = {
+  source: "NFL catalog (nflverse player data and Wikidata)",
+  columns: [
+    { key: "position", label: "Position", kind: "cat" },
+    { key: "height", label: "Height", kind: "num", close: 2, fmt: "int", unit: "in" },
+    { key: "team", label: "Main team", kind: "cat" },
+    { key: "debut", label: "Debut", kind: "num", close: 5, fmt: "year" },
+    { key: "college", label: "College", kind: "cat" },
+    { key: "teams", label: "Teams", kind: "num", close: 1, fmt: "int" },
+  ],
+  build: async (items) => Object.fromEntries(items.map((i) => [i.id, tidy({ position: i.facts?.pos, height: i.facts?.heightIn, team: i.facts?.team, debut: i.facts?.from, college: i.facts?.college, teams: i.facts?.teams?.length })])),
+};
+
+// Cartoon and anime series: when they ran, where, and who made them.
+const seriesSpec = (): Spec => ({
+  source: "Wikidata",
+  columns: [
+    { key: "start", label: "Premiered", kind: "num", close: 4, fmt: "year" },
+    { key: "end", label: "Ended", kind: "num", close: 4, fmt: "year" },
+    { key: "network", label: "Network", kind: "set" },
+    { key: "genre", label: "Genre", kind: "set" },
+    { key: "seasons", label: "Seasons", kind: "num", close: 2, fmt: "int" },
+    { key: "country", label: "Country", kind: "cat" },
+  ],
+  build: fromWiki({
+    tries: (i) => [wikiTitle(i), `${i.name} (TV series)`, `${i.name} (animated series)`, `?${i.name} animated series`], ok: /television|series|sitcom|show|anime|cartoon/i, pids: ["P449", "P136", "P495"],
+    row: (e) => ({ start: year(e, "P580") ?? year(e, "P577"), end: year(e, "P582"), network: labels(ids(e, "P449"), 2), genre: genres(ids(e, "P136")), seasons: amount(e, "P2437"), country: labels(ids(e, "P495"), 1)[0] }),
+  }),
+});
+SPECS["cartoon-shows"] = seriesSpec();
+// Anime series from AniList (Wikidata knows little about them): its studio, start, episodes, source and genres.
+SPECS["anime-series"] = {
+  source: "AniList",
+  columns: [
+    { key: "studio", label: "Studio", kind: "cat" },
+    { key: "start", label: "Premiered", kind: "num", close: 4, fmt: "year" },
+    { key: "episodes", label: "Episodes", kind: "num", close: 0.35, rel: true, fmt: "int" },
+    { key: "source", label: "Based on", kind: "cat" },
+    { key: "genre", label: "Genre", kind: "set" },
+    { key: "favourites", label: "Fan favourites", kind: "num", close: 0.4, rel: true, fmt: "big" },
+  ],
+  build: async (items) => {
+    const out: Record<string, Record<string, FactValue>> = {};
+    const query = `query($s:String){Media(search:$s,type:ANIME,format_in:[TV,ONA]){startDate{year} episodes source favourites genres studios(isMain:true){nodes{name}}}}`;
+    const SOURCE: Record<string, string> = { MANGA: "Manga", LIGHT_NOVEL: "Light novel", ORIGINAL: "Original", VIDEO_GAME: "Video game", NOVEL: "Novel", WEB_NOVEL: "Web novel", VISUAL_NOVEL: "Visual novel", WEB_MANGA: "Manga" };
+    for (const i of items) {
+      const d: any = await getJson("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, variables: { s: i.name } }) }).catch(() => null);
+      const m = d?.data?.Media;
+      if (m) out[i.id] = tidy({ studio: m.studios?.nodes?.[0]?.name, start: m.startDate?.year, episodes: m.episodes ?? undefined, source: SOURCE[m.source] ?? (m.source ? "Other" : undefined), genre: (m.genres ?? []).slice(0, 3), favourites: m.favourites });
+      else console.warn("  anime-series miss", i.name);
+      await sleep(800); // AniList allows ~90 requests a minute
+    }
+    return out;
+  },
+};
+
+// Desserts read like dishes: where they come from and what goes in them.
+SPECS.desserts = SPECS.food!;
+
+// Football clubs: country and league from the catalog (Wikidata's are often historical); the rest from Wikidata.
+SPECS["football-clubs"] = {
+  source: "Wikidata",
+  columns: [
+    { key: "country", label: "Country", kind: "cat" },
+    { key: "league", label: "League", kind: "cat" },
+    { key: "founded", label: "Founded", kind: "num", close: 10, fmt: "year" },
+    { key: "colours", label: "Colours", kind: "set" },
+    { key: "ground", label: "Ground", kind: "cat" },
+  ],
+  build: fromWiki({
+    tries: (i) => [wikiTitle(i), `${i.name} F.C.`, `?${i.name} football club`], ok: /club|team|association football|sports/i, pids: ["P115", "P6364"],
+    row: (e, i) => ({ country: i.universe, league: i.archetype, founded: year(e, "P571"), colours: uniq(labels(ids(e, "P6364"), 4).map(basicColour)), ground: labels(ids(e, "P115"), 1)[0] }),
+  }),
+};
+
 async function main() {
   const want = process.argv.slice(2);
   const pools = want.length ? want : Object.keys(SPECS);

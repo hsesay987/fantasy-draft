@@ -1,0 +1,1269 @@
+{
+ "pool": "nfl",
+ "source": "NFL catalog (nflverse player data and Wikidata)",
+ "columns": [
+  {
+   "key": "position",
+   "label": "Position",
+   "kind": "cat"
+  },
+  {
+   "key": "height",
+   "label": "Height",
+   "kind": "num",
+   "close": 2,
+   "fmt": "int",
+   "unit": "in"
+  },
+  {
+   "key": "team",
+   "label": "Main team",
+   "kind": "cat"
+  },
+  {
+   "key": "debut",
+   "label": "Debut",
+   "kind": "num",
+   "close": 5,
+   "fmt": "year"
+  },
+  {
+   "key": "college",
+   "label": "College",
+   "kind": "cat"
+  },
+  {
+   "key": "teams",
+   "label": "Teams",
+   "kind": "num",
+   "close": 1,
+   "fmt": "int"
+  }
+ ],
+ "facts": {
+  "nfl-tom-brady": {
+   "position": "quarterback",
+   "height": 76,
+   "team": "New England Patriots",
+   "debut": 2000,
+   "college": "Michigan",
+   "teams": 2
+  },
+  "nfl-patrick-mahomes": {
+   "position": "quarterback",
+   "height": 74,
+   "team": "Kansas City Chiefs",
+   "debut": 2017,
+   "college": "Texas Tech",
+   "teams": 1
+  },
+  "nfl-aaron-rodgers": {
+   "position": "quarterback",
+   "height": 74,
+   "team": "Green Bay Packers",
+   "debut": 2005,
+   "college": "California",
+   "teams": 3
+  },
+  "nfl-josh-allen": {
+   "position": "quarterback",
+   "height": 77,
+   "team": "Buffalo Bills",
+   "debut": 2018,
+   "college": "Wyoming",
+   "teams": 1
+  },
+  "nfl-lamar-jackson": {
+   "position": "quarterback",
+   "height": 74,
+   "team": "Baltimore Ravens",
+   "debut": 2018,
+   "college": "Louisville",
+   "teams": 1
+  },
+  "nfl-joe-burrow": {
+   "position": "quarterback",
+   "height": 76,
+   "team": "Cincinnati Bengals",
+   "debut": 2020,
+   "college": "LSU",
+   "teams": 1
+  },
+  "nfl-russell-wilson": {
+   "position": "quarterback",
+   "height": 71,
+   "team": "Seattle Seahawks",
+   "debut": 2012,
+   "college": "Wisconsin",
+   "teams": 4
+  },
+  "nfl-peyton-manning": {
+   "position": "quarterback",
+   "height": 77,
+   "team": "Indianapolis Colts",
+   "debut": 1998,
+   "college": "Tennessee",
+   "teams": 2
+  },
+  "nfl-drew-brees": {
+   "position": "quarterback",
+   "height": 72,
+   "team": "New Orleans Saints",
+   "debut": 2001,
+   "college": "Purdue",
+   "teams": 2
+  },
+  "nfl-matthew-stafford": {
+   "position": "quarterback",
+   "height": 75,
+   "team": "Detroit Lions",
+   "debut": 2009,
+   "college": "Georgia",
+   "teams": 2
+  },
+  "nfl-justin-herbert": {
+   "position": "quarterback",
+   "height": 78,
+   "team": "Los Angeles Chargers",
+   "debut": 2020,
+   "college": "Oregon",
+   "teams": 1
+  },
+  "nfl-dak-prescott": {
+   "position": "quarterback",
+   "height": 74,
+   "team": "Dallas Cowboys",
+   "debut": 2016,
+   "college": "Mississippi State",
+   "teams": 1
+  },
+  "nfl-jalen-hurts": {
+   "position": "quarterback",
+   "height": 73,
+   "team": "Philadelphia Eagles",
+   "debut": 2020,
+   "college": "Oklahoma",
+   "teams": 1
+  },
+  "nfl-kirk-cousins": {
+   "position": "quarterback",
+   "height": 75,
+   "team": "Minnesota Vikings",
+   "debut": 2012,
+   "college": "Michigan State",
+   "teams": 3
+  },
+  "nfl-cam-newton": {
+   "position": "quarterback",
+   "height": 77,
+   "team": "Carolina Panthers",
+   "debut": 2011,
+   "college": "Auburn",
+   "teams": 2
+  },
+  "nfl-andrew-luck": {
+   "position": "quarterback",
+   "height": 76,
+   "team": "Indianapolis Colts",
+   "debut": 2012,
+   "college": "Stanford",
+   "teams": 1
+  },
+  "nfl-brock-purdy": {
+   "position": "quarterback",
+   "height": 73,
+   "team": "San Francisco 49ers",
+   "debut": 2022,
+   "college": "Iowa State",
+   "teams": 1
+  },
+  "nfl-tua-tagovailoa": {
+   "position": "quarterback",
+   "height": 73,
+   "team": "Miami Dolphins",
+   "debut": 2020,
+   "college": "Alabama",
+   "teams": 1
+  },
+  "nfl-trevor-lawrence": {
+   "position": "quarterback",
+   "height": 78,
+   "team": "Jacksonville Jaguars",
+   "debut": 2021,
+   "college": "Clemson",
+   "teams": 1
+  },
+  "nfl-ryan-fitzpatrick": {
+   "position": "quarterback",
+   "height": 74,
+   "team": "Buffalo Bills",
+   "debut": 2005,
+   "college": "Harvard",
+   "teams": 9
+  },
+  "nfl-joe-montana": {
+   "position": "quarterback",
+   "height": 74,
+   "team": "San Francisco 49ers",
+   "debut": 1979,
+   "college": "Notre Dame",
+   "teams": 2
+  },
+  "nfl-john-elway": {
+   "position": "quarterback",
+   "height": 75,
+   "team": "Denver Broncos",
+   "debut": 1983,
+   "college": "Stanford",
+   "teams": 1
+  },
+  "nfl-dan-marino": {
+   "position": "quarterback",
+   "height": 76,
+   "team": "Miami Dolphins",
+   "debut": 1983,
+   "college": "Pittsburgh",
+   "teams": 1
+  },
+  "nfl-brett-favre": {
+   "position": "quarterback",
+   "height": 74,
+   "team": "Green Bay Packers",
+   "debut": 1991,
+   "college": "Southern Miss",
+   "teams": 4
+  },
+  "nfl-steve-young": {
+   "position": "quarterback",
+   "height": 76,
+   "team": "San Francisco 49ers",
+   "debut": 1985,
+   "college": "BYU",
+   "teams": 2
+  },
+  "nfl-troy-aikman": {
+   "position": "quarterback",
+   "height": 78,
+   "team": "Dallas Cowboys",
+   "debut": 1989,
+   "college": "UCLA",
+   "teams": 1
+  },
+  "nfl-kurt-warner": {
+   "position": "quarterback",
+   "height": 74,
+   "team": "St. Louis Rams",
+   "debut": 1998,
+   "college": "Northern Iowa",
+   "teams": 3
+  },
+  "nfl-ben-roethlisberger": {
+   "position": "quarterback",
+   "height": 77,
+   "team": "Pittsburgh Steelers",
+   "debut": 2004,
+   "college": "Miami (OH)",
+   "teams": 1
+  },
+  "nfl-eli-manning": {
+   "position": "quarterback",
+   "height": 77,
+   "team": "New York Giants",
+   "debut": 2004,
+   "college": "Ole Miss",
+   "teams": 1
+  },
+  "nfl-philip-rivers": {
+   "position": "quarterback",
+   "height": 77,
+   "team": "San Diego Chargers",
+   "debut": 2004,
+   "college": "NC State",
+   "teams": 2
+  },
+  "nfl-michael-vick": {
+   "position": "quarterback",
+   "height": 72,
+   "team": "Atlanta Falcons",
+   "debut": 2001,
+   "college": "Virginia Tech",
+   "teams": 4
+  },
+  "nfl-jim-kelly": {
+   "position": "quarterback",
+   "height": 75,
+   "team": "Buffalo Bills",
+   "debut": 1986,
+   "college": "Miami (FL)",
+   "teams": 1
+  },
+  "nfl-terry-bradshaw": {
+   "position": "quarterback",
+   "height": 75,
+   "team": "Pittsburgh Steelers",
+   "debut": 1970,
+   "college": "Louisiana Tech",
+   "teams": 1
+  },
+  "nfl-joe-namath": {
+   "position": "quarterback",
+   "height": 74,
+   "team": "New York Jets",
+   "debut": 1965,
+   "college": "Alabama",
+   "teams": 2
+  },
+  "nfl-johnny-unitas": {
+   "position": "quarterback",
+   "height": 73,
+   "team": "Baltimore Colts",
+   "debut": 1956,
+   "college": "Louisville",
+   "teams": 2
+  },
+  "nfl-roger-staubach": {
+   "position": "quarterback",
+   "height": 75,
+   "team": "Dallas Cowboys",
+   "debut": 1969,
+   "college": "Navy",
+   "teams": 1
+  },
+  "nfl-c-j-stroud": {
+   "position": "quarterback",
+   "height": 75,
+   "team": "Houston Texans",
+   "debut": 2023,
+   "college": "Ohio State",
+   "teams": 1
+  },
+  "nfl-jayden-daniels": {
+   "position": "quarterback",
+   "height": 76,
+   "team": "Washington Commanders",
+   "debut": 2024,
+   "college": "LSU",
+   "teams": 1
+  },
+  "nfl-jordan-love": {
+   "position": "quarterback",
+   "height": 76,
+   "team": "Green Bay Packers",
+   "debut": 2020,
+   "college": "Utah State",
+   "teams": 1
+  },
+  "nfl-caleb-williams": {
+   "position": "quarterback",
+   "height": 73,
+   "team": "Chicago Bears",
+   "debut": 2024,
+   "college": "USC",
+   "teams": 1
+  },
+  "nfl-adrian-peterson": {
+   "position": "running back",
+   "height": 73,
+   "team": "Minnesota Vikings",
+   "debut": 2007,
+   "college": "Oklahoma",
+   "teams": 7
+  },
+  "nfl-derrick-henry": {
+   "position": "running back",
+   "height": 74,
+   "team": "Tennessee Titans",
+   "debut": 2016,
+   "college": "Alabama",
+   "teams": 2
+  },
+  "nfl-christian-mccaffrey": {
+   "position": "running back",
+   "height": 71,
+   "team": "Carolina Panthers",
+   "debut": 2017,
+   "college": "Stanford",
+   "teams": 2
+  },
+  "nfl-lesean-mccoy": {
+   "position": "running back",
+   "height": 71,
+   "team": "Philadelphia Eagles",
+   "debut": 2009,
+   "college": "Pittsburgh",
+   "teams": 4
+  },
+  "nfl-ezekiel-elliott": {
+   "position": "running back",
+   "height": 72,
+   "team": "Dallas Cowboys",
+   "debut": 2016,
+   "college": "Ohio State",
+   "teams": 2
+  },
+  "nfl-saquon-barkley": {
+   "position": "running back",
+   "height": 72,
+   "team": "New York Giants",
+   "debut": 2018,
+   "college": "Penn State",
+   "teams": 2
+  },
+  "nfl-alvin-kamara": {
+   "position": "running back",
+   "height": 70,
+   "team": "New Orleans Saints",
+   "debut": 2017,
+   "college": "Tennessee",
+   "teams": 1
+  },
+  "nfl-jonathan-taylor": {
+   "position": "running back",
+   "height": 70,
+   "team": "Indianapolis Colts",
+   "debut": 2020,
+   "college": "Wisconsin",
+   "teams": 1
+  },
+  "nfl-marshawn-lynch": {
+   "position": "running back",
+   "height": 71,
+   "team": "Seattle Seahawks",
+   "debut": 2007,
+   "college": "California",
+   "teams": 3
+  },
+  "nfl-le-veon-bell": {
+   "position": "running back",
+   "height": 73,
+   "team": "Pittsburgh Steelers",
+   "debut": 2013,
+   "college": "Michigan State",
+   "teams": 5
+  },
+  "nfl-todd-gurley": {
+   "position": "running back",
+   "height": 73,
+   "team": "Los Angeles Rams",
+   "debut": 2015,
+   "college": "Georgia",
+   "teams": 3
+  },
+  "nfl-josh-jacobs": {
+   "position": "running back",
+   "height": 70,
+   "team": "Las Vegas Raiders",
+   "debut": 2019,
+   "college": "Alabama",
+   "teams": 2
+  },
+  "nfl-bijan-robinson": {
+   "position": "running back",
+   "height": 71,
+   "team": "Atlanta Falcons",
+   "debut": 2023,
+   "college": "Texas",
+   "teams": 1
+  },
+  "nfl-jamaal-charles": {
+   "position": "running back",
+   "height": 71,
+   "team": "Kansas City Chiefs",
+   "debut": 2008,
+   "college": "Texas",
+   "teams": 3
+  },
+  "nfl-emmitt-smith": {
+   "position": "running back",
+   "height": 69,
+   "team": "Dallas Cowboys",
+   "debut": 1990,
+   "college": "Florida",
+   "teams": 2
+  },
+  "nfl-barry-sanders": {
+   "position": "running back",
+   "height": 68,
+   "team": "Detroit Lions",
+   "debut": 1989,
+   "college": "Oklahoma State",
+   "teams": 1
+  },
+  "nfl-walter-payton": {
+   "position": "running back",
+   "height": 70,
+   "team": "Chicago Bears",
+   "debut": 1975,
+   "college": "Jackson State",
+   "teams": 1
+  },
+  "nfl-jim-brown": {
+   "position": "running back",
+   "height": 74,
+   "team": "Cleveland Browns",
+   "debut": 1957,
+   "college": "Syracuse",
+   "teams": 1
+  },
+  "nfl-ladainian-tomlinson": {
+   "position": "running back",
+   "height": 70,
+   "team": "San Diego Chargers",
+   "debut": 2001,
+   "college": "TCU",
+   "teams": 2
+  },
+  "nfl-marshall-faulk": {
+   "position": "running back",
+   "height": 70,
+   "team": "St. Louis Rams",
+   "debut": 1994,
+   "college": "San Diego State",
+   "teams": 2
+  },
+  "nfl-eric-dickerson": {
+   "position": "running back",
+   "height": 75,
+   "team": "Los Angeles Rams",
+   "debut": 1983,
+   "college": "SMU",
+   "teams": 4
+  },
+  "nfl-curtis-martin": {
+   "position": "running back",
+   "height": 71,
+   "team": "New York Jets",
+   "debut": 1995,
+   "college": "Pittsburgh",
+   "teams": 2
+  },
+  "nfl-terrell-davis": {
+   "position": "running back",
+   "height": 71,
+   "team": "Denver Broncos",
+   "debut": 1995,
+   "college": "Georgia",
+   "teams": 1
+  },
+  "nfl-edgerrin-james": {
+   "position": "running back",
+   "height": 72,
+   "team": "Indianapolis Colts",
+   "debut": 1999,
+   "college": "Miami (FL)",
+   "teams": 3
+  },
+  "nfl-nick-chubb": {
+   "position": "running back",
+   "height": 71,
+   "team": "Cleveland Browns",
+   "debut": 2018,
+   "college": "Georgia",
+   "teams": 2
+  },
+  "nfl-jahmyr-gibbs": {
+   "position": "running back",
+   "height": 69,
+   "team": "Detroit Lions",
+   "debut": 2023,
+   "college": "Alabama",
+   "teams": 1
+  },
+  "nfl-calvin-johnson": {
+   "position": "wide receiver",
+   "height": 77,
+   "team": "Detroit Lions",
+   "debut": 2007,
+   "college": "Georgia Tech",
+   "teams": 1
+  },
+  "nfl-julio-jones": {
+   "position": "wide receiver",
+   "height": 75,
+   "team": "Atlanta Falcons",
+   "debut": 2011,
+   "college": "Alabama",
+   "teams": 4
+  },
+  "nfl-antonio-brown": {
+   "position": "wide receiver",
+   "height": 70,
+   "team": "Pittsburgh Steelers",
+   "debut": 2010,
+   "college": "Central Michigan",
+   "teams": 3
+  },
+  "nfl-deandre-hopkins": {
+   "position": "wide receiver",
+   "height": 73,
+   "team": "Houston Texans",
+   "debut": 2013,
+   "college": "Clemson",
+   "teams": 5
+  },
+  "nfl-tyreek-hill": {
+   "position": "wide receiver",
+   "height": 70,
+   "team": "Kansas City Chiefs",
+   "debut": 2016,
+   "college": "West Alabama",
+   "teams": 2
+  },
+  "nfl-davante-adams": {
+   "position": "wide receiver",
+   "height": 73,
+   "team": "Green Bay Packers",
+   "debut": 2014,
+   "college": "Fresno State",
+   "teams": 4
+  },
+  "nfl-stefon-diggs": {
+   "position": "wide receiver",
+   "height": 72,
+   "team": "Buffalo Bills",
+   "debut": 2015,
+   "college": "Maryland",
+   "teams": 4
+  },
+  "nfl-cooper-kupp": {
+   "position": "wide receiver",
+   "height": 73,
+   "team": "Los Angeles Rams",
+   "debut": 2017,
+   "college": "Eastern Washington",
+   "teams": 2
+  },
+  "nfl-justin-jefferson": {
+   "position": "wide receiver",
+   "height": 73,
+   "team": "Minnesota Vikings",
+   "debut": 2020,
+   "college": "LSU",
+   "teams": 1
+  },
+  "nfl-ja-marr-chase": {
+   "position": "wide receiver",
+   "height": 72,
+   "team": "Cincinnati Bengals",
+   "debut": 2021,
+   "college": "LSU",
+   "teams": 1
+  },
+  "nfl-odell-beckham-jr": {
+   "position": "wide receiver",
+   "height": 71,
+   "team": "New York Giants",
+   "debut": 2014,
+   "college": "LSU",
+   "teams": 5
+  },
+  "nfl-mike-evans": {
+   "position": "wide receiver",
+   "height": 77,
+   "team": "Tampa Bay Buccaneers",
+   "debut": 2014,
+   "college": "Texas A&M",
+   "teams": 1
+  },
+  "nfl-keenan-allen": {
+   "position": "wide receiver",
+   "height": 74,
+   "team": "Los Angeles Chargers",
+   "debut": 2013,
+   "college": "California",
+   "teams": 3
+  },
+  "nfl-a-j-green": {
+   "position": "wide receiver",
+   "height": 76,
+   "team": "Cincinnati Bengals",
+   "debut": 2011,
+   "college": "Georgia",
+   "teams": 2
+  },
+  "nfl-dez-bryant": {
+   "position": "wide receiver",
+   "height": 74,
+   "team": "Dallas Cowboys",
+   "debut": 2010,
+   "college": "Oklahoma State",
+   "teams": 2
+  },
+  "nfl-larry-fitzgerald": {
+   "position": "wide receiver",
+   "height": 75,
+   "team": "Arizona Cardinals",
+   "debut": 2004,
+   "college": "Pittsburgh",
+   "teams": 1
+  },
+  "nfl-michael-thomas": {
+   "position": "wide receiver",
+   "height": 75,
+   "team": "New Orleans Saints",
+   "debut": 2016,
+   "college": "Ohio State",
+   "teams": 1
+  },
+  "nfl-brandon-marshall": {
+   "position": "wide receiver",
+   "height": 76,
+   "team": "Denver Broncos",
+   "debut": 2006,
+   "college": "UCF",
+   "teams": 6
+  },
+  "nfl-ceedee-lamb": {
+   "position": "wide receiver",
+   "height": 74,
+   "team": "Dallas Cowboys",
+   "debut": 2020,
+   "college": "Oklahoma",
+   "teams": 1
+  },
+  "nfl-amon-ra-st-brown": {
+   "position": "wide receiver",
+   "height": 72,
+   "team": "Detroit Lions",
+   "debut": 2021,
+   "college": "USC",
+   "teams": 1
+  },
+  "nfl-jerry-rice": {
+   "position": "wide receiver",
+   "height": 74,
+   "team": "San Francisco 49ers",
+   "debut": 1985,
+   "college": "Mississippi Valley State",
+   "teams": 3
+  },
+  "nfl-randy-moss": {
+   "position": "wide receiver",
+   "height": 76,
+   "team": "Minnesota Vikings",
+   "debut": 1998,
+   "college": "Marshall",
+   "teams": 5
+  },
+  "nfl-terrell-owens": {
+   "position": "wide receiver",
+   "height": 75,
+   "team": "San Francisco 49ers",
+   "debut": 1996,
+   "college": "Chattanooga",
+   "teams": 5
+  },
+  "nfl-marvin-harrison": {
+   "position": "wide receiver",
+   "height": 72,
+   "team": "Indianapolis Colts",
+   "debut": 1996,
+   "college": "Syracuse",
+   "teams": 1
+  },
+  "nfl-reggie-wayne": {
+   "position": "wide receiver",
+   "height": 72,
+   "team": "Indianapolis Colts",
+   "debut": 2001,
+   "college": "Miami (FL)",
+   "teams": 1
+  },
+  "nfl-steve-smith-sr": {
+   "position": "wide receiver",
+   "height": 69,
+   "team": "Carolina Panthers",
+   "debut": 2001,
+   "college": "Utah",
+   "teams": 2
+  },
+  "nfl-andre-johnson": {
+   "position": "wide receiver",
+   "height": 75,
+   "team": "Houston Texans",
+   "debut": 2003,
+   "college": "Miami (FL)",
+   "teams": 3
+  },
+  "nfl-cris-carter": {
+   "position": "wide receiver",
+   "height": 75,
+   "team": "Minnesota Vikings",
+   "debut": 1987,
+   "college": "Ohio State",
+   "teams": 3
+  },
+  "nfl-michael-irvin": {
+   "position": "wide receiver",
+   "height": 74,
+   "team": "Dallas Cowboys",
+   "debut": 1988,
+   "college": "Miami (FL)",
+   "teams": 1
+  },
+  "nfl-tim-brown": {
+   "position": "wide receiver",
+   "height": 72,
+   "team": "Los Angeles Raiders",
+   "debut": 1988,
+   "college": "Notre Dame",
+   "teams": 3
+  },
+  "nfl-isaac-bruce": {
+   "position": "wide receiver",
+   "height": 72,
+   "team": "St. Louis Rams",
+   "debut": 1994,
+   "college": "Memphis",
+   "teams": 3
+  },
+  "nfl-puka-nacua": {
+   "position": "wide receiver",
+   "height": 74,
+   "team": "Los Angeles Rams",
+   "debut": 2023,
+   "college": "BYU",
+   "teams": 1
+  },
+  "nfl-garrett-wilson": {
+   "position": "wide receiver",
+   "height": 72,
+   "team": "New York Jets",
+   "debut": 2022,
+   "college": "Ohio State",
+   "teams": 1
+  },
+  "nfl-rob-gronkowski": {
+   "position": "tight end",
+   "height": 78,
+   "team": "New England Patriots",
+   "debut": 2010,
+   "college": "Arizona",
+   "teams": 2
+  },
+  "nfl-travis-kelce": {
+   "position": "tight end",
+   "height": 77,
+   "team": "Kansas City Chiefs",
+   "debut": 2013,
+   "college": "Cincinnati",
+   "teams": 1
+  },
+  "nfl-george-kittle": {
+   "position": "tight end",
+   "height": 76,
+   "team": "San Francisco 49ers",
+   "debut": 2017,
+   "college": "Iowa",
+   "teams": 1
+  },
+  "nfl-jimmy-graham": {
+   "position": "tight end",
+   "height": 79,
+   "team": "New Orleans Saints",
+   "debut": 2010,
+   "college": "Miami (FL)",
+   "teams": 4
+  },
+  "nfl-tony-gonzalez": {
+   "position": "tight end",
+   "height": 77,
+   "team": "Kansas City Chiefs",
+   "debut": 1997,
+   "college": "California",
+   "teams": 2
+  },
+  "nfl-kyle-pitts": {
+   "position": "tight end",
+   "height": 78,
+   "team": "Atlanta Falcons",
+   "debut": 2021,
+   "college": "Florida",
+   "teams": 1
+  },
+  "nfl-shannon-sharpe": {
+   "position": "tight end",
+   "height": 74,
+   "team": "Denver Broncos",
+   "debut": 1990,
+   "college": "Savannah State",
+   "teams": 2
+  },
+  "nfl-antonio-gates": {
+   "position": "tight end",
+   "height": 76,
+   "team": "San Diego Chargers",
+   "debut": 2003,
+   "college": "Kent State",
+   "teams": 2
+  },
+  "nfl-jason-witten": {
+   "position": "tight end",
+   "height": 78,
+   "team": "Dallas Cowboys",
+   "debut": 2003,
+   "college": "Tennessee",
+   "teams": 2
+  },
+  "nfl-mark-andrews": {
+   "position": "tight end",
+   "height": 77,
+   "team": "Baltimore Ravens",
+   "debut": 2018,
+   "college": "Oklahoma",
+   "teams": 1
+  },
+  "nfl-brock-bowers": {
+   "position": "tight end",
+   "height": 76,
+   "team": "Las Vegas Raiders",
+   "debut": 2024,
+   "college": "Georgia",
+   "teams": 1
+  },
+  "nfl-mike-ditka": {
+   "position": "tight end",
+   "height": 75,
+   "team": "Chicago Bears",
+   "debut": 1961,
+   "college": "Pittsburgh",
+   "teams": 3
+  },
+  "nfl-aaron-donald": {
+   "position": "defensive tackle",
+   "height": 73,
+   "team": "Los Angeles Rams",
+   "debut": 2014,
+   "college": "Pittsburgh",
+   "teams": 2
+  },
+  "nfl-j-j-watt": {
+   "position": "defensive end",
+   "height": 77,
+   "team": "Houston Texans",
+   "debut": 2011,
+   "college": "Wisconsin",
+   "teams": 2
+  },
+  "nfl-t-j-watt": {
+   "position": "linebacker",
+   "height": 76,
+   "team": "Pittsburgh Steelers",
+   "debut": 2017,
+   "college": "Wisconsin",
+   "teams": 1
+  },
+  "nfl-von-miller": {
+   "position": "linebacker",
+   "height": 75,
+   "team": "Denver Broncos",
+   "debut": 2011,
+   "college": "Texas A&M",
+   "teams": 4
+  },
+  "nfl-khalil-mack": {
+   "position": "linebacker",
+   "height": 75,
+   "team": "Oakland Raiders",
+   "debut": 2014,
+   "college": "Buffalo",
+   "teams": 3
+  },
+  "nfl-myles-garrett": {
+   "position": "defensive end",
+   "height": 76,
+   "team": "Cleveland Browns",
+   "debut": 2017,
+   "college": "Texas A&M",
+   "teams": 1
+  },
+  "nfl-nick-bosa": {
+   "position": "defensive end",
+   "height": 76,
+   "team": "San Francisco 49ers",
+   "debut": 2019,
+   "college": "Ohio State",
+   "teams": 1
+  },
+  "nfl-joey-bosa": {
+   "position": "defensive end",
+   "height": 77,
+   "team": "Los Angeles Chargers",
+   "debut": 2016,
+   "college": "Ohio State",
+   "teams": 3
+  },
+  "nfl-micah-parsons": {
+   "position": "linebacker",
+   "height": 75,
+   "team": "Dallas Cowboys",
+   "debut": 2021,
+   "college": "Penn State",
+   "teams": 2
+  },
+  "nfl-luke-kuechly": {
+   "position": "linebacker",
+   "height": 75,
+   "team": "Carolina Panthers",
+   "debut": 2012,
+   "college": "Boston College",
+   "teams": 1
+  },
+  "nfl-ray-lewis": {
+   "position": "linebacker",
+   "height": 73,
+   "team": "Baltimore Ravens",
+   "debut": 1996,
+   "college": "Miami (FL)",
+   "teams": 1
+  },
+  "nfl-bobby-wagner": {
+   "position": "linebacker",
+   "height": 72,
+   "team": "Seattle Seahawks",
+   "debut": 2012,
+   "college": "Utah State",
+   "teams": 3
+  },
+  "nfl-patrick-willis": {
+   "position": "linebacker",
+   "height": 73,
+   "team": "San Francisco 49ers",
+   "debut": 2007,
+   "college": "Ole Miss",
+   "teams": 1
+  },
+  "nfl-deion-sanders": {
+   "position": "cornerback",
+   "height": 73,
+   "team": "Dallas Cowboys",
+   "debut": 1989,
+   "college": "Florida State",
+   "teams": 5
+  },
+  "nfl-darrelle-revis": {
+   "position": "cornerback",
+   "height": 71,
+   "team": "New York Jets",
+   "debut": 2007,
+   "college": "Pittsburgh",
+   "teams": 4
+  },
+  "nfl-richard-sherman": {
+   "position": "cornerback",
+   "height": 75,
+   "team": "Seattle Seahawks",
+   "debut": 2011,
+   "college": "Stanford",
+   "teams": 3
+  },
+  "nfl-tyrann-mathieu": {
+   "position": "safety",
+   "height": 69,
+   "team": "Arizona Cardinals",
+   "debut": 2013,
+   "college": "LSU",
+   "teams": 4
+  },
+  "nfl-ed-reed": {
+   "position": "safety",
+   "height": 71,
+   "team": "Baltimore Ravens",
+   "debut": 2002,
+   "college": "Miami (FL)",
+   "teams": 3
+  },
+  "nfl-brian-urlacher": {
+   "position": "linebacker",
+   "height": 76,
+   "team": "Chicago Bears",
+   "debut": 2000,
+   "college": "New Mexico",
+   "teams": 1
+  },
+  "nfl-charles-woodson": {
+   "position": "cornerback",
+   "height": 73,
+   "team": "Oakland Raiders",
+   "debut": 1998,
+   "college": "Michigan",
+   "teams": 2
+  },
+  "nfl-lawrence-taylor": {
+   "position": "linebacker",
+   "height": 75,
+   "team": "New York Giants",
+   "debut": 1981,
+   "college": "North Carolina",
+   "teams": 1
+  },
+  "nfl-reggie-white": {
+   "position": "defensive end",
+   "height": 77,
+   "team": "Philadelphia Eagles",
+   "debut": 1985,
+   "college": "Tennessee",
+   "teams": 3
+  },
+  "nfl-bruce-smith": {
+   "position": "defensive end",
+   "height": 76,
+   "team": "Buffalo Bills",
+   "debut": 1985,
+   "college": "Virginia Tech",
+   "teams": 2
+  },
+  "nfl-michael-strahan": {
+   "position": "defensive end",
+   "height": 77,
+   "team": "New York Giants",
+   "debut": 1993,
+   "college": "Texas Southern",
+   "teams": 1
+  },
+  "nfl-junior-seau": {
+   "position": "linebacker",
+   "height": 75,
+   "team": "San Diego Chargers",
+   "debut": 1990,
+   "college": "USC",
+   "teams": 3
+  },
+  "nfl-troy-polamalu": {
+   "position": "safety",
+   "height": 70,
+   "team": "Pittsburgh Steelers",
+   "debut": 2003,
+   "college": "USC",
+   "teams": 1
+  },
+  "nfl-champ-bailey": {
+   "position": "cornerback",
+   "height": 72,
+   "team": "Denver Broncos",
+   "debut": 1999,
+   "college": "Georgia",
+   "teams": 2
+  },
+  "nfl-ronnie-lott": {
+   "position": "safety",
+   "height": 72,
+   "team": "San Francisco 49ers",
+   "debut": 1981,
+   "college": "USC",
+   "teams": 3
+  },
+  "nfl-rod-woodson": {
+   "position": "cornerback",
+   "height": 72,
+   "team": "Pittsburgh Steelers",
+   "debut": 1987,
+   "college": "Purdue",
+   "teams": 4
+  },
+  "nfl-brian-dawkins": {
+   "position": "safety",
+   "height": 72,
+   "team": "Philadelphia Eagles",
+   "debut": 1996,
+   "college": "Clemson",
+   "teams": 2
+  },
+  "nfl-derrick-brooks": {
+   "position": "linebacker",
+   "height": 72,
+   "team": "Tampa Bay Buccaneers",
+   "debut": 1995,
+   "college": "Florida State",
+   "teams": 1
+  },
+  "nfl-dick-butkus": {
+   "position": "linebacker",
+   "height": 75,
+   "team": "Chicago Bears",
+   "debut": 1965,
+   "college": "Illinois",
+   "teams": 1
+  },
+  "nfl-mike-singletary": {
+   "position": "linebacker",
+   "height": 71,
+   "team": "Chicago Bears",
+   "debut": 1981,
+   "college": "Baylor",
+   "teams": 1
+  },
+  "nfl-julius-peppers": {
+   "position": "defensive end",
+   "height": 79,
+   "team": "Carolina Panthers",
+   "debut": 2002,
+   "college": "North Carolina",
+   "teams": 3
+  },
+  "nfl-chris-jones": {
+   "position": "defensive tackle",
+   "height": 78,
+   "team": "Kansas City Chiefs",
+   "debut": 2016,
+   "college": "Mississippi State",
+   "teams": 1
+  },
+  "nfl-maxx-crosby": {
+   "position": "defensive end",
+   "height": 77,
+   "team": "Las Vegas Raiders",
+   "debut": 2019,
+   "college": "Eastern Michigan",
+   "teams": 1
+  },
+  "nfl-fred-warner": {
+   "position": "linebacker",
+   "height": 75,
+   "team": "San Francisco 49ers",
+   "debut": 2018,
+   "college": "BYU",
+   "teams": 1
+  },
+  "nfl-jalen-ramsey": {
+   "position": "cornerback",
+   "height": 73,
+   "team": "Jacksonville Jaguars",
+   "debut": 2016,
+   "college": "Florida State",
+   "teams": 4
+  },
+  "nfl-sauce-gardner": {
+   "position": "cornerback",
+   "height": 75,
+   "team": "New York Jets",
+   "debut": 2022,
+   "college": "Cincinnati",
+   "teams": 2
+  },
+  "nfl-derwin-james": {
+   "position": "safety",
+   "height": 74,
+   "team": "Los Angeles Chargers",
+   "debut": 2018,
+   "college": "Florida State",
+   "teams": 1
+  },
+  "nfl-aidan-hutchinson": {
+   "position": "defensive end",
+   "height": 79,
+   "team": "Detroit Lions",
+   "debut": 2022,
+   "college": "Michigan",
+   "teams": 1
+  },
+  "nfl-earl-thomas": {
+   "position": "safety",
+   "height": 70,
+   "team": "Seattle Seahawks",
+   "debut": 2010,
+   "college": "Texas",
+   "teams": 2
+  }
+ }
+}

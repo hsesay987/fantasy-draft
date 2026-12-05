@@ -958,5 +958,2481 @@
   "tags": [
    "spicy"
   ]
+ },
+ {
+  "id": "gnocchi",
+  "name": "Gnocchi",
+  "universe": "Italian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 90,
+   "comfort": 94,
+   "health": 48,
+   "spice": 8,
+   "presentation": 77,
+   "versatility": 73
+  },
+  "tags": [
+   "pasta"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "minestrone",
+  "name": "Minestrone",
+  "universe": "Italian",
+  "archetype": "Soup",
+  "stats": {
+   "taste": 84,
+   "comfort": 90,
+   "health": 86,
+   "spice": 8,
+   "presentation": 68,
+   "versatility": 75
+  },
+  "tags": [
+   "vegetable"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "quiche-lorraine",
+  "name": "Quiche Lorraine",
+  "universe": "French",
+  "archetype": "Main",
+  "stats": {
+   "taste": 88,
+   "comfort": 90,
+   "health": 45,
+   "spice": 5,
+   "presentation": 78,
+   "versatility": 75
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Quiche",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "tortilla-espanola",
+  "name": "Tortilla Española",
+  "universe": "Spanish",
+  "archetype": "Main",
+  "stats": {
+   "taste": 89,
+   "comfort": 94,
+   "health": 58,
+   "spice": 3,
+   "presentation": 75,
+   "versatility": 75
+  },
+  "tags": [
+   "egg"
+  ],
+  "q": "Spanish omelette",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "chicken-tikka-masala",
+  "name": "Chicken Tikka Masala",
+  "universe": "British",
+  "archetype": "Main",
+  "stats": {
+   "taste": 91,
+   "comfort": 94,
+   "health": 43,
+   "spice": 60,
+   "presentation": 74,
+   "versatility": 70
+  },
+  "tags": [
+   "curry"
+  ],
+  "q": "Chicken tikka masala",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "clam-chowder",
+  "name": "Clam Chowder",
+  "universe": "American",
+  "archetype": "Soup",
+  "stats": {
+   "taste": 86,
+   "comfort": 95,
+   "health": 45,
+   "spice": 5,
+   "presentation": 65,
+   "versatility": 53
+  },
+  "tags": [
+   "seafood"
+  ],
+  "q": "Clam chowder",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "poke",
+  "name": "Poke",
+  "universe": "Hawaiian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 90,
+   "comfort": 73,
+   "health": 89,
+   "spice": 20,
+   "presentation": 81,
+   "versatility": 73
+  },
+  "tags": [
+   "seafood",
+   "healthy"
+  ],
+  "q": "Poke (dish)",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "sweet-and-sour-pork",
+  "name": "Sweet and Sour Pork",
+  "universe": "Chinese",
+  "archetype": "Main",
+  "stats": {
+   "taste": 89,
+   "comfort": 87,
+   "health": 40,
+   "spice": 18,
+   "presentation": 75,
+   "versatility": 68
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Sweet and sour pork",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "jiaozi",
+  "name": "Jiaozi",
+  "universe": "Chinese",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 90,
+   "comfort": 88,
+   "health": 60,
+   "spice": 10,
+   "presentation": 80,
+   "versatility": 73
+  },
+  "tags": [
+   "dumplings"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "gyoza",
+  "name": "Gyoza",
+  "universe": "Japanese",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 90,
+   "comfort": 85,
+   "health": 60,
+   "spice": 13,
+   "presentation": 80,
+   "versatility": 73
+  },
+  "tags": [
+   "dumplings"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "spaghetti-bolognese",
+  "name": "Spaghetti Bolognese",
+  "universe": "Italian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 88,
+   "comfort": 93,
+   "health": 53,
+   "spice": 8,
+   "presentation": 73,
+   "versatility": 83
+  },
+  "tags": [
+   "pasta",
+   "comfort"
+  ],
+  "q": "Spaghetti alla bolognese",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "arancini",
+  "name": "Arancini",
+  "universe": "Italian",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 87,
+   "comfort": 84,
+   "health": 40,
+   "spice": 10,
+   "presentation": 77,
+   "versatility": 65
+  },
+  "tags": [
+   "fried"
+  ],
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "bruschetta",
+  "name": "Bruschetta",
+  "universe": "Italian",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 89,
+   "comfort": 73,
+   "health": 68,
+   "spice": 13,
+   "presentation": 86,
+   "versatility": 75
+  },
+  "tags": [
+   "classic"
+  ],
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "coq-au-vin",
+  "name": "Coq au Vin",
+  "universe": "French",
+  "archetype": "Main",
+  "stats": {
+   "taste": 89,
+   "comfort": 92,
+   "health": 48,
+   "spice": 8,
+   "presentation": 83,
+   "versatility": 68
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Coq au vin",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "steak-frites",
+  "name": "Steak Frites",
+  "universe": "French",
+  "archetype": "Main",
+  "stats": {
+   "taste": 90,
+   "comfort": 95,
+   "health": 34,
+   "spice": 4,
+   "presentation": 80,
+   "versatility": 68
+  },
+  "tags": [
+   "meat"
+  ],
+  "q": "Steak frites",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "bangers-and-mash",
+  "name": "Bangers and Mash",
+  "universe": "British",
+  "archetype": "Main",
+  "stats": {
+   "taste": 85,
+   "comfort": 95,
+   "health": 40,
+   "spice": 8,
+   "presentation": 68,
+   "versatility": 63
+  },
+  "tags": [
+   "comfort"
+  ],
+  "q": "Bangers and mash",
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "chow-mein",
+  "name": "Chow Mein",
+  "universe": "Chinese",
+  "archetype": "Main",
+  "stats": {
+   "taste": 87,
+   "comfort": 84,
+   "health": 55,
+   "spice": 23,
+   "presentation": 73,
+   "versatility": 75
+  },
+  "tags": [
+   "noodles"
+  ],
+  "q": "Chow mein",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "katsu-curry",
+  "name": "Katsu Curry",
+  "universe": "Japanese",
+  "archetype": "Main",
+  "stats": {
+   "taste": 86,
+   "comfort": 90,
+   "health": 53,
+   "spice": 25,
+   "presentation": 80,
+   "versatility": 65
+  },
+  "tags": [
+   "curry",
+   "comfort"
+  ],
+  "q": "Japanese curry",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "okonomiyaki",
+  "name": "Okonomiyaki",
+  "universe": "Japanese",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 87,
+   "comfort": 85,
+   "health": 53,
+   "spice": 23,
+   "presentation": 80,
+   "versatility": 73
+  },
+  "tags": [
+   "savoury pancake"
+  ],
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "tteokbokki",
+  "name": "Tteokbokki",
+  "universe": "Korean",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 87,
+   "comfort": 85,
+   "health": 43,
+   "spice": 75,
+   "presentation": 70,
+   "versatility": 63
+  },
+  "tags": [
+   "spicy"
+  ],
+  "q": "Tteok-bokki",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "palak-paneer",
+  "name": "Palak Paneer",
+  "universe": "Indian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 87,
+   "comfort": 90,
+   "health": 71,
+   "spice": 44,
+   "presentation": 78,
+   "versatility": 69
+  },
+  "tags": [
+   "vegetarian",
+   "curry"
+  ],
+  "q": "Palak paneer",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "hainanese-chicken-rice",
+  "name": "Hainanese Chicken Rice",
+  "universe": "Singaporean",
+  "archetype": "Main",
+  "stats": {
+   "taste": 90,
+   "comfort": 93,
+   "health": 70,
+   "spice": 8,
+   "presentation": 78,
+   "versatility": 65
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Hainanese chicken rice",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "spanakopita",
+  "name": "Spanakopita",
+  "universe": "Greek",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 86,
+   "comfort": 80,
+   "health": 63,
+   "spice": 10,
+   "presentation": 83,
+   "versatility": 65
+  },
+  "tags": [
+   "pastry"
+  ],
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "egusi-soup",
+  "name": "Egusi Soup",
+  "universe": "West African",
+  "archetype": "Soup",
+  "stats": {
+   "taste": 85,
+   "comfort": 91,
+   "health": 65,
+   "spice": 33,
+   "presentation": 60,
+   "versatility": 73
+  },
+  "tags": [
+   "stew"
+  ],
+  "q": "Egusi",
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "jerk-chicken",
+  "name": "Jerk Chicken",
+  "universe": "Jamaican",
+  "archetype": "Main",
+  "stats": {
+   "taste": 88,
+   "comfort": 89,
+   "health": 45,
+   "spice": 80,
+   "presentation": 73,
+   "versatility": 70
+  },
+  "tags": [
+   "spicy",
+   "grilled"
+  ],
+  "q": "Jerk (cooking)",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "wiener-schnitzel",
+  "name": "Wiener Schnitzel",
+  "universe": "Austrian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 89,
+   "comfort": 89,
+   "health": 43,
+   "spice": 3,
+   "presentation": 82,
+   "versatility": 65
+  },
+  "tags": [
+   "fried"
+  ],
+  "q": "Wiener schnitzel",
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "pelmeni",
+  "name": "Pelmeni",
+  "universe": "Russian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 87,
+   "comfort": 86,
+   "health": 60,
+   "spice": 13,
+   "presentation": 73,
+   "versatility": 75
+  },
+  "tags": [
+   "dumplings"
+  ],
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "swedish-meatballs",
+  "name": "Swedish Meatballs",
+  "universe": "Swedish",
+  "archetype": "Main",
+  "stats": {
+   "taste": 89,
+   "comfort": 91,
+   "health": 48,
+   "spice": 5,
+   "presentation": 80,
+   "versatility": 78
+  },
+  "tags": [
+   "comfort"
+  ],
+  "q": "Swedish meatballs",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "osso-buco",
+  "name": "Osso Buco",
+  "universe": "Italian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 86,
+   "comfort": 88,
+   "health": 50,
+   "spice": 10,
+   "presentation": 78,
+   "versatility": 40
+  },
+  "tags": [
+   "meat"
+  ],
+  "q": "Ossobuco",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "calzone",
+  "name": "Calzone",
+  "universe": "Italian",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 82,
+   "comfort": 88,
+   "health": 40,
+   "spice": 15,
+   "presentation": 60,
+   "versatility": 65
+  },
+  "tags": [
+   "pizza"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "beef-bourguignon",
+  "name": "Beef Bourguignon",
+  "universe": "French",
+  "archetype": "Main",
+  "stats": {
+   "taste": 90,
+   "comfort": 94,
+   "health": 50,
+   "spice": 8,
+   "presentation": 78,
+   "versatility": 45
+  },
+  "tags": [
+   "stew"
+  ],
+  "q": "Beef bourguignon",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "bouillabaisse",
+  "name": "Bouillabaisse",
+  "universe": "French",
+  "archetype": "Soup",
+  "stats": {
+   "taste": 85,
+   "comfort": 75,
+   "health": 72,
+   "spice": 25,
+   "presentation": 85,
+   "versatility": 40
+  },
+  "tags": [
+   "seafood"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "french-onion-soup",
+  "name": "French Onion Soup",
+  "universe": "French",
+  "archetype": "Soup",
+  "stats": {
+   "taste": 86,
+   "comfort": 92,
+   "health": 50,
+   "spice": 5,
+   "presentation": 72,
+   "versatility": 45
+  },
+  "tags": [
+   "comfort"
+  ],
+  "q": "French onion soup",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "escargots",
+  "name": "Escargots",
+  "universe": "French",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 72,
+   "comfort": 40,
+   "health": 62,
+   "spice": 5,
+   "presentation": 82,
+   "versatility": 30
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Escargot",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "gazpacho",
+  "name": "Gazpacho",
+  "universe": "Spanish",
+  "archetype": "Soup",
+  "stats": {
+   "taste": 78,
+   "comfort": 50,
+   "health": 92,
+   "spice": 20,
+   "presentation": 72,
+   "versatility": 50
+  },
+  "tags": [
+   "vegetable",
+   "cold"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "patatas-bravas",
+  "name": "Patatas Bravas",
+  "universe": "Spanish",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 84,
+   "comfort": 80,
+   "health": 40,
+   "spice": 45,
+   "presentation": 62,
+   "versatility": 60
+  },
+  "tags": [
+   "tapas"
+  ],
+  "q": "Patatas bravas",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "croquetas",
+  "name": "Croquetas",
+  "universe": "Spanish",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 84,
+   "comfort": 85,
+   "health": 35,
+   "spice": 5,
+   "presentation": 62,
+   "versatility": 62
+  },
+  "tags": [
+   "tapas",
+   "fried"
+  ],
+  "q": "Croquette",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "shepherd-s-pie",
+  "name": "Shepherd's Pie",
+  "universe": "British",
+  "archetype": "Main",
+  "stats": {
+   "taste": 84,
+   "comfort": 96,
+   "health": 48,
+   "spice": 5,
+   "presentation": 58,
+   "versatility": 55
+  },
+  "tags": [
+   "comfort"
+  ],
+  "q": "Shepherd's pie",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "sunday-roast",
+  "name": "Sunday Roast",
+  "universe": "British",
+  "archetype": "Main",
+  "stats": {
+   "taste": 88,
+   "comfort": 95,
+   "health": 55,
+   "spice": 5,
+   "presentation": 72,
+   "versatility": 62
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Sunday roast",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "beef-wellington",
+  "name": "Beef Wellington",
+  "universe": "British",
+  "archetype": "Main",
+  "stats": {
+   "taste": 90,
+   "comfort": 80,
+   "health": 45,
+   "spice": 5,
+   "presentation": 95,
+   "versatility": 30
+  },
+  "tags": [
+   "showpiece"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "cornish-pasty",
+  "name": "Cornish Pasty",
+  "universe": "British",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 80,
+   "comfort": 88,
+   "health": 38,
+   "spice": 8,
+   "presentation": 52,
+   "versatility": 55
+  },
+  "tags": [
+   "pastry"
+  ],
+  "q": "Pasty",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "haggis",
+  "name": "Haggis",
+  "universe": "Scottish",
+  "archetype": "Main",
+  "stats": {
+   "taste": 70,
+   "comfort": 80,
+   "health": 45,
+   "spice": 30,
+   "presentation": 50,
+   "versatility": 35
+  },
+  "tags": [
+   "classic"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "hot-dog",
+  "name": "Hot Dog",
+  "universe": "American",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 80,
+   "comfort": 82,
+   "health": 20,
+   "spice": 15,
+   "presentation": 45,
+   "versatility": 75
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Hot dog",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "barbecue-ribs",
+  "name": "Barbecue Ribs",
+  "universe": "American",
+  "archetype": "Main",
+  "stats": {
+   "taste": 90,
+   "comfort": 88,
+   "health": 30,
+   "spice": 40,
+   "presentation": 68,
+   "versatility": 45
+  },
+  "tags": [
+   "barbecue"
+  ],
+  "q": "Ribs (food)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "buffalo-wings",
+  "name": "Buffalo Wings",
+  "universe": "American",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 88,
+   "comfort": 82,
+   "health": 28,
+   "spice": 80,
+   "presentation": 58,
+   "versatility": 62
+  },
+  "tags": [
+   "spicy",
+   "fried"
+  ],
+  "q": "Buffalo wing",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "philly-cheesesteak",
+  "name": "Philly Cheesesteak",
+  "universe": "American",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 86,
+   "comfort": 90,
+   "health": 28,
+   "spice": 10,
+   "presentation": 55,
+   "versatility": 50
+  },
+  "tags": [
+   "sandwich"
+  ],
+  "q": "Cheesesteak",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "chili-con-carne",
+  "name": "Chili con Carne",
+  "universe": "American",
+  "archetype": "Main",
+  "stats": {
+   "taste": 86,
+   "comfort": 92,
+   "health": 55,
+   "spice": 72,
+   "presentation": 55,
+   "versatility": 80
+  },
+  "tags": [
+   "spicy",
+   "stew"
+  ],
+  "q": "Chili con carne",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "grilled-cheese",
+  "name": "Grilled Cheese",
+  "universe": "American",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 84,
+   "comfort": 95,
+   "health": 30,
+   "spice": 3,
+   "presentation": 45,
+   "versatility": 72
+  },
+  "tags": [
+   "sandwich",
+   "comfort"
+  ],
+  "q": "Cheese sandwich",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "caesar-salad",
+  "name": "Caesar Salad",
+  "universe": "American",
+  "archetype": "Side",
+  "stats": {
+   "taste": 80,
+   "comfort": 55,
+   "health": 72,
+   "spice": 8,
+   "presentation": 70,
+   "versatility": 70
+  },
+  "tags": [
+   "salad"
+  ],
+  "q": "Caesar salad",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "gumbo",
+  "name": "Gumbo",
+  "universe": "American",
+  "archetype": "Soup",
+  "stats": {
+   "taste": 88,
+   "comfort": 90,
+   "health": 55,
+   "spice": 65,
+   "presentation": 65,
+   "versatility": 55
+  },
+  "tags": [
+   "cajun"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "jambalaya",
+  "name": "Jambalaya",
+  "universe": "American",
+  "archetype": "Main",
+  "stats": {
+   "taste": 87,
+   "comfort": 88,
+   "health": 55,
+   "spice": 70,
+   "presentation": 68,
+   "versatility": 62
+  },
+  "tags": [
+   "cajun"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "lobster-roll",
+  "name": "Lobster Roll",
+  "universe": "American",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 88,
+   "comfort": 72,
+   "health": 60,
+   "spice": 5,
+   "presentation": 78,
+   "versatility": 40
+  },
+  "tags": [
+   "seafood"
+  ],
+  "q": "Lobster roll",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "pulled-pork",
+  "name": "Pulled Pork",
+  "universe": "American",
+  "archetype": "Main",
+  "stats": {
+   "taste": 88,
+   "comfort": 90,
+   "health": 40,
+   "spice": 35,
+   "presentation": 58,
+   "versatility": 82
+  },
+  "tags": [
+   "barbecue"
+  ],
+  "q": "Pulled pork",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "bagel-and-lox",
+  "name": "Bagel and Lox",
+  "universe": "American",
+  "archetype": "Breakfast",
+  "stats": {
+   "taste": 84,
+   "comfort": 72,
+   "health": 62,
+   "spice": 5,
+   "presentation": 72,
+   "versatility": 60
+  },
+  "tags": [
+   "seafood"
+  ],
+  "q": "Lox",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "burrito",
+  "name": "Burrito",
+  "universe": "Mexican",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 86,
+   "comfort": 90,
+   "health": 45,
+   "spice": 55,
+   "presentation": 55,
+   "versatility": 92
+  },
+  "tags": [
+   "classic"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "quesadilla",
+  "name": "Quesadilla",
+  "universe": "Mexican",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 82,
+   "comfort": 88,
+   "health": 40,
+   "spice": 30,
+   "presentation": 55,
+   "versatility": 85
+  },
+  "tags": [
+   "cheese"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "tamales",
+  "name": "Tamales",
+  "universe": "Mexican",
+  "archetype": "Main",
+  "stats": {
+   "taste": 85,
+   "comfort": 88,
+   "health": 55,
+   "spice": 45,
+   "presentation": 65,
+   "versatility": 62
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Tamale",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "mole-poblano",
+  "name": "Mole Poblano",
+  "universe": "Mexican",
+  "archetype": "Main",
+  "stats": {
+   "taste": 86,
+   "comfort": 82,
+   "health": 58,
+   "spice": 55,
+   "presentation": 78,
+   "versatility": 55
+  },
+  "tags": [
+   "sauce"
+  ],
+  "q": "Mole poblano",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "pozole",
+  "name": "Pozole",
+  "universe": "Mexican",
+  "archetype": "Soup",
+  "stats": {
+   "taste": 84,
+   "comfort": 90,
+   "health": 62,
+   "spice": 55,
+   "presentation": 68,
+   "versatility": 50
+  },
+  "tags": [
+   "stew"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nachos",
+  "name": "Nachos",
+  "universe": "Mexican",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 82,
+   "comfort": 85,
+   "health": 25,
+   "spice": 50,
+   "presentation": 58,
+   "versatility": 85
+  },
+  "tags": [
+   "cheese"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "kung-pao-chicken",
+  "name": "Kung Pao Chicken",
+  "universe": "Chinese",
+  "archetype": "Main",
+  "stats": {
+   "taste": 87,
+   "comfort": 82,
+   "health": 58,
+   "spice": 80,
+   "presentation": 68,
+   "versatility": 62
+  },
+  "tags": [
+   "spicy"
+  ],
+  "q": "Kung Pao chicken",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "fried-rice",
+  "name": "Fried Rice",
+  "universe": "Chinese",
+  "archetype": "Side",
+  "stats": {
+   "taste": 84,
+   "comfort": 90,
+   "health": 50,
+   "spice": 20,
+   "presentation": 55,
+   "versatility": 95
+  },
+  "tags": [
+   "rice"
+  ],
+  "q": "Fried rice",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "hot-pot",
+  "name": "Hot Pot",
+  "universe": "Chinese",
+  "archetype": "Main",
+  "stats": {
+   "taste": 88,
+   "comfort": 92,
+   "health": 70,
+   "spice": 75,
+   "presentation": 78,
+   "versatility": 82
+  },
+  "tags": [
+   "sharing"
+  ],
+  "q": "Hot pot",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "char-siu",
+  "name": "Char Siu",
+  "universe": "Chinese",
+  "archetype": "Main",
+  "stats": {
+   "taste": 87,
+   "comfort": 80,
+   "health": 45,
+   "spice": 15,
+   "presentation": 78,
+   "versatility": 72
+  },
+  "tags": [
+   "barbecue"
+  ],
+  "q": "Char siu",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "spring-rolls",
+  "name": "Spring Rolls",
+  "universe": "Chinese",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 82,
+   "comfort": 72,
+   "health": 55,
+   "spice": 20,
+   "presentation": 72,
+   "versatility": 75
+  },
+  "tags": [
+   "fried"
+  ],
+  "q": "Spring roll",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "tempura",
+  "name": "Tempura",
+  "universe": "Japanese",
+  "archetype": "Main",
+  "stats": {
+   "taste": 86,
+   "comfort": 70,
+   "health": 40,
+   "spice": 5,
+   "presentation": 82,
+   "versatility": 75
+  },
+  "tags": [
+   "fried"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "takoyaki",
+  "name": "Takoyaki",
+  "universe": "Japanese",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 84,
+   "comfort": 80,
+   "health": 38,
+   "spice": 10,
+   "presentation": 72,
+   "versatility": 40
+  },
+  "tags": [
+   "seafood"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "udon",
+  "name": "Udon",
+  "universe": "Japanese",
+  "archetype": "Soup",
+  "stats": {
+   "taste": 84,
+   "comfort": 92,
+   "health": 62,
+   "spice": 15,
+   "presentation": 68,
+   "versatility": 78
+  },
+  "tags": [
+   "noodles"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "yakitori",
+  "name": "Yakitori",
+  "universe": "Japanese",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 86,
+   "comfort": 75,
+   "health": 62,
+   "spice": 15,
+   "presentation": 72,
+   "versatility": 65
+  },
+  "tags": [
+   "grilled"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "miso-soup",
+  "name": "Miso Soup",
+  "universe": "Japanese",
+  "archetype": "Soup",
+  "stats": {
+   "taste": 75,
+   "comfort": 85,
+   "health": 85,
+   "spice": 8,
+   "presentation": 60,
+   "versatility": 62
+  },
+  "tags": [
+   "healthy"
+  ],
+  "q": "Miso soup",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "bulgogi",
+  "name": "Bulgogi",
+  "universe": "Korean",
+  "archetype": "Main",
+  "stats": {
+   "taste": 88,
+   "comfort": 82,
+   "health": 62,
+   "spice": 30,
+   "presentation": 78,
+   "versatility": 75
+  },
+  "tags": [
+   "barbecue"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "japchae",
+  "name": "Japchae",
+  "universe": "Korean",
+  "archetype": "Side",
+  "stats": {
+   "taste": 82,
+   "comfort": 75,
+   "health": 70,
+   "spice": 20,
+   "presentation": 80,
+   "versatility": 60
+  },
+  "tags": [
+   "noodles"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "kimchi",
+  "name": "Kimchi",
+  "universe": "Korean",
+  "archetype": "Side",
+  "stats": {
+   "taste": 78,
+   "comfort": 60,
+   "health": 92,
+   "spice": 82,
+   "presentation": 55,
+   "versatility": 90
+  },
+  "tags": [
+   "fermented",
+   "spicy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "masala-dosa",
+  "name": "Masala Dosa",
+  "universe": "Indian",
+  "archetype": "Breakfast",
+  "stats": {
+   "taste": 86,
+   "comfort": 80,
+   "health": 62,
+   "spice": 62,
+   "presentation": 80,
+   "versatility": 55
+  },
+  "tags": [
+   "vegetarian"
+  ],
+  "q": "Masala dosa",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "chana-masala",
+  "name": "Chana Masala",
+  "universe": "Indian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 85,
+   "comfort": 88,
+   "health": 85,
+   "spice": 70,
+   "presentation": 62,
+   "versatility": 72
+  },
+  "tags": [
+   "vegetarian",
+   "curry"
+  ],
+  "q": "Chana masala",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "samosa",
+  "name": "Samosa",
+  "universe": "Indian",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 86,
+   "comfort": 85,
+   "health": 35,
+   "spice": 60,
+   "presentation": 62,
+   "versatility": 62
+  },
+  "tags": [
+   "fried",
+   "street"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "tandoori-chicken",
+  "name": "Tandoori Chicken",
+  "universe": "Indian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 88,
+   "comfort": 80,
+   "health": 72,
+   "spice": 75,
+   "presentation": 78,
+   "versatility": 72
+  },
+  "tags": [
+   "grilled"
+  ],
+  "q": "Tandoori chicken",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "rogan-josh",
+  "name": "Rogan Josh",
+  "universe": "Indian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 88,
+   "comfort": 90,
+   "health": 52,
+   "spice": 75,
+   "presentation": 72,
+   "versatility": 52
+  },
+  "tags": [
+   "curry"
+  ],
+  "q": "Rogan josh",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dal-makhani",
+  "name": "Dal Makhani",
+  "universe": "Indian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 88,
+   "comfort": 94,
+   "health": 62,
+   "spice": 50,
+   "presentation": 65,
+   "versatility": 55
+  },
+  "tags": [
+   "vegetarian"
+  ],
+  "q": "Dal makhani",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "vindaloo",
+  "name": "Vindaloo",
+  "universe": "Indian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 84,
+   "comfort": 80,
+   "health": 55,
+   "spice": 96,
+   "presentation": 62,
+   "versatility": 45
+  },
+  "tags": [
+   "spicy",
+   "curry"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "massaman-curry",
+  "name": "Massaman Curry",
+  "universe": "Thai",
+  "archetype": "Main",
+  "stats": {
+   "taste": 89,
+   "comfort": 92,
+   "health": 55,
+   "spice": 55,
+   "presentation": 72,
+   "versatility": 58
+  },
+  "tags": [
+   "curry"
+  ],
+  "q": "Massaman curry",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "som-tam",
+  "name": "Som Tam",
+  "universe": "Thai",
+  "archetype": "Side",
+  "stats": {
+   "taste": 82,
+   "comfort": 45,
+   "health": 92,
+   "spice": 90,
+   "presentation": 72,
+   "versatility": 40
+  },
+  "tags": [
+   "spicy",
+   "salad"
+  ],
+  "q": "Green papaya salad",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "khao-soi",
+  "name": "Khao Soi",
+  "universe": "Thai",
+  "archetype": "Soup",
+  "stats": {
+   "taste": 88,
+   "comfort": 90,
+   "health": 55,
+   "spice": 70,
+   "presentation": 78,
+   "versatility": 45
+  },
+  "tags": [
+   "noodles",
+   "curry"
+  ],
+  "q": "Khao soi",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "banh-mi",
+  "name": "Banh Mi",
+  "universe": "Vietnamese",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 88,
+   "comfort": 75,
+   "health": 58,
+   "spice": 45,
+   "presentation": 68,
+   "versatility": 78
+  },
+  "tags": [
+   "sandwich"
+  ],
+  "q": "Bánh mì",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "bun-cha",
+  "name": "Bun Cha",
+  "universe": "Vietnamese",
+  "archetype": "Main",
+  "stats": {
+   "taste": 86,
+   "comfort": 78,
+   "health": 68,
+   "spice": 40,
+   "presentation": 75,
+   "versatility": 45
+  },
+  "tags": [
+   "grilled"
+  ],
+  "q": "Bún chả",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "laksa",
+  "name": "Laksa",
+  "universe": "Malaysian",
+  "archetype": "Soup",
+  "stats": {
+   "taste": 88,
+   "comfort": 90,
+   "health": 55,
+   "spice": 80,
+   "presentation": 78,
+   "versatility": 55
+  },
+  "tags": [
+   "noodles",
+   "spicy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "satay",
+  "name": "Satay",
+  "universe": "Indonesian",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 86,
+   "comfort": 75,
+   "health": 58,
+   "spice": 45,
+   "presentation": 72,
+   "versatility": 70
+  },
+  "tags": [
+   "grilled"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "chicken-adobo",
+  "name": "Chicken Adobo",
+  "universe": "Filipino",
+  "archetype": "Main",
+  "stats": {
+   "taste": 85,
+   "comfort": 90,
+   "health": 58,
+   "spice": 25,
+   "presentation": 58,
+   "versatility": 72
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Philippine adobo",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "doner-kebab",
+  "name": "Doner Kebab",
+  "universe": "Turkish",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 85,
+   "comfort": 85,
+   "health": 30,
+   "spice": 40,
+   "presentation": 45,
+   "versatility": 72
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Doner kebab",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "lahmacun",
+  "name": "Lahmacun",
+  "universe": "Turkish",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 82,
+   "comfort": 75,
+   "health": 55,
+   "spice": 45,
+   "presentation": 62,
+   "versatility": 62
+  },
+  "tags": [
+   "flatbread"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "shakshuka",
+  "name": "Shakshuka",
+  "universe": "Middle Eastern",
+  "archetype": "Breakfast",
+  "stats": {
+   "taste": 85,
+   "comfort": 85,
+   "health": 75,
+   "spice": 50,
+   "presentation": 78,
+   "versatility": 70
+  },
+  "tags": [
+   "egg"
+  ],
+  "q": "Shakshouka",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "tabbouleh",
+  "name": "Tabbouleh",
+  "universe": "Middle Eastern",
+  "archetype": "Side",
+  "stats": {
+   "taste": 76,
+   "comfort": 45,
+   "health": 94,
+   "spice": 10,
+   "presentation": 72,
+   "versatility": 60
+  },
+  "tags": [
+   "salad",
+   "healthy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "baba-ghanoush",
+  "name": "Baba Ghanoush",
+  "universe": "Middle Eastern",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 78,
+   "comfort": 62,
+   "health": 85,
+   "spice": 10,
+   "presentation": 65,
+   "versatility": 72
+  },
+  "tags": [
+   "dip"
+  ],
+  "q": "Baba ghanoush",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "kibbeh",
+  "name": "Kibbeh",
+  "universe": "Middle Eastern",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 82,
+   "comfort": 80,
+   "health": 50,
+   "spice": 25,
+   "presentation": 72,
+   "versatility": 55
+  },
+  "tags": [
+   "fried"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "souvlaki",
+  "name": "Souvlaki",
+  "universe": "Greek",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 86,
+   "comfort": 80,
+   "health": 62,
+   "spice": 15,
+   "presentation": 65,
+   "versatility": 72
+  },
+  "tags": [
+   "grilled"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "couscous",
+  "name": "Couscous",
+  "universe": "Moroccan",
+  "archetype": "Side",
+  "stats": {
+   "taste": 78,
+   "comfort": 82,
+   "health": 72,
+   "spice": 15,
+   "presentation": 62,
+   "versatility": 92
+  },
+  "tags": [
+   "classic"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "bobotie",
+  "name": "Bobotie",
+  "universe": "South African",
+  "archetype": "Main",
+  "stats": {
+   "taste": 82,
+   "comfort": 90,
+   "health": 50,
+   "spice": 35,
+   "presentation": 62,
+   "versatility": 45
+  },
+  "tags": [
+   "baked"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "suya",
+  "name": "Suya",
+  "universe": "West African",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 88,
+   "comfort": 72,
+   "health": 62,
+   "spice": 85,
+   "presentation": 62,
+   "versatility": 60
+  },
+  "tags": [
+   "spicy",
+   "grilled"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "empanadas",
+  "name": "Empanadas",
+  "universe": "Argentine",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 86,
+   "comfort": 88,
+   "health": 38,
+   "spice": 25,
+   "presentation": 65,
+   "versatility": 88
+  },
+  "tags": [
+   "pastry"
+  ],
+  "q": "Empanada",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "asado",
+  "name": "Asado",
+  "universe": "Argentine",
+  "archetype": "Main",
+  "stats": {
+   "taste": 92,
+   "comfort": 88,
+   "health": 45,
+   "spice": 10,
+   "presentation": 78,
+   "versatility": 55
+  },
+  "tags": [
+   "barbecue"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "arepas",
+  "name": "Arepas",
+  "universe": "Venezuelan",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 84,
+   "comfort": 85,
+   "health": 50,
+   "spice": 10,
+   "presentation": 60,
+   "versatility": 92
+  },
+  "tags": [
+   "corn"
+  ],
+  "q": "Arepa",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "lomo-saltado",
+  "name": "Lomo Saltado",
+  "universe": "Peruvian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 88,
+   "comfort": 90,
+   "health": 55,
+   "spice": 40,
+   "presentation": 72,
+   "versatility": 55
+  },
+  "tags": [
+   "stir-fry"
+  ],
+  "q": "Lomo saltado",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "pupusas",
+  "name": "Pupusas",
+  "universe": "Salvadoran",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 84,
+   "comfort": 88,
+   "health": 45,
+   "spice": 15,
+   "presentation": 55,
+   "versatility": 65
+  },
+  "tags": [
+   "corn"
+  ],
+  "q": "Pupusa",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "ackee-and-saltfish",
+  "name": "Ackee and Saltfish",
+  "universe": "Jamaican",
+  "archetype": "Breakfast",
+  "stats": {
+   "taste": 80,
+   "comfort": 82,
+   "health": 65,
+   "spice": 40,
+   "presentation": 62,
+   "versatility": 45
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Ackee and saltfish",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "currywurst",
+  "name": "Currywurst",
+  "universe": "German",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 80,
+   "comfort": 85,
+   "health": 25,
+   "spice": 45,
+   "presentation": 40,
+   "versatility": 40
+  },
+  "tags": [
+   "sausage"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "bratwurst",
+  "name": "Bratwurst",
+  "universe": "German",
+  "archetype": "Street Food",
+  "stats": {
+   "taste": 82,
+   "comfort": 82,
+   "health": 30,
+   "spice": 10,
+   "presentation": 45,
+   "versatility": 62
+  },
+  "tags": [
+   "sausage"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "pretzel",
+  "name": "Pretzel",
+  "universe": "German",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 78,
+   "comfort": 82,
+   "health": 30,
+   "spice": 2,
+   "presentation": 60,
+   "versatility": 60
+  },
+  "tags": [
+   "bread"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "borscht",
+  "name": "Borscht",
+  "universe": "Ukrainian",
+  "archetype": "Soup",
+  "stats": {
+   "taste": 78,
+   "comfort": 88,
+   "health": 85,
+   "spice": 10,
+   "presentation": 72,
+   "versatility": 45
+  },
+  "tags": [
+   "beetroot"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "beef-stroganoff",
+  "name": "Beef Stroganoff",
+  "universe": "Russian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 85,
+   "comfort": 94,
+   "health": 42,
+   "spice": 5,
+   "presentation": 62,
+   "versatility": 55
+  },
+  "tags": [
+   "comfort"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "cheese-fondue",
+  "name": "Cheese Fondue",
+  "universe": "Swiss",
+  "archetype": "Main",
+  "stats": {
+   "taste": 86,
+   "comfort": 92,
+   "health": 30,
+   "spice": 2,
+   "presentation": 75,
+   "versatility": 45
+  },
+  "tags": [
+   "cheese",
+   "sharing"
+  ],
+  "q": "Fondue",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "fufu",
+  "name": "Fufu",
+  "universe": "West African",
+  "archetype": "Side",
+  "stats": {
+   "taste": 70,
+   "comfort": 88,
+   "health": 55,
+   "spice": 5,
+   "presentation": 50,
+   "versatility": 70
+  },
+  "tags": [
+   "starch"
+  ],
+  "q": "Fufu",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "injera",
+  "name": "Injera",
+  "universe": "Ethiopian",
+  "archetype": "Side",
+  "stats": {
+   "taste": 75,
+   "comfort": 75,
+   "health": 82,
+   "spice": 5,
+   "presentation": 65,
+   "versatility": 80
+  },
+  "tags": [
+   "bread"
+  ],
+  "q": "Injera",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "thieboudienne",
+  "name": "Thieboudienne",
+  "universe": "Senegalese",
+  "archetype": "Main",
+  "stats": {
+   "taste": 86,
+   "comfort": 88,
+   "health": 70,
+   "spice": 55,
+   "presentation": 75,
+   "versatility": 45
+  },
+  "tags": [
+   "rice",
+   "fish"
+  ],
+  "q": "Thieboudienne",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nyama-choma",
+  "name": "Nyama Choma",
+  "universe": "Kenyan",
+  "archetype": "Main",
+  "stats": {
+   "taste": 86,
+   "comfort": 80,
+   "health": 62,
+   "spice": 20,
+   "presentation": 62,
+   "versatility": 55
+  },
+  "tags": [
+   "meat",
+   "grilled"
+  ],
+  "q": "Nyama choma",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "ugali",
+  "name": "Ugali",
+  "universe": "East African",
+  "archetype": "Side",
+  "stats": {
+   "taste": 65,
+   "comfort": 85,
+   "health": 60,
+   "spice": 3,
+   "presentation": 40,
+   "versatility": 75
+  },
+  "tags": [
+   "starch"
+  ],
+  "q": "Ugali",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "chakalaka",
+  "name": "Chakalaka",
+  "universe": "South African",
+  "archetype": "Side",
+  "stats": {
+   "taste": 78,
+   "comfort": 72,
+   "health": 85,
+   "spice": 75,
+   "presentation": 58,
+   "versatility": 72
+  },
+  "tags": [
+   "vegetable",
+   "spicy"
+  ],
+  "q": "Chakalaka",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "piri-piri-chicken",
+  "name": "Piri Piri Chicken",
+  "universe": "Mozambican",
+  "archetype": "Main",
+  "stats": {
+   "taste": 88,
+   "comfort": 80,
+   "health": 70,
+   "spice": 85,
+   "presentation": 70,
+   "versatility": 72
+  },
+  "tags": [
+   "chicken",
+   "spicy"
+  ],
+  "q": "Piri piri",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "kelewele",
+  "name": "Kelewele",
+  "universe": "Ghanaian",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 82,
+   "comfort": 78,
+   "health": 45,
+   "spice": 72,
+   "presentation": 55,
+   "versatility": 50
+  },
+  "tags": [
+   "fried",
+   "spicy"
+  ],
+  "q": "Kelewele",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "akara",
+  "name": "Akara",
+  "universe": "Nigerian",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 80,
+   "comfort": 82,
+   "health": 62,
+   "spice": 40,
+   "presentation": 50,
+   "versatility": 62
+  },
+  "tags": [
+   "fried"
+  ],
+  "q": "Akara",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "pap-and-vleis",
+  "name": "Pap and Vleis",
+  "universe": "South African",
+  "archetype": "Main",
+  "stats": {
+   "taste": 80,
+   "comfort": 92,
+   "health": 50,
+   "spice": 20,
+   "presentation": 50,
+   "versatility": 55
+  },
+  "tags": [
+   "meat",
+   "grilled"
+  ],
+  "q": "Pap (food)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "koshari",
+  "name": "Koshari",
+  "universe": "Egyptian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 80,
+   "comfort": 92,
+   "health": 72,
+   "spice": 45,
+   "presentation": 52,
+   "versatility": 55
+  },
+  "tags": [
+   "rice",
+   "vegetarian"
+  ],
+  "q": "Koshary",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "mafe",
+  "name": "Mafé",
+  "universe": "Senegalese",
+  "archetype": "Main",
+  "stats": {
+   "taste": 85,
+   "comfort": 92,
+   "health": 60,
+   "spice": 45,
+   "presentation": 60,
+   "versatility": 55
+  },
+  "tags": [
+   "stew"
+  ],
+  "q": "Maafe",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "chivito",
+  "name": "Chivito",
+  "universe": "Uruguayan",
+  "archetype": "Main",
+  "stats": {
+   "taste": 84,
+   "comfort": 85,
+   "health": 30,
+   "spice": 10,
+   "presentation": 55,
+   "versatility": 45
+  },
+  "tags": [
+   "sandwich"
+  ],
+  "q": "Chivito (sandwich)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "saltena",
+  "name": "Salteña",
+  "universe": "Bolivian",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 85,
+   "comfort": 85,
+   "health": 40,
+   "spice": 35,
+   "presentation": 68,
+   "versatility": 45
+  },
+  "tags": [
+   "pastry"
+  ],
+  "q": "Salteña",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "bandeja-paisa",
+  "name": "Bandeja Paisa",
+  "universe": "Colombian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 84,
+   "comfort": 94,
+   "health": 30,
+   "spice": 15,
+   "presentation": 72,
+   "versatility": 30
+  },
+  "tags": [
+   "meat"
+  ],
+  "q": "Bandeja paisa",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "ajiaco",
+  "name": "Ajiaco",
+  "universe": "Colombian",
+  "archetype": "Soup",
+  "stats": {
+   "taste": 82,
+   "comfort": 94,
+   "health": 72,
+   "spice": 10,
+   "presentation": 62,
+   "versatility": 40
+  },
+  "tags": [
+   "chicken"
+  ],
+  "q": "Ajiaco",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "pabellon-criollo",
+  "name": "Pabellón Criollo",
+  "universe": "Venezuelan",
+  "archetype": "Main",
+  "stats": {
+   "taste": 84,
+   "comfort": 90,
+   "health": 58,
+   "spice": 15,
+   "presentation": 72,
+   "versatility": 45
+  },
+  "tags": [
+   "rice",
+   "meat"
+  ],
+  "q": "Pabellón criollo",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "moqueca",
+  "name": "Moqueca",
+  "universe": "Brazilian",
+  "archetype": "Main",
+  "stats": {
+   "taste": 88,
+   "comfort": 88,
+   "health": 72,
+   "spice": 40,
+   "presentation": 82,
+   "versatility": 45
+  },
+  "tags": [
+   "fish",
+   "stew"
+  ],
+  "q": "Moqueca",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "choripan",
+  "name": "Choripán",
+  "universe": "Argentine",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 86,
+   "comfort": 85,
+   "health": 30,
+   "spice": 20,
+   "presentation": 48,
+   "versatility": 55
+  },
+  "tags": [
+   "sandwich",
+   "grilled"
+  ],
+  "q": "Choripán",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "anticuchos",
+  "name": "Anticuchos",
+  "universe": "Peruvian",
+  "archetype": "Snack",
+  "stats": {
+   "taste": 85,
+   "comfort": 72,
+   "health": 58,
+   "spice": 55,
+   "presentation": 62,
+   "versatility": 45
+  },
+  "tags": [
+   "meat",
+   "grilled"
+  ],
+  "q": "Anticucho",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "pastel-de-choclo",
+  "name": "Pastel de Choclo",
+  "universe": "Chilean",
+  "archetype": "Main",
+  "stats": {
+   "taste": 83,
+   "comfort": 92,
+   "health": 50,
+   "spice": 10,
+   "presentation": 68,
+   "versatility": 40
+  },
+  "tags": [
+   "corn"
+  ],
+  "q": "Pastel de choclo",
+  "ratedBy": "editor"
  }
 ]

@@ -16,6 +16,8 @@ import { track } from "../../lib/analytics";
 import { PinpointRadar } from "../PinpointRadar";
 import { topicTint } from "../../play/categories";
 import "../pinpoint.css";
+import { DailyCompare } from "../../daily/DailyCompare";
+import { todayKey } from "../../lib/daily";
 
 /** Counts up to `to` once when `run` is set, so a fresh guess's closeness ticks up with its bar. */
 function useCountUp(to: number, run: boolean) {
@@ -143,6 +145,7 @@ export default function PinpointGame() {
               <p className="text-sm text-muted-foreground">{columns.slice(0, 3).map((c) => formatValue(c, facts[answer.id]?.[c.key])).join(" · ")}</p>
             </div>
           </div>
+          {!practice && <DailyCompare game={`pinpoint:${pool}`} day={todayKey()} score={won ? (MAX_GUESSES - hints.length + 1) / MAX_GUESSES : 0} unit="fewer guesses scores higher" />}
           <div className="flex flex-wrap gap-2">
             <Button variant="accent" onClick={copy}>{copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />} {copied ? "Copied" : "Share result"}</Button>
             <Button variant="ghost" onClick={() => { setPractice(items[Math.floor(Math.random() * items.length)]!); setGuesses([]); setFresh(null); }}><Shuffle className="h-4 w-4" aria-hidden /> Practice round</Button>

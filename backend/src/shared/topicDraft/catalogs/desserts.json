@@ -1,0 +1,1052 @@
+[
+ {
+  "id": "dessert-tiramisu",
+  "name": "Tiramisu",
+  "universe": "Italian",
+  "archetype": "Spoon dessert",
+  "stats": {
+   "taste": 93,
+   "sweetness": 70,
+   "richness": 80,
+   "comfort": 78,
+   "presentation": 82,
+   "lightness": 35
+  },
+  "tags": [
+   "coffee",
+   "classic"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-cheesecake",
+  "name": "Cheesecake",
+  "universe": "American",
+  "archetype": "Cake",
+  "stats": {
+   "taste": 90,
+   "sweetness": 78,
+   "richness": 89,
+   "comfort": 85,
+   "presentation": 79,
+   "lightness": 25
+  },
+  "tags": [
+   "classic"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "dessert-alfajores",
+  "name": "Alfajores",
+  "universe": "Argentine",
+  "archetype": "Cookie",
+  "stats": {
+   "taste": 86,
+   "sweetness": 88,
+   "richness": 70,
+   "comfort": 80,
+   "presentation": 72,
+   "lightness": 40
+  },
+  "tags": [
+   "cookie"
+  ],
+  "q": "Alfajor",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-creme-brulee",
+  "name": "Crème Brûlée",
+  "universe": "French",
+  "archetype": "Custard",
+  "stats": {
+   "taste": 90,
+   "sweetness": 78,
+   "richness": 87,
+   "comfort": 85,
+   "presentation": 88,
+   "lightness": 28
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Crème brûlée",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-chocolate-cake",
+  "name": "Chocolate Cake",
+  "universe": "International",
+  "archetype": "Cake",
+  "stats": {
+   "taste": 90,
+   "sweetness": 82,
+   "richness": 88,
+   "comfort": 91,
+   "presentation": 78,
+   "lightness": 25
+  },
+  "tags": [
+   "chocolate"
+  ],
+  "q": "Chocolate cake",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "dessert-apple-pie",
+  "name": "Apple Pie",
+  "universe": "American",
+  "archetype": "Pie",
+  "stats": {
+   "taste": 88,
+   "sweetness": 72,
+   "richness": 65,
+   "comfort": 95,
+   "presentation": 65,
+   "lightness": 40
+  },
+  "tags": [
+   "fruit",
+   "classic"
+  ],
+  "q": "Apple pie",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-chocolate-brownie",
+  "name": "Chocolate Brownie",
+  "universe": "American",
+  "archetype": "Bake",
+  "stats": {
+   "taste": 89,
+   "sweetness": 81,
+   "richness": 85,
+   "comfort": 90,
+   "presentation": 70,
+   "lightness": 28
+  },
+  "tags": [
+   "chocolate"
+  ],
+  "q": "Chocolate brownie",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-chocolate-chip-cookie",
+  "name": "Chocolate Chip Cookie",
+  "universe": "American",
+  "archetype": "Bake",
+  "stats": {
+   "taste": 90,
+   "sweetness": 82,
+   "richness": 70,
+   "comfort": 95,
+   "presentation": 60,
+   "lightness": 45
+  },
+  "tags": [
+   "chocolate"
+  ],
+  "q": "Chocolate chip cookie",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-ice-cream-sundae",
+  "name": "Ice Cream Sundae",
+  "universe": "American",
+  "archetype": "Frozen",
+  "stats": {
+   "taste": 87,
+   "sweetness": 89,
+   "richness": 85,
+   "comfort": 86,
+   "presentation": 80,
+   "lightness": 28
+  },
+  "tags": [
+   "frozen"
+  ],
+  "q": "Sundae",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "dessert-banana-split",
+  "name": "Banana Split",
+  "universe": "American",
+  "archetype": "Frozen",
+  "stats": {
+   "taste": 86,
+   "sweetness": 89,
+   "richness": 84,
+   "comfort": 88,
+   "presentation": 84,
+   "lightness": 28
+  },
+  "tags": [
+   "frozen",
+   "fruit"
+  ],
+  "q": "Banana split",
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "dessert-gelato",
+  "name": "Gelato",
+  "universe": "Italian",
+  "archetype": "Frozen",
+  "stats": {
+   "taste": 88,
+   "sweetness": 77,
+   "richness": 78,
+   "comfort": 78,
+   "presentation": 87,
+   "lightness": 70
+  },
+  "tags": [
+   "frozen"
+  ],
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "dessert-sorbet",
+  "name": "Sorbet",
+  "universe": "French",
+  "archetype": "Frozen",
+  "stats": {
+   "taste": 75,
+   "sweetness": 70,
+   "richness": 10,
+   "comfort": 40,
+   "presentation": 70,
+   "lightness": 95
+  },
+  "tags": [
+   "frozen",
+   "fruit"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-panna-cotta",
+  "name": "Panna Cotta",
+  "universe": "Italian",
+  "archetype": "Spoon dessert",
+  "stats": {
+   "taste": 85,
+   "sweetness": 65,
+   "richness": 78,
+   "comfort": 75,
+   "presentation": 87,
+   "lightness": 68
+  },
+  "tags": [
+   "creamy"
+  ],
+  "q": "Panna cotta",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-cannoli",
+  "name": "Cannoli",
+  "universe": "Italian",
+  "archetype": "Pastry",
+  "stats": {
+   "taste": 87,
+   "sweetness": 79,
+   "richness": 79,
+   "comfort": 80,
+   "presentation": 83,
+   "lightness": 38
+  },
+  "tags": [
+   "fried"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "dessert-affogato",
+  "name": "Affogato",
+  "universe": "Italian",
+  "archetype": "Frozen",
+  "stats": {
+   "taste": 85,
+   "sweetness": 60,
+   "richness": 55,
+   "comfort": 65,
+   "presentation": 80,
+   "lightness": 72
+  },
+  "tags": [
+   "coffee"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-baklava",
+  "name": "Baklava",
+  "universe": "Turkish",
+  "archetype": "Pastry",
+  "stats": {
+   "taste": 90,
+   "sweetness": 95,
+   "richness": 85,
+   "comfort": 80,
+   "presentation": 87,
+   "lightness": 23
+  },
+  "tags": [
+   "nuts"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-churros",
+  "name": "Churros",
+  "universe": "Spanish",
+  "archetype": "Fried",
+  "stats": {
+   "taste": 89,
+   "sweetness": 81,
+   "richness": 80,
+   "comfort": 92,
+   "presentation": 71,
+   "lightness": 28
+  },
+  "tags": [
+   "fried",
+   "street"
+  ],
+  "q": "Churro",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "dessert-macaron",
+  "name": "Macaron",
+  "universe": "French",
+  "archetype": "Bake",
+  "stats": {
+   "taste": 82,
+   "sweetness": 85,
+   "richness": 45,
+   "comfort": 40,
+   "presentation": 96,
+   "lightness": 70
+  },
+  "tags": [
+   "elegant"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-eclair",
+  "name": "Éclair",
+  "universe": "French",
+  "archetype": "Pastry",
+  "stats": {
+   "taste": 87,
+   "sweetness": 79,
+   "richness": 79,
+   "comfort": 73,
+   "presentation": 88,
+   "lightness": 53
+  },
+  "tags": [
+   "elegant"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-profiteroles",
+  "name": "Profiteroles",
+  "universe": "French",
+  "archetype": "Pastry",
+  "stats": {
+   "taste": 86,
+   "sweetness": 78,
+   "richness": 75,
+   "comfort": 75,
+   "presentation": 85,
+   "lightness": 50
+  },
+  "tags": [
+   "chocolate"
+  ],
+  "q": "Profiterole",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-mille-feuille",
+  "name": "Mille-feuille",
+  "universe": "French",
+  "archetype": "Pastry",
+  "stats": {
+   "taste": 87,
+   "sweetness": 75,
+   "richness": 83,
+   "comfort": 68,
+   "presentation": 91,
+   "lightness": 53
+  },
+  "tags": [
+   "elegant"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "dessert-chocolate-mousse",
+  "name": "Chocolate Mousse",
+  "universe": "French",
+  "archetype": "Spoon dessert",
+  "stats": {
+   "taste": 90,
+   "sweetness": 78,
+   "richness": 87,
+   "comfort": 80,
+   "presentation": 80,
+   "lightness": 53
+  },
+  "tags": [
+   "chocolate"
+  ],
+  "q": "Chocolate mousse",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-souffle",
+  "name": "Soufflé",
+  "universe": "French",
+  "archetype": "Bake",
+  "stats": {
+   "taste": 85,
+   "sweetness": 70,
+   "richness": 65,
+   "comfort": 60,
+   "presentation": 92,
+   "lightness": 80
+  },
+  "tags": [
+   "elegant"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-tarte-tatin",
+  "name": "Tarte Tatin",
+  "universe": "French",
+  "archetype": "Pie",
+  "stats": {
+   "taste": 90,
+   "sweetness": 79,
+   "richness": 75,
+   "comfort": 90,
+   "presentation": 85,
+   "lightness": 30
+  },
+  "tags": [
+   "fruit"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-crepes",
+  "name": "Crêpes",
+  "universe": "French",
+  "archetype": "Pancake",
+  "stats": {
+   "taste": 86,
+   "sweetness": 68,
+   "richness": 50,
+   "comfort": 85,
+   "presentation": 72,
+   "lightness": 70
+  },
+  "tags": [
+   "street"
+  ],
+  "q": "Crêpe",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-madeleine",
+  "name": "Madeleine",
+  "universe": "French",
+  "archetype": "Bake",
+  "stats": {
+   "taste": 83,
+   "sweetness": 63,
+   "richness": 65,
+   "comfort": 83,
+   "presentation": 83,
+   "lightness": 73
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Madeleine (cake)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "dessert-mochi",
+  "name": "Mochi",
+  "universe": "Japanese",
+  "archetype": "Sweet",
+  "stats": {
+   "taste": 78,
+   "sweetness": 70,
+   "richness": 30,
+   "comfort": 73,
+   "presentation": 87,
+   "lightness": 80
+  },
+  "tags": [
+   "chewy"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-gulab-jamun",
+  "name": "Gulab Jamun",
+  "universe": "Indian",
+  "archetype": "Fried",
+  "stats": {
+   "taste": 88,
+   "sweetness": 97,
+   "richness": 83,
+   "comfort": 89,
+   "presentation": 73,
+   "lightness": 18
+  },
+  "tags": [
+   "syrup"
+  ],
+  "q": "Gulab jamun",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "dessert-kulfi",
+  "name": "Kulfi",
+  "universe": "Indian",
+  "archetype": "Frozen",
+  "stats": {
+   "taste": 87,
+   "sweetness": 84,
+   "richness": 85,
+   "comfort": 78,
+   "presentation": 71,
+   "lightness": 30
+  },
+  "tags": [
+   "frozen"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-pavlova",
+  "name": "Pavlova",
+  "universe": "Australian",
+  "archetype": "Meringue",
+  "stats": {
+   "taste": 85,
+   "sweetness": 84,
+   "richness": 25,
+   "comfort": 63,
+   "presentation": 91,
+   "lightness": 83
+  },
+  "tags": [
+   "fruit"
+  ],
+  "q": "Pavlova (food)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "dessert-lamington",
+  "name": "Lamington",
+  "universe": "Australian",
+  "archetype": "Cake",
+  "stats": {
+   "taste": 78,
+   "sweetness": 80,
+   "richness": 62,
+   "comfort": 72,
+   "presentation": 70,
+   "lightness": 50
+  },
+  "tags": [
+   "classic"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-black-forest-gateau",
+  "name": "Black Forest Gâteau",
+  "universe": "German",
+  "archetype": "Cake",
+  "stats": {
+   "taste": 90,
+   "sweetness": 80,
+   "richness": 85,
+   "comfort": 83,
+   "presentation": 89,
+   "lightness": 30
+  },
+  "tags": [
+   "chocolate",
+   "cherry"
+  ],
+  "q": "Black Forest gateau",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-apple-strudel",
+  "name": "Apple Strudel",
+  "universe": "Austrian",
+  "archetype": "Pastry",
+  "stats": {
+   "taste": 88,
+   "sweetness": 73,
+   "richness": 58,
+   "comfort": 91,
+   "presentation": 78,
+   "lightness": 53
+  },
+  "tags": [
+   "fruit"
+  ],
+  "q": "Apfelstrudel",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "dessert-sachertorte",
+  "name": "Sachertorte",
+  "universe": "Austrian",
+  "archetype": "Cake",
+  "stats": {
+   "taste": 90,
+   "sweetness": 78,
+   "richness": 92,
+   "comfort": 78,
+   "presentation": 83,
+   "lightness": 23
+  },
+  "tags": [
+   "chocolate"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-carrot-cake",
+  "name": "Carrot Cake",
+  "universe": "British",
+  "archetype": "Cake",
+  "stats": {
+   "taste": 86,
+   "sweetness": 74,
+   "richness": 80,
+   "comfort": 92,
+   "presentation": 84,
+   "lightness": 40
+  },
+  "tags": [
+   "spiced"
+  ],
+  "q": "Carrot cake",
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "dessert-red-velvet-cake",
+  "name": "Red Velvet Cake",
+  "universe": "American",
+  "archetype": "Cake",
+  "stats": {
+   "taste": 88,
+   "sweetness": 81,
+   "richness": 80,
+   "comfort": 87,
+   "presentation": 87,
+   "lightness": 30
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Red velvet cake",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "dessert-sticky-toffee-pudding",
+  "name": "Sticky Toffee Pudding",
+  "universe": "British",
+  "archetype": "Pudding",
+  "stats": {
+   "taste": 92,
+   "sweetness": 92,
+   "richness": 90,
+   "comfort": 97,
+   "presentation": 60,
+   "lightness": 10
+  },
+  "tags": [
+   "warm"
+  ],
+  "q": "Sticky toffee pudding",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-bread-and-butter-pudding",
+  "name": "Bread and Butter Pudding",
+  "universe": "British",
+  "archetype": "Pudding",
+  "stats": {
+   "taste": 85,
+   "sweetness": 78,
+   "richness": 77,
+   "comfort": 97,
+   "presentation": 63,
+   "lightness": 23
+  },
+  "tags": [
+   "warm"
+  ],
+  "q": "Bread and butter pudding",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-trifle",
+  "name": "Trifle",
+  "universe": "British",
+  "archetype": "Spoon dessert",
+  "stats": {
+   "taste": 80,
+   "sweetness": 80,
+   "richness": 70,
+   "comfort": 82,
+   "presentation": 78,
+   "lightness": 45
+  },
+  "tags": [
+   "layered"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-banoffee-pie",
+  "name": "Banoffee Pie",
+  "universe": "British",
+  "archetype": "Pie",
+  "stats": {
+   "taste": 90,
+   "sweetness": 92,
+   "richness": 85,
+   "comfort": 95,
+   "presentation": 73,
+   "lightness": 25
+  },
+  "tags": [
+   "banana",
+   "toffee"
+  ],
+  "q": "Banoffee pie",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-lemon-meringue-pie",
+  "name": "Lemon Meringue Pie",
+  "universe": "American",
+  "archetype": "Pie",
+  "stats": {
+   "taste": 86,
+   "sweetness": 78,
+   "richness": 68,
+   "comfort": 88,
+   "presentation": 83,
+   "lightness": 60
+  },
+  "tags": [
+   "citrus"
+  ],
+  "q": "Lemon meringue pie",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "dessert-key-lime-pie",
+  "name": "Key Lime Pie",
+  "universe": "American",
+  "archetype": "Pie",
+  "stats": {
+   "taste": 85,
+   "sweetness": 75,
+   "richness": 68,
+   "comfort": 75,
+   "presentation": 72,
+   "lightness": 55
+  },
+  "tags": [
+   "citrus"
+  ],
+  "q": "Key lime pie",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-pecan-pie",
+  "name": "Pecan Pie",
+  "universe": "American",
+  "archetype": "Pie",
+  "stats": {
+   "taste": 88,
+   "sweetness": 85,
+   "richness": 83,
+   "comfort": 94,
+   "presentation": 78,
+   "lightness": 28
+  },
+  "tags": [
+   "nuts"
+  ],
+  "q": "Pecan pie",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "dessert-peach-cobbler",
+  "name": "Peach Cobbler",
+  "universe": "American",
+  "archetype": "Bake",
+  "stats": {
+   "taste": 90,
+   "sweetness": 78,
+   "richness": 65,
+   "comfort": 97,
+   "presentation": 66,
+   "lightness": 48
+  },
+  "tags": [
+   "fruit",
+   "warm"
+  ],
+  "q": "Cobbler (food)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "dessert-cinnamon-roll",
+  "name": "Cinnamon Roll",
+  "universe": "Swedish",
+  "archetype": "Bake",
+  "stats": {
+   "taste": 90,
+   "sweetness": 84,
+   "richness": 78,
+   "comfort": 94,
+   "presentation": 65,
+   "lightness": 25
+  },
+  "tags": [
+   "spiced"
+  ],
+  "q": "Cinnamon roll",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-doughnut",
+  "name": "Doughnut",
+  "universe": "American",
+  "archetype": "Fried",
+  "stats": {
+   "taste": 85,
+   "sweetness": 87,
+   "richness": 82,
+   "comfort": 95,
+   "presentation": 73,
+   "lightness": 34
+  },
+  "tags": [
+   "fried"
+  ],
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "dessert-cupcake",
+  "name": "Cupcake",
+  "universe": "American",
+  "archetype": "Cake",
+  "stats": {
+   "taste": 85,
+   "sweetness": 80,
+   "richness": 75,
+   "comfort": 89,
+   "presentation": 85,
+   "lightness": 65
+  },
+  "tags": [
+   "party"
+  ],
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "dessert-flan",
+  "name": "Flan",
+  "universe": "Spanish",
+  "archetype": "Custard",
+  "stats": {
+   "taste": 85,
+   "sweetness": 77,
+   "richness": 73,
+   "comfort": 89,
+   "presentation": 78,
+   "lightness": 60
+  },
+  "tags": [
+   "caramel"
+  ],
+  "q": "Crème caramel",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-tres-leches-cake",
+  "name": "Tres Leches Cake",
+  "universe": "Latin American",
+  "archetype": "Cake",
+  "stats": {
+   "taste": 88,
+   "sweetness": 88,
+   "richness": 75,
+   "comfort": 85,
+   "presentation": 72,
+   "lightness": 40
+  },
+  "tags": [
+   "creamy"
+  ],
+  "q": "Tres leches cake",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-brigadeiro",
+  "name": "Brigadeiro",
+  "universe": "Brazilian",
+  "archetype": "Sweet",
+  "stats": {
+   "taste": 89,
+   "sweetness": 95,
+   "richness": 85,
+   "comfort": 90,
+   "presentation": 75,
+   "lightness": 20
+  },
+  "tags": [
+   "chocolate"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "dessert-pastel-de-nata",
+  "name": "Pastel de Nata",
+  "universe": "Portuguese",
+  "archetype": "Pastry",
+  "stats": {
+   "taste": 88,
+   "sweetness": 78,
+   "richness": 74,
+   "comfort": 84,
+   "presentation": 83,
+   "lightness": 60
+  },
+  "tags": [
+   "custard"
+  ],
+  "q": "Pastel de nata",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "dessert-mango-sticky-rice",
+  "name": "Mango Sticky Rice",
+  "universe": "Thai",
+  "archetype": "Sweet",
+  "stats": {
+   "taste": 85,
+   "sweetness": 85,
+   "richness": 53,
+   "comfort": 84,
+   "presentation": 85,
+   "lightness": 73
+  },
+  "tags": [
+   "fruit"
+  ],
+  "q": "Mango sticky rice",
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "dessert-knafeh",
+  "name": "Knafeh",
+  "universe": "Middle Eastern",
+  "archetype": "Pastry",
+  "stats": {
+   "taste": 87,
+   "sweetness": 89,
+   "richness": 78,
+   "comfort": 87,
+   "presentation": 82,
+   "lightness": 35
+  },
+  "tags": [
+   "cheese",
+   "syrup"
+  ],
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "dessert-rice-pudding",
+  "name": "Rice Pudding",
+  "universe": "International",
+  "archetype": "Pudding",
+  "stats": {
+   "taste": 75,
+   "sweetness": 68,
+   "richness": 62,
+   "comfort": 92,
+   "presentation": 45,
+   "lightness": 40
+  },
+  "tags": [
+   "warm"
+  ],
+  "q": "Rice pudding",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-baked-alaska",
+  "name": "Baked Alaska",
+  "universe": "American",
+  "archetype": "Frozen",
+  "stats": {
+   "taste": 80,
+   "sweetness": 85,
+   "richness": 70,
+   "comfort": 55,
+   "presentation": 95,
+   "lightness": 45
+  },
+  "tags": [
+   "showpiece"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dessert-fudge",
+  "name": "Fudge",
+  "universe": "British",
+  "archetype": "Sweet",
+  "stats": {
+   "taste": 80,
+   "sweetness": 97,
+   "richness": 92,
+   "comfort": 92,
+   "presentation": 69,
+   "lightness": 15
+  },
+  "tags": [
+   "candy"
+  ],
+  "ratedBy": "groq+cloudflare"
+ }
+]

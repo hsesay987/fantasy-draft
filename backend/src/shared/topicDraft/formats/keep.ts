@@ -54,7 +54,14 @@ export function forced(s: KeepState): "keep" | "delete" | null {
   return null;
 }
 
+/** One decision, then any player whose roster is already full passes on their turn automatically (no click needed). */
 export function decide(s: KeepState, keep: boolean): KeepState {
+  let out = decideOne(s, keep);
+  while (!out.done && slotsLeft(out, turnPlayer(out)) <= 0) out = decideOne(out, false);
+  return out;
+}
+
+function decideOne(s: KeepState, keep: boolean): KeepState {
   if (s.done) return s;
   const p = turnPlayer(s);
   const f = forced(s);

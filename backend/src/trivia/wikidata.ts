@@ -22,6 +22,8 @@ export type FactDef = {
   pid: string;
   /** item: label of the linked entity. year: the earliest year in a date value. */
   kind: "item" | "year";
+  /** item: keep only labels that match (a player's colleges, not their high school). */
+  keep?: RegExp;
 };
 
 export type Source = {
@@ -77,7 +79,7 @@ export async function fetchEntities(src: Source): Promise<import("./model").Enti
         const v = c.mainsnak.datavalue?.value;
         if (f.kind === "item") {
           const l = v?.id && label(v.id);
-          if (hasName(l)) vals.push(l);
+          if (hasName(l) && (!f.keep || f.keep.test(l))) vals.push(l);
         } else if (typeof v?.time === "string" && (v.precision ?? 0) >= 9) {
           const y = v.time.match(/^\+(\d{4})-/)?.[1];
           if (y) vals.push(String(Number(y)));

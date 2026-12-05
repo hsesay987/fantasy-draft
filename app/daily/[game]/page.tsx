@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { notFound, useParams } from "next/navigation";
+import { notFound, useParams, useSearchParams } from "next/navigation";
 import { PixelBox, PixelShell } from "../../components/pixel/PixelUI";
 import { checkpointAt, WORLDS } from "../../components/pixel/worlds";
 import { Play } from "../../costimation/CostimationGame";
@@ -21,8 +21,15 @@ import { DailyStats } from "../DailyStats";
 // NPAT's solo page carries every answer list, so only its own daily loads it.
 const NpatSolo = dynamic(() => import("../../npat/NpatSolo").then((m) => m.NpatSolo), { ssr: false });
 
+/** useSearchParams needs a Suspense boundary for the page to build. */
 export default function DailyPage() {
+  return <Suspense fallback={null}><DailyGamePage /></Suspense>;
+}
+
+function DailyGamePage() {
   const { game } = useParams<{ game: string }>();
+  // A past day from the archive; left out, today's puzzle.
+  const archiveDay = useSearchParams().get("day") ?? undefined;
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [played, setPlayed] = useState<Played | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +37,7 @@ export default function DailyPage() {
   useEffect(() => {
     if (!isDailyGame(game)) return;
     let live = true;
-    fetchPuzzle(game).then(async (p) => {
+    fetchPuzzle(game, archiveDay).then(async (p) => {
       if (!live) return;
       // Set in one go, so someone who already played never mounts the game while their stats load.
       const done = playedOn(game, p.day);
@@ -42,7 +49,7 @@ export default function DailyPage() {
       }
     }).catch((e: Error) => live && setError(e.message));
     return () => { live = false; };
-  }, [game]);
+  }, [game, archiveDay]);
 
   if (!isDailyGame(game)) return notFound();
   // Pecking Order and NPAT have no pixel world; their pages use the ladder backdrop and their results are named by score band.

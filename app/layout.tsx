@@ -10,6 +10,7 @@ import AdShell from "./components/AdShell";
 import Script from "next/script";
 import { Inter, Press_Start_2P, VT323, Pixelify_Sans } from "next/font/google";
 import localFont from "next/font/local";
+import { LimitSheet } from "./components/LimitSheet";
 
 // Two typefaces for the whole app: Outfit for headings, Inter for everything read. The pixel faces below belong to the in-game pixel worlds only.
 // Outfit is served from app/fonts (OFL, from @fontsource/outfit): Google now serves it from a URL with a query string
@@ -61,6 +62,7 @@ export default function RootLayout({
             <BottomNav />
 
             <FeedbackWidget />
+            <LimitSheet />
           </div>
         </Providers>
       </body>
