@@ -14,6 +14,7 @@ import { loadPrefs, savePrefs, saveSetup } from "../../play/storage";
 import { newSeed } from "../../topicDraft/rng";
 import { checkCustom, criteriaMissions, customKind, customSetup, type CustomCriteria, type CustomDraft, type CustomGameData } from "../../topicDraft/custom";
 import { catalogMeta } from "../../topicDraft/catalogs";
+import { statLabel } from "../../topicDraft/stats";
 import { formatsFor } from "../../play/categories";
 import { fromContent } from "../../create/lines";
 
@@ -174,7 +175,17 @@ export default function CommunityGamePage() {
       </Panel>
 
       <Panel title="What's in it" hint={game.kind === "sayless" ? "The words are hidden so you can still play it." : undefined}>
-        {game.kind === "sayless" ? <p className="text-sm text-muted-foreground">{game.summary}.</p> : (
+        {game.kind === "sayless" ? <p className="text-sm text-muted-foreground">{game.summary}.</p> : game.kind === "criteria" && data ? (
+          <ul className="space-y-3 text-sm">
+            {criteriaMissions(data.content as CustomCriteria).map((m) => (
+              <li key={m.id}>
+                <p className="font-semibold">{m.title}</p>
+                {m.blurb && <p className="text-muted-foreground">{m.blurb}</p>}
+                <p className="text-xs text-muted-foreground">{Object.entries(m.weights).sort((a, b) => b[1] - a[1]).map(([k, w]) => { const l = statLabel(k, (data.content as CustomCriteria).topic); return `${l.charAt(0).toUpperCase()}${l.slice(1)} ×${w}`; }).join(" · ")}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
           <ul className="max-h-80 space-y-1 overflow-y-auto text-sm">
             {lines.slice(0, 120).map((l, i) => <li key={i} className={l.startsWith("#") ? "pt-2 font-semibold" : "text-muted-foreground"}>{l.replace(/^#\s*/, "").replace(/ \| /g, " · ")}</li>)}
           </ul>
