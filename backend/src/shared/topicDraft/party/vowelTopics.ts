@@ -23,6 +23,12 @@ export const VOWEL_TOPICS: { id: string; title: string }[] = [
   { id: "mythology", title: "Mythology" },
   { id: "animals", title: "Animals" },
   { id: "celebrities", title: "Celebrities" },
+  { id: "nfl", title: "NFL" },
+  { id: "football-clubs", title: "Football Clubs" },
+  { id: "cartoons", title: "Cartoons" },
+  { id: "cartoon-shows", title: "Cartoon Shows" },
+  { id: "anime-series", title: "Anime Series" },
+  { id: "desserts", title: "Desserts" },
 ];
 
 /** The topic's title, or its id for an unknown topic. */

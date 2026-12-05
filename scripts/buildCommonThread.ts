@@ -175,7 +175,8 @@ async function main() {
   const asked = process.argv.slice(2);
   const topics = PINPOINT_TOPICS.map((t) => t.id);
   const todo = asked.length ? asked : topics;
-  for (const t of todo) if (!topics.includes(t)) throw new Error(`unknown topic ${t}; topics: ${topics.join(", ")}`);
+  // A topic named on the command line may be built before its Pinpoint facts exist, as long as it has a spec.
+  for (const t of todo) if (!topics.includes(t) && !SPECS[t]) throw new Error(`unknown topic ${t}; topics: ${topics.join(", ")}`);
   fs.mkdirSync(OUT, { recursive: true });
   const lines: string[] = [];
   for (const pool of todo) {

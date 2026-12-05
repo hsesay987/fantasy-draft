@@ -1,0 +1,488 @@
+[
+ {
+  "id": "nbateam-boston-celtics",
+  "name": "Boston Celtics",
+  "universe": "Eastern Conference",
+  "archetype": "Atlantic",
+  "stats": {
+   "titles": 100,
+   "legacy": 98,
+   "fans": 92,
+   "recent": 92,
+   "look": 85,
+   "home": 88
+  },
+  "tags": [
+   "original"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-brooklyn-nets",
+  "name": "Brooklyn Nets",
+  "universe": "Eastern Conference",
+  "archetype": "Atlantic",
+  "stats": {
+   "titles": 10,
+   "legacy": 33,
+   "fans": 60,
+   "recent": 48,
+   "look": 73,
+   "home": 68
+  },
+  "tags": [],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nbateam-new-york-knicks",
+  "name": "New York Knicks",
+  "universe": "Eastern Conference",
+  "archetype": "Atlantic",
+  "stats": {
+   "titles": 25,
+   "legacy": 82,
+   "fans": 96,
+   "recent": 78,
+   "look": 82,
+   "home": 98
+  },
+  "tags": [
+   "original"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-philadelphia-76ers",
+  "name": "Philadelphia 76ers",
+  "universe": "Eastern Conference",
+  "archetype": "Atlantic",
+  "stats": {
+   "titles": 38,
+   "legacy": 82,
+   "fans": 80,
+   "recent": 55,
+   "look": 82,
+   "home": 78
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-toronto-raptors",
+  "name": "Toronto Raptors",
+  "universe": "Eastern Conference",
+  "archetype": "Atlantic",
+  "stats": {
+   "titles": 28,
+   "legacy": 45,
+   "fans": 68,
+   "recent": 55,
+   "look": 75,
+   "home": 73
+  },
+  "tags": [],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nbateam-chicago-bulls",
+  "name": "Chicago Bulls",
+  "universe": "Eastern Conference",
+  "archetype": "Central",
+  "stats": {
+   "titles": 80,
+   "legacy": 92,
+   "fans": 92,
+   "recent": 45,
+   "look": 92,
+   "home": 82
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-cleveland-cavaliers",
+  "name": "Cleveland Cavaliers",
+  "universe": "Eastern Conference",
+  "archetype": "Central",
+  "stats": {
+   "titles": 12,
+   "legacy": 45,
+   "fans": 72,
+   "recent": 80,
+   "look": 72,
+   "home": 75
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-detroit-pistons",
+  "name": "Detroit Pistons",
+  "universe": "Eastern Conference",
+  "archetype": "Central",
+  "stats": {
+   "titles": 35,
+   "legacy": 72,
+   "fans": 62,
+   "recent": 52,
+   "look": 75,
+   "home": 70
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-indiana-pacers",
+  "name": "Indiana Pacers",
+  "universe": "Eastern Conference",
+  "archetype": "Central",
+  "stats": {
+   "titles": 25,
+   "legacy": 58,
+   "fans": 53,
+   "recent": 78,
+   "look": 70,
+   "home": 68
+  },
+  "tags": [],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nbateam-milwaukee-bucks",
+  "name": "Milwaukee Bucks",
+  "universe": "Eastern Conference",
+  "archetype": "Central",
+  "stats": {
+   "titles": 25,
+   "legacy": 58,
+   "fans": 68,
+   "recent": 72,
+   "look": 78,
+   "home": 82
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-atlanta-hawks",
+  "name": "Atlanta Hawks",
+  "universe": "Eastern Conference",
+  "archetype": "Southeast",
+  "stats": {
+   "titles": 10,
+   "legacy": 42,
+   "fans": 55,
+   "recent": 45,
+   "look": 70,
+   "home": 62
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-charlotte-hornets",
+  "name": "Charlotte Hornets",
+  "universe": "Eastern Conference",
+  "archetype": "Southeast",
+  "stats": {
+   "titles": 10,
+   "legacy": 25,
+   "fans": 45,
+   "recent": 25,
+   "look": 80,
+   "home": 55
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-miami-heat",
+  "name": "Miami Heat",
+  "universe": "Eastern Conference",
+  "archetype": "Southeast",
+  "stats": {
+   "titles": 38,
+   "legacy": 68,
+   "fans": 79,
+   "recent": 70,
+   "look": 83,
+   "home": 84
+  },
+  "tags": [],
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "nbateam-orlando-magic",
+  "name": "Orlando Magic",
+  "universe": "Eastern Conference",
+  "archetype": "Southeast",
+  "stats": {
+   "titles": 0,
+   "legacy": 38,
+   "fans": 58,
+   "recent": 62,
+   "look": 82,
+   "home": 68
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-washington-wizards",
+  "name": "Washington Wizards",
+  "universe": "Eastern Conference",
+  "archetype": "Southeast",
+  "stats": {
+   "titles": 10,
+   "legacy": 32,
+   "fans": 48,
+   "recent": 15,
+   "look": 68,
+   "home": 55
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-denver-nuggets",
+  "name": "Denver Nuggets",
+  "universe": "Western Conference",
+  "archetype": "Northwest",
+  "stats": {
+   "titles": 28,
+   "legacy": 40,
+   "fans": 55,
+   "recent": 85,
+   "look": 70,
+   "home": 73
+  },
+  "tags": [],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nbateam-minnesota-timberwolves",
+  "name": "Minnesota Timberwolves",
+  "universe": "Western Conference",
+  "archetype": "Northwest",
+  "stats": {
+   "titles": 0,
+   "legacy": 25,
+   "fans": 60,
+   "recent": 78,
+   "look": 70,
+   "home": 72
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-oklahoma-city-thunder",
+  "name": "Oklahoma City Thunder",
+  "universe": "Western Conference",
+  "archetype": "Northwest",
+  "stats": {
+   "titles": 25,
+   "legacy": 50,
+   "fans": 68,
+   "recent": 98,
+   "look": 72,
+   "home": 82
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-portland-trail-blazers",
+  "name": "Portland Trail Blazers",
+  "universe": "Western Conference",
+  "archetype": "Northwest",
+  "stats": {
+   "titles": 16,
+   "legacy": 68,
+   "fans": 63,
+   "recent": 35,
+   "look": 80,
+   "home": 70
+  },
+  "tags": [],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nbateam-utah-jazz",
+  "name": "Utah Jazz",
+  "universe": "Western Conference",
+  "archetype": "Northwest",
+  "stats": {
+   "titles": 5,
+   "legacy": 68,
+   "fans": 60,
+   "recent": 35,
+   "look": 73,
+   "home": 78
+  },
+  "tags": [],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nbateam-golden-state-warriors",
+  "name": "Golden State Warriors",
+  "universe": "Western Conference",
+  "archetype": "Pacific",
+  "stats": {
+   "titles": 78,
+   "legacy": 90,
+   "fans": 92,
+   "recent": 70,
+   "look": 85,
+   "home": 92
+  },
+  "tags": [
+   "original"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-los-angeles-clippers",
+  "name": "Los Angeles Clippers",
+  "universe": "Western Conference",
+  "archetype": "Pacific",
+  "stats": {
+   "titles": 0,
+   "legacy": 28,
+   "fans": 58,
+   "recent": 68,
+   "look": 68,
+   "home": 73
+  },
+  "tags": [],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nbateam-los-angeles-lakers",
+  "name": "Los Angeles Lakers",
+  "universe": "Western Conference",
+  "archetype": "Pacific",
+  "stats": {
+   "titles": 92,
+   "legacy": 98,
+   "fans": 99,
+   "recent": 68,
+   "look": 95,
+   "home": 90
+  },
+  "tags": [],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nbateam-phoenix-suns",
+  "name": "Phoenix Suns",
+  "universe": "Western Conference",
+  "archetype": "Pacific",
+  "stats": {
+   "titles": 10,
+   "legacy": 65,
+   "fans": 68,
+   "recent": 78,
+   "look": 82,
+   "home": 73
+  },
+  "tags": [],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nbateam-sacramento-kings",
+  "name": "Sacramento Kings",
+  "universe": "Western Conference",
+  "archetype": "Pacific",
+  "stats": {
+   "titles": 10,
+   "legacy": 35,
+   "fans": 65,
+   "recent": 50,
+   "look": 72,
+   "home": 82
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-dallas-mavericks",
+  "name": "Dallas Mavericks",
+  "universe": "Western Conference",
+  "archetype": "Southwest",
+  "stats": {
+   "titles": 25,
+   "legacy": 62,
+   "fans": 75,
+   "recent": 72,
+   "look": 72,
+   "home": 75
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-houston-rockets",
+  "name": "Houston Rockets",
+  "universe": "Western Conference",
+  "archetype": "Southwest",
+  "stats": {
+   "titles": 25,
+   "legacy": 68,
+   "fans": 68,
+   "recent": 72,
+   "look": 75,
+   "home": 72
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-memphis-grizzlies",
+  "name": "Memphis Grizzlies",
+  "universe": "Western Conference",
+  "archetype": "Southwest",
+  "stats": {
+   "titles": 0,
+   "legacy": 38,
+   "fans": 48,
+   "recent": 68,
+   "look": 70,
+   "home": 65
+  },
+  "tags": [],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nbateam-new-orleans-pelicans",
+  "name": "New Orleans Pelicans",
+  "universe": "Western Conference",
+  "archetype": "Southwest",
+  "stats": {
+   "titles": 0,
+   "legacy": 18,
+   "fans": 52,
+   "recent": 40,
+   "look": 68,
+   "home": 65
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nbateam-san-antonio-spurs",
+  "name": "San Antonio Spurs",
+  "universe": "Western Conference",
+  "archetype": "Southwest",
+  "stats": {
+   "titles": 62,
+   "legacy": 88,
+   "fans": 72,
+   "recent": 65,
+   "look": 72,
+   "home": 80
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ }
+]

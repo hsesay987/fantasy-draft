@@ -623,8 +623,8 @@ export default function NewDraftPage() {
   return (
     <PageShell width="lg" stickyBar>
       <PageHeader
-        title={`${league} Draft${league === "NFL" ? " (Beta)" : ""}`}
-        subtitle={`Pick how you want to play, then jump in.${league === "NFL" ? " NFL beta requires a premium account." : ""}`}
+        title={`${league} Draft`}
+        subtitle="Pick how you want to play, then jump in."
         topic={league === "NFL" ? "nfl" : "nba"} tint="sports"
         back={{ href: `/category/${league.toLowerCase()}`, label: `All ${league} ways to play` }}
       >
@@ -1696,8 +1696,8 @@ function CartoonDraftBuilder({
       <PageHeader
         title="Cartoon Draft"
         subtitle="Community-voted drafts for characters or shows. Classic is online-focused with a 60s timer."
-        topic="cartoon" tint="characters"
-        back={{ href: "/category/cartoon", label: "All Cartoon ways to play" }}
+        topic="cartoons" tint="characters"
+        back={{ href: "/category/cartoons", label: "All Cartoon ways to play" }}
       >
         {!isPremium && <p className="text-xs text-amber-300">Cartoon drafts are available to premium members.</p>}
       </PageHeader>

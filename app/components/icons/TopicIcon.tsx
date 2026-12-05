@@ -25,6 +25,20 @@ const GLYPHS: Record<string, ReactNode> = {
   movies: <><path d="M4 11h16v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" /><path d="M4 11l-.8-3.2 15.5-3.9.8 3.2zM8 6.7l2 3.9M12.9 5.5l2 3.9" /></>,
   // A cartoon face on a TV.
   cartoon: <><rect x="3" y="8" width="18" height="12" rx="2" /><path d="M8 3l4 5 4-5M9 15.5c1.2 1.3 4.8 1.3 6 0" />{c(9, 12.5, 0.9, true)}{c(15, 12.5, 0.9, true)}</>,
+  // The same cartoon TV: Cartoons took over the old "cartoon" id.
+  cartoons: <><rect x="3" y="8" width="18" height="12" rx="2" /><path d="M8 3l4 5 4-5M9 15.5c1.2 1.3 4.8 1.3 6 0" />{c(9, 12.5, 0.9, true)}{c(15, 12.5, 0.9, true)}</>,
+  // A TV with a play button: a cartoon series.
+  "cartoon-shows": <><rect x="2" y="5" width="20" height="13" rx="3" /><path d="M10 9v5l4.5-2.5z" /><path d="M8 21h8" /></>,
+  // A TV with a burst on screen: an anime series.
+  "anime-series": <><rect x="2" y="5" width="20" height="13" rx="2" /><path d="M12 7.5l1 2.6 2.7-.9-1.3 2.3 2.1 1-2.6.6.4 2.4-2.3-1.6-2.3 1.6.4-2.4-2.6-.6 2.1-1-1.3-2.3 2.7.9z" /><path d="M8 21h8" /></>,
+  // A basketball jersey.
+  "nba-teams": <><path d="M8 3h2.5a1.5 1.5 0 0 0 3 0H16l.5 4 2.5 2v12H5V9l2.5-2z" /><path d="M10 13h4M12 11v6" /></>,
+  // A football helmet.
+  "nfl-teams": <><path d="M4 13a8 8 0 0 1 15.5-2.8L21 14h-6v4H8a4 4 0 0 1-4-4z" /><path d="M15 14v4M15 16h5M12 9.5a3 3 0 0 1 3 2" />{c(9, 12, 1, true)}</>,
+  // A club crest.
+  "football-clubs": <><path d="M12 3l7 2.5V11c0 4.5-3 8-7 10-4-2-7-5.5-7-10V5.5z" />{c(12, 11.5, 3)}<path d="M12 8.5v6M9 11.5h6" /></>,
+  // A cupcake.
+  desserts: <><path d="M6 12h12l-1.5 8h-9z" /><path d="M6 12a3 3 0 0 1 1.5-5.5 4.5 4.5 0 0 1 9 0A3 3 0 0 1 18 12" /><path d="M12 4V2.5M10 15v3M14 15v3" /></>,
   // A basketball.
   nba: <>{c(12, 12, 9)}<path d="M3 12h18M12 3v18M5.6 5.6c3.2 3.4 3.2 9.4 0 12.8M18.4 5.6c-3.2 3.4-3.2 9.4 0 12.8" /></>,
   // An American football.
