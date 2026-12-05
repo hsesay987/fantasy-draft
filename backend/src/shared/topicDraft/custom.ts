@@ -9,8 +9,9 @@ import { DEFAULT_OPTS, type FormatId, type GameSetup } from "../play/types";
 import type { VoteCard } from "./party/decks";
 import type { Pair } from "./party/insyncDecks";
 import type { SayWord } from "./sayless/source";
+import { FAMILY_OF, statDefs } from "./stats";
 
-export type CustomKind = "draft" | "summit" | "hotair" | "vote" | "insync" | "sayless" | "dodge" | "npat";
+export type CustomKind = "draft" | "summit" | "hotair" | "vote" | "insync" | "sayless" | "dodge" | "npat" | "criteria";
 
 /** A draft pool: things to pick, the stats they are rated on, and the lenses a draft can be judged through. */
 export type CustomDraft = {
@@ -37,8 +38,10 @@ export type CustomSayLess = { words: { name: string; par: 2 | 3 | 4 }[] };
 export type CustomDodge = { categories: string[] };
 /** NPAT questions: open prompts ("Something in a junk drawer"), each answered with the round's letter. */
 export type CustomNpat = { questions: string[] };
+/** Draft missions for a built-in topic: how a draft on it is judged. `weights` lines up with the topic's stats. */
+export type CustomCriteria = { topic: string; missions: { title: string; blurb?: string; weights: number[] }[] };
 
-export type CustomContent = CustomDraft | CustomSummit | CustomHotAir | CustomVote | CustomInSync | CustomSayLess | CustomDodge | CustomNpat;
+export type CustomContent = CustomDraft | CustomSummit | CustomHotAir | CustomVote | CustomInSync | CustomSayLess | CustomDodge | CustomNpat | CustomCriteria;
 /** A published deck as a room's setup carries it: the engines deal from these instead of a built-in deck. */
 export type SetupCustom = { slug: string; title: string; ask?: string; cards?: VoteCard[]; pairs?: Pair[]; words?: SayWord[]; categories?: string[]; questions?: string[] };
 export type CustomGameData = { kind: CustomKind; title: string; description: string; content: CustomContent };
@@ -58,6 +61,7 @@ export const CUSTOM_KINDS: { kind: CustomKind; title: string; blurb: string; for
   { kind: "sayless", title: "Say Less deck", blurb: "Your own secret words to describe in as few clues as possible.", formats: ["sayless"], room: true },
   { kind: "dodge", title: "Dodge deck", blurb: "Your own categories. Guess the obvious answer, then dodge it.", formats: ["dodge"], room: true },
   { kind: "npat", title: "NPAT questions", blurb: "Your own open questions. Each round draws a letter and everyone answers with it.", formats: ["npat"], room: true },
+  { kind: "criteria", title: "Draft missions", blurb: "Your own missions for a TopPic topic: say how much each stat counts, then draft against them.", formats: ["snake", "spin", "auction", "keep"] },
 ];
 export const customKind = (kind: string) => CUSTOM_KINDS.find((k) => k.kind === kind);
 
@@ -65,7 +69,7 @@ export const LIMITS = {
   title: 60, description: 240, noun: 30, stat: 20, name: 50, group: 30, lensTitle: 50, lensBlurb: 120, question: 160, answer: 50, category: 40,
   stats: [2, 6], items: [8, 120], lenses: [1, 6], categories: [4, 8], clues: 4, wrong: 3, surveys: [5, 20], answers: [3, 5],
   prompt: 160, side: 40, end: 40, word: 40, dodgeCategory: 50, cards: [8, 60], pairs: [8, 60], words: [20, 200], dodgeCategories: [12, 80],
-  npatQuestion: 60, npatQuestions: [8, 80],
+  npatQuestion: 60, npatQuestions: [8, 80], missions: [1, 8],
 } as const;
 
 const text = (v: unknown, max: number): string => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
@@ -161,6 +165,20 @@ export function checkCustom(input: unknown): Checked {
     if (!between(categories.length, LIMITS.dodgeCategories)) errors.push(`Add between ${LIMITS.dodgeCategories[0]} and ${LIMITS.dodgeCategories[1]} categories (you have ${categories.length}).`);
     if (dupes(categories).length) errors.push(`"${dupes(categories)[0]}" is listed twice.`);
     content = { categories };
+  } else if (kind === "criteria") {
+    const topic = String(c.topic ?? "");
+    const stats = draftStats(topic);
+    if (!stats.length) errors.push("Pick a topic to write missions for.");
+    const missions = list(c.missions).map((m) => {
+      const o = (m ?? {}) as Record<string, unknown>;
+      const w = list(o.weights);
+      return { title: text(o.title, LIMITS.lensTitle), blurb: text(o.blurb, LIMITS.lensBlurb) || undefined, weights: stats.map((_, k) => Math.min(3, Math.max(0, Math.round((Number(w[k]) || 0) * 2) / 2))) };
+    }).filter((m) => m.title);
+    if (!between(missions.length, LIMITS.missions)) errors.push(`Add between ${LIMITS.missions[0]} and ${LIMITS.missions[1]} missions.`);
+    if (dupes(missions.map((m) => m.title)).length) errors.push(`"${dupes(missions.map((m) => m.title))[0]}" is listed twice.`);
+    const dead = stats.length ? missions.find((m) => m.weights.every((x) => x === 0)) : undefined;
+    if (dead) errors.push(`"${dead.title}" does not weigh any stat.`);
+    content = { topic, missions };
   } else if (kind === "npat") {
     const questions = list(c.questions).map((x) => text(x, LIMITS.npatQuestion)).filter(Boolean);
     if (!between(questions.length, LIMITS.npatQuestions)) errors.push(`Add between ${LIMITS.npatQuestions[0]} and ${LIMITS.npatQuestions[1]} questions (you have ${questions.length}).`);
@@ -188,6 +206,7 @@ export function customText(g: CustomGameData): string[] {
     c.ask ?? "", ...(c.cards ?? []).flatMap((x) => [x.prompt, x.a, x.b]), ...(c.pairs ?? []).flatMap((x) => [x.left, x.right]),
     ...(c.words ?? []).map((x) => x.name), ...(g.kind === "dodge" ? (c.categories as unknown as string[]) ?? [] : []),
     ...(g.kind === "npat" ? (g.content as CustomNpat).questions ?? [] : []),
+    ...(g.kind === "criteria" ? (g.content as CustomCriteria).missions ?? [] : []).flatMap((m) => [m.title, m.blurb ?? ""]),
   ];
   return [...deck,
     g.title, g.description, c.noun ?? "", ...(c.stats ?? []),
@@ -210,6 +229,7 @@ export function customSummary(g: Pick<CustomGameData, "kind" | "content">): stri
   if (g.kind === "sayless") return n(d.words?.length ?? 0, "word");
   if (g.kind === "dodge") return n((g.content as CustomDodge).categories?.length ?? 0, "category", "categories");
   if (g.kind === "npat") return n((g.content as CustomNpat).questions?.length ?? 0, "question");
+  if (g.kind === "criteria") return n((g.content as CustomCriteria).missions?.length ?? 0, "mission");
   return n(c.surveys?.length ?? 0, "question");
 }
 
@@ -219,6 +239,17 @@ const statKey = (name: string, i: number) => `c${i}-${slugOf(name)}`;
 
 export const POOL_PREFIX = "custom:";
 export const isCustomPool = (pool: string) => pool.startsWith(POOL_PREFIX);
+
+/** The stats a built-in topic's drafts are judged on, in order; empty when the topic can't be drafted (gear pools feed Loadout only). */
+export function draftStats(topic: string): string[] {
+  const family = FAMILY_OF[topic];
+  return family && family !== "gear" ? statDefs(topic).map((d) => d.key) : [];
+}
+/** Draft missions as the engine's scenarios. Ids are `cm-<n>`, so they never collide with built-in missions. */
+export function criteriaMissions(c: CustomCriteria): Scenario[] {
+  const stats = draftStats(c.topic);
+  return c.missions.map((m, n) => ({ id: `cm-${n}`, title: m.title, blurb: m.blurb ?? "", weights: Object.fromEntries(stats.map((k, i) => [k, m.weights[i] ?? 0]).filter(([, w]) => (w as number) > 0)) }));
+}
 
 /** The draft pool as engine items. Stat keys carry their position so the judge can show the author's own names. */
 export function customItems(d: CustomDraft): Item[] {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { applyAction, buildTeams, currentTurn, initGame, isDone, type GameState } from "./core";
-import { checkCustom, customDeck, customItems, customMissions, customSetup, customStatName, customSummary, customText, CUSTOM_KINDS, type CustomDraft, type CustomGameData } from "./custom";
+import { checkCustom, criteriaMissions, customDeck, customItems, customMissions, customSetup, customStatName, customSummary, customText, CUSTOM_KINDS, type CustomDraft, type CustomGameData } from "./custom";
 import * as B from "./formats/blind";
 import * as A from "./formats/auction";
 import * as J from "./formats/jeopardy";
@@ -29,7 +29,7 @@ const ok = (input: unknown): CustomGameData => { const r = checkCustom(input); i
 describe("checking a custom game", () => {
   it("accepts a well-formed game of every kind", () => {
     for (const g of [draft(), summit(), hotair()]) expect(checkCustom(g).ok).toBe(true);
-    expect(CUSTOM_KINDS.map((k) => k.kind)).toEqual(["draft", "summit", "hotair", "vote", "insync", "sayless", "dodge", "npat"]);
+    expect(CUSTOM_KINDS.map((k) => k.kind)).toEqual(["draft", "summit", "hotair", "vote", "insync", "sayless", "dodge", "npat", "criteria"]);
   });
 
   it("says what is wrong in the author's terms", () => {
@@ -206,6 +206,32 @@ describe("batch 2: questions", () => {
     expect(kinds.npat).toMatchObject({ formats: ["npat"], room: true });
     // A board in a room carries only its name: the questions travel as the room's quiz, which the server redacts.
     expect(customDeck(ok(summit()), "abcdefgh")).toEqual({ slug: "abcdefgh", title: "Our office" });
+  });
+});
+
+describe("batch 3: draft missions for a built-in topic", () => {
+  // Superheroes are judged on power, intellect, speed, durability and combat, in that order.
+  const criteria = (missions: unknown[] = [{ title: "Bank heist", blurb: "In and out.", weights: [0, 3, 2, 0, 1] }], topic = "superheroes") =>
+    ({ kind: "criteria", title: "Office heroes", description: "", content: { topic, missions } });
+
+  it("accepts missions for a draftable topic and says what is wrong in the author's terms", () => {
+    expect(errsOf(criteria())).toEqual([]);
+    expect(errsOf(criteria(undefined, "weapons")).join()).toMatch(/Pick a topic/);
+    expect(errsOf(criteria(undefined, "nope")).join()).toMatch(/Pick a topic/);
+    expect(errsOf(criteria([])).join()).toMatch(/between 1 and 8 missions/);
+    expect(errsOf(criteria([{ title: "Nap", weights: [0, 0, 0, 0, 0] }])).join()).toMatch(/"Nap" does not weigh any stat/);
+    expect(errsOf(criteria([{ title: "A", weights: [1, 1, 1, 1, 1] }, { title: "a ", weights: [1, 1, 1, 1, 1] }])).join()).toMatch(/listed twice/);
+    // Weights are clamped to 0 to 3 in half steps; missing ones are 0.
+    const w = (ok(criteria([{ title: "Odd", weights: [9, -2, 1.26, "x"] }])).content as { missions: { weights: number[] }[] }).missions[0]!.weights;
+    expect(w).toEqual([3, 0, 1.5, 0, 0]);
+  });
+
+  it("turns missions into scenarios keyed by the topic's stats, and counts them", () => {
+    const g = ok(criteria());
+    expect(criteriaMissions(g.content as never)).toEqual([{ id: "cm-0", title: "Bank heist", blurb: "In and out.", weights: { intellect: 3, speed: 2, combat: 1 } }]);
+    expect(customSummary(g)).toBe("1 mission");
+    expect(customText(g)).toEqual(expect.arrayContaining(["Bank heist", "In and out."]));
+    expect(CUSTOM_KINDS.find((k) => k.kind === "criteria")).toMatchObject({ formats: ["snake", "spin", "auction", "keep"] });
   });
 });
 

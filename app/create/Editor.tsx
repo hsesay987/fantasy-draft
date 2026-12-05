@@ -9,7 +9,12 @@ import { Field } from "../play/setupParts";
 import { SignInGate } from "../components/SignInGate";
 import { useAuth } from "../hooks/useAuth";
 import { customApi } from "../lib/communityApi";
-import { LIMITS, checkCustom, customKind, customSummary, type CustomKind } from "../topicDraft/custom";
+import { LIMITS, checkCustom, customKind, customSummary, draftStats, type CustomKind } from "../topicDraft/custom";
+import { CATALOG_META } from "../topicDraft/catalogs";
+import { statLabel } from "../topicDraft/stats";
+
+/** Built-in topics a player can write draft missions for. */
+const DRAFT_TOPICS = CATALOG_META.filter((m) => m.kind === "character" && draftStats(m.id).length);
 import { EXAMPLES, LINE_HELP, blankFields, fromContent, toInput, type EditorFields } from "./lines";
 
 const area = `${controlCls} min-h-48 py-2 font-mono text-sm leading-6`;
@@ -78,6 +83,13 @@ export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
               <Field label="What the things are called"><input className={controlCls} value={f.noun ?? ""} onChange={set("noun")} maxLength={LIMITS.noun} placeholder="Toppings" /></Field>
               <Field label="Stats" hint="2 to 6, split by commas. Every thing gets a score from 0 to 100 for each."><input className={controlCls} value={f.stats ?? ""} onChange={set("stats")} placeholder="Flavour, Crunch, Mess" /></Field>
             </>
+          )}
+          {kind === "criteria" && (
+            <Field label="Topic" hint={`Weights go in this order: ${draftStats(f.topic ?? "").map((k) => statLabel(k, f.topic)).join(", ")}.`}>
+              <select className={controlCls} value={f.topic ?? ""} onChange={set("topic")}>
+                {DRAFT_TOPICS.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
+              </select>
+            </Field>
           )}
           {kind === "vote" && <Field label="The question every card asks" hint="Optional."><input className={controlCls} value={f.ask ?? ""} onChange={set("ask")} maxLength={LIMITS.prompt} placeholder="Which side are you on?" /></Field>}
         </div>
