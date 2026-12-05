@@ -420,6 +420,15 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
             <Field label="Add your own character"><CustomItems pool={pool} items={opts.customItems} onChange={(i) => set("customItems", i)} /></Field>
           </>
         )}
+        {(meta.usesPool || format === "imposter") && (
+          <Field label="Pool view" hint="The default for everyone. Each player can still change theirs during the game.">
+            <div className="flex flex-wrap gap-2">
+              {format !== "imposter" && <Chip selected={opts.poolStats !== false} onClick={() => set("poolStats", opts.poolStats === false)}>Show stats</Chip>}
+              <Chip selected={(opts.poolView ?? (format === "imposter" ? "search" : "browse")) === "browse"} onClick={() => set("poolView", "browse")}>Browse whole pool</Chip>
+              <Chip selected={(opts.poolView ?? (format === "imposter" ? "search" : "browse")) === "search"} onClick={() => set("poolView", "search")}>Search only</Chip>
+            </div>
+          </Field>
+        )}
       </Collapse>
 
       <div className="fixed inset-x-0 bottom-16 z-30 border-t border-white/10 bg-background/90 p-3 backdrop-blur-xl md:bottom-0">

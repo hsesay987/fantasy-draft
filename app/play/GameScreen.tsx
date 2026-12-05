@@ -4,13 +4,13 @@ import { VetoBar } from "./VetoBar";
 import { fetchStory, type Story } from "./judging";
 import { EliminationBar } from "./EliminationBar";
 import { vetoOf } from "../topicDraft/veto";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "../hooks/useAuth";
 import { PageShell } from "../components/ui";
 import { VerdictView } from "../topicDraft/components/VerdictView";
 import { loadSetup, saveSetup, clearRun } from "./storage";
-import { fetchVerdict, type Verdict } from "./judging";
+import { fetchShowdown, localVerdict, type Verdict } from "./judging";
 import { newSeed } from "../topicDraft/rng";
 import { buildTeams, isDone, npatIsDig, npatIsQuestion } from "../topicDraft/core";
 import { useSound } from "../components/SoundProvider";
@@ -65,7 +65,6 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
   const { token } = useAuth();
   const { play } = useSound();
   const done = isDone(setup, ctl.state);
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
   // Local games ask for the play-by-play once the verdict is in; rooms get it from the server.
   const [story, setStory] = useState<Story | null>(null);
   const [storyAsked, setStoryAsked] = useState<"no" | "waiting" | "done">("no");
@@ -84,16 +83,19 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
 
-  useEffect(() => {
-    if (!done || trivia || serverVerdict !== undefined) return;
-    let live = true;
-    const { teams } = buildTeams(setup, ctl.state);
-    fetchVerdict(API_URL, token ?? null, setup.format, { title: setup.mission.title, blurb: setup.mission.blurb, weights: setup.mission.weights, custom: setup.mission.id === "custom" || (setup.loadout?.id === "custom") }, teams).then((v) => live && setVerdict(v));
-    return () => {
-      live = false;
-    };
+  // The decision model scores the draft right here; the AI only writes the showdown when a player asks for it.
+  const verdict = useMemo<Verdict | null>(() => {
+    if (!done || trivia || serverVerdict !== undefined) return null;
+    return localVerdict(buildTeams(setup, ctl.state).teams, { title: setup.mission.title, weights: setup.mission.weights });
+    // Scored once when the game ends.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [done, token]);
+  }, [done]);
+
+  // "Write the showdown": local games and rooms make the same call with the finished teams.
+  const writeShowdown = useCallback(() => {
+    const { teams } = buildTeams(setup, ctl.state);
+    return fetchShowdown(API_URL, token ?? null, setup.format, { title: setup.mission.title, blurb: setup.mission.blurb, weights: setup.mission.weights, custom: setup.mission.id === "custom" || setup.loadout?.id === "custom" }, teams);
+  }, [setup, ctl.state, token]);
 
   useEffect(() => {
     if (!verdict || serverVerdict !== undefined || storyAsked !== "no") return;
@@ -158,7 +160,7 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
     return (
       <PageShell width="md">
         <h1 className="text-3xl md:text-4xl">{setup.mission.title}</h1>
-        <VerdictView format={setup.format} verdict={v ?? null} loading={!v} extra={extra} shareText={lines} onAgain={onNew ?? noop} onRematch={onRematch} story={shownStory} storyLoading={storyLoading} rosters={rosters} />
+        <VerdictView format={setup.format} verdict={v ?? null} loading={!v} extra={extra} shareText={lines} onAgain={onNew ?? noop} onRematch={onRematch} story={shownStory} storyLoading={storyLoading} rosters={rosters} onShowdown={writeShowdown} />
       </PageShell>
     );
   }
