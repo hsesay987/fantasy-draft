@@ -615,10 +615,13 @@ model DailyResult {
   player    String // anonymous id kept in the player's browser
   score     Float // 0 to 1: how far along the journey they got
   detail    Json?
+  /// The account that played, when signed in (results still count once per browser).
+  userId    String?
   createdAt DateTime @default(now())
 
   @@unique([game, day, player])
   @@index([game, day])
+  @@index([userId])
 }
 
 // ───────────────────────────── Content ─────────────────────────────
@@ -932,4 +935,18 @@ model UsageCounter {
 
   @@unique([subject, kind, period])
   @@index([period])
+}
+
+/// One finished game for a signed-in player: solo, vs AI, a room or a daily. Feeds the stats page.
+model GameStat {
+  id        String   @id @default(cuid())
+  userId    String
+  game      String // a format id ("snake", "toprung") or a daily ("daily:summit", "pinpoint:films")
+  pool      String?
+  result    String // "win" | "loss" | "done"
+  score     Float? // 0 to 1 where the game has one
+  createdAt DateTime @default(now())
+
+  @@index([userId, game])
+  @@index([userId, createdAt])
 }

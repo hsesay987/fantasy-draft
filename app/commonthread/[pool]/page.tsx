@@ -15,6 +15,8 @@ import { CLUES, dailyCategory, guess, loadRun, nextClue, options, practiceCatego
 import { ThreadString } from "../ThreadString";
 import { THREAD_TOPICS, clueImage, loadThreadTopic } from "../topics";
 import type { ThreadCategory, ThreadTopic } from "../types";
+import { DailyCompare } from "../../daily/DailyCompare";
+import { todayKey } from "../../lib/daily";
 
 type Game = { topic: ThreadTopic; day: number; cat: ThreadCategory; labels: string[]; practice: boolean; run: ThreadRun; pinned: number | null };
 /* `pinned`: how many clues were up before the last move, so only new ones animate in. Null when nothing should. */
@@ -153,6 +155,7 @@ export default function CommonThreadGame() {
           <p className="was">The thread was</p>
           <h2>{cat.label}</h2>
           <p className="got" role="status">{run.won ? `Cracked on clue ${run.shown}: ${score(run)} of ${CLUES} points.` : `Six clues and no match: 0 of ${CLUES} points.`}</p>
+          {!practice && <div className="mt-3 text-left"><DailyCompare game={`thread:${pool}`} day={todayKey()} score={score(run) / CLUES} unit="points" /></div>}
           <div className="ct-actions">
             <PixelButton variant="gold" onClick={copy}>{copied ? "Copied" : "Share result"}</PixelButton>
             <PixelButton variant="alt" onClick={startPractice}>Practice round</PixelButton>

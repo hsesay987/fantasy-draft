@@ -7,6 +7,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { Sparkles, Bot, RotateCcw, LogIn, Users } from "lucide-react";
 import { GameTile, PageShell } from "./components/ui";
+import { FeaturedRow } from "./components/FeaturedRow";
 import { TOPIC_GROUPS, topicsIn } from "./play/categories";
 import { formatMeta } from "./play/formats";
 import { loadPrefs, resumable, savePrefs } from "./play/storage";
@@ -91,6 +92,8 @@ export default function Home() {
           </Link>
         )}
       </motion.header>
+
+      <FeaturedRow />
 
       <section className="space-y-8" aria-labelledby="topics-heading">
         <div>

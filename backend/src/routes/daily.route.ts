@@ -2,13 +2,17 @@ import { Router } from "express";
 import { captureError } from "../lib/monitoring";
 import { pickProducts, prismaCostStore, type CostProductDto } from "../services/costimation.service";
 import {
-  createNpatDailyCap, dayKey, dayNumber, isDailyGame, npatOverlay, npatPlays, npatRescore, npatPuzzle, peckingPuzzle, prismaDailyStore, puzzleFor, recordNpatDaily, statsOf,
+  ARCHIVE_EPOCH, createNpatDailyCap, dayKey, dayNumber, isDailyGame, isResultGame, npatOverlay, npatPlays, npatRescore, npatPuzzle, peckingPuzzle, prismaDailyStore, puzzleFor, recordNpatDaily, statsOf,
   submitResult, topicFor, type DailyGame, type NpatPuzzle,
 } from "../services/daily.service";
 import { DIG_CATEGORIES } from "../shared/topicDraft/npat/rules";
 import { cachedVerdict } from "../services/npatJudge.instance";
 import type { NpatHistoryStore } from "../services/npatHistory.service";
 import { getFeud, getJeopardy } from "../services/trivia.service";
+import type { AuthedRequest } from "../middleware/auth";
+import { LIMITS } from "../shared/topicDraft/plans";
+import { tierForUser } from "../services/usage.store";
+import { recordStat } from "../services/gameStats.service";
 
 const router = Router();
 
@@ -58,12 +62,20 @@ async function build(game: DailyGame, day: string) {
   return { products: pickFive(await pickProducts(prismaCostStore, { n: 120 })) };
 }
 
-/** Today's puzzle for a game: the same for everyone, all day. */
-router.get("/:game", async (req, res) => {
+/** Today's puzzle for a game: the same for everyone, all day. `?day=` opens a past one from the archive, as far back as the player's plan allows. */
+router.get("/:game", async (req: AuthedRequest, res) => {
   const game = req.params.game;
   if (!isDailyGame(game)) return res.status(404).json({ error: "Unknown daily game" });
   if (limited(req.ip ?? "anon")) return res.status(429).json({ error: "Slow down — try again in a minute" });
-  const day = dayKey();
+  const today = dayKey();
+  const asked = typeof req.query.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.day) ? req.query.day : today;
+  if (asked > today || asked < ARCHIVE_EPOCH) return res.status(404).json({ error: "No puzzle for that day" });
+  if (asked !== today) {
+    const back = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${asked}T00:00:00Z`)) / 86_400_000);
+    const tier = await tierForUser(req.userId).catch(() => "guest" as const);
+    if (back > LIMITS[tier].archiveDays) return res.status(402).json({ error: tier === "guest" ? "Sign in to play past dailies" : `The full archive is a Pro feature (free accounts get the last ${LIMITS.free.archiveDays} days)`, pro: true });
+  }
+  const day = asked;
   try {
     let content = await puzzleFor(prismaDailyStore, game, day, () => build(game, day));
     if (game === "npat") content = validNpat(content) ?? npatPuzzle(day);
@@ -78,9 +90,9 @@ router.get("/:game", async (req, res) => {
 });
 
 /** Save a result (the first one counts) and get the day's stats back. */
-router.post("/:game/result", async (req, res) => {
+router.post("/:game/result", async (req: AuthedRequest, res) => {
   const game = req.params.game;
-  if (!isDailyGame(game)) return res.status(404).json({ error: "Unknown daily game" });
+  if (!isResultGame(game)) return res.status(404).json({ error: "Unknown daily game" });
   if (limited(req.ip ?? "anon")) return res.status(429).json({ error: "Slow down — try again in a minute" });
   const player = typeof req.body?.player === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(req.body.player) ? req.body.player : null;
   const score = Number(req.body?.score);
@@ -104,7 +116,8 @@ router.post("/:game/result", async (req, res) => {
       const typed = (req.body?.answers ?? []) as { category: string; text: string }[];
       counted = Math.min(score, (await npatRescore(puzzle, typed, cachedVerdict, overlay)).score);
     }
-    const { added, ...result } = await submitResult(prismaDailyStore, { game, day, player, score: counted, detail });
+    const { added, ...result } = await submitResult(prismaDailyStore, { game, day, player, score: counted, detail, userId: req.userId });
+    if (added && req.userId) void recordStat(req.userId, { game: isDailyGame(game) ? `daily:${game}` : game, result: "done", score: counted });
     // Player ids are self-issued, so history writes are also capped per IP and day (see createNpatDailyCap).
     if (added && plays.length && npatCap.allow(req.ip ?? "anon", day)) await recordNpatDaily(npatHistory, day, player, plays);
     res.json(result);
@@ -117,7 +130,7 @@ router.post("/:game/result", async (req, res) => {
 /** The day's stats, for a player who already played. */
 router.get("/:game/stats", async (req, res) => {
   const game = req.params.game;
-  if (!isDailyGame(game)) return res.status(404).json({ error: "Unknown daily game" });
+  if (!isResultGame(game)) return res.status(404).json({ error: "Unknown daily game" });
   const day = typeof req.query.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.day) ? req.query.day : dayKey();
   const score = req.query.score != null ? Number(req.query.score) : undefined;
   try {

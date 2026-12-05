@@ -1,6 +1,7 @@
 // Calls for the community: custom games (/custom) and rankings (/rankings). Writes and votes send the account token.
 import { API_URL } from "../play/onlineApi";
 import type { CustomKind } from "../topicDraft/custom";
+import { limitFrom } from "./plan";
 import type { RankKind } from "../topicDraft/rankings";
 
 export type Res<T> = { ok: true; data: T } | { ok: false; status: number; error: string; errors?: string[] };
@@ -13,6 +14,8 @@ async function call<T>(path: string, init: RequestInit & { token?: string | null
       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(rest.headers ?? {}) },
     });
     const data = await res.json().catch(() => ({}));
+    // A monthly creation cap (free accounts get one) opens the upgrade sheet as well as returning the error.
+    limitFrom(res.status, data);
     if (!res.ok) return { ok: false, status: res.status, error: data.error || (res.status === 401 ? "Sign in to do that." : "Something went wrong. Try again."), errors: data.errors };
     return { ok: true, data };
   } catch {
