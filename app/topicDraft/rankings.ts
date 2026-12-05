@@ -4,8 +4,10 @@
 import { CATEGORIES, TOPICS } from "../play/categories";
 import type { FormatId } from "../play/types";
 import { getCatalog } from "./catalogs";
+import { statDefs } from "./stats";
 
-export type RankKind = "games" | "topics" | "category" | "player";
+/** `stat`: one topic's things ranked on one stat ("Strongest: Superheroes"), so stats can be tuned against what players think. */
+export type RankKind = "games" | "topics" | "category" | "stat" | "player";
 
 /** One entry as it is stored. `key` is unique in its list; `imageQuery` finds its picture ("herowiki:Superman"). */
 export type RankEntrySpec = { key: string; name: string; topicId?: string; entitySlug?: string; imageQuery?: string };
@@ -47,7 +49,28 @@ export function builtInLists(): BuiltInList[] {
     slug: `topic-${c.id}`, kind: "category", topicId: c.id, title: `Best of ${c.title}`, description: `Everything in ${c.title}, ranked by players.`,
     entries: getCatalog(c.id).map((i) => ({ key: i.id, name: i.name, topicId: c.id, entitySlug: i.id, ...(i.q ? { imageQuery: i.q } : {}) })),
   }));
-  return [games, topics, ...inside];
+  return [games, topics, ...inside, ...inside.flatMap(statLists)];
+}
+
+/**
+ * A topic's things ranked on each stat people rate by opinion. Measured stats come from a cited source (NBA scoring,
+ * box office), so they get no list. Only stats nearly every thing in the topic has.
+ */
+function statLists(topic: BuiltInList): BuiltInList[] {
+  const id = topic.topicId!, items = getCatalog(id), title = topic.title.replace(/^Best of /, "");
+  return statDefs(id)
+    .filter((d) => d.method === "editorial" && items.filter((i) => typeof i.stats[d.key] === "number").length >= items.length * 0.8)
+    .map((d) => ({
+      slug: `stat-${id}-${d.key}`, kind: "stat", topicId: id, title: `${d.best}: ${title}`,
+      description: `${d.basis} Thumb up the ones you think rate highest for ${d.label}.`,
+      entries: topic.entries,
+    }));
+}
+
+/** The stat a stat list ranks ("power" for stat-superheroes-power), or null for any other list. */
+export function statOfList(l: { slug: string; topicId?: string | null }): string | null {
+  const head = `stat-${l.topicId ?? ""}-`;
+  return l.topicId && l.slug.startsWith(head) ? l.slug.slice(head.length) || null : null;
 }
 
 export const LIST_LIMITS = { title: [3, 60], description: 240, entries: [5, 50], name: 50, perAuthor: 40, hideAtReports: 5 } as const;

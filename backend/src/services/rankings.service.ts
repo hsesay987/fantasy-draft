@@ -1,7 +1,9 @@
 // Community rankings: players thumb entries up or down; TopPic keeps the built-in lists, players write their own.
 // The rules live here; storage is behind RankStore (Postgres in rankings.store.ts, memory in rankings.memory.ts).
 import crypto from "crypto";
-import { LIST_LIMITS, checkRankList, cleanEntries, listText, wilson, type BuiltInList, type RankEntrySpec, type RankKind } from "../shared/topicDraft/rankings";
+import { LIST_LIMITS, checkRankList, cleanEntries, listText, statOfList, wilson, type BuiltInList, type RankEntrySpec, type RankKind } from "../shared/topicDraft/rankings";
+import { getCatalog } from "../shared/topicDraft/catalogs";
+import { statDef } from "../shared/topicDraft/stats";
 import type { Moderation } from "../lib/moderation";
 import { HIDDEN, REVIEW_WHERE, isReviewAction, matureFrom, reviewFilter, reviewPatch, type ReviewFilter } from "./review";
 
@@ -165,12 +167,12 @@ export async function reportList(store: RankStore, slug: string, userId: string,
 /** `mature` shows players' mature lists too; TopPic's own lists never are. */
 export async function hub(store: RankStore, mature = false) {
   const q = { hideReportedAt: LIST_LIMITS.hideAtReports, take: PAGE, skip: 0, mature };
-  const [games, topics, categories, top, newest] = await Promise.all([
+  const [games, topics, categories, stats, top, newest] = await Promise.all([
     store.browse({ ...q, kind: "games", sort: "top" }), store.browse({ ...q, kind: "topics", sort: "top" }),
-    store.browse({ ...q, kind: "category", sort: "top", take: 100 }),
+    store.browse({ ...q, kind: "category", sort: "top", take: 100 }), store.browse({ ...q, kind: "stat", sort: "top", take: 300 }),
     store.browse({ ...q, kind: "player", sort: "top" }), store.browse({ ...q, kind: "player", sort: "new" }),
   ]);
-  return { ok: true as const, builtIn: [...games, ...topics].map(card), categories: categories.map(card).sort((a, b) => a.title.localeCompare(b.title)), top: top.map(card), newest: newest.map(card) };
+  return { ok: true as const, builtIn: [...games, ...topics].map(card), categories: categories.map(card).sort((a, b) => a.title.localeCompare(b.title)), stats: stats.map(card), top: top.map(card), newest: newest.map(card) };
 }
 
 /** Make TopPic's own lists match the site: create missing lists, add and rename entries, hide what's gone. Safe to run again. */
@@ -202,3 +204,43 @@ export async function reviewRankList(store: RankStore, id: string, action: unkno
   return { ok: true as const, list: adminCard(await store.updateList(l.id, reviewPatch(action, l.status))) };
 }
 export { REVIEW_WHERE };
+
+/**
+ * A stat list next to the stats themselves, for an admin tuning them: each thing's stat value and where it ranks on
+ * it, against where players rank it. Only things with votes are compared, each rank among those; the rest come last.
+ * `gap` is statRank minus communityRank: above 0, players rate it higher than its stat does.
+ */
+export async function tuning(store: RankStore, slug: string) {
+  const l = await store.listBySlug(String(slug));
+  const key = l && l.status === "published" ? statOfList(l) : null;
+  if (!l || !key) return fail(404, "That isn't a stat ranking.");
+  const items = new Map(getCatalog(l.topicId!).map((i) => [i.id, i]));
+  const all = ranked(await store.entries(l.id)).map((e) => ({ e, value: items.get(e.entitySlug ?? e.key)?.stats[key] ?? null }));
+  const voted = all.filter((x) => x.e.ups + x.e.downs > 0);
+  // Equal scores (or equal stats) share a rank: 1 + how many are strictly better. A tie is not a disagreement.
+  const rankIn = (x: (typeof all)[number], better: (y: (typeof all)[number]) => boolean) => (voted.includes(x) ? 1 + voted.filter(better).length : null);
+  const rows = all.map((x) => {
+    const community = rankIn(x, (y) => y.e.score > x.e.score);
+    const statRank = rankIn(x, (y) => (y.value ?? -1) > (x.value ?? -1));
+    return { key: x.e.key, name: x.e.name, value: x.value, ups: x.e.ups, downs: x.e.downs, score: x.e.score, statRank, communityRank: community, gap: community && statRank ? statRank - community : null };
+  });
+  rows.sort((a, b) => (a.gap === null ? 1 : 0) - (b.gap === null ? 1 : 0) || Math.abs(b.gap ?? 0) - Math.abs(a.gap ?? 0) || (a.communityRank ?? 0) - (b.communityRank ?? 0));
+  const def = statDef(key, l.topicId!);
+  return { ok: true as const, list: card(l), stat: { key, label: def?.label ?? key, best: def?.best ?? key }, rows };
+}
+
+const cell = (v: unknown) => { const t = v == null ? "" : String(v); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+
+/** Any published list as CSV, best first. A stat list adds the stat, its rank among voted things and the gap. */
+export async function csv(store: RankStore, slug: string) {
+  const l = await store.listBySlug(String(slug));
+  if (!l || l.status === "removed") return fail(404, "List not found.");
+  const stat = statOfList(l) ? await tuning(store, l.slug) : null;
+  const extra = stat && stat.ok ? new Map(stat.rows.map((r) => [r.key, r])) : null;
+  const head = ["rank", "name", "key", "ups", "downs", "score", ...(extra ? ["stat", "stat_rank", "gap"] : [])];
+  const lines = ranked(await store.entries(l.id)).map((e, i) => {
+    const x = extra?.get(e.key);
+    return [i + 1, e.name, e.key, e.ups, e.downs, e.score.toFixed(4), ...(extra ? [x?.value, x?.statRank, x?.gap] : [])].map(cell).join(",");
+  });
+  return { ok: true as const, filename: `${l.slug}.csv`, csv: [head.join(","), ...lines].join("\n") + "\n" };
+}
