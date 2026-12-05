@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { moderate, userText } from "./moderation";
+import { moderate, moderateCommunity, userText } from "./moderation";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -26,5 +26,28 @@ describe("moderation", () => {
   it("collects every player-written field", () => {
     const t = userText({ mission: { title: "T", blurb: "B" }, opts: { customItems: [{ name: "X", universe: "U", archetype: "A" }] }, roles: [{ label: "R" }] });
     expect(t).toEqual(expect.arrayContaining(["T", "B", "X", "U", "A", "R"]));
+  });
+
+});
+
+describe("community moderation", () => {
+  const jev = (answers: Record<string, number>) => {
+    process.env.JEV_API_KEY = "test";
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ answers: Object.fromEntries(Object.entries(answers).map(([k, v]) => [k, { noul: v }])) }) })));
+  };
+  it("labels sexual or adult text mature instead of refusing it", async () => {
+    jev({ hate: 0, sexual: 0.9, threat: 0, mature: 0.1 });
+    expect(await moderateCommunity(["a spicy joke"])).toEqual({ ok: true, mature: true });
+    jev({ hate: 0, sexual: 0.1, threat: 0, mature: 0.8 });
+    expect(await moderateCommunity(["swearing"])).toEqual({ ok: true, mature: true });
+    jev({ hate: 0, sexual: 0, threat: 0, mature: 0 });
+    expect(await moderateCommunity(["clean"])).toEqual({ ok: true, mature: false });
+  });
+  it("still refuses hate, threats and slurs", async () => {
+    jev({ hate: 0.9, sexual: 0, threat: 0, mature: 0 });
+    expect((await moderateCommunity(["x"])).ok).toBe(false);
+    jev({ hate: 0, sexual: 0, threat: 0.9, mature: 0 });
+    expect((await moderateCommunity(["x"])).ok).toBe(false);
+    expect((await moderateCommunity(["you are a retard"])).ok).toBe(false);
   });
 });

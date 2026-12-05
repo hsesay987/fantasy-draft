@@ -1,7 +1,7 @@
 // Custom mode: write your own version of a game, publish it, and let anyone play it.
 import { Router, type Response } from "express";
 import { captureError } from "../lib/monitoring";
-import { moderate } from "../lib/moderation";
+import { moderateCommunity as moderate } from "../lib/moderation";
 import { rateLimit } from "../lib/rateLimit";
 import { adminRequired, authOptional, authRequired, type AuthedRequest } from "../middleware/auth";
 import * as C from "../services/customGames.service";
@@ -28,6 +28,12 @@ async function send(res: Response, where: string, run: () => Promise<{ ok: true 
 router.get("/", reads, (req, res) => send(res, "custom_browse", () => C.browse(store, req.query as Record<string, unknown>)));
 router.get("/mine", authRequired, (req: AuthedRequest, res) => send(res, "custom_mine", async () => ({ games: await C.mine(store, req.userId!) })));
 router.get("/reported", authRequired, adminRequired, (_req, res) => send(res, "custom_reported", async () => ({ games: (await store.reported(1)).map((r) => ({ ...C.card(r), id: r.id, reports: r.reports })) })));
+// Admin review: everything published, its labels, and the decisions on it.
+router.get("/admin/review", authRequired, adminRequired, (req, res) => send(res, "custom_review_list", () => C.reviewList(store, req.query as Record<string, unknown>)));
+router.get("/admin/open/:slug", authRequired, adminRequired, (req, res) => send(res, "custom_review_open", () => C.adminOpen(store, req.params.slug)));
+router.post("/admin/:id/review", authRequired, adminRequired, (req, res) => send(res, "custom_review", () => C.review(store, req.params.id, req.body?.action)));
+// The decks an admin added to the game. Before "/:slug": "featured" is a valid share code shape.
+router.get("/featured", reads, (_req, res) => send(res, "custom_featured", () => C.featured(store)));
 // authOptional: an author opens their own unpublished draft to keep editing it.
 router.get("/:slug", reads, authOptional, (req: AuthedRequest, res) => send(res, "custom_open", () => C.open(store, req.params.slug, req.userId)));
 

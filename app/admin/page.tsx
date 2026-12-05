@@ -174,7 +174,11 @@ export default function AdminPage() {
               Admin
             </p>
             <h1 className="text-3xl font-bold text-secondary">Control Room</h1>
-            <Link href="/admin/trivia" className="text-sm text-secondary underline">Trivia ratings</Link>
+            <div className="flex flex-wrap gap-x-4 gap-y-1">
+              <Link href="/admin/trivia" className="text-sm text-secondary underline">Trivia ratings</Link>
+              <Link href="/admin/community" className="text-sm text-secondary underline">Community review</Link>
+              <Link href="/admin/rankings" className="text-sm text-secondary underline">Rankings data</Link>
+            </div>
           </div>
           <button
             onClick={loadData}

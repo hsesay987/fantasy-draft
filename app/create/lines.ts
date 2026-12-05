@@ -1,9 +1,9 @@
 // The editors write every kind of custom game as plain lines, one thing per line, parts split by "|".
 // This file turns those lines into what checkCustom reads, and a saved game back into lines.
-import type { CustomDodge, CustomDraft, CustomGameData, CustomHotAir, CustomInSync, CustomKind, CustomSayLess, CustomSummit, CustomVote } from "../topicDraft/custom";
+import type { CustomDodge, CustomDraft, CustomGameData, CustomHotAir, CustomInSync, CustomCriteria, CustomKind, CustomNpat, CustomSayLess, CustomSummit, CustomVote } from "../topicDraft/custom";
 
 /** What an editor form holds. `body` is the main list; drafts also have stats and lenses, Vote an optional question. */
-export type EditorFields = { title: string; description: string; body: string; noun?: string; stats?: string; lenses?: string; ask?: string };
+export type EditorFields = { title: string; description: string; body: string; noun?: string; stats?: string; lenses?: string; ask?: string; topic?: string };
 
 /** How each kind's lines are written, shown above the box. */
 export const LINE_HELP: Record<CustomKind, { label: string; format: string; hint: string }> = {
@@ -14,6 +14,8 @@ export const LINE_HELP: Record<CustomKind, { label: string; format: string; hint
   insync: { label: "Pairs", format: "One end | Other end", hint: "One pair of opposites per line." },
   sayless: { label: "Secret words", format: "Word | par", hint: "One word per line. Par (2, 3 or 4) is how many clue words a good describer needs; leave it off for 3." },
   dodge: { label: "Categories", format: "Category", hint: "One category per line, each with a few obvious answers." },
+  criteria: { label: "Missions", format: "Mission | Blurb | weight | weight …", hint: "One mission per line. The blurb is optional. Weights are 0 to 3, in the order of the topic's stats shown above." },
+  npat: { label: "Questions", format: "Question", hint: "One open question per line, answered with a single word or name: \"Something in a junk drawer\"." },
 };
 
 const lines = (s: string) => s.split("\n").map((l) => l.trim()).filter(Boolean);
@@ -21,7 +23,7 @@ const parts = (l: string) => l.split("|").map((p) => p.trim());
 const nums = (xs: string[]) => xs.map((x) => Number(x));
 
 export function blankFields(kind: CustomKind): EditorFields {
-  return { title: "", description: "", body: "", ...(kind === "draft" ? { noun: "", stats: "", lenses: "" } : {}), ...(kind === "vote" ? { ask: "" } : {}) };
+  return { title: "", description: "", body: "", ...(kind === "draft" ? { noun: "", stats: "", lenses: "" } : {}), ...(kind === "vote" ? { ask: "" } : {}), ...(kind === "criteria" ? { topic: "superheroes" } : {}) };
 }
 
 /** The editor's lines as the input checkCustom expects. Never throws; checkCustom reports what is missing. */
@@ -54,6 +56,16 @@ export function toInput(kind: CustomKind, f: EditorFields): { kind: CustomKind; 
     case "insync": return { ...base, content: { pairs: body.map((l) => { const [left = "", right = ""] = parts(l); return { left, right }; }) } };
     case "sayless": return { ...base, content: { words: body.map((l) => { const [name = "", par] = parts(l); return { name, par: Number(par) || 3 }; }) } };
     case "dodge": return { ...base, content: { categories: body } };
+    case "npat": return { ...base, content: { questions: body } };
+    case "criteria": {
+      const missions = body.map((l) => {
+        const [title = "", ...rest] = parts(l);
+        // A second part that isn't a number is the blurb.
+        const blurb = rest.length && rest[0] !== "" && Number.isNaN(Number(rest[0])) ? rest.shift() : undefined;
+        return { title, ...(blurb ? { blurb } : {}), weights: nums(rest) };
+      });
+      return { ...base, content: { topic: f.topic ?? "", missions } };
+    }
   }
 }
 
@@ -71,6 +83,8 @@ export function fromContent(g: Pick<CustomGameData, "kind" | "title" | "descript
     case "insync": return { ...base, body: (g.content as CustomInSync).pairs.map((p) => `${p.left} | ${p.right}`).join("\n") };
     case "sayless": return { ...base, body: (g.content as CustomSayLess).words.map((w) => (w.par === 3 ? w.name : `${w.name} | ${w.par}`)).join("\n") };
     case "dodge": return { ...base, body: (g.content as CustomDodge).categories.join("\n") };
+    case "npat": return { ...base, body: (g.content as CustomNpat).questions.join("\n") };
+    case "criteria": { const c = g.content as CustomCriteria; return { ...base, topic: c.topic, body: c.missions.map((m) => [m.title, ...(m.blurb ? [m.blurb] : []), ...m.weights].join(" | ")).join("\n") }; }
   }
 }
 
@@ -108,5 +122,13 @@ export const EXAMPLES: Record<CustomKind, EditorFields> = {
   dodge: {
     title: "Our lists", description: "Guess the obvious, then dodge it.",
     body: join(["Things in a fridge", "Breakfast foods", "Things at the beach", "Pizza toppings", "Kinds of dogs", "Things in a backpack", "Car brands", "Board games", "Things that are yellow", "Ice cream flavors", "Jobs in a school", "Things in a bathroom"]),
+  },
+  npat: {
+    title: "Office NPAT", description: "One letter, one question, one answer.",
+    body: join(["Something in a junk drawer", "Something you'd find on a desk", "A snack from a vending machine", "Something you'd take to a picnic", "A famous painter", "Something that beeps", "A word you'd see on a menu", "Something you'd find in a toolbox"]),
+  },
+  criteria: {
+    title: "Office heroes", description: "Superhero teams for office life.", topic: "superheroes",
+    body: join(["Survive the all-hands | Sit still, look smart. | 0 | 3 | 0 | 3 | 0", "Win the bake-off | Fast hands and a cool head. | 1 | 2 | 3 | 0 | 0", "Move the office | Heavy lifting all day. | 3 | 0 | 1 | 2 | 0"]),
   },
 };

@@ -179,7 +179,7 @@ export function PartyTriviaView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl
     <PixelShell world="arcade">
       <div className="party-page arc-page">
         <div className="arc-cab">
-          <Marquee topic={category(setup.pool)?.title}>Party Trivia</Marquee>
+          <Marquee topic={category(setup.pool)?.title ?? setup.custom?.title}>Party Trivia</Marquee>
 
           <div className="arc-bezel">
             <section className="arc-crt">
@@ -357,7 +357,7 @@ export function PartyTriviaResults({ setup, ctl, onAgain, onRematch }: { setup: 
     <PixelShell world="arcade">
       <div className="party-page arc-page">
         <div className="arc-cab">
-          <Marquee topic={category(setup.pool)?.title}>Game over</Marquee>
+          <Marquee topic={category(setup.pool)?.title ?? setup.custom?.title}>Game over</Marquee>
           <div className="arc-bezel">
             <section className={`arc-crt arc-winner ${result.kind === "win" ? "px-confetti" : ""}`}>
               {result.kind !== "none" && <Sprite sprite={TROPHY} size={48} />}

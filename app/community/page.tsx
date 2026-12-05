@@ -2,28 +2,29 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FolderHeart, ListOrdered, Flame, Layers, PenLine, Trophy, Vote, Waves, MessageSquareOff, Shuffle } from "lucide-react";
+import { FolderHeart, ListOrdered, Flame, Layers, PenLine, Trophy, Vote, Waves, MessageSquareOff, Shuffle, Type, Target } from "lucide-react";
 import { GameTile, PageHeader, PageShell, Section } from "../components/ui";
-import { API_URL } from "../play/onlineApi";
-import { CUSTOM_KINDS, customKind, type CustomKind } from "../topicDraft/custom";
+import { customApi, type GameCard } from "../lib/communityApi";
+import { CUSTOM_KINDS, customKind } from "../topicDraft/custom";
+import { MatureToggle, useShowMature } from "./mature";
 
-type CommunityCard = { slug: string; kind: CustomKind; title: string; description: string; author: string; summary: string; plays: number; likes: number };
-
-const KIND_ICON = { draft: Layers, summit: Trophy, hotair: Flame, vote: Vote, insync: Waves, sayless: MessageSquareOff, dodge: Shuffle } as const;
+const KIND_ICON = { draft: Layers, summit: Trophy, hotair: Flame, vote: Vote, insync: Waves, sayless: MessageSquareOff, dodge: Shuffle, npat: Type, criteria: Target } as const;
 
 /** Games and decks players wrote and published, and the way in to making your own. */
 export default function CommunityPage() {
-  const [games, setGames] = useState<CommunityCard[] | null>(null);
+  const [games, setGames] = useState<GameCard[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [mature, setMature] = useShowMature();
 
   useEffect(() => {
     let live = true;
-    fetch(`${API_URL}/custom`)
-      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d: { games?: CommunityCard[] }) => { if (live) setGames(d.games ?? []); })
-      .catch(() => { if (live) setFailed(true); });
+    customApi.browse(mature ? { mature: "1" } : {}).then((r) => {
+      if (!live) return;
+      setFailed(!r.ok);
+      if (r.ok) setGames(r.data.games);
+    });
     return () => { live = false; };
-  }, []);
+  }, [mature]);
 
   return (
     <PageShell width="lg" className="space-y-10">
@@ -35,12 +36,13 @@ export default function CommunityPage() {
       </PageHeader>
 
       <Section title="Make your own" hint="Needs a free account. Write it, publish it, and anyone can play it.">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {CUSTOM_KINDS.map((k) => <GameTile key={k.kind} title={k.title} blurb={k.blurb} icon={KIND_ICON[k.kind]} tint="custom" href={`/create/${k.kind}`} />)}
         </div>
       </Section>
 
-      <Section title="Published by players" hint="Newest first.">
+      <Section title="Published by players" hint="Most played first.">
+        <div className="mb-4"><MatureToggle on={mature} onChange={setMature} /></div>
         {failed ? (
           <p className="surface p-5 text-sm text-muted-foreground">Couldn&apos;t load community games right now. Try again in a moment.</p>
         ) : games === null ? (
@@ -48,10 +50,10 @@ export default function CommunityPage() {
         ) : games.length === 0 ? (
           <p className="surface p-5 text-sm text-muted-foreground">Nobody has published a game yet.</p>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {games.map((g) => (
               <GameTile key={g.slug} href={`/community/${g.slug}`} title={g.title} blurb={g.description || g.summary} icon={KIND_ICON[g.kind]} tint="custom"
-                badge={customKind(g.kind)?.title} meta={`by ${g.author} · ${g.plays} plays · ${g.likes} likes`} />
+                badge={[g.mature ? "18+" : "", g.featured ? "Community pick" : "", customKind(g.kind)?.title].filter(Boolean).join(" · ")} meta={`by ${g.author} · ${g.plays} plays · ${g.likes} likes`} />
             ))}
           </div>
         )}

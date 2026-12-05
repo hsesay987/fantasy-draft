@@ -5,6 +5,8 @@ const { getJeopardy } = vi.hoisted(() => ({
     Array.from({ length: count }, (_, i) => ({ name: `Cat ${i}`, clues: [1, 2, 3, 4].map((n) => ({ q: `q${i}${n}`, right: "r", wrong: ["a", "b", "c"] })) })),
   ),
 }));
+const { bySlug } = vi.hoisted(() => ({ bySlug: vi.fn() }));
+vi.mock("../services/customGames.store", () => ({ prismaCustomStore: { bySlug } }));
 vi.mock("../services/trivia.service", () => ({ getFeud: vi.fn(), getJeopardy, isTriviaPool: (p: unknown) => p === "superheroes" || p === "villains" }));
 // Mixing topics is a Pro setting: these rooms are made by a Pro host, and nothing is counted in a database.
 vi.mock("../services/usage.store", () => ({ tierForUser: async () => "pro", prismaUsageStore: { bump: async () => 1, counts: async () => ({}) } }));
@@ -150,5 +152,24 @@ describe("seen questions on non-party setups", () => {
     } finally {
       server.close();
     }
+  });
+});
+
+describe("quizFor a community Summit board", () => {
+  const board = Array.from({ length: 4 }, (_, c) => ({ name: `Board ${c}`, clues: [1, 2, 3, 4].map((n) => ({ q: `bq${c}${n}`, right: "r", wrong: ["a", "b", "c"] })) }));
+  const row = (over = {}) => ({ id: "g1", slug: "abcd2345", authorId: "u1", authorName: "Ann", kind: "summit", title: "Office board", description: "", content: { categories: board }, status: "published", visibility: "public", plays: 0, likes: 0, dislikes: 0, reports: 0, updatedAt: new Date(), publishedAt: new Date(), ...over });
+
+  it("deals the board for Party Trivia and Top Rung, every game (so a rematch has questions too)", async () => {
+    getJeopardy.mockClear();
+    bySlug.mockResolvedValue(row());
+    for (const format of ["partytrivia", "toprung"]) {
+      const quiz = await quizFor({ format, pool: "custom:abcd2345", opts: { teamSize: 10 } });
+      expect(quiz!.categories!.map((c) => c.name).sort()).toEqual(board.map((c) => c.name));
+    }
+    expect(getJeopardy).not.toHaveBeenCalled();
+  });
+  it("has nothing for an unpublished board", async () => {
+    bySlug.mockResolvedValue(row({ status: "draft" }));
+    expect(await quizFor({ format: "toprung", pool: "custom:abcd2345", opts: {} })).toBeUndefined();
   });
 });

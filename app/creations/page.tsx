@@ -11,7 +11,7 @@ import { CUSTOM_KINDS, customKind } from "../topicDraft/custom";
 
 type Row = { key: string; id: string; title: string; what: string; detail: string; status: string; open: string; edit: string; kind: "game" | "list" };
 
-const STATUS: Record<string, string> = { published: "Published", draft: "Draft" };
+const STATUS: Record<string, string> = { published: "Published", draft: "Draft", hidden: "Taken down" };
 const chip = (s: string) => `rounded-full px-2 py-0.5 text-xs font-semibold ${s === "published" ? "bg-emerald-500/15 text-emerald-300" : "bg-white/10 text-muted-foreground"}`;
 
 /** A player's games and lists as rows, newest edits first within each. */

@@ -12,8 +12,12 @@ import { createRoom, saveToken } from "../../play/onlineApi";
 import { formatMeta } from "../../play/formats";
 import { loadPrefs, savePrefs, saveSetup } from "../../play/storage";
 import { newSeed } from "../../topicDraft/rng";
-import { checkCustom, customKind, customSetup, type CustomDraft, type CustomGameData } from "../../topicDraft/custom";
+import { checkCustom, criteriaMissions, customKind, customSetup, type CustomCriteria, type CustomDraft, type CustomGameData } from "../../topicDraft/custom";
+import { catalogMeta } from "../../topicDraft/catalogs";
+import { statLabel } from "../../topicDraft/stats";
+import { formatsFor } from "../../play/categories";
 import { fromContent } from "../../create/lines";
+import { MatureGate, useShowMature } from "../mature";
 
 const REASONS = [["offensive", "Offensive"], ["wrong", "Wrong answers"], ["spam", "Spam"], ["copied", "Copied"], ["other", "Something else"]] as const;
 
@@ -28,10 +32,12 @@ export default function CommunityGamePage() {
   const [bots, setBots] = useState(1);
   const [lens, setLens] = useState(0);
   const [format, setFormat] = useState<string>("");
+  const [roomFormat, setRoomFormat] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [thumbs, setThumbs] = useState<{ likes: number; dislikes: number; mine: 1 | -1 | 0 }>({ likes: 0, dislikes: 0, mine: 0 });
   const [reporting, setReporting] = useState(false);
+  const [showMature, setShowMature] = useShowMature();
 
   useEffect(() => {
     let live = true;
@@ -41,6 +47,7 @@ export default function CommunityGamePage() {
       if (!r.ok) return setError(r.error);
       setGame(r.data.game);
       setFormat(customKind(r.data.game.kind)?.formats[0] ?? "");
+      setRoomFormat(customKind(r.data.game.kind)?.rooms?.[0] ?? customKind(r.data.game.kind)?.formats[0] ?? "");
       setBots(r.data.game.kind === "draft" ? 1 : 0);
       setThumbs({ likes: r.data.game.likes, dislikes: r.data.game.dislikes, mine: 0 });
     });
@@ -49,6 +56,8 @@ export default function CommunityGamePage() {
 
   if (error) return <PageShell width="md"><PageHeader title="Not found" subtitle={error} back={{ href: "/community", label: "Community" }} /></PageShell>;
   if (!game) return <PageShell width="md"><p className="text-sm text-muted-foreground">Loading…</p></PageShell>;
+  // A mature game opens behind the age question, except for its own author.
+  if (game.mature && !showMature && !game.mine) return <PageShell width="md"><MatureGate onShow={() => setShowMature(true)} back={{ href: "/community", label: "Back to Community" }} /></PageShell>;
 
   const meta = customKind(game.kind)!;
   const checked = checkCustom({ kind: game.kind, title: game.title, description: game.description, content: game.content });
@@ -73,7 +82,9 @@ export default function CommunityGamePage() {
     setMsg(null);
     savePrefs({ name: me });
     const pool = `custom:${slug}`;
-    const r = await createRoom({ format: meta.formats[0]!, pool, pools: [pool], opts: {} } as never, me);
+    // A community NPAT deck is a list of questions: the server plays it in question style whatever is asked.
+    const opts = roomFormat === "npat" ? { npatStyle: "question" } : {};
+    const r = await createRoom({ format: roomFormat, pool, pools: [pool], opts } as never, me);
     setBusy(false);
     if (!r.ok) return setMsg(r.data.error ?? "Couldn't open a room.");
     saveToken(r.data.code, r.data.token);
@@ -97,17 +108,41 @@ export default function CommunityGamePage() {
   return (
     <PageShell width="md" className="space-y-6">
       <PageHeader title={game.title} subtitle={game.description || meta.blurb} icon={PenLine} back={{ href: "/community", label: "Community" }}>
-        <p className="text-sm text-muted-foreground">{meta.title} by {game.author} · {game.summary} · {game.plays} plays</p>
+        <p className="text-sm text-muted-foreground">{game.mature && <span className="mr-2 rounded-full bg-white/8 px-2 py-0.5 text-[11px] font-bold text-secondary">18+</span>}{game.featured && <span className="mr-2 rounded-full bg-primary/30 px-2 py-0.5 text-[11px] font-bold text-secondary">Community pick</span>}{meta.title} by {game.author} · {game.summary} · {game.plays} plays</p>
       </PageHeader>
 
-      {game.status !== "published" && (
+      {game.status === "hidden" && (
+        <p className="surface p-4 text-sm text-accent">An admin took this game down, so only you can see it. Contact us if you think that was a mistake.</p>
+      )}
+      {game.status !== "published" && game.status !== "hidden" && (
         <p className="surface p-4 text-sm text-amber-200">Only you can see this: it isn&apos;t published. <Link className="underline" href={`/create/${game.kind}/${slug}`}>Keep editing</Link></p>
       )}
 
       <Panel title="Play it">
-        {meta.room ? (
+        {game.kind === "criteria" ? (() => {
+          const c = data?.content as CustomCriteria | undefined;
+          const formats = c ? meta.formats.filter((f) => formatsFor(c.topic).includes(f)) : [];
+          const missions = c ? criteriaMissions(c) : [];
+          const go = () => c && router.push(`/play/${formats.includes(format as never) ? format : formats[0]}?pool=${c.topic}&missions=${slug}&mission=cm-${lens}`);
+          return (
+            <div className="space-y-4">
+              <p className="text-sm text-muted-foreground">Missions for {catalogMeta(c?.topic ?? "")?.title ?? "a topic"}. This opens the draft setup with them added, so you can play alone, against AI or online.</p>
+              <Field label="Game">
+                <select className={controlCls} value={format} onChange={(e) => setFormat(e.target.value)}>
+                  {formats.map((f) => <option key={f} value={f}>{formatMeta(f)?.title ?? f}</option>)}
+                </select>
+              </Field>
+              <Field label="Mission">
+                <select className={controlCls} value={lens} onChange={(e) => setLens(Number(e.target.value))}>
+                  {missions.map((m, i) => <option key={m.id} value={i}>{m.title}</option>)}
+                </select>
+              </Field>
+              <Button onClick={go} disabled={!c || !formats.length}><Play className="mr-2 inline h-4 w-4" />Set up the draft</Button>
+            </div>
+          );
+        })() : meta.room ? (
           <div className="space-y-4">
-            <p className="text-sm text-muted-foreground">{formatMeta(meta.formats[0]!)?.title} is played in a room, with everyone on their own phone. This opens a room with this deck chosen.</p>
+            <p className="text-sm text-muted-foreground">{formatMeta(roomFormat as never)?.title} is played in a room, with everyone on their own phone. This opens a room with this deck chosen.</p>
             <Field label="Your name"><input className={controlCls} value={name} onChange={(e) => setName(e.target.value)} maxLength={20} placeholder="You" /></Field>
             <Button onClick={playInRoom} disabled={busy}><Users className="mr-2 inline h-4 w-4" />Play in a room</Button>
           </div>
@@ -130,13 +165,34 @@ export default function CommunityGamePage() {
             <Field label="Your name"><input className={controlCls} value={name} onChange={(e) => setName(e.target.value)} maxLength={20} placeholder="You" /></Field>
             <Field label="AI opponents"><Stepper value={bots} min={game.kind === "draft" ? 1 : 0} max={3} onChange={setBots} label="AI opponents" /></Field>
             <Button onClick={playHere} disabled={!data}><Play className="mr-2 inline h-4 w-4" />Play</Button>
+            {meta.rooms?.length ? (
+              <div className="space-y-3 border-t border-white/10 pt-4">
+                <p className="text-sm text-muted-foreground">Or play it in a room, with everyone on their own phone.</p>
+                <Field label="Room game">
+                  <select className={controlCls} value={roomFormat} onChange={(e) => setRoomFormat(e.target.value)}>
+                    {meta.rooms.map((f) => <option key={f} value={f}>{formatMeta(f)?.title ?? f}</option>)}
+                  </select>
+                </Field>
+                <Button variant="ghost" onClick={playInRoom} disabled={busy || !data}><Users className="mr-2 inline h-4 w-4" />Play in a room</Button>
+              </div>
+            ) : null}
           </div>
         )}
         {!data && !meta.room && <p className="mt-3 text-sm text-accent">This game has a problem and can&apos;t be played right now.</p>}
       </Panel>
 
       <Panel title="What's in it" hint={game.kind === "sayless" ? "The words are hidden so you can still play it." : undefined}>
-        {game.kind === "sayless" ? <p className="text-sm text-muted-foreground">{game.summary}.</p> : (
+        {game.kind === "sayless" ? <p className="text-sm text-muted-foreground">{game.summary}.</p> : game.kind === "criteria" && data ? (
+          <ul className="space-y-3 text-sm">
+            {criteriaMissions(data.content as CustomCriteria).map((m) => (
+              <li key={m.id}>
+                <p className="font-semibold">{m.title}</p>
+                {m.blurb && <p className="text-muted-foreground">{m.blurb}</p>}
+                <p className="text-xs text-muted-foreground">{Object.entries(m.weights).sort((a, b) => b[1] - a[1]).map(([k, w]) => { const l = statLabel(k, (data.content as CustomCriteria).topic); return `${l.charAt(0).toUpperCase()}${l.slice(1)} ×${w}`; }).join(" · ")}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
           <ul className="max-h-80 space-y-1 overflow-y-auto text-sm">
             {lines.slice(0, 120).map((l, i) => <li key={i} className={l.startsWith("#") ? "pt-2 font-semibold" : "text-muted-foreground"}>{l.replace(/^#\s*/, "").replace(/ \| /g, " · ")}</li>)}
           </ul>
