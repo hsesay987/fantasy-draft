@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FolderHeart, ListOrdered, Flame, Layers, PenLine, Trophy, Vote, Waves, MessageSquareOff, Shuffle } from "lucide-react";
+import { FolderHeart, ListOrdered, Flame, Layers, PenLine, Trophy, Vote, Waves, MessageSquareOff, Shuffle, Type } from "lucide-react";
 import { GameTile, PageHeader, PageShell, Section } from "../components/ui";
 import { API_URL } from "../play/onlineApi";
 import { CUSTOM_KINDS, customKind, type CustomKind } from "../topicDraft/custom";
 
 type CommunityCard = { slug: string; kind: CustomKind; title: string; description: string; author: string; summary: string; plays: number; likes: number };
 
-const KIND_ICON = { draft: Layers, summit: Trophy, hotair: Flame, vote: Vote, insync: Waves, sayless: MessageSquareOff, dodge: Shuffle } as const;
+const KIND_ICON = { draft: Layers, summit: Trophy, hotair: Flame, vote: Vote, insync: Waves, sayless: MessageSquareOff, dodge: Shuffle, npat: Type } as const;
 
 /** Games and decks players wrote and published, and the way in to making your own. */
 export default function CommunityPage() {

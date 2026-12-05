@@ -18,6 +18,7 @@ Why: the community makes content and opinions TopPic cannot write alone. How the
 - Four kinds of ranking: **games** (the game formats), **topics**, **categories** (the things inside one topic, for example every hero in Superheroes), and **player lists**.
 - Players can make their own lists.
 - Build order: this round has the editor for the three kinds the server already supports (draft pool, Summit board, Hot Air surveys), **batch 1: party decks for Vote, In Sync, Say Less and Dodge** (added 2026-12-05), player lists, the creations page and rankings. Later batches: questions (Party Trivia, Top Rung, NPAT); criteria for drafts on built-in topics.
+- **Batch 2 (2026-12-05):** Party Trivia and Top Rung rooms play a published **Summit board** (its categories are four clues easy to hard, the shape both games already deal from), picked from the board's page. A new **NPAT questions** kind (8 to 80 open questions) plays NPAT in question style. The board travels as the room's quiz, so snapshots redact it like the built-in trivia; it is loaded again for each rematch.
 
 ## What exists today
 

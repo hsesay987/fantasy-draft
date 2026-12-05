@@ -265,9 +265,11 @@ const nearest = (allowed: number[], asked: unknown, d: number) => {
 
 /** Party games: Imposter needs a character topic, vote games need a card deck, In-Sync a pair deck. Mafia has one fixed pool. */
 function sanitizeParty(format: FormatId, input: any): GameSetup | null {
-  const o = input.opts ?? {};
   // One id is checked the way it always was; several are each checked that way, de-duplicated, and capped by what the format has.
   const asked: unknown[] = format !== "mafia" && Array.isArray(input.pools) && input.pools.length ? input.pools : [input.pool];
+  // A community NPAT deck is a list of questions, so it always plays in question style.
+  const ownNpat = format === "npat" && asked.length === 1 && isCustomDeckPool(format, asked[0]);
+  const o = { ...(input.opts ?? {}), ...(ownNpat ? { npatStyle: "question" } : {}) };
   let pools: string[];
   if (format === "mafia") {
     if (clean(input.pool, 30) !== "mafia") return null;
@@ -276,7 +278,7 @@ function sanitizeParty(format: FormatId, input: any): GameSetup | null {
     const ok = partyPools(format, asked);
     if (!ok) return null;
     // NPAT question style plays from the question bank, whatever topics came with it.
-    pools = format === "npat" && o.npatStyle === "question" ? [QUESTIONS_POOL] : ok;
+    pools = format === "npat" && o.npatStyle === "question" && !ownNpat ? [QUESTIONS_POOL] : ok;
   }
   const pool = pools[0]!;
   const teamed = format === "partytrivia" || format === "vowelparty" || format === "vote" || format === "imposter" || format === "pecking" || format === "sayless" || format === "npat"; // the others have no teams

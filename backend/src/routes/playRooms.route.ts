@@ -11,6 +11,7 @@ import { rateLimit } from "../lib/rateLimit";
 import { customSlugOf, isCustomDeckPool, loadCustomDeck } from "../services/customDeck";
 import { captureError } from "../lib/monitoring";
 import type { SetupCustom } from "../shared/topicDraft/custom";
+import type { TriviaCategory } from "../shared/topicDraft/trivia/types";
 
 /** Load the community deck a setup names, if it names one. A deck that can't be played comes back as an error. */
 async function customFor(setup: unknown): Promise<{ custom?: SetupCustom } | { error: string }> {
@@ -53,6 +54,13 @@ const split = (total: number, n: number) => Array.from({ length: n }, (_, i) => 
 /** Jeopardy, Feud, party trivia and Top Rung rooms get their questions from the server's trivia bank so every seat sees the same board. */
 export async function quizFor(setup: any, seen: string[] = [], seed: number = newSeed()) {
   const fmt = setup?.format, pool = setup?.pool;
+  // A community Summit board: its own categories, loaded again for each game so a rematch has them too.
+  if ((fmt === "partytrivia" || fmt === "toprung") && isCustomDeckPool(fmt, pool)) {
+    const { prismaCustomStore } = await import("../services/customGames.store");
+    const r = await loadCustomDeck(prismaCustomStore, fmt, pool).catch(() => null);
+    const cats: TriviaCategory[] | undefined = r && r.ok ? r.quiz?.categories : undefined;
+    return cats ? { categories: shuffle(cats, seed)[0] } : undefined;
+  }
   if ((fmt !== "jeopardy" && fmt !== "feud" && fmt !== "partytrivia" && fmt !== "toprung") || !isTriviaPool(pool)) return undefined;
   try {
     const mine = Array.isArray(setup?.opts?.avoid) ? setup.opts.avoid.filter((x: unknown) => typeof x === "string") : [];

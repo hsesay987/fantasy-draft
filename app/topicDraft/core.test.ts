@@ -7,6 +7,7 @@ import { rolesFor } from "./formats/position";
 import * as P from "./formats/position";
 import * as B from "./formats/blind";
 import * as A from "./formats/auction";
+import * as NQ from "./formats/npatQuestion";
 
 function setupFor(format: FormatId, players = ["Ann", "Bob"], extra: Partial<GameSetup["opts"]> = {}): GameSetup {
   const pool = "superheroes";
@@ -144,5 +145,23 @@ describe("community decks on the setup", () => {
     const dealt = s.deal.flat();
     expect(dealt.length).toBeGreaterThan(0);
     expect(dealt.every((w) => w.name.startsWith("Secret "))).toBe(true);
+  });
+  it("NPAT asks only the deck's questions, with the ones a room has played going last", () => {
+    const qs = n(10).map((i) => `Our question ${i}`);
+    const base = custom("npat", { questions: qs });
+    const setup = { ...base, opts: { ...base.opts, npatStyle: "question" as const, npatRounds: 5 } };
+    const s = initGame(setup, 0) as unknown as { categories: string[] };
+    expect(s.categories).toHaveLength(5);
+    expect(s.categories.every((c) => qs.includes(c))).toBe(true);
+    const seen = NQ.seenKeys(s as never).filter((k) => k.startsWith("nq:"));
+    expect(seen).toHaveLength(5);
+    const again = initGame({ ...setup, opts: { ...setup.opts, avoid: seen } }, 0) as unknown as { categories: string[] };
+    expect(again.categories.some((c) => s.categories.includes(c))).toBe(false);
+  });
+  it("Top Rung climbs a board under its own title", () => {
+    const categories = n(4).map((c) => ({ name: `Cat ${c}`, clues: n(4).map((q) => ({ q: `Q${c}-${q}?`, right: "Right", wrong: ["W1", "W2", "W3"] })) }));
+    const s = initGame({ ...custom("toprung", {}), quiz: { categories } }, 0) as unknown as { topic: string; questions: { q: string }[] };
+    expect(s.topic).toBe("Ours");
+    expect(s.questions).toHaveLength(12);
   });
 });

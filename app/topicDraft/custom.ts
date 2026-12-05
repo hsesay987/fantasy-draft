@@ -8,7 +8,7 @@ import type { VoteCard } from "./party/decks";
 import type { Pair } from "./party/insyncDecks";
 import type { SayWord } from "./sayless/source";
 
-export type CustomKind = "draft" | "summit" | "hotair" | "vote" | "insync" | "sayless" | "dodge";
+export type CustomKind = "draft" | "summit" | "hotair" | "vote" | "insync" | "sayless" | "dodge" | "npat";
 
 /** A draft pool: things to pick, the stats they are rated on, and the lenses a draft can be judged through. */
 export type CustomDraft = {
@@ -33,21 +33,29 @@ export type CustomInSync = { pairs: { left: string; right: string }[] };
 export type CustomSayLess = { words: { name: string; par: 2 | 3 | 4 }[] };
 /** Dodge: everyday categories with a few obvious answers. */
 export type CustomDodge = { categories: string[] };
+/** NPAT questions: open prompts ("Something in a junk drawer"), each answered with the round's letter. */
+export type CustomNpat = { questions: string[] };
 
-export type CustomContent = CustomDraft | CustomSummit | CustomHotAir | CustomVote | CustomInSync | CustomSayLess | CustomDodge;
+export type CustomContent = CustomDraft | CustomSummit | CustomHotAir | CustomVote | CustomInSync | CustomSayLess | CustomDodge | CustomNpat;
 /** A published deck as a room's setup carries it: the engines deal from these instead of a built-in deck. */
-export type SetupCustom = { slug: string; title: string; ask?: string; cards?: VoteCard[]; pairs?: Pair[]; words?: SayWord[]; categories?: string[] };
+export type SetupCustom = { slug: string; title: string; ask?: string; cards?: VoteCard[]; pairs?: Pair[]; words?: SayWord[]; categories?: string[]; questions?: string[] };
 export type CustomGameData = { kind: CustomKind; title: string; description: string; content: CustomContent };
 
 /** `room`: the game only runs in online rooms, so its deck is played from a room. */
-export const CUSTOM_KINDS: { kind: CustomKind; title: string; blurb: string; formats: FormatId[]; room?: boolean }[] = [
+/**
+ * `formats` are what the game plays as; `room` means it is only played in a room. `rooms` are room games a solo kind
+ * can also be played in: a Summit board's categories are four clues easy to hard, which is what Party Trivia and Top
+ * Rung deal from.
+ */
+export const CUSTOM_KINDS: { kind: CustomKind; title: string; blurb: string; formats: FormatId[]; room?: boolean; rooms?: FormatId[] }[] = [
   { kind: "draft", title: "Draft pool", blurb: "Your own things to draft, rated on stats you choose, judged through lenses you write.", formats: ["spin", "snake", "auction", "blind", "keep"] },
-  { kind: "summit", title: "Summit board", blurb: "Your own trivia categories, four clues each, easy to hard.", formats: ["jeopardy"] },
+  { kind: "summit", title: "Summit board", blurb: "Your own trivia categories, four clues each, easy to hard. Also plays in Party Trivia and Top Rung rooms.", formats: ["jeopardy"], rooms: ["partytrivia", "toprung"] },
   { kind: "hotair", title: "Hot Air surveys", blurb: "Your own “name something…” questions with ranked answers.", formats: ["feud"] },
   { kind: "vote", title: "Vote deck", blurb: "Your own two-sided questions. The room votes and guesses the majority.", formats: ["vote"], room: true },
   { kind: "insync", title: "In Sync deck", blurb: "Your own pairs of opposites for the room to tune into.", formats: ["insync"], room: true },
   { kind: "sayless", title: "Say Less deck", blurb: "Your own secret words to describe in as few clues as possible.", formats: ["sayless"], room: true },
   { kind: "dodge", title: "Dodge deck", blurb: "Your own categories. Guess the obvious answer, then dodge it.", formats: ["dodge"], room: true },
+  { kind: "npat", title: "NPAT questions", blurb: "Your own open questions. Each round draws a letter and everyone answers with it.", formats: ["npat"], room: true },
 ];
 export const customKind = (kind: string) => CUSTOM_KINDS.find((k) => k.kind === kind);
 
@@ -55,6 +63,7 @@ export const LIMITS = {
   title: 60, description: 240, noun: 30, stat: 20, name: 50, group: 30, lensTitle: 50, lensBlurb: 120, question: 160, answer: 50, category: 40,
   stats: [2, 6], items: [8, 120], lenses: [1, 6], categories: [4, 8], clues: 4, wrong: 3, surveys: [5, 20], answers: [3, 5],
   prompt: 160, side: 40, end: 40, word: 40, dodgeCategory: 50, cards: [8, 60], pairs: [8, 60], words: [20, 200], dodgeCategories: [12, 80],
+  npatQuestion: 60, npatQuestions: [8, 80],
 } as const;
 
 const text = (v: unknown, max: number): string => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
@@ -150,6 +159,11 @@ export function checkCustom(input: unknown): Checked {
     if (!between(categories.length, LIMITS.dodgeCategories)) errors.push(`Add between ${LIMITS.dodgeCategories[0]} and ${LIMITS.dodgeCategories[1]} categories (you have ${categories.length}).`);
     if (dupes(categories).length) errors.push(`"${dupes(categories)[0]}" is listed twice.`);
     content = { categories };
+  } else if (kind === "npat") {
+    const questions = list(c.questions).map((x) => text(x, LIMITS.npatQuestion)).filter(Boolean);
+    if (!between(questions.length, LIMITS.npatQuestions)) errors.push(`Add between ${LIMITS.npatQuestions[0]} and ${LIMITS.npatQuestions[1]} questions (you have ${questions.length}).`);
+    if (dupes(questions).length) errors.push(`"${dupes(questions)[0]}" is listed twice.`);
+    content = { questions };
   } else {
     const surveys = list(c.surveys).map((s) => {
       const o = (s ?? {}) as Record<string, unknown>;
@@ -171,6 +185,7 @@ export function customText(g: CustomGameData): string[] {
   const deck = g.kind === "summit" ? [] : [
     c.ask ?? "", ...(c.cards ?? []).flatMap((x) => [x.prompt, x.a, x.b]), ...(c.pairs ?? []).flatMap((x) => [x.left, x.right]),
     ...(c.words ?? []).map((x) => x.name), ...(g.kind === "dodge" ? (c.categories as unknown as string[]) ?? [] : []),
+    ...(g.kind === "npat" ? (g.content as CustomNpat).questions ?? [] : []),
   ];
   return [...deck,
     g.title, g.description, c.noun ?? "", ...(c.stats ?? []),
@@ -192,6 +207,7 @@ export function customSummary(g: Pick<CustomGameData, "kind" | "content">): stri
   if (g.kind === "insync") return n(d.pairs?.length ?? 0, "pair");
   if (g.kind === "sayless") return n(d.words?.length ?? 0, "word");
   if (g.kind === "dodge") return n((g.content as CustomDodge).categories?.length ?? 0, "category", "categories");
+  if (g.kind === "npat") return n((g.content as CustomNpat).questions?.length ?? 0, "question");
   return n(c.surveys?.length ?? 0, "question");
 }
 
@@ -251,5 +267,6 @@ export function customDeck(g: CustomGameData, slug: string): SetupCustom {
   if (g.kind === "insync") return { ...base, pairs: (g.content as CustomInSync).pairs.map((x, i) => ({ id: `cu-${i + 1}`, left: x.left, right: x.right })) };
   if (g.kind === "sayless") return { ...base, words: (g.content as CustomSayLess).words.map((x) => ({ name: x.name, par: x.par })) };
   if (g.kind === "dodge") return { ...base, categories: [...(g.content as CustomDodge).categories] };
+  if (g.kind === "npat") return { ...base, questions: [...(g.content as CustomNpat).questions] };
   return base;
 }

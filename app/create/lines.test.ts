@@ -24,6 +24,7 @@ describe("editor lines", () => {
     expect(toInput("sayless", { ...blankFields("sayless"), body: "Moon\nBlack hole | 4" }).content).toEqual({ words: [{ name: "Moon", par: 3 }, { name: "Black hole", par: 4 }] });
     expect(toInput("insync", { ...blankFields("insync"), body: "Cold | Hot" }).content).toEqual({ pairs: [{ left: "Cold", right: "Hot" }] });
     expect(toInput("dodge", { ...blankFields("dodge"), body: "Fruits\nColors" }).content).toEqual({ categories: ["Fruits", "Colors"] });
+    expect(toInput("npat", { ...blankFields("npat"), body: "Something sticky\n\nA hobby" }).content).toEqual({ questions: ["Something sticky", "A hobby"] });
     const draft = toInput("draft", { ...blankFields("draft"), stats: "Flavour, Crunch", body: "Bacon | Meat | 90 | 70\nOlive | 40 | 20", lenses: "Date night | 3 | 1" }).content as { items: unknown[]; lenses: unknown[] };
     expect(draft.items).toEqual([{ name: "Bacon", group: "Meat", values: [90, 70] }, { name: "Olive", values: [40, 20] }]);
     expect(draft.lenses).toEqual([{ title: "Date night", weights: [3, 1] }]);

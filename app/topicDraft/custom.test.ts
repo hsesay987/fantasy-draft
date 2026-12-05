@@ -29,7 +29,7 @@ const ok = (input: unknown): CustomGameData => { const r = checkCustom(input); i
 describe("checking a custom game", () => {
   it("accepts a well-formed game of every kind", () => {
     for (const g of [draft(), summit(), hotair()]) expect(checkCustom(g).ok).toBe(true);
-    expect(CUSTOM_KINDS.map((k) => k.kind)).toEqual(["draft", "summit", "hotair", "vote", "insync", "sayless", "dodge"]);
+    expect(CUSTOM_KINDS.map((k) => k.kind)).toEqual(["draft", "summit", "hotair", "vote", "insync", "sayless", "dodge", "npat"]);
   });
 
   it("says what is wrong in the author's terms", () => {
@@ -145,6 +145,7 @@ const decks = {
   insync: () => ({ kind: "insync", title: "Office scale", description: "", content: { pairs: n(8, (i) => ({ left: `Cold ${i + 1}`, right: `Hot ${i + 1}` })) } }),
   sayless: () => ({ kind: "sayless", title: "Our words", description: "", content: { words: n(20, (i) => ({ name: `Word ${i + 1}`, par: 3 })) } }),
   dodge: () => ({ kind: "dodge", title: "Our lists", description: "", content: { categories: n(12, (i) => `Category ${i + 1}`) } }),
+  npat: () => ({ kind: "npat", title: "Office NPAT", description: "", content: { questions: n(8, (i) => `Something in drawer ${i + 1}`) } }),
 };
 const errsOf = (g: unknown) => { const r = checkCustom(g); return r.ok ? [] : r.errors; };
 
@@ -187,3 +188,24 @@ describe("party deck kinds", () => {
     expect(customDeck(ok(decks.dodge()), "x").categories).toHaveLength(12);
   });
 });
+
+describe("batch 2: questions", () => {
+  it("checks an NPAT question deck", () => {
+    const few = decks.npat(); few.content.questions = few.content.questions.slice(0, 7);
+    expect(errsOf(few).join()).toMatch(/Add between 8 and 80 questions/);
+    const twice = decks.npat(); twice.content.questions[1] = "something in DRAWER 1";
+    expect(errsOf(twice).join()).toMatch(/listed twice/);
+    expect(customText(ok(decks.npat()))).toContain("Something in drawer 8");
+    expect(customSummary(ok(decks.npat()))).toBe("8 questions");
+    expect(customDeck(ok(decks.npat()), "x").questions).toEqual(n(8, (i) => `Something in drawer ${i + 1}`));
+  });
+
+  it("lets a Summit board play in Party Trivia and Top Rung rooms, and NPAT questions in an NPAT room", () => {
+    const kinds = Object.fromEntries(CUSTOM_KINDS.map((k) => [k.kind, k]));
+    expect(kinds.summit!.rooms).toEqual(["partytrivia", "toprung"]);
+    expect(kinds.npat).toMatchObject({ formats: ["npat"], room: true });
+    // A board in a room carries only its name: the questions travel as the room's quiz, which the server redacts.
+    expect(customDeck(ok(summit()), "abcdefgh")).toEqual({ slug: "abcdefgh", title: "Our office" });
+  });
+});
+

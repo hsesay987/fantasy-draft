@@ -74,3 +74,60 @@ describe("community decks in rooms", () => {
     expect(startTournament(r, ann, [{ format: "dodge", pools: [POOL] }])).toMatchObject({ error: expect.any(String) });
   });
 });
+
+describe("batch 2: boards and questions in rooms", () => {
+  const board = Array.from({ length: 4 }, (_, c) => ({ name: `Office cat ${c + 1}`, clues: Array.from({ length: 4 }, (_, q) => ({ q: `Office Q${c}-${q}?`, right: `Secretanswer${c}${q}`, wrong: [`Wa${c}${q}`, `Wb${c}${q}`, `Wc${c}${q}`] })) }));
+  const boardRow = row({ kind: "summit", title: "Office board", content: { categories: board } });
+  const npatRow = row({ kind: "npat", title: "Office NPAT", content: { questions: Array.from({ length: 8 }, (_, i) => `Office question ${i + 1}`) } });
+
+  it("accepts a custom pool for Party Trivia, Top Rung and NPAT", () => {
+    for (const f of ["partytrivia", "toprung", "npat"] as const) expect(isCustomDeckPool(f, POOL)).toBe(true);
+    // A community NPAT deck always plays in question style, and keeps its pool.
+    const s = sanitizeSetup({ format: "npat", pool: POOL, pools: [POOL], opts: { npatStyle: "dig" } });
+    expect(s).toMatchObject({ pool: POOL, opts: { npatStyle: "question" } });
+  });
+
+  it("loads a Summit board for Party Trivia and Top Rung, and its questions as the room's quiz", async () => {
+    for (const f of ["partytrivia", "toprung"] as const) {
+      const r = await loadCustomDeck(storeWith(boardRow), f, POOL);
+      expect(r).toMatchObject({ ok: true, custom: { slug: "abcd2345", title: "Office board" } });
+      expect((r as { quiz?: { categories: unknown[] } }).quiz?.categories).toHaveLength(4);
+    }
+    expect(await loadCustomDeck(storeWith(npatRow), "toprung", POOL)).toEqual({ ok: false, error: "That community deck is for a different game" });
+    expect(await loadCustomDeck(storeWith(npatRow), "npat", POOL)).toMatchObject({ ok: true, custom: { questions: expect.arrayContaining(["Office question 8"]) } });
+  });
+
+  it("climbs a board in Top Rung without sending answers to anyone", async () => {
+    const loaded = await loadCustomDeck(storeWith(boardRow), "toprung", POOL) as { custom: SetupCustom; quiz: { categories: typeof board } };
+    const made = createRoom({ format: "toprung", pool: POOL, pools: [POOL] }, "Ann", loaded.quiz, loaded.custom) as Made;
+    const bob = (joinRoom(made.room.code, "Bob") as Made).seat.token;
+    expect(made.room.setup!.mission.title).toContain("Office board");
+    expect(startRoom(made.room, made.seat.token)).toEqual({ ok: true });
+    for (const tok of [made.seat.token, bob, null]) {
+      const json = JSON.stringify(snapshot(made.room, tok));
+      // The right answer shows only as one of the four options: never marked, and later rungs never go out.
+      expect(json).not.toMatch(/"(answer|right)":"Secretanswer/);
+      expect(json.match(/Office Q\d-\d\?/g) ?? []).toHaveLength(1);
+    }
+  });
+
+  it("plays Party Trivia from the board's questions only", async () => {
+    const loaded = await loadCustomDeck(storeWith(boardRow), "partytrivia", POOL) as { custom: SetupCustom; quiz: { categories: typeof board } };
+    const { r, ann } = seated(null);
+    expect(setGame(r, ann, { format: "partytrivia", pool: POOL, pools: [POOL], opts: { teamSize: 10 } }, loaded.quiz, loaded.custom)).toEqual({ ok: true });
+    expect(startRoom(r, ann)).toEqual({ ok: true });
+    const qs = (r.state as unknown as { questions: { q: string }[] }).questions;
+    expect(qs.length).toBeGreaterThan(0);
+    expect(qs.every((q) => q.q.startsWith("Office Q"))).toBe(true);
+  });
+
+  it("asks a community NPAT deck's questions", async () => {
+    const loaded = await loadCustomDeck(storeWith(npatRow), "npat", POOL) as { custom: SetupCustom };
+    const { r, ann } = seated({ format: "npat", pool: POOL, pools: [POOL], opts: { npatStyle: "question" } }, loaded.custom);
+    expect(r.setup!.mission.title).toContain("Office NPAT");
+    expect(startRoom(r, ann)).toEqual({ ok: true });
+    const cats = (r.state as unknown as { categories: string[] }).categories;
+    expect(cats.length).toBeGreaterThan(0);
+    expect(cats.every((c) => c.startsWith("Office question"))).toBe(true);
+  });
+});
