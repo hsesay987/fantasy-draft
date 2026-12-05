@@ -5,17 +5,21 @@
 import crypto from "crypto";
 import { checkCustom, customSummary, customText, type CustomGameData, type CustomKind, CUSTOM_KINDS } from "../shared/topicDraft/custom";
 import type { Moderation } from "../lib/moderation";
+import { HIDDEN, isReviewAction, matureFrom, reviewFilter, reviewPatch, type ReviewFilter } from "./review";
 
 export type Row = {
   id: string; slug: string; authorId: string; authorName: string | null; kind: string; title: string; description: string; content: unknown;
   status: string; visibility: string; plays: number; likes: number; dislikes: number; reports: number; updatedAt: Date; publishedAt: Date | null;
+  mature: boolean; matureSource: string | null; reviewedAt: Date | null;
 };
 export type Sort = "popular" | "new" | "top";
-export type ListQuery = { kind?: CustomKind; sort: Sort; q?: string; skip: number; take: number };
+export type ListQuery = { kind?: CustomKind; sort: Sort; q?: string; skip: number; take: number; mature: boolean };
+
+export { REVIEW_WHERE } from "./review";
 
 export interface CustomStore {
   create(row: Pick<Row, "slug" | "authorId" | "kind" | "title" | "description" | "content">): Promise<Row>;
-  update(id: string, patch: Partial<Pick<Row, "kind" | "title" | "description" | "content" | "status" | "visibility" | "publishedAt">>): Promise<Row>;
+  update(id: string, patch: Partial<Pick<Row, "kind" | "title" | "description" | "content" | "status" | "visibility" | "publishedAt" | "mature" | "matureSource" | "reviewedAt" | "reports">>): Promise<Row>;
   byId(id: string): Promise<Row | null>;
   bySlug(slug: string): Promise<Row | null>;
   byAuthor(authorId: string): Promise<Row[]>;
@@ -27,6 +31,8 @@ export interface CustomStore {
   /** Save one reporter's report; false when they already reported this game. */
   report(id: string, reporter: string, reason: string): Promise<boolean>;
   reported(min: number): Promise<Row[]>;
+  /** Work for the admin review page, newest change first, at most `take`. */
+  review(q: { filter: ReviewFilter; kind?: CustomKind; take: number }): Promise<Row[]>;
 }
 
 export const MAX_PER_AUTHOR = 40;
@@ -42,7 +48,7 @@ export function card(r: Row) {
   return {
     slug: r.slug, kind: r.kind, title: r.title, description: r.description, author: r.authorName ?? "A player",
     summary: customSummary({ kind: r.kind as CustomKind, content: r.content as never }),
-    plays: r.plays, likes: r.likes, dislikes: r.dislikes, status: r.status, visibility: r.visibility,
+    plays: r.plays, likes: r.likes, dislikes: r.dislikes, status: r.status, visibility: r.visibility, mature: r.mature,
     updatedAt: r.updatedAt.toISOString(), publishedAt: r.publishedAt?.toISOString() ?? null,
   };
 }
@@ -50,6 +56,7 @@ export type Card = ReturnType<typeof card>;
 
 const newSlug = () => Array.from(crypto.randomBytes(8), (b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
 const VOTER = /^[A-Za-z0-9_-]{8,64}$/;
+
 
 /** Create a draft, or save changes to one. An unfinished draft may be saved; it is checked fully on publish. */
 export async function save(store: CustomStore, authorId: string, input: any, id?: string, moderate?: (t: unknown[]) => Promise<Moderation>): Promise<{ ok: true; game: Card & { id: string; content: unknown; errors?: string[] } } | Fail> {
@@ -64,17 +71,22 @@ export async function save(store: CustomStore, authorId: string, input: any, id?
   if (id) {
     const existing = await store.byId(id);
     if (!existing || existing.authorId !== authorId || existing.status === "removed") return fail(404, "Game not found.");
+    const live = existing.status === "published" || existing.status === "hidden";
     // A published game must stay valid: nobody should open a link to a broken game.
-    if (existing.status === "published" && problems) return fail(400, "Fix these before saving a published game.", problems);
+    if (live && problems) return fail(400, "Fix these before saving a published game.", problems);
     // A published game is live in rooms and on its page, so an edit is checked like a publish.
-    if (existing.status === "published" && checked.ok === true && moderate) {
+    let filter: boolean | undefined;
+    if (live && checked.ok === true && moderate) {
       const mod = await moderate(customText(checked.data));
       if (!mod.ok) return fail(400, mod.reason ?? "That text isn't allowed.");
+      filter = !!mod.mature;
     }
-    row = await store.update(id, { kind: data.kind, title: data.title, description: data.description, content: data.content });
+    // A change to live work goes back on the admin's review list.
+    row = await store.update(id, { kind: data.kind, title: data.title, description: data.description, content: data.content, ...matureFrom(existing, input?.mature, filter), ...(live ? { reviewedAt: null } : {}) });
   } else {
     if ((await store.countByAuthor(authorId)) >= MAX_PER_AUTHOR) return fail(400, `You can keep up to ${MAX_PER_AUTHOR} custom games. Delete one to make another.`);
     row = await store.create({ slug: newSlug(), authorId, kind: data.kind, title: data.title, description: data.description, content: data.content });
+    if (input?.mature === true) row = await store.update(row.id, matureFrom(null, true, undefined));
   }
   return { ok: true, game: { ...card(row), id: row.id, content: row.content, ...(problems ? { errors: problems } : {}) } };
 }
@@ -82,17 +94,22 @@ export async function save(store: CustomStore, authorId: string, input: any, id?
 export async function publish(store: CustomStore, moderate: (t: unknown[]) => Promise<Moderation>, authorId: string, id: string, visibility: unknown): Promise<{ ok: true; game: Card } | Fail> {
   const row = await store.byId(id);
   if (!row || row.authorId !== authorId || row.status === "removed") return fail(404, "Game not found.");
+  if (row.status === "hidden") return fail(403, HIDDEN);
   const checked = checkCustom({ kind: row.kind, title: row.title, description: row.description, content: row.content });
   if (checked.ok === false) return fail(400, "Fix these before publishing.", checked.errors);
   const mod = await moderate(customText(checked.data));
   if (!mod.ok) return fail(400, mod.reason ?? "That text isn't allowed.");
-  const out = await store.update(id, { status: "published", visibility: visibility === "unlisted" ? "unlisted" : "public", publishedAt: row.publishedAt ?? new Date(), content: checked.data.content, title: checked.data.title, description: checked.data.description });
+  const out = await store.update(id, {
+    status: "published", visibility: visibility === "unlisted" ? "unlisted" : "public", publishedAt: row.publishedAt ?? new Date(), content: checked.data.content, title: checked.data.title, description: checked.data.description,
+    ...matureFrom(row, undefined, !!mod.mature), reviewedAt: row.status === "published" ? row.reviewedAt : null,
+  });
   return { ok: true, game: card(out) };
 }
 
 export async function unpublish(store: CustomStore, authorId: string, id: string): Promise<{ ok: true; game: Card } | Fail> {
   const row = await store.byId(id);
   if (!row || row.authorId !== authorId || row.status === "removed") return fail(404, "Game not found.");
+  if (row.status === "hidden") return fail(403, HIDDEN);
   return { ok: true, game: card(await store.update(id, { status: "draft" })) };
 }
 
@@ -108,14 +125,15 @@ export async function mine(store: CustomStore, authorId: string) {
   return (await store.byAuthor(authorId)).filter((r) => r.status !== "removed").map((r) => ({ ...card(r), id: r.id }));
 }
 
-/** One game with its content. Drafts open only for their author; removed games open for nobody. */
-export async function open(store: CustomStore, slug: string, viewerId?: string): Promise<{ ok: true; game: Card & { content: unknown; mine: boolean; id?: string } } | Fail> {
+/** One game with its content. Drafts and hidden games open only for their author; removed games open for nobody. */
+export async function open(store: CustomStore, slug: string, viewerId?: string): Promise<{ ok: true; game: Card & { content: unknown; mine: boolean; id?: string; matureSource?: string | null } } | Fail> {
   const row = await store.bySlug(String(slug).toLowerCase().slice(0, 16));
   const own = !!row && row.authorId === viewerId;
   if (!row || row.status === "removed" || (row.status !== "published" && !own)) return fail(404, "That game isn't available. It may have been unpublished.");
   // Say Less words are secret: only the author gets them; the room deals them from the server.
   const content = row.kind === "sayless" && !own ? { words: [] } : row.content;
-  return { ok: true, game: { ...card(row), content, mine: own, ...(own ? { id: row.id } : {}) } };
+  // The author also sees who set the mature label, so their editor's tick shows only their own choice.
+  return { ok: true, game: { ...card(row), content, mine: own, ...(own ? { id: row.id, matureSource: row.matureSource } : {}) } };
 }
 
 export function parseList(query: Record<string, unknown>): ListQuery {
@@ -123,7 +141,7 @@ export function parseList(query: Record<string, unknown>): ListQuery {
   const sort: Sort = query.sort === "new" || query.sort === "top" ? query.sort : "popular";
   const q = String(query.q ?? "").replace(/[%_\\]/g, " ").trim().slice(0, 40) || undefined;
   const page = Math.max(0, Math.min(50, Math.floor(Number(query.page) || 0)));
-  return { kind, sort, q, skip: page * PAGE, take: PAGE + 1 };
+  return { kind, sort, q, skip: page * PAGE, take: PAGE + 1, mature: query.mature === "1" || query.mature === "true" };
 }
 export async function browse(store: CustomStore, query: Record<string, unknown>) {
   const rows = await store.list({ ...parseList(query), hideReportedAt: HIDE_AT_REPORTS });
@@ -151,4 +169,32 @@ export async function report(store: CustomStore, slug: string, reporter: unknown
   if (!row || row.status !== "published") return fail(404, "Game not found.");
   await store.report(row.id, reporter, reason as string);
   return { ok: true };
+}
+
+/** The admin's view of one game: id, counters and labels, never the full content (that is adminOpen). */
+export function adminCard(r: Row) {
+  return { ...card(r), id: r.id, reports: r.reports, matureSource: r.matureSource, reviewedAt: r.reviewedAt?.toISOString() ?? null };
+}
+export type AdminCard = ReturnType<typeof adminCard>;
+
+export async function reviewList(store: CustomStore, query: Record<string, unknown>) {
+  const filter = reviewFilter(query.filter);
+  const kind = CUSTOM_KINDS.some((k) => k.kind === String(query.kind)) ? (String(query.kind) as CustomKind) : undefined;
+  return { games: (await store.review({ filter, kind, take: 100 })).map(adminCard) };
+}
+
+/** An admin opens any game in full, Say Less words and drafts included. */
+export async function adminOpen(store: CustomStore, slug: string): Promise<{ ok: true; game: AdminCard & { content: unknown } } | Fail> {
+  const row = await store.bySlug(String(slug).toLowerCase().slice(0, 16));
+  if (!row) return fail(404, "Game not found.");
+  return { ok: true, game: { ...adminCard(row), content: row.content } };
+}
+
+/** An admin's decision on one game. Every decision counts as a review. Approving a hidden game puts it back up. */
+export async function review(store: CustomStore, id: string, action: unknown): Promise<{ ok: true; game: AdminCard } | Fail> {
+  if (!isReviewAction(action)) return fail(400, "Unknown action.");
+  const row = await store.byId(String(id));
+  if (!row || row.status === "removed") return fail(404, "Game not found.");
+  const patch = reviewPatch(action, row.status);
+  return { ok: true, game: adminCard(await store.update(row.id, patch)) };
 }

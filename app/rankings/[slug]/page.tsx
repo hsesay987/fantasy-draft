@@ -8,6 +8,7 @@ import { PageHeader, PageShell } from "../../components/ui";
 import { useAuth } from "../../hooks/useAuth";
 import { rankApi, type ListCard, type RankEntry } from "../../lib/communityApi";
 import { EntryPicture } from "../parts";
+import { MatureGate, useShowMature } from "../../community/mature";
 
 const REASONS = [["offensive", "Offensive"], ["spam", "Spam"], ["copied", "Copied"], ["other", "Something else"]] as const;
 
@@ -23,6 +24,7 @@ export default function RankingPage() {
   const [needSignIn, setNeedSignIn] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
+  const [showMature, setShowMature] = useShowMature();
 
   useEffect(() => {
     let live = true;
@@ -54,6 +56,7 @@ export default function RankingPage() {
 
   if (error) return <PageShell width="md"><PageHeader title="List not found" subtitle={error} back={{ href: "/rankings", label: "Rankings" }} /></PageShell>;
   if (!list) return <PageShell width="md"><p className="text-sm text-muted-foreground">Loading…</p></PageShell>;
+  if (list.mature && !showMature && !list.mine) return <PageShell width="md"><MatureGate onShow={() => setShowMature(true)} back={{ href: "/rankings", label: "Back to Rankings" }} /></PageShell>;
 
   return (
     <PageShell width="md" className="space-y-6">

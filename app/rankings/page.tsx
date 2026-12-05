@@ -6,6 +6,7 @@ import { ListOrdered, Plus } from "lucide-react";
 import { PageHeader, PageShell, Section } from "../components/ui";
 import { rankApi, type ListCard } from "../lib/communityApi";
 import { ListTile } from "./parts";
+import { MatureToggle, useShowMature } from "../community/mature";
 
 type Hub = { builtIn: ListCard[]; categories: ListCard[]; top: ListCard[]; newest: ListCard[] };
 
@@ -14,16 +15,17 @@ export default function RankingsPage() {
   const [hub, setHub] = useState<Hub | null>(null);
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<"top" | "newest">("top");
+  const [mature, setMature] = useShowMature();
 
   useEffect(() => {
     let live = true;
-    rankApi.hub().then((r) => {
+    rankApi.hub(mature).then((r) => {
       if (!live) return;
       if (r.ok) setHub(r.data);
       else setFailed(true);
     });
     return () => { live = false; };
-  }, []);
+  }, [mature]);
 
   const grid = "grid gap-3 sm:grid-cols-2 lg:grid-cols-3";
   return (
@@ -39,10 +41,13 @@ export default function RankingsPage() {
           </Section>
 
           <Section title="Players' lists" hint="Made by players. Make your own and it shows up here once published.">
-            <div className="mb-3 flex gap-2" role="tablist">
+            <div className="mb-3 flex flex-wrap gap-2">
+              <div className="flex gap-2" role="tablist">
               {(["top", "newest"] as const).map((t) => (
                 <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`min-h-11 rounded-xl px-4 text-sm font-semibold ${tab === t ? "bg-white/15" : "bg-white/5 text-muted-foreground"}`}>{t === "top" ? "Most voted" : "Newest"}</button>
               ))}
+              </div>
+              <MatureToggle on={mature} onChange={setMature} />
             </div>
             {hub[tab].length ? <div className={grid}>{hub[tab].map((l) => <ListTile key={l.slug} l={l} />)}</div> : <p className="surface p-5 text-sm text-muted-foreground">No lists yet. <Link className="underline" href="/rankings/new">Make the first one.</Link></p>}
           </Section>

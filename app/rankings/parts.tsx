@@ -26,7 +26,7 @@ export function ListTile({ l }: { l: ListCard }) {
         {l.topicId ? <TopicIcon id={l.topicId} /> : <ListOrdered className="h-5 w-5" />}
       </span>
       <span className="min-w-0">
-        <span className="block truncate font-semibold">{l.title}</span>
+        <span className="flex items-center gap-2"><span className="truncate font-semibold">{l.title}</span>{l.mature && <span className="shrink-0 rounded-full bg-white/8 px-2 py-0.5 text-[11px] font-bold text-secondary">18+</span>}</span>
         <span className="block truncate text-xs text-muted-foreground">{l.kind === "player" ? `by ${l.author} · ` : ""}{l.entries} entries · {l.votes} {l.votes === 1 ? "vote" : "votes"}</span>
       </span>
     </Link>

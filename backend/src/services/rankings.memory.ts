@@ -1,5 +1,6 @@
 // In-memory RankStore for tests: the same contract as rankings.store.ts, without a database.
 import type { EntryRow, ListRow, RankStore } from "./rankings.service";
+import { REVIEW_WHERE } from "./review";
 
 export function memoryRankStore(): RankStore {
   const lists: ListRow[] = [];
@@ -35,7 +36,7 @@ export function memoryRankStore(): RankStore {
     createList: async (row) => {
       const l: ListRow = {
         id: `l${++n}`, slug: row.slug, kind: row.kind, topicId: row.topicId ?? null, authorId: row.authorId ?? null, authorName: row.authorId ? "Ann" : null,
-        title: row.title, description: row.description, status: row.status ?? "draft", reports: 0, votes: 0, entryCount: 0, updatedAt: new Date(n), publishedAt: null,
+        title: row.title, description: row.description, status: row.status ?? "draft", reports: 0, votes: 0, entryCount: 0, updatedAt: new Date(n), publishedAt: null, mature: false, matureSource: null, reviewedAt: null,
       };
       lists.push(l);
       return withCount(l);
@@ -58,10 +59,11 @@ export function memoryRankStore(): RankStore {
     },
     byAuthor: async (authorId) => lists.filter((l) => l.authorId === authorId).map(withCount),
     countByAuthor: async (authorId) => lists.filter((l) => l.authorId === authorId && l.status !== "removed").length,
-    browse: async ({ kind, sort, hideReportedAt, take, skip }) =>
-      lists.filter((l) => l.kind === kind && l.status === "published" && l.reports < hideReportedAt)
+    browse: async ({ kind, sort, hideReportedAt, take, skip, mature }) =>
+      lists.filter((l) => l.kind === kind && l.status === "published" && l.reports < hideReportedAt && (mature || !l.mature))
         .sort((a, b) => (sort === "new" ? (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0) : b.votes - a.votes))
         .slice(skip, skip + take).map(withCount),
+    review: async ({ filter, take }) => lists.filter((l) => l.kind === "player" && REVIEW_WHERE[filter](l)).sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime()).slice(0, take).map(withCount),
     report: async (listId, userId) => {
       const k = `${listId}|${userId}`;
       if (reports.has(k)) return false;

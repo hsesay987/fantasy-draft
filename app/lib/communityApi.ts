@@ -21,11 +21,14 @@ async function call<T>(path: string, init: RequestInit & { token?: string | null
 }
 const body = (b: unknown) => JSON.stringify(b);
 
-export type GameCard = { id?: string; slug: string; kind: CustomKind; title: string; description: string; author: string; summary: string; plays: number; likes: number; dislikes: number; status: string; visibility: string; updatedAt: string };
-export type GameFull = GameCard & { content: unknown; mine: boolean };
+export type GameCard = { id?: string; slug: string; kind: CustomKind; title: string; description: string; author: string; summary: string; plays: number; likes: number; dislikes: number; status: string; visibility: string; updatedAt: string; mature?: boolean };
+export type GameFull = GameCard & { content: unknown; mine: boolean; matureSource?: string | null };
+export type ReviewFilter = "unreviewed" | "mature" | "reported" | "hidden" | "all";
+export type ReviewAction = "approve" | "mature" | "notmature" | "hide" | "remove";
+export type AdminGame = GameCard & { id: string; reports: number; matureSource: string | null; reviewedAt: string | null };
 
 export const customApi = {
-  browse: (q: { kind?: CustomKind; sort?: "popular" | "new" | "top" } = {}) => call<{ games: GameCard[]; more: boolean }>(`/custom?${new URLSearchParams(q as Record<string, string>)}`),
+  browse: (q: { kind?: CustomKind; sort?: "popular" | "new" | "top"; mature?: "1" } = {}) => call<{ games: GameCard[]; more: boolean }>(`/custom?${new URLSearchParams(q as Record<string, string>)}`),
   open: (slug: string, token?: string | null) => call<{ game: GameFull }>(`/custom/${encodeURIComponent(slug)}`, { token }),
   mine: (token: string) => call<{ games: GameCard[] }>("/custom/mine", { token }),
   save: (token: string, input: unknown, id?: string) => call<{ game: GameCard & { id: string; errors?: string[] } }>(id ? `/custom/${id}` : "/custom", { method: id ? "PUT" : "POST", body: body(input), token }),
@@ -35,15 +38,19 @@ export const customApi = {
   played: (slug: string) => call<{ ok: true }>(`/custom/${slug}/play`, { method: "POST", body: "{}" }),
   rate: (token: string, slug: string, value: 1 | -1) => call<{ likes: number; dislikes: number }>(`/custom/${slug}/rate`, { method: "POST", body: body({ value }), token }),
   report: (token: string, slug: string, reason: string) => call<{ ok: true }>(`/custom/${slug}/report`, { method: "POST", body: body({ reason }), token }),
+  review: (token: string, filter: ReviewFilter, kind?: CustomKind) => call<{ games: AdminGame[] }>(`/custom/admin/review?${new URLSearchParams({ filter, ...(kind ? { kind } : {}) })}`, { token }),
+  adminOpen: (token: string, slug: string) => call<{ game: AdminGame & { content: unknown } }>(`/custom/admin/open/${encodeURIComponent(slug)}`, { token }),
+  decide: (token: string, id: string, action: ReviewAction) => call<{ game: AdminGame }>(`/custom/admin/${id}/review`, { method: "POST", body: body({ action }), token }),
 };
 
-export type ListCard = { id: string; slug: string; kind: RankKind; topicId: string | null; title: string; description: string; author: string; entries: number; votes: number; status: string; updatedAt: string; publishedAt: string | null };
+export type ListCard = { id: string; slug: string; kind: RankKind; topicId: string | null; title: string; description: string; author: string; entries: number; votes: number; status: string; updatedAt: string; publishedAt: string | null; mature?: boolean };
+export type AdminList = ListCard & { authorId: string | null; reports: number; matureSource: string | null; reviewedAt: string | null };
 export type RankEntry = { id: string; key: string; sortOrder: number; name: string; topicId: string | null; entitySlug: string | null; imageQuery: string | null; ups: number; downs: number; score: number; mine: 1 | -1 | 0 };
 export type FoundEntity = { topicId: string; entitySlug: string; name: string; imageQuery: string | null };
 
 export const rankApi = {
-  hub: () => call<{ builtIn: ListCard[]; categories: ListCard[]; top: ListCard[]; newest: ListCard[] }>("/rankings"),
-  open: (slug: string, token?: string | null) => call<{ list: ListCard & { mine: boolean }; entries: RankEntry[] }>(`/rankings/${encodeURIComponent(slug)}`, { token }),
+  hub: (mature = false) => call<{ builtIn: ListCard[]; categories: ListCard[]; top: ListCard[]; newest: ListCard[] }>(mature ? "/rankings?mature=1" : "/rankings"),
+  open: (slug: string, token?: string | null) => call<{ list: ListCard & { mine: boolean; matureSource?: string | null }; entries: RankEntry[] }>(`/rankings/${encodeURIComponent(slug)}`, { token }),
   vote: (token: string, entryId: string, value: 1 | -1) => call<{ ups: number; downs: number; score: number; mine: 1 | -1 | 0 }>(`/rankings/entries/${entryId}/vote`, { method: "POST", body: body({ value }), token }),
   mine: (token: string) => call<{ lists: ListCard[] }>("/rankings/mine", { token }),
   save: (token: string, input: unknown, id?: string) => call<{ list: ListCard; errors?: string[] }>(id ? `/rankings/${id}` : "/rankings", { method: id ? "PUT" : "POST", body: body(input), token }),
@@ -51,5 +58,7 @@ export const rankApi = {
   unpublish: (token: string, id: string) => call<{ list: ListCard }>(`/rankings/${id}/unpublish`, { method: "POST", body: "{}", token }),
   remove: (token: string, id: string) => call<{ ok: true }>(`/rankings/${id}`, { method: "DELETE", token }),
   report: (token: string, slug: string, reason: string) => call<{ ok: true }>(`/rankings/${slug}/report`, { method: "POST", body: body({ reason }), token }),
+  review: (token: string, filter: ReviewFilter) => call<{ lists: AdminList[] }>(`/rankings/admin/review?${new URLSearchParams({ filter })}`, { token }),
+  decide: (token: string, id: string, action: ReviewAction) => call<{ list: AdminList }>(`/rankings/admin/${id}/review`, { method: "POST", body: body({ action }), token }),
   entities: (topic: string, q: string) => call<{ items: FoundEntity[] }>(`/rankings/entities?${new URLSearchParams({ topic, q })}`),
 };

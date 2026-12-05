@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { MatureTick } from "../community/mature";
 import { ArrowDown, ArrowUp, ListOrdered, Plus, X } from "lucide-react";
 import { Button, PageHeader, PageShell, Panel, controlCls } from "../components/ui";
 import { Field } from "../play/setupParts";
@@ -33,6 +34,7 @@ export function Builder({ slug }: { slug?: string }) {
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
+  const [mature, setMature] = useState(false);
 
   useEffect(() => {
     if (!slug || !token) return;
@@ -46,6 +48,7 @@ export function Builder({ slug }: { slug?: string }) {
       setEntries([...r.data.entries].sort((a, b) => a.sortOrder - b.sortOrder).map((e) => (e.topicId ? { name: e.name, topicId: e.topicId, entitySlug: e.entitySlug ?? undefined, imageQuery: e.imageQuery } : { name: e.name })));
       setId(r.data.list.id);
       setStatus(r.data.list.status);
+      setMature(!!r.data.list.mature && r.data.list.matureSource === "author");
     });
     return () => { live = false; };
   }, [slug, token]);
@@ -70,7 +73,7 @@ export function Builder({ slug }: { slug?: string }) {
     if (!token || busy) return;
     setBusy(true);
     setNote(null);
-    const r = await rankApi.save(token, { title, description, entries }, id);
+    const r = await rankApi.save(token, { title, description, entries, mature }, id);
     if (!r.ok) { setBusy(false); return setNote({ tone: "bad", text: r.error }); }
     setId(r.data.list.id);
     setStatus(r.data.list.status);
@@ -137,6 +140,8 @@ export function Builder({ slug }: { slug?: string }) {
 
       <div className="surface space-y-3 p-4" aria-live="polite">
         {checked.ok ? <p className="text-sm text-emerald-300">Ready to publish.</p> : <ul className="list-disc space-y-1 pl-5 text-sm text-amber-200">{checked.errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+        <MatureTick on={mature} onChange={setMature} />
+        {status === "hidden" && <p className="text-sm text-accent">An admin took this list down. You can still edit it, but it can&apos;t be published again.</p>}
         {note && <p className={`text-sm ${note.tone === "ok" ? "text-emerald-300" : "text-accent"}`}>{note.text}</p>}
         <div className="flex flex-wrap gap-2">
           <Button variant="ghost" onClick={() => save(false)} disabled={busy}>Save draft</Button>

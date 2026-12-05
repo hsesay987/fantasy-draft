@@ -17,6 +17,7 @@ import { catalogMeta } from "../../topicDraft/catalogs";
 import { statLabel } from "../../topicDraft/stats";
 import { formatsFor } from "../../play/categories";
 import { fromContent } from "../../create/lines";
+import { MatureGate, useShowMature } from "../mature";
 
 const REASONS = [["offensive", "Offensive"], ["wrong", "Wrong answers"], ["spam", "Spam"], ["copied", "Copied"], ["other", "Something else"]] as const;
 
@@ -36,6 +37,7 @@ export default function CommunityGamePage() {
   const [msg, setMsg] = useState<string | null>(null);
   const [thumbs, setThumbs] = useState<{ likes: number; dislikes: number; mine: 1 | -1 | 0 }>({ likes: 0, dislikes: 0, mine: 0 });
   const [reporting, setReporting] = useState(false);
+  const [showMature, setShowMature] = useShowMature();
 
   useEffect(() => {
     let live = true;
@@ -54,6 +56,8 @@ export default function CommunityGamePage() {
 
   if (error) return <PageShell width="md"><PageHeader title="Not found" subtitle={error} back={{ href: "/community", label: "Community" }} /></PageShell>;
   if (!game) return <PageShell width="md"><p className="text-sm text-muted-foreground">Loading…</p></PageShell>;
+  // A mature game opens behind the age question, except for its own author.
+  if (game.mature && !showMature && !game.mine) return <PageShell width="md"><MatureGate onShow={() => setShowMature(true)} back={{ href: "/community", label: "Back to Community" }} /></PageShell>;
 
   const meta = customKind(game.kind)!;
   const checked = checkCustom({ kind: game.kind, title: game.title, description: game.description, content: game.content });
@@ -104,10 +108,13 @@ export default function CommunityGamePage() {
   return (
     <PageShell width="md" className="space-y-6">
       <PageHeader title={game.title} subtitle={game.description || meta.blurb} icon={PenLine} back={{ href: "/community", label: "Community" }}>
-        <p className="text-sm text-muted-foreground">{meta.title} by {game.author} · {game.summary} · {game.plays} plays</p>
+        <p className="text-sm text-muted-foreground">{game.mature && <span className="mr-2 rounded-full bg-white/8 px-2 py-0.5 text-[11px] font-bold text-secondary">18+</span>}{meta.title} by {game.author} · {game.summary} · {game.plays} plays</p>
       </PageHeader>
 
-      {game.status !== "published" && (
+      {game.status === "hidden" && (
+        <p className="surface p-4 text-sm text-accent">An admin took this game down, so only you can see it. Contact us if you think that was a mistake.</p>
+      )}
+      {game.status !== "published" && game.status !== "hidden" && (
         <p className="surface p-4 text-sm text-amber-200">Only you can see this: it isn&apos;t published. <Link className="underline" href={`/create/${game.kind}/${slug}`}>Keep editing</Link></p>
       )}
 

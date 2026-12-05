@@ -131,3 +131,42 @@ describe("built-in lists", () => {
     expect(await R.reportList(store, "topic-test", "u1", "spam")).toMatchObject({ ok: false, status: 400 });
   });
 });
+
+describe("mature lists and admin review", () => {
+  const spicy = async () => ({ ok: true as const, mature: true });
+
+  it("a mature list (author's tick or the filter) leaves the rankings page unless the viewer asks for mature lists", async () => {
+    const saved = must(await R.saveList(store, "u1", { title: "After dark picks", entries: typed(6), mature: true }));
+    must(await R.publishList(store, okMod, "u1", saved.list.id));
+    const other = must(await R.saveList(store, "u2", { title: "Spicy picks", entries: typed(6) }));
+    expect(must(await R.publishList(store, spicy, "u2", other.list.id)).list).toMatchObject({ mature: true });
+    await published("u3");
+    expect(must(await R.hub(store)).newest.map((l) => l.title)).toEqual(["Best picks"]);
+    expect(must(await R.hub(store, true)).newest).toHaveLength(3);
+  });
+
+  it("lists unreviewed work, and an admin can approve, label, hide and bring back a list", async () => {
+    const list = await published();
+    expect((await R.reviewLists(store, { filter: "unreviewed" })).lists.map((l) => l.id)).toEqual([list.id]);
+    must(await R.reviewRankList(store, list.id, "mature"));
+    expect((await R.reviewLists(store, { filter: "unreviewed" })).lists).toEqual([]);
+    expect((await R.reviewLists(store, { filter: "mature" })).lists.map((l) => l.id)).toEqual([list.id]);
+    must(await R.reviewRankList(store, list.id, "hide"));
+    expect(await R.open(store, list.slug, "u2")).toMatchObject({ ok: false, status: 404 });
+    expect(await R.publishList(store, okMod, "u1", list.id)).toMatchObject({ ok: false, status: 403 });
+    expect(await R.unpublishList(store, "u1", list.id)).toMatchObject({ ok: false, status: 403 });
+    must(await R.reviewRankList(store, list.id, "approve"));
+    expect(must(await R.open(store, list.slug, "u2")).list.status).toBe("published");
+    // An edit puts it back on the review list.
+    must(await R.saveList(store, "u1", { title: "Best picks again", entries: typed(6) }, list.id, okMod));
+    expect((await R.reviewLists(store, { filter: "unreviewed" })).lists.map((l) => l.id)).toEqual([list.id]);
+    expect(await R.reviewRankList(store, list.id, "explode")).toMatchObject({ ok: false, status: 400 });
+  });
+
+  it("only players' lists can be reviewed", async () => {
+    await R.syncBuiltIns(store, [{ slug: "topic-test", kind: "topics", title: "Topics", description: "", entries: [{ key: "a", name: "A" }] } as BuiltInList]);
+    const builtIn = (await store.listBySlug("topic-test"))!;
+    expect(await R.reviewRankList(store, builtIn.id, "hide")).toMatchObject({ ok: false, status: 404 });
+    expect((await R.reviewLists(store, { filter: "all" })).lists).toEqual([]);
+  });
+});

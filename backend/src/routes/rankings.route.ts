@@ -1,7 +1,7 @@
 // Community rankings: anyone can read them; voting, writing lists and reporting need an account.
 import { Router, type Response } from "express";
 import { captureError } from "../lib/monitoring";
-import { moderate } from "../lib/moderation";
+import { moderateCommunity as moderate } from "../lib/moderation";
 import { rateLimit } from "../lib/rateLimit";
 import { adminRequired, authOptional, authRequired, type AuthedRequest } from "../middleware/auth";
 import * as R from "../services/rankings.service";
@@ -24,7 +24,9 @@ async function send(res: Response, where: string, run: () => Promise<object>) {
   }
 }
 
-router.get("/", reads, (_req, res) => send(res, "rank_hub", () => R.hub(store)));
+router.get("/", reads, (req, res) => send(res, "rank_hub", () => R.hub(store, req.query.mature === "1")));
+router.get("/admin/review", authRequired, adminRequired, (req, res) => send(res, "rank_review_list", () => R.reviewLists(store, req.query as Record<string, unknown>)));
+router.post("/admin/:id/review", authRequired, adminRequired, (req, res) => send(res, "rank_review", () => R.reviewRankList(store, req.params.id, req.body?.action)));
 router.get("/mine", authRequired, (req: AuthedRequest, res) => send(res, "rank_mine", async () => ({ ok: true, lists: await R.mineLists(store, req.userId!) })));
 /** Things in a topic, for the list builder's search: at most 20, by name. */
 router.get("/entities", reads, (req, res) => send(res, "rank_entities", async () => {
