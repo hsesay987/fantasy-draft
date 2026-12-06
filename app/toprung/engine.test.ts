@@ -404,3 +404,21 @@ describe("the ladder world", () => {
     }
   });
 });
+
+describe("second chance", () => {
+  it("puts a fallen climber back on the missed rung once, without the wrong answer", async () => {
+    const { init, answer, retry } = await import("./engine");
+    const cats = Array.from({ length: 8 }, (_, c) => ({ name: `C${c}`, clues: [1, 2, 3, 4].map((n) => ({ q: `q${c}-${n}`, right: "R", wrong: ["A", "B", "C"] })) }));
+    const s0 = init(cats, 7);
+    const q = s0.questions[0]!;
+    const wrong = q.options.find((o) => o !== q.answer)!;
+    const fell = answer(s0, wrong);
+    expect(fell.status).toBe("fell");
+    const back = retry(fell);
+    expect(back).toMatchObject({ status: "climbing", rung: 1, points: 0, retried: true });
+    expect(back.hidden).toContain(wrong);
+    const again = answer(back, back.questions[0]!.options.find((o) => o !== q.answer && !back.hidden.includes(o))!);
+    expect(again.status).toBe("fell");
+    expect(retry(again)).toBe(again); // only one second chance per climb
+  });
+});

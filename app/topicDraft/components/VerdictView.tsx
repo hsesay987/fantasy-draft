@@ -8,11 +8,11 @@ import { useCountUp } from "../../components/useCountUp";
 import { useSound } from "../../components/SoundProvider";
 import { track } from "../../lib/analytics";
 import { motion } from "motion/react";
-import { Crown, Bot, RotateCcw, Share2, Repeat } from "lucide-react";
+import { Crown, Bot, RotateCcw, Share2, Repeat, Feather } from "lucide-react";
 import { Button, Card } from "../../components/ui";
 import type { Verdict } from "../../play/judging";
 
-export function VerdictView({ verdict, loading, onAgain, onRematch, extra, shareText, mission, format, story, storyLoading = false, rosters }: { verdict: Verdict | null; loading: boolean; onAgain: () => void; onRematch?: () => void; extra?: React.ReactNode; shareText?: string; mission?: string; format?: string; story?: Story | null; storyLoading?: boolean; rosters?: Roster[] }) {
+export function VerdictView({ verdict, loading, onAgain, onRematch, extra, shareText, mission, format, story, storyLoading = false, rosters, onShowdown }: { verdict: Verdict | null; loading: boolean; onAgain: () => void; onRematch?: () => void; extra?: React.ReactNode; shareText?: string; mission?: string; format?: string; story?: Story | null; storyLoading?: boolean; rosters?: Roster[]; /** Asks the AI for the written showdown; resolves to its paragraphs, or null when it is unavailable. */ onShowdown?: () => Promise<string[] | null> }) {
   const [copied, setCopied] = useState(false);
   const { play } = useSound();
   useEffect(() => {
@@ -86,7 +86,7 @@ export function VerdictView({ verdict, loading, onAgain, onRematch, extra, share
           </motion.div>
         ))}
       </div>
-      {(verdict.analysis?.length || verdict.statsTable?.length) ? (
+      {(verdict.analysis?.length || verdict.statsTable?.length || onShowdown) ? (
         <Card className="space-y-5">
           <h3 className="text-xl">Judge&apos;s analysis</h3>
           {verdict.statsTable?.length ? (
@@ -112,6 +112,7 @@ export function VerdictView({ verdict, loading, onAgain, onRematch, extra, share
           <div className="space-y-3 text-[15px] leading-relaxed text-foreground/90">
             {verdict.analysis?.map((p, i) => <p key={i}>{p}</p>)}
           </div>
+          {onShowdown && <Showdown write={onShowdown} format={format} />}
         </Card>
       ) : null}
       {extra}
@@ -124,6 +125,41 @@ export function VerdictView({ verdict, loading, onAgain, onRematch, extra, share
           </Button>
         )}
       </div>
+    </div>
+  );
+}
+
+/** "Write the showdown": the AI's take on the result, only when a player asks. Falls back to the write-up from the numbers. */
+function Showdown({ write, format }: { write: () => Promise<string[] | null>; format?: string }) {
+  const [state, setState] = useState<{ status: "idle" } | { status: "loading" } | { status: "failed" } | { status: "done"; text: string[] }>({ status: "idle" });
+  const go = async () => {
+    setState({ status: "loading" });
+    track("showdown_requested", { format });
+    const text = await write();
+    setState(text ? { status: "done", text } : { status: "failed" });
+  };
+  if (state.status === "loading") {
+    return (
+      <div role="status" className="space-y-2 border-t border-white/10 pt-4">
+        <p className="flex items-center gap-2 text-sm text-secondary"><Feather className="h-4 w-4 animate-pulse" aria-hidden /> Writing the showdown…</p>
+        {[0, 1, 2].map((i) => <div key={i} className="h-4 animate-pulse rounded bg-white/5" />)}
+      </div>
+    );
+  }
+  if (state.status === "done") {
+    return (
+      <div className="space-y-3 border-t border-white/10 pt-4" aria-live="polite">
+        <h4 className="font-display text-lg">The showdown</h4>
+        <div className="space-y-3 text-[15px] leading-relaxed text-foreground/90">
+          {state.text.map((p, i) => <p key={i}>{p}</p>)}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col items-center gap-2 border-t border-white/10 pt-4" aria-live="polite">
+      {state.status === "failed" && <p className="text-center text-xs text-muted-foreground">The showdown writer is unavailable right now — the analysis above is the write-up from the numbers.</p>}
+      <Button variant="ghost" onClick={go}><Feather className="h-4 w-4" aria-hidden /> {state.status === "failed" ? "Try again" : "Write the showdown"}</Button>
     </div>
   );
 }

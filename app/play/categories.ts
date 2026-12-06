@@ -132,6 +132,46 @@ export const CATEGORIES: Category[] = [
     recommended: [{ format: "auction", why: "Bid on the A-list" }, { format: "position", why: "Cast your dream line-up" }],
     defaults: { teamSize: 5, missionId: "awards-night", rankSize: 8, timerSeconds: 25, budget: 25 },
   },
+  {
+    id: "nfl", title: "NFL", blurb: "Gridiron greats by position, with real teams, colleges and eras.",
+    recommended: [{ format: "position", why: "Fill QB, RB, WR, TE and a defender" }, { format: "auction", why: "Bid blind on clues: college, team colours, era" }],
+    defaults: { teamSize: 5, missionId: "super-bowl", rankSize: 8, timerSeconds: 25, budget: 25 },
+  },
+  {
+    id: "nba-teams", title: "NBA Teams", blurb: "All 30 franchises, from dynasties to rebuilds.",
+    recommended: [{ format: "blind", why: "Rank the franchises as they appear" }, { format: "snake", why: "Draft the teams you'd back" }],
+    defaults: { teamSize: 5, missionId: "dynasty", rankSize: 8, timerSeconds: 20, budget: 25 },
+  },
+  {
+    id: "nfl-teams", title: "NFL Teams", blurb: "All 32 franchises, from the Packers to the Texans.",
+    recommended: [{ format: "blind", why: "Rank the franchises as they appear" }, { format: "keep", why: "Keep the teams you'd back, bin the rest" }],
+    defaults: { teamSize: 5, missionId: "dynasty", rankSize: 8, timerSeconds: 20, budget: 25 },
+  },
+  {
+    id: "football-clubs", title: "Football Clubs", blurb: "Europe’s giants and the world’s best-loved clubs.",
+    recommended: [{ format: "auction", why: "Bid like a billionaire owner" }, { format: "blind", why: "Rank the biggest clubs" }],
+    defaults: { teamSize: 5, missionId: "dynasty", rankSize: 8, timerSeconds: 25, budget: 25 },
+  },
+  {
+    id: "cartoons", title: "Cartoons", blurb: "Cartoon characters old and new, from Looney Tunes to Rick and Morty.",
+    recommended: [{ format: "blind", why: "Rank who would win as they appear" }, { format: "snake", why: "Draft your Saturday-morning squad" }],
+    defaults: { teamSize: 5, missionId: "tournament", rankSize: 8, timerSeconds: 25, budget: 25 },
+  },
+  {
+    id: "cartoon-shows", title: "Cartoon Shows", blurb: "Animated series, from Saturday mornings to prime time.",
+    recommended: [{ format: "blind", why: "Rank the greatest cartoons" }, { format: "snake", why: "Draft your after-school lineup" }],
+    defaults: { teamSize: 5, missionId: "rewatch-king", rankSize: 8, timerSeconds: 25, budget: 25 },
+  },
+  {
+    id: "anime-series", title: "Anime Series", blurb: "The shows themselves: shōnen hits, classics and slice of life.",
+    recommended: [{ format: "blind", why: "Rank the best anime" }, { format: "position", why: "Plan the perfect anime marathon" }],
+    defaults: { teamSize: 5, missionId: "crowd-favourite", rankSize: 8, timerSeconds: 25, budget: 25 },
+  },
+  {
+    id: "desserts", title: "Desserts", blurb: "Cakes, pastries, ices and sweets from around the world.",
+    recommended: [{ format: "position", why: "Build the perfect dessert table" }, { format: "blind", why: "Rank the sweetest treats" }],
+    defaults: { teamSize: 5, missionId: "birthday-party", rankSize: 8, timerSeconds: 20, budget: 25 },
+  },
 ];
 
 /** Spin Draft is the default way in for every topic; each topic's other best fits follow it. */
@@ -152,29 +192,30 @@ export const CLASSIC_DRAFTS: Record<string, ClassicDraft[]> = {
     { title: "Live NBA room", blurb: "Draft with friends on their own devices.", href: "/online?league=NBA" },
   ],
   nfl: [
-    { title: "NFL stat draft", blurb: "Gridiron greats by position, with real career stats.", href: "/draft/new?league=NFL", premium: true },
-    { title: "Live NFL room", blurb: "Draft with friends on their own devices.", href: "/online?league=NFL", premium: true },
+    { title: "NFL stat draft", blurb: "Gridiron greats by position, with real career stats.", href: "/draft/new?league=NFL" },
+    { title: "Live NFL room", blurb: "Draft with friends on their own devices.", href: "/online?league=NFL" },
   ],
-  cartoon: [
+  cartoons: [
     { title: "Cartoon stat draft", blurb: "Shows and characters from every era, scored by the community.", href: "/draft/new?league=CARTOON", premium: true },
     { title: "Live Cartoon room", blurb: "Draft with friends on their own devices.", href: "/online?league=CARTOON", premium: true },
   ],
 };
 
-/** Topics that only have a classic stat draft (no pool of characters for the other draft types). */
-export const CLASSIC_ONLY: Omit<Category, "recommended" | "defaults">[] = [
-  { id: "nfl", title: "NFL", blurb: "Gridiron greats, positions and all." },
-  { id: "cartoon", title: "Cartoons", blurb: "Shows and characters from every era." },
-];
+/** Topics that only have a classic stat draft (no pool of characters for the other draft types). NFL and Cartoons
+ * now have pools of their own, so none are left; the list stays for any league added before its pool. */
+export const CLASSIC_ONLY: Omit<Category, "recommended" | "defaults">[] = [];
+
+/** Old topic ids that moved, so saved links still land on the right page. */
+export const TOPIC_ALIASES: Record<string, string> = { cartoon: "cartoons" };
 
 /** A topic's icon is drawn by `TopicIcon` from its id; its colour comes from the section it sits in. */
 export type Topic = { id: string; title: string; blurb: string };
 /** Topics grouped under a main heading on the home page, in display order. */
 export const TOPIC_GROUPS: { id: string; title: string; blurb: string; tint: "characters" | "sports" | "screen" | "world"; ids: string[] }[] = [
-  { id: "characters", title: "Characters", blurb: "Heroes, villains and icons from every universe.", tint: "characters", ids: ["fictional", "superheroes", "villains", "heroes-villains", "anime", "pokemon", "videogames", "disney", "movies", "mythology", "cartoon"] },
-  { id: "sports", title: "Sports", blurb: "Real players, real stats.", tint: "sports", ids: ["nba", "nfl", "football"] },
-  { id: "entertainment", title: "Entertainment", blurb: "What you watch, read and listen to.", tint: "screen", ids: ["films", "shows", "music", "books", "celebrities"] },
-  { id: "world", title: "The World", blurb: "Places, flags, food, animals and the people who made history.", tint: "world", ids: ["geography", "flags", "food", "history", "animals"] },
+  { id: "characters", title: "Characters", blurb: "Heroes, villains and icons from every universe.", tint: "characters", ids: ["fictional", "superheroes", "villains", "heroes-villains", "anime", "pokemon", "videogames", "disney", "movies", "mythology", "cartoons"] },
+  { id: "sports", title: "Sports", blurb: "Real players, real stats.", tint: "sports", ids: ["nba", "nfl", "football", "nba-teams", "nfl-teams", "football-clubs"] },
+  { id: "entertainment", title: "Entertainment", blurb: "What you watch, read and listen to.", tint: "screen", ids: ["films", "shows", "cartoon-shows", "anime-series", "music", "books", "celebrities"] },
+  { id: "world", title: "The World", blurb: "Places, flags, food, animals and the people who made history.", tint: "world", ids: ["geography", "flags", "food", "desserts", "history", "animals"] },
 ];
 const HOME_ORDER = TOPIC_GROUPS.flatMap((g) => g.ids);
 /** Every topic in one list: draft pools and classic leagues side by side. */

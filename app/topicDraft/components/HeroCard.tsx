@@ -8,7 +8,7 @@ import { statCode } from "../stats";
 
 
 export function HeroCard({
-  item, selected, taken, banned, onClick, onDoubleClick, compact, price,
+  item, selected, taken, banned, onClick, onDoubleClick, compact, price, hideStats,
 }: {
   item: Item;
   selected?: boolean;
@@ -18,6 +18,8 @@ export function HeroCard({
   onDoubleClick?: () => void;
   compact?: boolean;
   price?: number;
+  /** Leave out the stat bars (the viewer turned "Show stats" off). */
+  hideStats?: boolean;
 }) {
   const disabled = taken || banned;
   return (
@@ -48,7 +50,7 @@ export function HeroCard({
         {taken && <Check className="h-4 w-4 shrink-0 text-success" aria-label="Drafted" />}
         {banned && <Ban className="h-4 w-4 shrink-0 text-accent" aria-label="Banned" />}
       </div>
-      {!compact && (
+      {!compact && !hideStats && (
         <div className="mt-3 grid grid-cols-3 gap-x-3 gap-y-1.5">
           {Object.entries(item.stats).map(([k, v]) => (
             <div key={k} title={`${k} ${v}`}>

@@ -28,7 +28,7 @@ describe("built-in lists", () => {
     const heroes = lists.find((l) => l.slug === "topic-superheroes")!;
     expect(heroes).toMatchObject({ kind: "category", topicId: "superheroes", title: "Best of Superheroes" });
     expect(heroes.entries.find((e) => e.name === "Superman")).toMatchObject({ key: "superman", imageQuery: expect.stringContaining("Superman") });
-    expect(lists.some((l) => l.slug === "topic-fictional" || l.slug === "topic-nfl")).toBe(false);
+    expect(lists.some((l) => l.slug === "topic-fictional")).toBe(false);
     for (const l of lists) expect(new Set(l.entries.map((e) => e.key)).size).toBe(l.entries.length);
   });
   it("has a stat list per topic for each stat people rate by opinion, with everything in the topic", () => {

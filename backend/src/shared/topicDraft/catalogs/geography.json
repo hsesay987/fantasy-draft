@@ -7,8 +7,8 @@
   "stats": {
    "economy": 97,
    "military": 99,
-   "tourism": 96,
-   "culture": 83,
+   "tourism": 97,
+   "culture": 88,
    "landscape": 88,
    "cuisine": 75
   },
@@ -25,9 +25,9 @@
   "archetype": "Superpower",
   "stats": {
    "economy": 99,
-   "military": 94,
-   "tourism": 96,
-   "culture": 98,
+   "military": 95,
+   "tourism": 97,
+   "culture": 99,
    "landscape": 85,
    "cuisine": 92
   },
@@ -42,10 +42,10 @@
   "universe": "Asia",
   "archetype": "Island Nation",
   "stats": {
-   "economy": 87,
-   "military": 80,
-   "tourism": 76,
-   "culture": 83,
+   "economy": 90,
+   "military": 86,
+   "tourism": 84,
+   "culture": 88,
    "landscape": 82,
    "cuisine": 96
   },
@@ -61,10 +61,10 @@
   "universe": "Europe",
   "archetype": "Industrial Power",
   "stats": {
-   "economy": 86,
-   "military": 87,
-   "tourism": 80,
-   "culture": 96,
+   "economy": 89,
+   "military": 90,
+   "tourism": 87,
+   "culture": 97,
    "landscape": 70,
    "cuisine": 70
   },
@@ -79,10 +79,10 @@
   "universe": "Asia",
   "archetype": "Rising Power",
   "stats": {
-   "economy": 93,
-   "military": 86,
-   "tourism": 67,
-   "culture": 92,
+   "economy": 95,
+   "military": 89,
+   "tourism": 79,
+   "culture": 94,
    "landscape": 85,
    "cuisine": 95
   },
@@ -97,10 +97,10 @@
   "universe": "Europe",
   "archetype": "Island Nation",
   "stats": {
-   "economy": 83,
-   "military": 85,
-   "tourism": 81,
-   "culture": 88,
+   "economy": 87,
+   "military": 89,
+   "tourism": 88,
+   "culture": 91,
    "landscape": 65,
    "cuisine": 62
   },
@@ -116,10 +116,10 @@
   "universe": "Europe",
   "archetype": "Cultural Power",
   "stats": {
-   "economy": 82,
-   "military": 81,
+   "economy": 86,
+   "military": 87,
    "tourism": 99,
-   "culture": 96,
+   "culture": 97,
    "landscape": 82,
    "cuisine": 98
   },
@@ -134,9 +134,9 @@
   "universe": "Europe",
   "archetype": "Cultural Power",
   "stats": {
-   "economy": 80,
-   "military": 77,
-   "tourism": 90,
+   "economy": 85,
+   "military": 84,
+   "tourism": 93,
    "culture": 99,
    "landscape": 85,
    "cuisine": 99
@@ -152,10 +152,10 @@
   "universe": "South America",
   "archetype": "Rising Power",
   "stats": {
-   "economy": 84,
-   "military": 68,
-   "tourism": 50,
-   "culture": 81,
+   "economy": 88,
+   "military": 79,
+   "tourism": 65,
+   "culture": 87,
    "landscape": 97,
    "cuisine": 82
   },
@@ -171,10 +171,10 @@
   "universe": "North America",
   "archetype": "Wilderness",
   "stats": {
-   "economy": 75,
-   "military": 73,
-   "tourism": 77,
-   "culture": 78,
+   "economy": 83,
+   "military": 82,
+   "tourism": 85,
+   "culture": 85,
    "landscape": 95,
    "cuisine": 60
   },
@@ -190,10 +190,10 @@
   "universe": "Europe",
   "archetype": "Superpower",
   "stats": {
-   "economy": 88,
-   "military": 90,
-   "tourism": 73,
-   "culture": 86,
+   "economy": 90,
+   "military": 92,
+   "tourism": 82,
+   "culture": 90,
    "landscape": 88,
    "cuisine": 62
   },
@@ -208,10 +208,10 @@
   "universe": "Oceania",
   "archetype": "Island Nation",
   "stats": {
-   "economy": 71,
-   "military": 72,
-   "tourism": 56,
-   "culture": 77,
+   "economy": 80,
+   "military": 82,
+   "tourism": 72,
+   "culture": 84,
    "landscape": 92,
    "cuisine": 65
   },
@@ -227,10 +227,10 @@
   "universe": "Asia",
   "archetype": "Tech Power",
   "stats": {
-   "economy": 78,
-   "military": 77,
-   "tourism": 66,
-   "culture": 72,
+   "economy": 84,
+   "military": 84,
+   "tourism": 78,
+   "culture": 81,
    "landscape": 70,
    "cuisine": 90
   },
@@ -245,10 +245,10 @@
   "universe": "North America",
   "archetype": "Cultural Power",
   "stats": {
-   "economy": 79,
-   "military": 61,
-   "tourism": 90,
-   "culture": 89,
+   "economy": 84,
+   "military": 74,
+   "tourism": 94,
+   "culture": 92,
    "landscape": 88,
    "cuisine": 96
   },
@@ -261,10 +261,10 @@
   "universe": "Europe",
   "archetype": "Cultural Power",
   "stats": {
-   "economy": 76,
-   "military": 74,
-   "tourism": 93,
-   "culture": 94,
+   "economy": 83,
+   "military": 83,
+   "tourism": 95,
+   "culture": 96,
    "landscape": 82,
    "cuisine": 92
   },
@@ -277,10 +277,10 @@
   "universe": "Africa",
   "archetype": "Ancient Land",
   "stats": {
-   "economy": 73,
-   "military": 42,
-   "tourism": 60,
-   "culture": 49,
+   "economy": 81,
+   "military": 58,
+   "tourism": 75,
+   "culture": 63,
    "landscape": 75,
    "cuisine": 70
   },
@@ -295,10 +295,10 @@
   "universe": "Europe",
   "archetype": "Ancient Land",
   "stats": {
-   "economy": 49,
-   "military": 57,
-   "tourism": 78,
-   "culture": 77,
+   "economy": 64,
+   "military": 71,
+   "tourism": 86,
+   "culture": 84,
    "landscape": 88,
    "cuisine": 88
   },
@@ -314,10 +314,10 @@
   "universe": "Asia",
   "archetype": "Crossroads",
   "stats": {
-   "economy": 81,
-   "military": 71,
-   "tourism": 84,
-   "culture": 78,
+   "economy": 86,
+   "military": 81,
+   "tourism": 89,
+   "culture": 85,
    "landscape": 82,
    "cuisine": 92
   },
@@ -330,10 +330,10 @@
   "universe": "Europe",
   "archetype": "Alpine",
   "stats": {
-   "economy": 60,
-   "military": 55,
-   "tourism": 59,
-   "culture": 67,
+   "economy": 72,
+   "military": 70,
+   "tourism": 74,
+   "culture": 77,
    "landscape": 96,
    "cuisine": 70
   },
@@ -348,10 +348,10 @@
   "universe": "Europe",
   "archetype": "Wilderness",
   "stats": {
-   "economy": 52,
-   "military": 65,
-   "tourism": 49,
-   "culture": 54,
+   "economy": 66,
+   "military": 77,
+   "tourism": 64,
+   "culture": 67,
    "landscape": 98,
    "cuisine": 55
   },
@@ -366,10 +366,10 @@
   "universe": "Europe",
   "archetype": "Wilderness",
   "stats": {
-   "economy": 31,
+   "economy": 35,
    "military": 1,
-   "tourism": 35,
-   "culture": 38,
+   "tourism": 53,
+   "culture": 48,
    "landscape": 99,
    "cuisine": 45
   },
@@ -385,10 +385,10 @@
   "universe": "Oceania",
   "archetype": "Island Nation",
   "stats": {
-   "economy": 44,
-   "military": 44,
-   "tourism": 40,
-   "culture": 38,
+   "economy": 58,
+   "military": 61,
+   "tourism": 58,
+   "culture": 48,
    "landscape": 99,
    "cuisine": 60
   },
@@ -403,10 +403,10 @@
   "universe": "Asia",
   "archetype": "Tropical",
   "stats": {
-   "economy": 69,
-   "military": 52,
-   "tourism": 81,
-   "culture": 59,
+   "economy": 79,
+   "military": 66,
+   "tourism": 87,
+   "culture": 70,
    "landscape": 88,
    "cuisine": 96
   },
@@ -421,10 +421,10 @@
   "universe": "Asia",
   "archetype": "Island Nation",
   "stats": {
-   "economy": 85,
-   "military": 63,
-   "tourism": 64,
-   "culture": 61,
+   "economy": 88,
+   "military": 76,
+   "tourism": 77,
+   "culture": 72,
    "landscape": 92,
    "cuisine": 85
   },
@@ -441,10 +441,10 @@
   "universe": "Asia",
   "archetype": "Rising Power",
   "stats": {
-   "economy": 68,
-   "military": 59,
-   "tourism": 68,
-   "culture": 59,
+   "economy": 79,
+   "military": 72,
+   "tourism": 79,
+   "culture": 70,
    "landscape": 88,
    "cuisine": 92
   },
@@ -457,10 +457,10 @@
   "universe": "South America",
   "archetype": "Wilderness",
   "stats": {
-   "economy": 65,
-   "military": 47,
-   "tourism": 52,
-   "culture": 64,
+   "economy": 76,
+   "military": 63,
+   "tourism": 67,
+   "culture": 75,
    "landscape": 95,
    "cuisine": 82
   },
@@ -475,10 +475,10 @@
   "universe": "South America",
   "archetype": "Ancient Land",
   "stats": {
-   "economy": 54,
-   "military": 43,
-   "tourism": 46,
-   "culture": 67,
+   "economy": 67,
+   "military": 59,
+   "tourism": 63,
+   "culture": 77,
    "landscape": 95,
    "cuisine": 92
   },
@@ -493,10 +493,10 @@
   "universe": "Africa",
   "archetype": "Crossroads",
   "stats": {
-   "economy": 61,
-   "military": 46,
-   "tourism": 63,
-   "culture": 64,
+   "economy": 74,
+   "military": 62,
+   "tourism": 77,
+   "culture": 75,
    "landscape": 95,
    "cuisine": 72
   },
@@ -509,10 +509,10 @@
   "universe": "Africa",
   "archetype": "Rising Power",
   "stats": {
-   "economy": 72,
-   "military": 41,
-   "tourism": 46,
-   "culture": 33,
+   "economy": 81,
+   "military": 57,
+   "tourism": 62,
+   "culture": 40,
    "landscape": 72,
    "cuisine": 80
   },
@@ -525,10 +525,10 @@
   "universe": "Africa",
   "archetype": "Wilderness",
   "stats": {
-   "economy": 47,
-   "military": 38,
-   "tourism": 33,
-   "culture": 54,
+   "economy": 62,
+   "military": 53,
+   "tourism": 51,
+   "culture": 67,
    "landscape": 96,
    "cuisine": 62
   },
@@ -543,10 +543,10 @@
   "universe": "Africa",
   "archetype": "Crossroads",
   "stats": {
-   "economy": 48,
-   "military": 53,
-   "tourism": 61,
-   "culture": 59,
+   "economy": 63,
+   "military": 67,
+   "tourism": 75,
+   "culture": 70,
    "landscape": 88,
    "cuisine": 92
   },
@@ -559,10 +559,10 @@
   "universe": "Asia",
   "archetype": "Oil Power",
   "stats": {
-   "economy": 75,
-   "military": 83,
-   "tourism": 71,
-   "culture": 54,
+   "economy": 82,
+   "military": 88,
+   "tourism": 81,
+   "culture": 67,
    "landscape": 70,
    "cuisine": 65
   },
@@ -577,10 +577,10 @@
   "universe": "Asia",
   "archetype": "Oil Power",
   "stats": {
-   "economy": 59,
+   "economy": 71,
    "military": 55,
-   "tourism": 74,
-   "culture": 38,
+   "tourism": 82,
+   "culture": 48,
    "landscape": 65,
    "cuisine": 70
   },
@@ -595,10 +595,10 @@
   "universe": "Asia",
   "archetype": "Tech Power",
   "stats": {
-   "economy": 53,
-   "military": 78,
-   "tourism": 45,
-   "culture": 59,
+   "economy": 67,
+   "military": 85,
+   "tourism": 62,
+   "culture": 70,
    "landscape": 65,
    "cuisine": 82
   },
@@ -613,10 +613,10 @@
   "universe": "Asia",
   "archetype": "City-State",
   "stats": {
-   "economy": 61,
-   "military": 66,
-   "tourism": 69,
-   "culture": 31,
+   "economy": 73,
+   "military": 77,
+   "tourism": 80,
+   "culture": 33,
    "landscape": 40,
    "cuisine": 92
   },
@@ -632,10 +632,10 @@
   "universe": "Europe",
   "archetype": "Trading Nation",
   "stats": {
-   "economy": 66,
-   "military": 70,
-   "tourism": 70,
-   "culture": 67,
+   "economy": 77,
+   "military": 80,
+   "tourism": 80,
+   "culture": 77,
    "landscape": 50,
    "cuisine": 55
   },
@@ -650,10 +650,10 @@
   "universe": "Europe",
   "archetype": "Nordic",
   "stats": {
-   "economy": 57,
-   "military": 64,
-   "tourism": 53,
-   "culture": 69,
+   "economy": 70,
+   "military": 77,
+   "tourism": 68,
+   "culture": 79,
    "landscape": 85,
    "cuisine": 60
   },
@@ -668,10 +668,10 @@
   "universe": "Europe",
   "archetype": "Nordic",
   "stats": {
-   "economy": 46,
-   "military": 56,
-   "tourism": 38,
-   "culture": 54,
+   "economy": 61,
+   "military": 70,
+   "tourism": 56,
+   "culture": 67,
    "landscape": 85,
    "cuisine": 50
   },
@@ -686,10 +686,10 @@
   "universe": "Europe",
   "archetype": "Island Nation",
   "stats": {
-   "economy": 58,
-   "military": 39,
-   "tourism": 57,
-   "culture": 33,
+   "economy": 70,
+   "military": 54,
+   "tourism": 73,
+   "culture": 40,
    "landscape": 82,
    "cuisine": 60
   },
@@ -704,10 +704,10 @@
   "universe": "Europe",
   "archetype": "Trading Nation",
   "stats": {
-   "economy": 51,
-   "military": 51,
-   "tourism": 65,
-   "culture": 72,
+   "economy": 66,
+   "military": 66,
+   "tourism": 78,
+   "culture": 81,
    "landscape": 82,
    "cuisine": 85
   },
@@ -720,10 +720,10 @@
   "universe": "Europe",
   "archetype": "Industrial Power",
   "stats": {
-   "economy": 70,
-   "military": 76,
-   "tourism": 88,
-   "culture": 73,
+   "economy": 80,
+   "military": 84,
+   "tourism": 93,
+   "culture": 82,
    "landscape": 72,
    "cuisine": 70
   },
@@ -736,10 +736,10 @@
   "universe": "Europe",
   "archetype": "Breadbasket",
   "stats": {
-   "economy": 55,
-   "military": 84,
-   "tourism": 62,
-   "culture": 54,
+   "economy": 68,
+   "military": 88,
+   "tourism": 76,
+   "culture": 67,
    "landscape": 72,
    "cuisine": 72
   },
@@ -752,10 +752,10 @@
   "universe": "Asia",
   "archetype": "Rising Power",
   "stats": {
-   "economy": 67,
-   "military": 60,
+   "economy": 77,
+   "military": 73,
    "tourism": 75,
-   "culture": 46,
+   "culture": 59,
    "landscape": 85,
    "cuisine": 85
   },
@@ -768,10 +768,10 @@
   "universe": "Asia",
   "archetype": "Ancient Land",
   "stats": {
-   "economy": 68,
-   "military": 54,
-   "tourism": 55,
-   "culture": 85,
+   "economy": 78,
+   "military": 69,
+   "tourism": 71,
+   "culture": 89,
    "landscape": 82,
    "cuisine": 88
   },
@@ -788,8 +788,8 @@
   "stats": {
    "economy": 30,
    "military": 35,
-   "tourism": 42,
-   "culture": 59,
+   "tourism": 60,
+   "culture": 70,
    "landscape": 82,
    "cuisine": 70
   },
@@ -805,10 +805,10 @@
   "universe": "North America",
   "archetype": "Island Nation",
   "stats": {
-   "economy": 33,
-   "military": 31,
-   "tourism": 41,
-   "culture": 33,
+   "economy": 37,
+   "military": 39,
+   "tourism": 60,
+   "culture": 40,
    "landscape": 85,
    "cuisine": 82
   },
@@ -824,10 +824,10 @@
   "universe": "South America",
   "archetype": "Wilderness",
   "stats": {
-   "economy": 56,
-   "military": 50,
-   "tourism": 47,
-   "culture": 49,
+   "economy": 69,
+   "military": 65,
+   "tourism": 63,
+   "culture": 63,
    "landscape": 97,
    "cuisine": 72
   },
@@ -840,10 +840,10 @@
   "universe": "South America",
   "archetype": "Tropical",
   "stats": {
-   "economy": 63,
-   "military": 62,
-   "tourism": 43,
-   "culture": 59,
+   "economy": 75,
+   "military": 75,
+   "tourism": 61,
+   "culture": 70,
    "landscape": 92,
    "cuisine": 80
   },
@@ -858,10 +858,10 @@
   "universe": "Asia",
   "archetype": "Alpine",
   "stats": {
-   "economy": 41,
-   "military": 32,
-   "tourism": 31,
-   "culture": 41,
+   "economy": 52,
+   "military": 42,
+   "tourism": 44,
+   "culture": 51,
    "landscape": 99,
    "cuisine": 65
   },
@@ -878,7 +878,7 @@
   "stats": {
    "economy": 31,
    "military": 1,
-   "tourism": 31,
+   "tourism": 48,
    "culture": 60,
    "landscape": 92,
    "cuisine": 55
@@ -888,5 +888,1269 @@
    "tropical"
   ],
   "q": "Tourism in the Maldives"
+ },
+ {
+  "id": "bolivia",
+  "name": "Bolivia",
+  "universe": "South America",
+  "archetype": "Ancient Land",
+  "stats": {
+   "economy": 50,
+   "military": 47,
+   "tourism": 44,
+   "culture": 63,
+   "landscape": 90,
+   "cuisine": 62
+  },
+  "tags": [
+   "ancient"
+  ],
+  "q": "Tourism in Bolivia",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "ecuador",
+  "name": "Ecuador",
+  "universe": "South America",
+  "archetype": "Wilderness",
+  "stats": {
+   "economy": 59,
+   "military": 60,
+   "tourism": 52,
+   "culture": 56,
+   "landscape": 92,
+   "cuisine": 68
+  },
+  "tags": [
+   "tropical"
+  ],
+  "q": "Tourism in Ecuador",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "paraguay",
+  "name": "Paraguay",
+  "universe": "South America",
+  "archetype": "Breadbasket",
+  "stats": {
+   "economy": 49,
+   "military": 41,
+   "tourism": 61,
+   "culture": 33,
+   "landscape": 60,
+   "cuisine": 48
+  },
+  "tags": [],
+  "q": "Tourism in Paraguay",
+  "ratedBy": "groq-gpt-oss-120b+groq-gpt-oss-20b"
+ },
+ {
+  "id": "uruguay",
+  "name": "Uruguay",
+  "universe": "South America",
+  "archetype": "Trading Nation",
+  "stats": {
+   "economy": 48,
+   "military": 56,
+   "tourism": 57,
+   "culture": 48,
+   "landscape": 62,
+   "cuisine": 65
+  },
+  "tags": [],
+  "q": "Tourism in Uruguay",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "venezuela",
+  "name": "Venezuela",
+  "universe": "South America",
+  "archetype": "Oil Power",
+  "stats": {
+   "economy": 50,
+   "military": 45,
+   "tourism": 36,
+   "culture": 48,
+   "landscape": 92,
+   "cuisine": 72
+  },
+  "tags": [
+   "oil",
+   "tropical"
+  ],
+  "q": "Tourism in Venezuela",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "costa-rica",
+  "name": "Costa Rica",
+  "universe": "North America",
+  "archetype": "Wilderness",
+  "stats": {
+   "economy": 52,
+   "military": 10,
+   "tourism": 57,
+   "culture": 51,
+   "landscape": 92,
+   "cuisine": 62
+  },
+  "tags": [
+   "tropical"
+  ],
+  "q": "Tourism in Costa Rica",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "panama",
+  "name": "Panama",
+  "universe": "North America",
+  "archetype": "Trading Nation",
+  "stats": {
+   "economy": 54,
+   "military": 15,
+   "tourism": 54,
+   "culture": 56,
+   "landscape": 80,
+   "cuisine": 58
+  },
+  "tags": [
+   "trade",
+   "tropical"
+  ],
+  "q": "Tourism in Panama",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "guatemala",
+  "name": "Guatemala",
+  "universe": "North America",
+  "archetype": "Ancient Land",
+  "stats": {
+   "economy": 57,
+   "military": 45,
+   "tourism": 55,
+   "culture": 51,
+   "landscape": 85,
+   "cuisine": 62
+  },
+  "tags": [
+   "ancient"
+  ],
+  "q": "Tourism in Guatemala",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dominican-republic",
+  "name": "Dominican Republic",
+  "universe": "North America",
+  "archetype": "Island Nation",
+  "stats": {
+   "economy": 60,
+   "military": 50,
+   "tourism": 68,
+   "culture": 33,
+   "landscape": 82,
+   "cuisine": 62
+  },
+  "tags": [
+   "island",
+   "tropical"
+  ],
+  "q": "Tourism in the Dominican Republic",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "bahamas",
+  "name": "Bahamas",
+  "universe": "North America",
+  "archetype": "Island Nation",
+  "stats": {
+   "economy": 32,
+   "military": 8,
+   "tourism": 67,
+   "culture": 20,
+   "landscape": 88,
+   "cuisine": 55
+  },
+  "tags": [
+   "island",
+   "tropical"
+  ],
+  "q": "Tourism in the Bahamas",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "trinidad-and-tobago",
+  "name": "Trinidad and Tobago",
+  "universe": "North America",
+  "archetype": "Island Nation",
+  "stats": {
+   "economy": 39,
+   "military": 37,
+   "tourism": 37,
+   "culture": 22,
+   "landscape": 72,
+   "cuisine": 72
+  },
+  "tags": [
+   "island",
+   "tropical"
+  ],
+  "q": "Tourism in Trinidad and Tobago",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "ghana",
+  "name": "Ghana",
+  "universe": "Africa",
+  "archetype": "Rising Power",
+  "stats": {
+   "economy": 58,
+   "military": 43,
+   "tourism": 42,
+   "culture": 40,
+   "landscape": 68,
+   "cuisine": 78
+  },
+  "tags": [],
+  "q": "Tourism in Ghana",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "senegal",
+  "name": "Senegal",
+  "universe": "Africa",
+  "archetype": "Crossroads",
+  "stats": {
+   "economy": 46,
+   "military": 44,
+   "tourism": 46,
+   "culture": 63,
+   "landscape": 65,
+   "cuisine": 75
+  },
+  "tags": [],
+  "q": "Tourism in Senegal",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "ethiopia",
+  "name": "Ethiopia",
+  "universe": "Africa",
+  "archetype": "Ancient Land",
+  "stats": {
+   "economy": 64,
+   "military": 43,
+   "tourism": 40,
+   "culture": 75,
+   "landscape": 85,
+   "cuisine": 80
+  },
+  "tags": [
+   "ancient"
+  ],
+  "q": "Tourism in Ethiopia",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "tanzania",
+  "name": "Tanzania",
+  "universe": "Africa",
+  "archetype": "Wilderness",
+  "stats": {
+   "economy": 59,
+   "military": 50,
+   "tourism": 47,
+   "culture": 63,
+   "landscape": 95,
+   "cuisine": 60
+  },
+  "tags": [
+   "safari"
+  ],
+  "q": "Tourism in Tanzania",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "uganda",
+  "name": "Uganda",
+  "universe": "Africa",
+  "archetype": "Wilderness",
+  "stats": {
+   "economy": 52,
+   "military": 51,
+   "tourism": 47,
+   "culture": 48,
+   "landscape": 85,
+   "cuisine": 55
+  },
+  "tags": [
+   "safari"
+  ],
+  "q": "Tourism in Uganda",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "rwanda",
+  "name": "Rwanda",
+  "universe": "Africa",
+  "archetype": "Rising Power",
+  "stats": {
+   "economy": 41,
+   "military": 36,
+   "tourism": 48,
+   "culture": 40,
+   "landscape": 80,
+   "cuisine": 50
+  },
+  "tags": [],
+  "q": "Tourism in Rwanda",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "cameroon",
+  "name": "Cameroon",
+  "universe": "Africa",
+  "archetype": "Crossroads",
+  "stats": {
+   "economy": 51,
+   "military": 45,
+   "tourism": 43,
+   "culture": 48,
+   "landscape": 78,
+   "cuisine": 68
+  },
+  "tags": [],
+  "q": "Tourism in Cameroon",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "ivory-coast",
+  "name": "Ivory Coast",
+  "universe": "Africa",
+  "archetype": "Breadbasket",
+  "stats": {
+   "economy": 56,
+   "military": 48,
+   "tourism": 51,
+   "culture": 56,
+   "landscape": 68,
+   "cuisine": 70
+  },
+  "tags": [],
+  "q": "Tourism in Ivory Coast",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "algeria",
+  "name": "Algeria",
+  "universe": "Africa",
+  "archetype": "Oil Power",
+  "stats": {
+   "economy": 71,
+   "military": 80,
+   "tourism": 54,
+   "culture": 63,
+   "landscape": 78,
+   "cuisine": 68
+  },
+  "tags": [
+   "oil",
+   "big"
+  ],
+  "q": "Tourism in Algeria",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "tunisia",
+  "name": "Tunisia",
+  "universe": "Africa",
+  "archetype": "Ancient Land",
+  "stats": {
+   "economy": 53,
+   "military": 54,
+   "tourism": 72,
+   "culture": 72,
+   "landscape": 72,
+   "cuisine": 72
+  },
+  "tags": [
+   "ancient"
+  ],
+  "q": "Tourism in Tunisia",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "zimbabwe",
+  "name": "Zimbabwe",
+  "universe": "Africa",
+  "archetype": "Wilderness",
+  "stats": {
+   "economy": 46,
+   "military": 35,
+   "tourism": 53,
+   "culture": 56,
+   "landscape": 85,
+   "cuisine": 50
+  },
+  "tags": [
+   "safari"
+  ],
+  "q": "Tourism in Zimbabwe",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "zambia",
+  "name": "Zambia",
+  "universe": "Africa",
+  "archetype": "Wilderness",
+  "stats": {
+   "economy": 45,
+   "military": 40,
+   "tourism": 45,
+   "culture": 33,
+   "landscape": 85,
+   "cuisine": 48
+  },
+  "tags": [
+   "safari"
+  ],
+  "q": "Tourism in Zambia",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "angola",
+  "name": "Angola",
+  "universe": "Africa",
+  "archetype": "Oil Power",
+  "stats": {
+   "economy": 62,
+   "military": 53,
+   "tourism": 31,
+   "culture": 33,
+   "landscape": 75,
+   "cuisine": 55
+  },
+  "tags": [
+   "oil"
+  ],
+  "q": "Tourism in Angola",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "mozambique",
+  "name": "Mozambique",
+  "universe": "Africa",
+  "archetype": "Tropical",
+  "stats": {
+   "economy": 40,
+   "military": 42,
+   "tourism": 51,
+   "culture": 40,
+   "landscape": 82,
+   "cuisine": 65
+  },
+  "tags": [
+   "tropical"
+  ],
+  "q": "Tourism in Mozambique",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "sierra-leone",
+  "name": "Sierra Leone",
+  "universe": "Africa",
+  "archetype": "Tropical",
+  "stats": {
+   "economy": 35,
+   "military": 31,
+   "tourism": 30,
+   "culture": 33,
+   "landscape": 72,
+   "cuisine": 55
+  },
+  "tags": [
+   "tropical"
+  ],
+  "q": "Tourism in Sierra Leone",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dr-congo",
+  "name": "DR Congo",
+  "universe": "Africa",
+  "archetype": "Wilderness",
+  "stats": {
+   "economy": 54,
+   "military": 51,
+   "tourism": 34,
+   "culture": 56,
+   "landscape": 88,
+   "cuisine": 58
+  },
+  "tags": [
+   "big"
+  ],
+  "q": "Tourism in Democratic Republic of the Congo",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "madagascar",
+  "name": "Madagascar",
+  "universe": "Africa",
+  "archetype": "Island Nation",
+  "stats": {
+   "economy": 42,
+   "military": 33,
+   "tourism": 37,
+   "culture": 48,
+   "landscape": 95,
+   "cuisine": 55
+  },
+  "tags": [
+   "island"
+  ],
+  "q": "Tourism in Madagascar",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "botswana",
+  "name": "Botswana",
+  "universe": "Africa",
+  "archetype": "Wilderness",
+  "stats": {
+   "economy": 39,
+   "military": 45,
+   "tourism": 49,
+   "culture": 40,
+   "landscape": 90,
+   "cuisine": 45
+  },
+  "tags": [
+   "safari"
+  ],
+  "q": "Tourism in Botswana",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "namibia",
+  "name": "Namibia",
+  "universe": "Africa",
+  "archetype": "Wilderness",
+  "stats": {
+   "economy": 36,
+   "military": 41,
+   "tourism": 48,
+   "culture": 40,
+   "landscape": 95,
+   "cuisine": 45
+  },
+  "tags": [
+   "safari"
+  ],
+  "q": "Tourism in Namibia",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "sudan",
+  "name": "Sudan",
+  "universe": "Africa",
+  "archetype": "Ancient Land",
+  "stats": {
+   "economy": 47,
+   "military": 40,
+   "tourism": 41,
+   "culture": 48,
+   "landscape": 70,
+   "cuisine": 55
+  },
+  "tags": [
+   "ancient",
+   "big"
+  ],
+  "q": "Tourism in Sudan",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "mali",
+  "name": "Mali",
+  "universe": "Africa",
+  "archetype": "Ancient Land",
+  "stats": {
+   "economy": 44,
+   "military": 49,
+   "tourism": 31,
+   "culture": 51,
+   "landscape": 70,
+   "cuisine": 52
+  },
+  "tags": [
+   "ancient"
+  ],
+  "q": "Tourism in Mali",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "libya",
+  "name": "Libya",
+  "universe": "Africa",
+  "archetype": "Oil Power",
+  "stats": {
+   "economy": 48,
+   "military": 54,
+   "tourism": 10,
+   "culture": 56,
+   "landscape": 72,
+   "cuisine": 55
+  },
+  "tags": [
+   "oil"
+  ],
+  "q": "Tourism in Libya",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "mauritius",
+  "name": "Mauritius",
+  "universe": "Africa",
+  "archetype": "Island Nation",
+  "stats": {
+   "economy": 38,
+   "military": 30,
+   "tourism": 46,
+   "culture": 40,
+   "landscape": 90,
+   "cuisine": 70
+  },
+  "tags": [
+   "island",
+   "tropical"
+  ],
+  "q": "Tourism in Mauritius",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "seychelles",
+  "name": "Seychelles",
+  "universe": "Africa",
+  "archetype": "Island Nation",
+  "stats": {
+   "economy": 30,
+   "military": 31,
+   "tourism": 36,
+   "culture": 40,
+   "landscape": 95,
+   "cuisine": 62
+  },
+  "tags": [
+   "island",
+   "tropical"
+  ],
+  "q": "Tourism in Seychelles",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "belgium",
+  "name": "Belgium",
+  "universe": "Europe",
+  "archetype": "Crossroads",
+  "stats": {
+   "economy": 71,
+   "military": 75,
+   "tourism": 71,
+   "culture": 79,
+   "landscape": 55,
+   "cuisine": 88
+  },
+  "tags": [],
+  "q": "Tourism in Belgium",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "denmark",
+  "name": "Denmark",
+  "universe": "Europe",
+  "archetype": "Nordic",
+  "stats": {
+   "economy": 65,
+   "military": 75,
+   "tourism": 85,
+   "culture": 77,
+   "landscape": 58,
+   "cuisine": 70
+  },
+  "tags": [
+   "nordic"
+  ],
+  "q": "Tourism in Denmark",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "austria",
+  "name": "Austria",
+  "universe": "Europe",
+  "archetype": "Alpine",
+  "stats": {
+   "economy": 69,
+   "military": 68,
+   "tourism": 84,
+   "culture": 75,
+   "landscape": 92,
+   "cuisine": 78
+  },
+  "tags": [
+   "alpine"
+  ],
+  "q": "Tourism in Austria",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "czech-republic",
+  "name": "Czech Republic",
+  "universe": "Europe",
+  "archetype": "Industrial Power",
+  "stats": {
+   "economy": 68,
+   "military": 69,
+   "tourism": 86,
+   "culture": 81,
+   "landscape": 68,
+   "cuisine": 68
+  },
+  "tags": [],
+  "q": "Tourism in Czech Republic",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "hungary",
+  "name": "Hungary",
+  "universe": "Europe",
+  "archetype": "Cultural Power",
+  "stats": {
+   "economy": 64,
+   "military": 65,
+   "tourism": 91,
+   "culture": 67,
+   "landscape": 60,
+   "cuisine": 75
+  },
+  "tags": [],
+  "q": "Tourism in Hungary",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "romania",
+  "name": "Romania",
+  "universe": "Europe",
+  "archetype": "Crossroads",
+  "stats": {
+   "economy": 73,
+   "military": 72,
+   "tourism": 75,
+   "culture": 73,
+   "landscape": 82,
+   "cuisine": 65
+  },
+  "tags": [],
+  "q": "Tourism in Romania",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "croatia",
+  "name": "Croatia",
+  "universe": "Europe",
+  "archetype": "Island Nation",
+  "stats": {
+   "economy": 53,
+   "military": 57,
+   "tourism": 90,
+   "culture": 72,
+   "landscape": 92,
+   "cuisine": 72
+  },
+  "tags": [
+   "island"
+  ],
+  "q": "Tourism in Croatia",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "serbia",
+  "name": "Serbia",
+  "universe": "Europe",
+  "archetype": "Crossroads",
+  "stats": {
+   "economy": 55,
+   "military": 60,
+   "tourism": 49,
+   "culture": 56,
+   "landscape": 70,
+   "cuisine": 70
+  },
+  "tags": [],
+  "q": "Tourism in Serbia",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "bulgaria",
+  "name": "Bulgaria",
+  "universe": "Europe",
+  "archetype": "Crossroads",
+  "stats": {
+   "economy": 57,
+   "military": 59,
+   "tourism": 74,
+   "culture": 72,
+   "landscape": 78,
+   "cuisine": 65
+  },
+  "tags": [],
+  "q": "Tourism in Bulgaria",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "estonia",
+  "name": "Estonia",
+  "universe": "Europe",
+  "archetype": "Tech Power",
+  "stats": {
+   "economy": 43,
+   "military": 55,
+   "tourism": 65,
+   "culture": 40,
+   "landscape": 62,
+   "cuisine": 52
+  },
+  "tags": [
+   "tech"
+  ],
+  "q": "Tourism in Estonia",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "latvia",
+  "name": "Latvia",
+  "universe": "Europe",
+  "archetype": "Trading Nation",
+  "stats": {
+   "economy": 44,
+   "military": 55,
+   "tourism": 70,
+   "culture": 48,
+   "landscape": 60,
+   "cuisine": 50
+  },
+  "tags": [],
+  "q": "Tourism in Latvia",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "lithuania",
+  "name": "Lithuania",
+  "universe": "Europe",
+  "archetype": "Trading Nation",
+  "stats": {
+   "economy": 51,
+   "military": 61,
+   "tourism": 65,
+   "culture": 56,
+   "landscape": 58,
+   "cuisine": 52
+  },
+  "tags": [],
+  "q": "Tourism in Lithuania",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "malta",
+  "name": "Malta",
+  "universe": "Europe",
+  "archetype": "Island Nation",
+  "stats": {
+   "economy": 37,
+   "military": 34,
+   "tourism": 58,
+   "culture": 48,
+   "landscape": 80,
+   "cuisine": 65
+  },
+  "tags": [
+   "island"
+  ],
+  "q": "Tourism in Malta",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "cyprus",
+  "name": "Cyprus",
+  "universe": "Europe",
+  "archetype": "Island Nation",
+  "stats": {
+   "economy": 41,
+   "military": 46,
+   "tourism": 59,
+   "culture": 48,
+   "landscape": 82,
+   "cuisine": 72
+  },
+  "tags": [
+   "island"
+  ],
+  "q": "Tourism in Cyprus",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "georgia",
+  "name": "Georgia",
+  "universe": "Asia",
+  "archetype": "Crossroads",
+  "stats": {
+   "economy": 47,
+   "military": 46,
+   "tourism": 69,
+   "culture": 51,
+   "landscape": 92,
+   "cuisine": 82
+  },
+  "tags": [],
+  "q": "Tourism in Georgia",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "philippines",
+  "name": "Philippines",
+  "universe": "Asia",
+  "archetype": "Island Nation",
+  "stats": {
+   "economy": 76,
+   "military": 68,
+   "tourism": 69,
+   "culture": 59,
+   "landscape": 90,
+   "cuisine": 68
+  },
+  "tags": [
+   "island",
+   "tropical"
+  ],
+  "q": "Tourism in the Philippines",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "malaysia",
+  "name": "Malaysia",
+  "universe": "Asia",
+  "archetype": "Rising Power",
+  "stats": {
+   "economy": 76,
+   "military": 64,
+   "tourism": 83,
+   "culture": 59,
+   "landscape": 88,
+   "cuisine": 85
+  },
+  "tags": [
+   "tropical"
+  ],
+  "q": "Tourism in Malaysia",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "bangladesh",
+  "name": "Bangladesh",
+  "universe": "Asia",
+  "archetype": "Rising Power",
+  "stats": {
+   "economy": 78,
+   "military": 63,
+   "tourism": 34,
+   "culture": 48,
+   "landscape": 70,
+   "cuisine": 72
+  },
+  "tags": [],
+  "q": "Tourism in Bangladesh",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "sri-lanka",
+  "name": "Sri Lanka",
+  "universe": "Asia",
+  "archetype": "Island Nation",
+  "stats": {
+   "economy": 61,
+   "military": 52,
+   "tourism": 50,
+   "culture": 67,
+   "landscape": 92,
+   "cuisine": 80
+  },
+  "tags": [
+   "island",
+   "tropical"
+  ],
+  "q": "Tourism in Sri Lanka",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "qatar",
+  "name": "Qatar",
+  "universe": "Asia",
+  "archetype": "Oil Power",
+  "stats": {
+   "economy": 61,
+   "military": 76,
+   "tourism": 52,
+   "culture": 33,
+   "landscape": 40,
+   "cuisine": 58
+  },
+  "tags": [
+   "oil"
+  ],
+  "q": "Tourism in Qatar",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "kuwait",
+  "name": "Kuwait",
+  "universe": "Asia",
+  "archetype": "Oil Power",
+  "stats": {
+   "economy": 57,
+   "military": 70,
+   "tourism": 70,
+   "culture": 20,
+   "landscape": 30,
+   "cuisine": 55
+  },
+  "tags": [
+   "oil"
+  ],
+  "q": "Tourism in Kuwait",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "oman",
+  "name": "Oman",
+  "universe": "Asia",
+  "archetype": "Trading Nation",
+  "stats": {
+   "economy": 55,
+   "military": 67,
+   "tourism": 57,
+   "culture": 56,
+   "landscape": 82,
+   "cuisine": 60
+  },
+  "tags": [],
+  "q": "Tourism in Oman",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "jordan",
+  "name": "Jordan",
+  "universe": "Asia",
+  "archetype": "Ancient Land",
+  "stats": {
+   "economy": 49,
+   "military": 58,
+   "tourism": 63,
+   "culture": 67,
+   "landscape": 85,
+   "cuisine": 75
+  },
+  "tags": [
+   "ancient"
+  ],
+  "q": "Tourism in Jordan",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "lebanon",
+  "name": "Lebanon",
+  "universe": "Asia",
+  "archetype": "Crossroads",
+  "stats": {
+   "economy": 42,
+   "military": 48,
+   "tourism": 50,
+   "culture": 63,
+   "landscape": 78,
+   "cuisine": 90
+  },
+  "tags": [],
+  "q": "Tourism in Lebanon",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "kazakhstan",
+  "name": "Kazakhstan",
+  "universe": "Asia",
+  "archetype": "Wilderness",
+  "stats": {
+   "economy": 72,
+   "military": 52,
+   "tourism": 70,
+   "culture": 63,
+   "landscape": 82,
+   "cuisine": 52
+  },
+  "tags": [
+   "big"
+  ],
+  "q": "Tourism in Kazakhstan",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "uzbekistan",
+  "name": "Uzbekistan",
+  "universe": "Asia",
+  "archetype": "Ancient Land",
+  "stats": {
+   "economy": 65,
+   "military": 45,
+   "tourism": 66,
+   "culture": 67,
+   "landscape": 70,
+   "cuisine": 68
+  },
+  "tags": [
+   "ancient"
+  ],
+  "q": "Tourism in Uzbekistan",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "mongolia",
+  "name": "Mongolia",
+  "universe": "Asia",
+  "archetype": "Wilderness",
+  "stats": {
+   "economy": 43,
+   "military": 37,
+   "tourism": 39,
+   "culture": 63,
+   "landscape": 92,
+   "cuisine": 45
+  },
+  "tags": [],
+  "q": "Tourism in Mongolia",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "cambodia",
+  "name": "Cambodia",
+  "universe": "Asia",
+  "archetype": "Ancient Land",
+  "stats": {
+   "economy": 50,
+   "military": 47,
+   "tourism": 66,
+   "culture": 56,
+   "landscape": 80,
+   "cuisine": 72
+  },
+  "tags": [
+   "ancient",
+   "tropical"
+  ],
+  "q": "Tourism in Cambodia",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "myanmar",
+  "name": "Myanmar",
+  "universe": "Asia",
+  "archetype": "Ancient Land",
+  "stats": {
+   "economy": 60,
+   "military": 65,
+   "tourism": 60,
+   "culture": 40,
+   "landscape": 82,
+   "cuisine": 65
+  },
+  "tags": [
+   "ancient"
+  ],
+  "q": "Tourism in Myanmar",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "north-korea",
+  "name": "North Korea",
+  "universe": "Asia",
+  "archetype": "Industrial Power",
+  "stats": {
+   "economy": 35,
+   "military": 70,
+   "tourism": 5,
+   "culture": 48,
+   "landscape": 72,
+   "cuisine": 55
+  },
+  "tags": [],
+  "q": "Tourism in North Korea",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "bhutan",
+  "name": "Bhutan",
+  "universe": "Asia",
+  "archetype": "Alpine",
+  "stats": {
+   "economy": 31,
+   "military": 8,
+   "tourism": 33,
+   "culture": 48,
+   "landscape": 96,
+   "cuisine": 52
+  },
+  "tags": [
+   "alpine"
+  ],
+  "q": "Tourism in Bhutan",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "fiji",
+  "name": "Fiji",
+  "universe": "Oceania",
+  "archetype": "Island Nation",
+  "stats": {
+   "economy": 31,
+   "military": 31,
+   "tourism": 42,
+   "culture": 33,
+   "landscape": 94,
+   "cuisine": 58
+  },
+  "tags": [
+   "island",
+   "tropical"
+  ],
+  "q": "Tourism in Fiji",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "papua-new-guinea",
+  "name": "Papua New Guinea",
+  "universe": "Oceania",
+  "archetype": "Wilderness",
+  "stats": {
+   "economy": 40,
+   "military": 33,
+   "tourism": 31,
+   "culture": 33,
+   "landscape": 92,
+   "cuisine": 45
+  },
+  "tags": [
+   "island",
+   "tropical"
+  ],
+  "q": "Tourism in Papua New Guinea",
+  "ratedBy": "editor"
  }
 ]

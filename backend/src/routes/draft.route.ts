@@ -16,7 +16,7 @@ router.get("/", DraftController.listDrafts);
 router.get("/my", authRequired, DraftController.getMyDrafts);
 router.get("/styles", authOptional, DraftStyleController.listStyles);
 router.get("/:id", DraftController.getDraft);
-// use authOptional so NFL drafts can verify premium access when a token is sent
+// use authOptional so Cartoon drafts can verify premium access when a token is sent
 router.post("/", newDrafts, authOptional, DraftController.createDraft);
 router.post("/styles", authRequired, DraftStyleController.createStyle);
 router.post("/styles/:id/thumb", authOptional, DraftStyleController.thumbStyle);

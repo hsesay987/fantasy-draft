@@ -6,6 +6,7 @@ import { ShieldAlert, Search, Dices } from "lucide-react";
 import { Button, Chip, PageShell, TimerRing } from "../../components/ui";
 import { HeroCard } from "../../topicDraft/components/HeroCard";
 import { RollRow, rollMs } from "../../topicDraft/components/RollRow";
+import { PoolOptions, SearchPrompt, hostPoolDefault, poolVisible, usePoolPrefs } from "../../topicDraft/components/PoolOptions";
 import { CharacterAvatar } from "../../components/CharacterAvatar";
 import * as L from "../../topicDraft/formats/loadout";
 import { useSound } from "../../components/SoundProvider";
@@ -24,6 +25,7 @@ export function LoadoutView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) 
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<"price" | "quality">("quality");
   const [error, setError] = useState<string | null>(null);
+  const [poolPrefs, setPoolPrefs] = usePoolPrefs(hostPoolDefault(setup.opts));
 
   const player = s.done || vetoOf(s)?.open ? null : L.turnPlayer(s); // null while a veto window holds the draft
   const ai = ctl.isAi(player);
@@ -117,9 +119,9 @@ export function LoadoutView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) 
           <div className="space-y-3 rounded-2xl border border-secondary/40 bg-primary/10 p-4">
             <p className="flex items-center gap-2 text-sm"><Dices className="h-4 w-4 text-secondary" aria-hidden /> {player} {s.roll ? `rolls for ${aiSlot.label}` : `is choosing a ${aiSlot.label}`}</p>
             {s.roll ? (
-              <RollRow items={aiOffer} shuffleFrom={L.poolItems(aiSlot.pool)} rollKey={`ai-${s.turn}`} highlightId={undefined} prices={Object.fromEntries(aiOffer.map((i) => [i.id, L.priceOf(i, aiSlot.priceStat)]))} />
+              <RollRow items={aiOffer} shuffleFrom={L.poolItems(aiSlot.pool)} rollKey={`ai-${s.turn}`} highlightId={undefined} hideStats={!poolPrefs.stats} prices={Object.fromEntries(aiOffer.map((i) => [i.id, L.priceOf(i, aiSlot.priceStat)]))} />
             ) : (
-              <div className="mx-auto max-w-sm"><HeroCard item={aiItem} price={L.priceOf(aiItem, aiSlot.priceStat)} selected /></div>
+              <div className="mx-auto max-w-sm"><HeroCard item={aiItem} price={L.priceOf(aiItem, aiSlot.priceStat)} hideStats={!poolPrefs.stats} selected /></div>
             )}
             <p className="text-center text-sm text-muted-foreground"><CharacterAvatar name={aiItem.name} query={aiItem.q} size={20} className="mr-2 !rounded-md align-middle" />{player} takes <span className="font-semibold text-foreground">{aiItem.name}</span> for ${L.priceOf(aiItem, aiSlot.priceStat)}</p>
           </div>
@@ -154,14 +156,17 @@ export function LoadoutView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) 
                 <div className="flex gap-2"><Chip selected={sort === "quality"} onClick={() => setSort("quality")}>Priciest</Chip><Chip selected={sort === "price"} onClick={() => setSort("price")}>Cheapest</Chip></div>
               </div>
             )}
+            <PoolOptions prefs={poolPrefs} onChange={setPoolPrefs} search={!s.roll} />
 
             {s.roll ? (
-              <RollRow items={items} shuffleFrom={L.poolItems(slot.pool)} rollKey={`${s.turn}-${slotId}-${offered?.join(",")}`} selectedId={selected} prices={Object.fromEntries(items.map((i) => [i.id, L.priceOf(i, slot.priceStat)]))} onSelect={mine ? (id) => { setError(null); setSelected(id); } : undefined} onQuickPick={mine ? buy : undefined} />
+              <RollRow items={items} shuffleFrom={L.poolItems(slot.pool)} rollKey={`${s.turn}-${slotId}-${offered?.join(",")}`} selectedId={selected} hideStats={!poolPrefs.stats} prices={Object.fromEntries(items.map((i) => [i.id, L.priceOf(i, slot.priceStat)]))} onSelect={mine ? (id) => { setError(null); setSelected(id); } : undefined} onQuickPick={mine ? buy : undefined} />
+            ) : !poolVisible(poolPrefs, q) ? (
+              <SearchPrompt query={q} />
             ) : (
               <div className={`grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3 ${!mine ? "pointer-events-none opacity-60" : ""}`}>
                 {items.map((i) => {
                   const ok = player ? L.validate(s, slot.id, i.id).ok : false;
-                  return <HeroCard key={i.id} item={i} price={L.priceOf(i, slot.priceStat)} selected={selected === i.id} taken={taken.has(i.id)} banned={!ok && !taken.has(i.id)} onClick={() => { setError(null); setSelected(i.id); }} onDoubleClick={() => buy(i.id)} />;
+                  return <HeroCard key={i.id} item={i} hideStats={!poolPrefs.stats} price={L.priceOf(i, slot.priceStat)} selected={selected === i.id} taken={taken.has(i.id)} banned={!ok && !taken.has(i.id)} onClick={() => { setError(null); setSelected(i.id); }} onDoubleClick={() => buy(i.id)} />;
                 })}
               </div>
             )}
