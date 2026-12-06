@@ -9,7 +9,7 @@ export type StaffRow = { id: string; email: string; name: string | null; isAdmin
 export type AdminChangeRow = { userId: string; byId: string; action: Action; createdAt: Date };
 
 /** One account as the admin hub's user list shows it. */
-export type UserRow = StaffRow & { createdAt: Date; emailVerified: boolean; subscriptionTier: string | null; google: boolean; games: number; lists: number };
+export type UserRow = StaffRow & { username?: string | null; createdAt: Date; emailVerified: boolean; subscriptionTier: string | null; google: boolean; games: number; lists: number };
 
 export interface AdminStore {
   /** Accounts newest first, matching `q` in name or email when given. */

@@ -7,7 +7,7 @@ import { ShieldOff } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { API_URL } from "../../play/onlineApi";
 
-type UserRow = { id: string; email: string; name: string | null; isAdmin: boolean; isOwner: boolean; bannedAt: string | null; banReason: string | null; createdAt: string; emailVerified: boolean; subscriptionTier: string | null; google: boolean; games: number; lists: number };
+type UserRow = { id: string; email: string; name: string | null; username?: string | null; isAdmin: boolean; isOwner: boolean; bannedAt: string | null; banReason: string | null; createdAt: string; emailVerified: boolean; subscriptionTier: string | null; google: boolean; games: number; lists: number };
 type Page = { users: UserRow[]; total: number; page: number; pageSize: number };
 
 /**
@@ -80,8 +80,8 @@ export default function UsersPage() {
           <h1 className="text-3xl font-bold text-secondary">Users</h1>
           <p className="text-sm text-muted-foreground">Every account, newest first. Ban stops someone signing in and hides their published games, decks and lists; Unban puts it all back.{user.isOwner ? " Delete for good erases the account and everything it made, and can't be undone." : ""} Admins and owners can&apos;t be removed here: take their role away on <Link href="/admin/admins" className="underline">Admins</Link> first.</p>
         </div>
-        <label className="block text-sm">Search by name or email<br />
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or email" className="mt-1 min-h-10 w-full max-w-md rounded-lg border border-white/10 bg-card px-3" />
+        <label className="block text-sm">Search by username, name or email<br />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Username, name or email" className="mt-1 min-h-10 w-full max-w-md rounded-lg border border-white/10 bg-card px-3" />
         </label>
         {error && <p role="alert" className="text-accent">{error}</p>}
         {done && <p role="status" className="text-secondary">{done}</p>}
@@ -97,7 +97,7 @@ export default function UsersPage() {
                   {data.users.map((u) => (
                     <Fragment key={u.id}>
                     <tr className="border-t border-white/5">
-                      <td className="p-2 font-medium">{u.name || <span className="text-muted-foreground">No name</span>}
+                      <td className="p-2 font-medium">{u.username ? <>@{u.username}{u.name && <span className="block text-xs font-normal text-muted-foreground">{u.name}</span>}</> : u.name || <span className="text-muted-foreground">No username yet</span>}
                         {(u.isOwner || u.isAdmin) && <span className={`ml-2 rounded px-1.5 py-0.5 text-xs font-semibold ${u.isOwner ? "bg-primary/30 text-secondary" : "bg-white/10"}`}>{u.isOwner ? "Owner" : "Admin"}</span>}
                         {u.bannedAt && <span className="ml-2 rounded bg-accent/20 px-1.5 py-0.5 text-xs font-semibold text-accent">Banned</span>}
                         {u.bannedAt && <span className="block text-xs text-muted-foreground">Banned {new Date(u.bannedAt).toLocaleDateString()}{u.banReason ? `: ${u.banReason}` : ""}</span>}
