@@ -8,6 +8,11 @@ import { useAuth } from "../../hooks/useAuth";
 import { customApi, rankApi, type AdminGame, type AdminList, type GameAction, type GameFilter } from "../../lib/communityApi";
 import { CUSTOM_KINDS, IN_GAME_KINDS, customKind, type CustomKind } from "../../topicDraft/custom";
 import { fromContent } from "../../create/lines";
+import { RankingsDataTab, StatTuningTab } from "./RankingsTabs";
+
+type Tab = "games" | "lists" | "tuning" | "data";
+const TABS: [Tab, string][] = [["games", "Games and decks"], ["lists", "Ranked lists"], ["tuning", "Stat tuning"], ["data", "Rankings data"]];
+const tabOf = (hash: string): Tab => (TABS.find(([t]) => `#${t}` === hash)?.[0] ?? "games");
 
 const FILTERS: [GameFilter, string][] = [["unreviewed", "Not reviewed yet"], ["reported", "Reported"], ["mature", "Mature (18+)"], ["hidden", "Hidden by an admin"], ["featured", "In the game"], ["all", "Everything live"]];
 const SOURCE: Record<string, string> = { author: "by its author", filter: "by the filter", admin: "by an admin" };
@@ -17,10 +22,15 @@ type Item = { id: string; slug: string; title: string; what: string; author: str
 const fromGame = (g: AdminGame): Item => ({ id: g.id, slug: g.slug, title: g.title, what: customKind(g.kind)?.title ?? g.kind, author: g.author, detail: `${g.summary} · ${g.plays} plays · ${g.likes} likes, ${g.dislikes} dislikes`, status: g.status, mature: !!g.mature, matureSource: g.matureSource, reports: g.reports, reviewedAt: g.reviewedAt, href: `/community/${g.slug}`, game: true, kind: g.kind, featured: !!g.featuredAt });
 const fromList = (l: AdminList): Item => ({ id: l.id, slug: l.slug, title: l.title, what: "Ranked list", author: l.author, detail: `${l.entries} entries · ${l.votes} votes`, status: l.status, mature: !!l.mature, matureSource: l.matureSource, reports: l.reports, reviewedAt: l.reviewedAt, href: `/rankings/${l.slug}` });
 
-/** Everything players publish, for an admin to look at: approve it, label it 18+, hide it or remove it. Work is public as soon as it's published; this is the look afterwards. */
+/**
+ * The admin's one place for the community: everything players publish (approve it, label it 18+, hide it or remove it;
+ * work is public as soon as it's published, this is the look afterwards), stat tuning and the rankings data.
+ * Each tab has its own link (#games, #lists, #tuning, #data).
+ */
 export default function CommunityReviewPage() {
   const { user, token } = useAuth();
-  const [what, setWhat] = useState<"games" | "lists">("games");
+  const [tab, setTab] = useState<Tab>("games");
+  const what = tab === "lists" ? "lists" : "games";
   const [filter, setFilter] = useState<GameFilter>("unreviewed");
   const [kind, setKind] = useState<CustomKind | "">("");
   const [items, setItems] = useState<Item[] | null>(null);
@@ -37,10 +47,23 @@ export default function CommunityReviewPage() {
   }, [token, what, filter, kind]);
 
   useEffect(() => {
-    if (!user?.isAdmin) return;
+    const read = () => setTab(tabOf(window.location.hash));
+    const t = setTimeout(read, 0);
+    window.addEventListener("hashchange", read);
+    return () => { clearTimeout(t); window.removeEventListener("hashchange", read); };
+  }, []);
+
+  useEffect(() => {
+    if (!user?.isAdmin || (tab !== "games" && tab !== "lists")) return;
     const t = setTimeout(load, 0);
     return () => clearTimeout(t);
-  }, [user?.isAdmin, load]);
+  }, [user?.isAdmin, load, tab]);
+
+  function pick(t: Tab) {
+    setTab(t);
+    if (t === "lists" && filter === "featured") setFilter("all");
+    history.replaceState(null, "", `#${t}`);
+  }
 
   async function decide(it: Item, action: GameAction) {
     if (!token) return;
@@ -59,20 +82,22 @@ export default function CommunityReviewPage() {
   }
 
   const sel = "min-h-10 rounded-lg border border-white/10 bg-card px-3 text-sm";
-  const tab = (on: boolean) => `min-h-10 rounded-lg px-4 text-sm font-semibold ${on ? "bg-white/15" : "bg-white/5 text-muted-foreground"}`;
+  const tabCls = (on: boolean) => `min-h-10 rounded-lg px-4 text-sm font-semibold ${on ? "bg-white/15" : "bg-white/5 text-muted-foreground"}`;
   return (
     <main className="min-h-screen p-6 text-foreground">
       <div className="mx-auto max-w-5xl space-y-6">
         <div>
           <Link href="/admin" className="text-sm text-muted-foreground underline">Control Room</Link>
-          <h1 className="text-3xl font-bold text-secondary">Community review</h1>
+          <h1 className="text-3xl font-bold text-secondary">Community hub</h1>
+        </div>
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Community hub">
+          {TABS.map(([t, label]) => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => pick(t)} className={tab === t ? `${tabCls(true)}` : tabCls(false)}>{label}</button>)}
+        </div>
+        {tab === "tuning" ? <StatTuningTab token={token!} /> : tab === "data" ? <RankingsDataTab token={token!} /> : (<>
+        <div>
           <p className="max-w-[65ch] text-sm text-muted-foreground">Players&apos; games, decks and ranked lists go live as soon as they&apos;re published. Look them over here. Approve clears reports and marks it reviewed. 18+ hides it from listings unless a player turns on 18+. Hide takes it down; its author can still see and edit it, but can&apos;t put it back up. Any edit to live work puts it back under &quot;Not reviewed yet&quot;. Add to the game puts a deck into the game&apos;s own lists as a Community pick; an edit, 18+ label or hide takes it out again.</p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          <div className="flex gap-2" role="tablist" aria-label="What to review">
-            <button type="button" role="tab" aria-selected={what === "games"} onClick={() => setWhat("games")} className={tab(what === "games")}>Games and decks</button>
-            <button type="button" role="tab" aria-selected={what === "lists"} onClick={() => { setWhat("lists"); if (filter === "featured") setFilter("all"); }} className={tab(what === "lists")}>Ranked lists</button>
-          </div>
           <label className="text-sm">Show<br /><select className={sel} value={filter} onChange={(e) => setFilter(e.target.value as GameFilter)}>{FILTERS.filter(([v]) => what === "games" || v !== "featured").map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           {what === "games" && <label className="text-sm">Kind<br /><select className={sel} value={kind} onChange={(e) => setKind(e.target.value as CustomKind | "")}><option value="">All kinds</option>{CUSTOM_KINDS.map((k) => <option key={k.kind} value={k.kind}>{k.title}</option>)}</select></label>}
         </div>
@@ -82,6 +107,7 @@ export default function CommunityReviewPage() {
             {items.map((it) => <Row key={it.id} it={it} token={token!} onDecide={(a) => decide(it, a)} />)}
           </ul>
         )}
+        </>)}
       </div>
     </main>
   );

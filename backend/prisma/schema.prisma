@@ -929,3 +929,30 @@ model RankListReport {
 
   @@unique([listId, userId])
 }
+
+/// An admin-approved number for one thing's stat, used by every game in place of the number it shipped with.
+model StatOverride {
+  id        String   @id @default(cuid())
+  topicId   String
+  itemId    String
+  stat      String
+  value     Int
+  setById   String?
+  updatedAt DateTime @updatedAt
+
+  @@unique([topicId, itemId, stat])
+}
+
+/// The record of stat changes: `to` is null when a change was undone (the stat went back to what it shipped with).
+model StatChange {
+  id        String   @id @default(cuid())
+  topicId   String
+  itemId    String
+  stat      String
+  from      Int
+  to        Int?
+  byId      String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
