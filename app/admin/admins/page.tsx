@@ -8,8 +8,8 @@ import { useAuth } from "../../hooks/useAuth";
 import { API_URL } from "../../play/onlineApi";
 
 type Staff = { id: string; email: string; name: string | null; isAdmin: boolean; isOwner: boolean };
-type Change = { userId: string; byId: string; action: "admin" | "unadmin" | "owner" | "unowner"; createdAt: string; name: string | null; email: string; byName: string | null };
-const SAY: Record<Change["action"], string> = { admin: "made an admin", unadmin: "no longer an admin", owner: "made an owner", unowner: "no longer an owner" };
+type Change = { userId: string; byId: string; action: "admin" | "unadmin" | "owner" | "unowner" | "ban" | "unban" | "erase"; createdAt: string; name: string | null; email: string; byName: string | null };
+const SAY: Record<Change["action"], string> = { admin: "made an admin", unadmin: "no longer an admin", owner: "made an owner", unowner: "no longer an owner", ban: "banned", unban: "unbanned", erase: "deleted for good" };
 
 async function call<T>(token: string, path: string, body?: unknown): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
   try {
@@ -123,12 +123,12 @@ export default function AdminsPage() {
         )}
 
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold">Changes</h2>
+          <h2 className="text-lg font-semibold">Changes (roles, bans and deletions)</h2>
           {!log.length ? <p className="text-sm text-muted-foreground">No changes yet.</p> : (
             <ul className="divide-y divide-white/5 rounded-xl border border-white/10 text-sm">
               {log.map((c, i) => (
                 <li key={i} className="flex flex-wrap justify-between gap-2 p-2">
-                  <span><span className="font-medium">{c.name || c.email}</span> {SAY[c.action]} by {c.byName || "an owner"}</span>
+                  <span><span className="font-medium">{c.name || c.email || "A deleted account"}</span> {SAY[c.action]} by {c.byName || "an owner"}</span>
                   <span className="text-xs text-muted-foreground">{new Date(c.createdAt).toLocaleString()}</span>
                 </li>
               ))}

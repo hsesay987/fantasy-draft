@@ -37,6 +37,10 @@ router.use(authRequired, adminRequired);
 router.get("/stats", getAdminStats);
 // Admins and owners. Every admin can see the list; only owners change it (the service checks).
 router.get("/users", (req, res) => send(res, () => Staff.users(staff, req.query)));
+// Removing players: any admin bans or unbans; only owners delete for good (the service checks).
+router.post("/users/:id/ban", (req: AuthedRequest, res) => send(res, () => Staff.ban(staff, req.userId!, String(req.params.id), req.body?.reason)));
+router.post("/users/:id/unban", (req: AuthedRequest, res) => send(res, () => Staff.unban(staff, req.userId!, String(req.params.id))));
+router.post("/users/:id/erase", (req: AuthedRequest, res) => send(res, () => Staff.erase(staff, req.userId!, String(req.params.id), req.body?.confirm)));
 router.get("/admins", (_req, res) => send(res, () => Staff.list(staff)));
 router.get("/admins/log", (_req, res) => send(res, () => Staff.history(staff)));
 router.post("/admins", (req: AuthedRequest, res) => send(res, () => Staff.grant(staff, req.userId!, req.body?.email, req.body?.role)));

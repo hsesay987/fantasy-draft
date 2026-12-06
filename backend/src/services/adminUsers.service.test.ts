@@ -70,3 +70,39 @@ describe("all users", () => {
     expect(A.PAGE).toBe(50);
   });
 });
+
+describe("removing users", () => {
+  it("any admin bans a player, with a reason, and can unban them", async () => {
+    const r = await A.ban(store, "adm", "pla", "  spam  ");
+    expect(r).toMatchObject({ ok: true });
+    expect(await store.byId("pla")).toMatchObject({ bannedAt: expect.any(Date), banReason: "spam" });
+    expect(A.isBanned("pla")).toBe(true);
+    expect(await A.ban(store, "adm", "pla", "")).toMatchObject({ ok: false, status: 400 }); // already banned
+    expect((await A.unban(store, "adm", "pla")).ok).toBe(true);
+    expect(await store.byId("pla")).toMatchObject({ bannedAt: null, banReason: null });
+    expect(A.isBanned("pla")).toBe(false);
+    expect(await A.unban(store, "adm", "pla")).toMatchObject({ ok: false, status: 400 });
+    expect((await A.history(store)).changes.map((c) => c.action).slice(0, 2)).toEqual(["unban", "ban"]);
+  });
+
+  it("never bans or deletes admins, owners, yourself, or someone missing", async () => {
+    expect(await A.ban(store, "own", "adm", "")).toMatchObject({ ok: false, status: 400 });
+    expect(await A.ban(store, "adm", "own", "")).toMatchObject({ ok: false, status: 400 });
+    expect(await A.ban(store, "adm", "adm", "")).toMatchObject({ ok: false, status: 400 });
+    expect(await A.ban(store, "adm", "ghost", "")).toMatchObject({ ok: false, status: 404 });
+    expect(await A.erase(store, "own", "adm", "Ada")).toMatchObject({ ok: false, status: 400 });
+  });
+
+  it("only owners delete for good, and only after typing the account's email", async () => {
+    expect(await A.erase(store, "adm", "pla", "player@x.test")).toMatchObject({ ok: false, status: 403 });
+    expect(await A.erase(store, "own", "pla", "wrong")).toMatchObject({ ok: false, status: 400 });
+    expect((await A.erase(store, "own", "pla", " PLAYER@x.test ")).ok).toBe(true);
+    expect(await store.byId("pla")).toBeNull();
+    expect((await A.history(store)).changes[0]).toMatchObject({ action: "erase", userId: "pla" });
+  });
+
+  it("lists banned users with their ban", async () => {
+    await A.ban(store, "adm", "pla", "cheating");
+    expect((await A.users(store, {})).users.find((u) => u.id === "pla")).toMatchObject({ banReason: "cheating" });
+  });
+});
