@@ -16,7 +16,7 @@ import { checkCustom, criteriaMissions, customKind, customSetup, type CustomCrit
 import { catalogMeta } from "../../topicDraft/catalogs";
 import { statLabel } from "../../topicDraft/stats";
 import { formatsFor } from "../../play/categories";
-import { fromContent } from "../../create/lines";
+import { previewLines } from "../preview";
 import { MatureGate, useShowMature } from "../mature";
 
 const REASONS = [["offensive", "Offensive"], ["wrong", "Wrong answers"], ["spam", "Spam"], ["copied", "Copied"], ["other", "Something else"]] as const;
@@ -62,7 +62,8 @@ export default function CommunityGamePage() {
   const meta = customKind(game.kind)!;
   const checked = checkCustom({ kind: game.kind, title: game.title, description: game.description, content: game.content });
   const data: CustomGameData | null = checked.ok ? checked.data : null;
-  const lines = fromContent({ kind: game.kind, title: game.title, description: game.description, content: game.content as never }).body.split("\n").filter(Boolean);
+  // Quiz answers stay hidden from players; the author sees everything in their editor.
+  const lines = previewLines(game.kind, game.content, game.title, game.description);
   const me = name.trim() || "You";
 
   function playHere() {
