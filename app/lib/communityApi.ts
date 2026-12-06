@@ -55,7 +55,9 @@ export type FoundEntity = { topicId: string; entitySlug: string; name: string; i
 
 export type RankHub = { builtIn: ListCard[]; categories: ListCard[]; stats: ListCard[]; top: ListCard[]; newest: ListCard[] };
 /** One row of a stat list next to the stat: `gap` above 0 means players rank it higher than its stat does. */
-export type TuningRow = { key: string; name: string; value: number | null; ups: number; downs: number; score: number; statRank: number | null; communityRank: number | null; gap: number | null };
+export type TuningRow = { key: string; name: string; value: number | null; ups: number; downs: number; score: number; statRank: number | null; communityRank: number | null; gap: number | null; base?: number | null; changed?: boolean; suggested?: number | null };
+/** One logged stat change; `to: null` means it was put back to the number it shipped with. */
+export type StatChangeRow = { topicId: string; itemId: string; stat: string; name: string; from: number; to: number | null; base?: number | null; byId: string | null; createdAt: string };
 export type Tuning = { list: ListCard; stat: { key: string; label: string; best: string }; rows: TuningRow[] };
 
 /** An admin's CSV of a list, as text, for the browser to save. */
@@ -82,6 +84,10 @@ export const rankApi = {
   review: (token: string, filter: ReviewFilter) => call<{ lists: AdminList[] }>(`/rankings/admin/review?${new URLSearchParams({ filter })}`, { token }),
   decide: (token: string, id: string, action: ReviewAction) => call<{ list: AdminList }>(`/rankings/admin/${id}/review`, { method: "POST", body: body({ action }), token }),
   tuning: (token: string, slug: string) => call<Tuning>(`/rankings/admin/tuning/${encodeURIComponent(slug)}`, { token }),
+  approveStat: (token: string, slug: string, key: string, value: number) => call<{ row: TuningRow | null }>(`/rankings/admin/tuning/${encodeURIComponent(slug)}/approve`, { method: "POST", body: body({ key, value }), token }),
+  undoStat: (token: string, slug: string, key: string) => call<{ row: TuningRow | null }>(`/rankings/admin/tuning/${encodeURIComponent(slug)}/undo`, { method: "POST", body: body({ key }), token }),
+  statChanges: (token: string) => call<{ changes: StatChangeRow[] }>("/rankings/admin/stat-changes", { token }),
+  statOverrides: () => call<{ overrides: { topicId: string; itemId: string; stat: string; value: number }[] }>("/rankings/stat-overrides"),
   csv: csvOf,
   entities: (topic: string, q: string) => call<{ items: FoundEntity[] }>(`/rankings/entities?${new URLSearchParams({ topic, q })}`),
 };
