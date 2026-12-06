@@ -35,5 +35,16 @@ means something (a unique username) and hosts need control over who is in their 
 - Auto-start: when the last seat fills, the game starts as if the host pressed Start.
 - Rooms stay in memory on the one API machine as today, so the listing is that machine's rooms.
 
+## Part C: Online matchmaking (own PR, after B). Owner approved 2026-12-06.
+- Every game that can be played in a room gets an "Online" button on its setup screen. It finds a stranger to play
+  that game with, instead of the player making a room.
+- Pressing it shows a warning first: Online is new and few people may be searching, so it may take a while or find no
+  one. Then "Looking for a player…" with how many are waiting for that game, and a Cancel button.
+- The queue is per game (format and topic, with the setup the player picked). When enough players for that game are
+  waiting (2, or the game's minimum), the server makes an unlisted room with them, starts it, and sends everyone in.
+- Signed-in players queue as their username, guests with a typed name. Waiting players poll; a player who stops
+  polling for 30 seconds leaves the queue. Banned accounts queue only as guests.
+- Games that only run on one device (the daily puzzles) don't get the button.
+
 ## Not doing
 Chat, matchmaking by skill, friends lists, or more API machines.
