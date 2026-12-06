@@ -30,5 +30,5 @@ export async function loadCustomDeck(store: CustomStore, format: FormatId, pool:
   const checked = checkCustom({ kind: row.kind, title: row.title, description: row.description, content: row.content });
   if (!checked.ok) return { ok: false, error: NOT_PUBLISHED };
   const quiz = checked.data.kind === "summit" ? customQuiz(checked.data) : undefined;
-  return { ok: true, custom: customDeck(checked.data, row.slug), ...(quiz ? { quiz } : {}) };
+  return { ok: true, custom: { ...customDeck(checked.data, row.slug), ...(row.mature ? { mature: true } : {}) }, ...(quiz ? { quiz } : {}) };
 }
