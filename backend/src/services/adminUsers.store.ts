@@ -8,11 +8,11 @@ const pick = { id: true, email: true, name: true, isAdmin: true, isOwner: true, 
 
 export const prismaAdminStore: AdminStore = {
   users: async (q, skip, take) => {
-    const where = q ? { OR: [{ email: { contains: q, mode: "insensitive" as const } }, { name: { contains: q, mode: "insensitive" as const } }] } : {};
+    const where = q ? { OR: [{ email: { contains: q, mode: "insensitive" as const } }, { name: { contains: q, mode: "insensitive" as const } }, { username: { contains: q, mode: "insensitive" as const } }] } : {};
     const [rows, total] = await Promise.all([
       prisma.user.findMany({
         where, orderBy: { createdAt: "desc" }, skip, take,
-        select: { ...pick, createdAt: true, emailVerified: true, subscriptionTier: true, googleId: true, _count: { select: { customGames: true, rankLists: true } } },
+        select: { ...pick, username: true, createdAt: true, emailVerified: true, subscriptionTier: true, googleId: true, _count: { select: { customGames: true, rankLists: true } } },
       }),
       prisma.user.count({ where }),
     ]);

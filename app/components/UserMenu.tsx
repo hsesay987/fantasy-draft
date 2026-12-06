@@ -44,7 +44,7 @@ export default function UserMenu() {
       >
         <User className="w-4 h-4" />
         <span className="max-w-[140px] truncate">
-          {user.name || user.email}
+          {user.username || user.name || user.email}
         </span>
       </button>
 

@@ -7,6 +7,8 @@ type User = {
   id: string;
   email: string;
   name?: string | null;
+  /** Unique name other players see; null until picked. */
+  username?: string | null;
   emailVerified?: boolean;
   isAdmin?: boolean;
   /** Owners decide who is an admin or an owner. */
