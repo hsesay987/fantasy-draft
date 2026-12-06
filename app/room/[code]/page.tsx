@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { Check, Copy, Crown, ExternalLink, ListOrdered, LogOut, Play, RefreshCw, Shuffle, Trophy, Tv, Users } from "lucide-react";
+import { Check, Copy, Crown, ExternalLink, UserX, ListOrdered, LogOut, Play, RefreshCw, Shuffle, Trophy, Tv, Users } from "lucide-react";
 import { Button, Card, GameTile, IconBadge, PageHeader, PageShell, Panel, controlCls } from "../../components/ui";
 import { GameBody } from "../../play/GameScreen";
 import SetupScreen from "../../play/SetupScreen";
@@ -17,7 +17,8 @@ import { MIN_PLAYERS as MAFIA_MIN } from "../../topicDraft/formats/mafia";
 import { RUNGS } from "../../topicDraft/toprung/ladder";
 import { category } from "../../play/categories";
 import { vowelTopicTitle } from "../../topicDraft/party/vowelTopics";
-import { clearToken, endTournament, joinRoom, leaveRoom, loadToken, roomToLobby, saveToken, setScreen, setStatLink, startRoom, startTournament, type RoomSnapshot } from "../../play/onlineApi";
+import { HostRoomSettings, ReportButton } from "../../play/views/RoomSettings";
+import { clearToken, endTournament, joinRoom, kickPlayer, leaveRoom, loadToken, roomToLobby, saveToken, setScreen, setStatLink, startRoom, startTournament, type RoomSnapshot } from "../../play/onlineApi";
 import { addToPlan, fitsTable, PLAN_MAX, planEntries, planReady, resultsActions, seatsNeeded, slotsOf, type PlanSlot } from "../../play/tournamentPlan";
 import { startPools, usesPartySetup } from "../../play/topicOptions";
 import { ChampionScreen, LineupPanel, TournamentBoard, TournamentCard, type LiveTournament } from "../../play/views/TournamentSetup";
@@ -52,6 +53,8 @@ export default function RoomPage() {
   const code = raw.toUpperCase();
   const router = useRouter();
   const { snap, missing, offset, refresh, dispatchRemote, setToken } = useRemoteRoom(code);
+  const { user } = useAuth();
+  const username = user?.username ?? null;
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -82,22 +85,26 @@ export default function RoomPage() {
     const join = async () => {
       setBusy(true);
       setError(null);
-      const r = await joinRoom(code, name);
+      const r = await joinRoom(code, username ?? name);
       setBusy(false);
       if (!r.ok) return setError(r.data.error ?? "Couldn't join");
       saveToken(code, r.data.token);
       track("room_joined", { format: snap.setup?.format ?? "none", pool: snap.setup?.pool ?? "none" });
       setToken(r.data.token);
-      savePrefs({ name });
+      if (!username) savePrefs({ name });
       await refresh();
     };
     return (
       <PageShell width="sm">
         <PageHeader title={`Join room ${code}`} subtitle={`${snap.seats.length} here: ${snap.seats.map((s) => s.name).join(", ")}`} icon={Users} back={{ href: "/", label: "Home" }} />
-        <Panel title="Pick a name" hint={snap.status === "playing" ? "A game is running. You can join as soon as it ends." : undefined}>
-          <input className={controlCls} maxLength={20} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" onKeyDown={(e) => e.key === "Enter" && name.trim() && join()} />
+        <Panel title={snap.listing?.title || (username ? "Join this room" : "Pick a name")} hint={snap.status === "playing" ? "A game is running. You can join as soon as it ends." : undefined}>
+          {username ? (
+            <p className="text-sm text-muted-foreground">You join as <span className="font-semibold text-foreground">{username}</span>.</p>
+          ) : (
+            <input className={controlCls} maxLength={20} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" onKeyDown={(e) => e.key === "Enter" && name.trim() && join()} />
+          )}
           {error && <p role="alert" className="text-sm text-accent">{error}</p>}
-          <Button variant="accent" className="w-full" disabled={!name.trim() || busy || snap.status === "playing"} onClick={join}>{snap.status === "playing" ? "Waiting for the game to end…" : "Join room"}</Button>
+          <Button variant="accent" className="w-full" disabled={!(username ?? name).trim() || busy || snap.status === "playing"} onClick={join}>{snap.status === "playing" ? "Waiting for the game to end…" : "Join room"}</Button>
         </Panel>
       </PageShell>
     );
@@ -193,7 +200,8 @@ function Lobby({ code, token, snap, isHost, onLeave, refresh, closedChampion, on
   const setup = snap.setup;
   const meta = setup ? formatMeta(setup.format) : null;
   const party = !!setup && PARTY_FORMATS.has(setup.format);
-  const cap = !setup || party ? 12 : 6; // an empty room takes a party-sized group; drafts cap it at six
+  const gameCap = !setup || party ? 12 : 6; // an empty room takes a party-sized group; drafts cap it at six
+  const cap = Math.min(snap.listing?.size ?? gameCap, gameCap); // the host can make the room smaller
   const need = setup ? seatsNeeded(setup.format) : 2;
   // The screen host never plays, so it counts for no minimum, no cap and no team.
   const players = playingSeats(snap);
@@ -289,6 +297,12 @@ function Lobby({ code, token, snap, isHost, onLeave, refresh, closedChampion, on
   // Surprise me plans for the table as it is, or for 4 players while the host is still waiting on friends.
   const canPlan = (f: FormatId) => fitsTable(f, Math.max(count, seatsNeeded(f)));
   const tourOptions = [...PARTY_GAMES, ...ROOM_GAMES, ...FORMATS.filter((x) => x.id !== "loadout")].map((x) => x.id as FormatId).filter((f) => fitsTable(f, Math.max(count, 4)));
+  const kick = async (who: string) => {
+    setError(null);
+    const r = await kickPlayer(code, token, who);
+    if (!r.ok) return setError(r.data.error ?? "Couldn't remove them");
+    await refresh();
+  };
   const surprise = () => {
     // Only games this table can actually start: party games by their seat minimum, drafts and trivia up to six seats.
     const n = count;
@@ -301,7 +315,7 @@ function Lobby({ code, token, snap, isHost, onLeave, refresh, closedChampion, on
       <PageHeader title={`Room ${code}`} subtitle={setup && meta ? `Next up: ${meta.title}${poolTitle ? ` · ${poolTitle}` : ""}` : isHost ? "Pick a game to play" : "The host is picking a game"} icon={meta?.icon ?? Users} gradient={meta?.gradient} />
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Panel title="Invite friends" hint={`Share the code or the link. Up to ${cap} players${cap === 12 ? " (drafts and trivia take 6)" : " (party games take 12)"}. Friends can join between games too.`}>
+        <Panel title="Invite friends" hint={`Share the code or the link. Up to ${cap} players${cap !== gameCap ? "" : cap === 12 ? " (drafts and trivia take 6)" : " (party games take 12)"}. Friends can join between games too.`}>
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/30 px-4 py-3">
             <span className="font-display text-4xl tracking-[0.2em]">{code}</span>
             <Button variant="ghost" onClick={copy}>{copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />} {copied ? "Copied" : "Copy link"}</Button>
@@ -312,9 +326,13 @@ function Lobby({ code, token, snap, isHost, onLeave, refresh, closedChampion, on
             {snap.seats.map((s) => {
               const wins = snap.played.filter((g) => g.winner === s.name).length;
               return (
-                <li key={s.name} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-2.5">
-                  <span className="flex items-center gap-2 font-semibold">{s.host ? <Crown className="h-4 w-4 text-accent" aria-label="Host" /> : <Users className="h-4 w-4 text-muted-foreground" aria-hidden />}{s.name}{s.name === snap.me && <span className="text-xs text-secondary">you</span>}{s.screen && <span className="flex items-center gap-1 rounded-md bg-white/10 px-2 py-0.5 text-xs text-muted-foreground"><Tv className="h-3.5 w-3.5" aria-hidden /> screen, not playing</span>}</span>
-                  {wins > 0 && <span className="flex items-center gap-1 text-sm text-secondary"><Trophy className="h-4 w-4" aria-hidden /> {wins}</span>}
+                <li key={s.name} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5">
+                  <span className="flex items-center gap-2 font-semibold">{s.host ? <Crown className="h-4 w-4 text-accent" aria-label="Host" /> : <Users className="h-4 w-4 text-muted-foreground" aria-hidden />}{s.name}{s.name === snap.me && <span className="text-xs text-secondary">you</span>}{s.screen && <span className="flex items-center gap-1 rounded-md bg-white/10 px-2 py-0.5 text-xs text-muted-foreground"><Tv className="h-3.5 w-3.5" aria-hidden /> screen, not playing</span>}{s.guest && <span className="rounded-md bg-white/10 px-2 py-0.5 text-xs font-normal text-muted-foreground">Guest</span>}</span>
+                  <span className="flex items-center gap-1">
+                    {wins > 0 && <span className="flex items-center gap-1 text-sm text-secondary"><Trophy className="h-4 w-4" aria-hidden /> {wins}</span>}
+                    {isHost && !s.host && <button type="button" onClick={() => void kick(s.name)} className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-xs text-muted-foreground hover:bg-white/10 hover:text-accent" aria-label={`Remove ${s.name}`}><UserX className="h-3.5 w-3.5" aria-hidden /> Remove</button>}
+                    {s.name !== snap.me && <ReportButton code={code} token={token} target={s.name} />}
+                  </span>
                 </li>
               );
             })}
@@ -332,6 +350,9 @@ function Lobby({ code, token, snap, isHost, onLeave, refresh, closedChampion, on
           )}
         </Panel>
       </div>
+
+      {isHost ? <HostRoomSettings code={code} token={token} snap={snap} cap={gameCap} min={Math.max(2, count, need)} onSaved={refresh} />
+        : snap.listing?.public && <div className="flex justify-end"><ReportButton code={code} token={token} label="Report this room" /></div>}
 
       {running && <TournamentCard t={tour} seats={seatNames} isHost={isHost} ready={setup?.format === planned} error={tourError} onSetUp={() => setPicking(planned!)} onEnd={stopTournament} />}
       {isHost && !running && (
