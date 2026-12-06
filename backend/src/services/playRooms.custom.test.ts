@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./judge.service", () => ({ judge: vi.fn(() => new Promise(() => {})) }));
 
-import { createRoom, joinRoom, sanitizeSetup, setGame, snapshot, startRoom, startTournament } from "./playRooms";
+import { createRoom, joinRoom, playedRecord, sanitizeSetup, setGame, snapshot, startRoom, startTournament } from "./playRooms";
 import { isCustomDeckPool, loadCustomDeck } from "./customDeck";
 import type { CustomStore, Row } from "./customGames.service";
 import type { SetupCustom } from "../shared/topicDraft/custom";
@@ -40,6 +40,13 @@ describe("community decks in rooms", () => {
     expect(await loadCustomDeck(storeWith(row({ status: "draft" })), "dodge", POOL)).toEqual({ ok: false, error: "That community deck isn't published" });
     expect(await loadCustomDeck(storeWith(null), "dodge", POOL)).toEqual({ ok: false, error: "That community deck isn't published" });
     expect(await loadCustomDeck(storeWith(row({ kind: "vote" })), "dodge", POOL)).toEqual({ ok: false, error: "That community deck is for a different game" });
+  });
+
+  it("names a community deck in the room's history of games", () => {
+    const { r } = seated({ format: "dodge", pool: POOL, pools: [POOL] }, dodgeDeck);
+    expect(playedRecord(r.setup!)).toMatchObject({ format: "dodge", pool: POOL, deck: "Office lists", winner: null });
+    const plain = seated({ format: "dodge", pool: "food", pools: ["food"] }).r;
+    expect(playedRecord(plain.setup!)).not.toHaveProperty("deck");
   });
 
   it("refuses a custom pool with no deck loaded", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { choosePool, pickMissions, pickOptions, type Pick } from "./communityPicks";
+import { choosePool, deckKindFor, deckOption, pickMissions, pickOptions, slugFromInput, type Pick } from "./communityPicks";
 
 const pick = (slug: string, kind: string, extra: Partial<Pick> = {}): Pick => ({ slug, kind, title: `Deck ${slug}`, author: "Ann", ...extra });
 const picks: Pick[] = [
@@ -37,5 +37,26 @@ describe("community picks in the game's own lists", () => {
     expect(pickMissions(two, "nba")).toEqual([]);
     // A broken pick is dropped, not shown.
     expect(pickMissions([pick("bad00001", "criteria", { content: { topic: "superheroes", missions: [] } })], "superheroes")).toEqual([]);
+  });
+});
+
+describe("finding any community deck from the lobby", () => {
+  it("reads a share code from a code or a pasted link", () => {
+    expect(slugFromInput("gd8thjua")).toBe("gd8thjua");
+    expect(slugFromInput("  https://toppic.io/community/GD8THJUA?x=1 ")).toBe("gd8thjua");
+    expect(slugFromInput("toppic.io/community/gd8thjua/")).toBe("gd8thjua");
+    expect(slugFromInput("not a code")).toBeNull();
+    expect(slugFromInput("https://toppic.io/rankings/gd8thjua")).toBeNull();
+  });
+
+  it("knows which community kind each room game deals from", () => {
+    expect(deckKindFor("vote")).toBe("vote");
+    expect(deckKindFor("partytrivia")).toBe("summit");
+    expect(deckKindFor("npat")).toBe("npat");
+    expect(deckKindFor("imposter")).toBeNull();
+  });
+
+  it("makes a found deck into a deck-list option", () => {
+    expect(deckOption({ slug: "gd8thjua", title: "Pizza court", author: "Tess" })).toEqual({ id: "custom:gd8thjua", title: "Pizza court", blurb: "Community deck · by Tess" });
   });
 });

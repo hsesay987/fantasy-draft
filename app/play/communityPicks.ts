@@ -9,7 +9,8 @@ import type { TopicOption } from "./topicOptions";
 export type Pick = { slug: string; kind: string; title: string; author: string; content?: unknown };
 
 /** The community kind each room game deals from. */
-const DECK_KIND: Partial<Record<FormatId, CustomKind>> = { vote: "vote", insync: "insync", sayless: "sayless", dodge: "dodge", partytrivia: "summit", toprung: "summit" };
+const DECK_KIND: Partial<Record<FormatId, CustomKind>> = { vote: "vote", insync: "insync", sayless: "sayless", dodge: "dodge", partytrivia: "summit", toprung: "summit", npat: "npat" };
+export const deckKindFor = (format: FormatId): CustomKind | null => DECK_KIND[format] ?? null;
 
 export const PICK_PREFIX = "custom:";
 export const isPick = (id: string) => id.startsWith(PICK_PREFIX);
@@ -40,3 +41,13 @@ export function pickMissions(picks: Pick[], pool: string): Scenario[] {
 
 /** The pick a mission id came from, so a game on it counts as a play. */
 export const pickSlugOf = (missionId: string) => /^cp-([a-z0-9]{8})-\d+$/.exec(missionId)?.[1] ?? null;
+
+/** A share code from what a host typed or pasted: the code itself, or a /community/<code> link. */
+export function slugFromInput(text: string): string | null {
+  const t = text.trim().toLowerCase();
+  const m = /^([a-z0-9]{8})$/.exec(t) ?? /\/community\/([a-z0-9]{8})(?:[/?#]|$)/.exec(t);
+  return m?.[1] ?? null;
+}
+
+/** A community deck a host found in the lobby, as a deck-list option. */
+export const deckOption = (d: { slug: string; title: string; author: string }): TopicOption => ({ id: `${PICK_PREFIX}${d.slug}`, title: d.title, blurb: `Community deck · by ${d.author}` });
