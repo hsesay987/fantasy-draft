@@ -190,6 +190,10 @@ function OnlinePageInner() {
 
       <PartyLaunch />
 
+      <Panel title="Play with new people" hint="Public rooms are open to anyone. Find one to join, or set your own room to Public in its lobby.">
+        <Link href="/online/rooms" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-6 font-semibold">Find a room</Link>
+      </Panel>
+
       <Panel title="Join a room" hint="Got a code from a friend? Paste it here. Works for every kind of room.">
         <form onSubmit={(e) => { e.preventDefault(); handleFindRoom(); }} className="flex max-w-lg gap-2">
           <label className="sr-only" htmlFor="room-code">Room code</label>

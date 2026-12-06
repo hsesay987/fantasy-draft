@@ -41,7 +41,7 @@ export type CustomCriteria = { topic: string; missions: { title: string; blurb?:
 
 export type CustomContent = CustomDraft | CustomSummit | CustomHotAir | CustomVote | CustomInSync | CustomSayLess | CustomDodge | CustomNpat | CustomCriteria;
 /** A published deck as a room's setup carries it: the engines deal from these instead of a built-in deck. */
-export type SetupCustom = { slug: string; title: string; ask?: string; cards?: VoteCard[]; pairs?: Pair[]; words?: SayWord[]; categories?: string[]; questions?: string[] };
+export type SetupCustom = { slug: string; title: string; /** An 18+ deck: its rooms only list for players with 18+ on. */ mature?: boolean; ask?: string; cards?: VoteCard[]; pairs?: Pair[]; words?: SayWord[]; categories?: string[]; questions?: string[] };
 export type CustomGameData = { kind: CustomKind; title: string; description: string; content: CustomContent };
 
 /** `room`: the game only runs in online rooms, so its deck is played from a room. */

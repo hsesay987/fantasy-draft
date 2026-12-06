@@ -978,3 +978,19 @@ model AdminChange {
 
   @@index([createdAt])
 }
+
+/// A player's report of another player, or of a room's name, in an online room. Admins read them on the Reports page.
+model RoomReport {
+  id             String    @id @default(cuid())
+  roomCode       String
+  roomTitle      String?
+  targetName     String?
+  targetUserId   String?
+  reporterName   String
+  reporterUserId String?
+  reason         String
+  createdAt      DateTime  @default(now())
+  resolvedAt     DateTime?
+
+  @@index([resolvedAt, createdAt])
+}

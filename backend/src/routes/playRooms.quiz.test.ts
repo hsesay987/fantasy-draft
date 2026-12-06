@@ -6,6 +6,7 @@ const { getJeopardy } = vi.hoisted(() => ({
   ),
 }));
 const { bySlug } = vi.hoisted(() => ({ bySlug: vi.fn() }));
+vi.mock("../lib/prisma", () => ({ default: { user: { findUnique: async () => null }, roomReport: { create: async () => ({}) } } }));
 vi.mock("../services/customGames.store", () => ({ prismaCustomStore: { bySlug } }));
 vi.mock("../services/trivia.service", () => ({ getFeud: vi.fn(), getJeopardy, isTriviaPool: (p: unknown) => p === "superheroes" || p === "villains" }));
 

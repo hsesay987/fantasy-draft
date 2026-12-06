@@ -5,7 +5,11 @@ import { newSeed, shuffle } from "../shared/topicDraft/rng";
 import { poolsOf } from "../shared/play/types";
 import { normalizeClue } from "../shared/topicDraft/party/clueText";
 import { BANK_CATEGORIES } from "../shared/topicDraft/formats/toprung";
-import { sanitizeSetup, act, backToLobby, createRoom, getRoom, isHost, joinRoom, leaveRoom, needsQuiz, seatFor, seenIn, seenSeat, setGame, setScreen, setStatLink, snapshot, startRoom, startTournament, endTournament } from "../services/playRooms";
+import { sanitizeSetup, act, backToLobby, createRoom, getRoom, isHost, joinRoom, leaveRoom, needsQuiz, seatFor, seenIn, seenSeat, setGame, setScreen, setStatLink, snapshot, startRoom, startTournament, endTournament, hostToken, kickSeat, publicRooms, seatInfo, setListing, shouldAutoStart, type Joiner } from "../services/playRooms";
+import crypto from "crypto";
+import prisma from "../lib/prisma";
+import type { AuthedRequest } from "../middleware/auth";
+import type { Request } from "express";
 
 import { rateLimit } from "../lib/rateLimit";
 import { customSlugOf, isCustomDeckPool, loadCustomDeck } from "../services/customDeck";
@@ -32,6 +36,37 @@ function countPlay(pool: string | undefined) {
 }
 
 const router = Router();
+
+/**
+ * Who is taking a seat. Signed-in players with a username sit under it, linked to their account (banned accounts are
+ * already signed out by the auth check). Everyone also carries a hashed network address, so a kicked guest stays out.
+ */
+async function joinerOf(req: Request): Promise<Joiner> {
+  const addr = crypto.createHash("sha256").update(`room:${req.ip ?? ""}`).digest("hex").slice(0, 24);
+  const userId = (req as AuthedRequest).userId;
+  if (!userId) return { addr };
+  const u = await prisma.user.findUnique({ where: { id: userId }, select: { username: true } }).catch(() => null);
+  return u?.username ? { userId, username: u.username, addr } : { addr };
+}
+
+/** A guest can't sit under a name someone registered, so nobody in a room with strangers passes as another player. */
+async function takenByAccount(name: unknown, who: Joiner) {
+  if (who.userId) return false;
+  const key = String(name ?? "").trim().toLowerCase();
+  if (!key) return false;
+  return !!(await prisma.user.findUnique({ where: { usernameKey: key }, select: { id: true } }).catch(() => null));
+}
+
+/** Start the game the host set up: the Start button, and rooms that start themselves when they fill. */
+async function begin(room: NonNullable<ReturnType<typeof getRoom>>, token: unknown) {
+  const quiz = needsQuiz(room) && isHost(room, token) ? await quizFor(room.setup, seenIn(room)) : undefined;
+  const r = startRoom(room, token, quiz);
+  if (!("error" in r) && room.setup?.custom) countPlay(room.setup.pool);
+  return r;
+}
+const autoStart = (room: NonNullable<ReturnType<typeof getRoom>>) => {
+  if (shouldAutoStart(room)) begin(room, hostToken(room)).catch((e) => captureError(e, { where: "room_autostart" }));
+};
 // Joins per IP: a whole party on one Wi-Fi shares an IP, so this is high; it stops name floods, not friends.
 const joins = rateLimit({ max: 60 });
 
@@ -106,15 +141,69 @@ router.post("/", async (req, res) => {
   const quiz = await quizFor(cleanSetup(req.body?.setup));
   const deck = await customFor(req.body?.setup);
   if ("error" in deck) return res.status(400).json({ error: deck.error });
-  const r = createRoom(req.body?.setup ?? null, req.body?.name, quiz, deck.custom);
+  const who = await joinerOf(req);
+  if (await takenByAccount(req.body?.name, who)) return res.status(400).json({ error: "That's another player's username. Sign in, or pick another name." });
+  const r = createRoom(req.body?.setup ?? null, req.body?.name, quiz, deck.custom, who);
   if ("error" in r) return res.status(400).json({ error: r.error });
   res.json({ code: r.room.code, token: r.seat.token, snapshot: snapshot(r.room, r.seat.token) });
 });
 
-router.post("/:code/join", joins, (req, res) => {
-  const r = joinRoom(req.params.code, req.body?.name);
+router.post("/:code/join", joins, async (req, res) => {
+  const who = await joinerOf(req);
+  if (await takenByAccount(req.body?.name, who)) return res.status(400).json({ error: "That's another player's username. Sign in, or pick another name." });
+  const r = joinRoom(req.params.code, req.body?.name, who);
   if ("error" in r) return res.status(r.error === "Room not found" ? 404 : 400).json({ error: r.error });
+  autoStart(r.room);
   res.json({ code: r.room.code, token: r.seat.token, snapshot: snapshot(r.room, r.seat.token) });
+});
+
+/** Find a room: public rooms anyone can see. 18+ rooms only with `mature=1`. */
+router.get("/public", rateLimit({ max: 120 }), (req, res) => res.json({ rooms: publicRooms({ mature: req.query.mature === "1" }) }));
+
+// The host's room settings: public or unlisted, name, size, lock, auto-start.
+router.post("/:code/listing", async (req, res) => {
+  const room = getRoom(req.params.code);
+  if (!room) return res.status(404).json({ error: "Room not found" });
+  const b = req.body ?? {};
+  if (b.title !== undefined) {
+    const mod = await moderate([b.title]);
+    if (!mod.ok) return res.status(400).json({ error: mod.reason });
+  }
+  const r = setListing(room, b.token, { public: b.public === undefined ? undefined : !!b.public, title: b.title, size: b.size, locked: b.locked === undefined ? undefined : !!b.locked, autoStart: b.autoStart === undefined ? undefined : !!b.autoStart });
+  if ("error" in r) return res.status(400).json({ error: r.error });
+  autoStart(room);
+  res.json(snapshot(room, b.token));
+});
+
+router.post("/:code/kick", (req, res) => {
+  const room = getRoom(req.params.code);
+  if (!room) return res.status(404).json({ error: "Room not found" });
+  const r = kickSeat(room, req.body?.token, req.body?.name);
+  if ("error" in r) return res.status(400).json({ error: r.error });
+  res.json(snapshot(room, req.body?.token));
+});
+
+// A player reports another player, or the room's name. Needs a seat in the room, so outsiders can't flood reports.
+const reports = rateLimit({ max: 10 });
+router.post("/:code/report", reports, async (req, res) => {
+  const room = getRoom(req.params.code);
+  if (!room) return res.status(404).json({ error: "Room not found" });
+  const me = seatFor(room, req.body?.token);
+  if (!me) return res.status(403).json({ error: "Not in this room" });
+  const reason = String(req.body?.reason ?? "").trim().slice(0, 300);
+  if (!reason) return res.status(400).json({ error: "Say what happened." });
+  const target = req.body?.target ? seatInfo(room, String(req.body.target)) : null;
+  if (req.body?.target && !target) return res.status(400).json({ error: "That player isn't in the room." });
+  try {
+    await prisma.roomReport.create({ data: {
+      roomCode: room.code, roomTitle: room.listing?.title ?? null, targetName: target?.name ?? null, targetUserId: target?.userId ?? null,
+      reporterName: me.name, reporterUserId: me.userId ?? null, reason,
+    } });
+    res.json({ ok: true });
+  } catch (e) {
+    captureError(e, { where: "room_report" });
+    res.status(500).json({ error: "Couldn't send the report. Try again." });
+  }
 });
 
 router.get("/:code", (req, res) => {
@@ -185,10 +274,8 @@ router.post("/:code/tournament/end", (req, res) => {
 router.post("/:code/start", async (req, res) => {
   const room = getRoom(req.params.code);
   if (!room) return res.status(404).json({ error: "Room not found" });
-  const quiz = needsQuiz(room) && isHost(room, req.body?.token) ? await quizFor(room.setup, seenIn(room)) : undefined;
-  const r = startRoom(room, req.body?.token, quiz);
+  const r = await begin(room, req.body?.token);
   if ("error" in r) return res.status(400).json({ error: r.error });
-  if (room.setup?.custom) countPlay(room.setup.pool);
   res.json(snapshot(room, req.body?.token));
 });
 

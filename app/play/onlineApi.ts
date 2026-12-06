@@ -22,7 +22,10 @@ export type RoomSnapshot = {
   paused?: boolean;
   /** Null until the host picks a game. */
   setup: GameSetup | null;
-  seats: { name: string; host: boolean; left: boolean; screen: boolean }[];
+  /** `guest`: no account behind the seat. Missing from older servers. */
+  seats: { name: string; host: boolean; left: boolean; screen: boolean; guest?: boolean }[];
+  /** The host's room settings, once set. Missing from older servers and rooms nobody set up. */
+  listing?: RoomListing;
   /** True when this seat is the screen host: it never plays and sees the public view. */
   screen: boolean;
   /** The night's tournament, if one was started; stays after it is done. */
@@ -39,6 +42,11 @@ export type RoomSnapshot = {
   /** Elimination mode: who is out of the current game, in order. Missing from older servers. */
   out?: OutEntry[];
 };
+
+/** A room's settings: listed on Find a room or not, its name, how many seats, locked, and whether it starts when full. */
+export type RoomListing = { public: boolean; title: string; size: number; locked: boolean; autoStart: boolean };
+/** A room on Find a room. */
+export type PublicRoom = { code: string; title: string; game: string | null; format: string | null; players: number; size: number; host: string; status: "lobby" | "playing" | "done"; locked: boolean; mature: boolean; joinable: boolean };
 
 const seatKey = (code: string) => `toppic:v2:seat:${code.toUpperCase()}`;
 export const saveToken = (code: string, token: string) => {
@@ -65,7 +73,15 @@ export const clearToken = (code: string) => {
 
 async function call<T>(path: string, init?: RequestInit): Promise<{ ok: boolean; status: number; data: T & { error?: string } }> {
   try {
-    const res = await fetch(`${API_URL}/play-rooms${path}`, { ...init, headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) } });
+    // Signed-in players send their login, so the room seats them under their username.
+    let auth: Record<string, string> = {};
+    try {
+      const t = localStorage.getItem("authToken");
+      if (t) auth = { Authorization: `Bearer ${t}` };
+    } catch {
+      /* storage unavailable: play as a guest */
+    }
+    const res = await fetch(`${API_URL}/play-rooms${path}`, { ...init, headers: { "Content-Type": "application/json", ...auth, ...(init?.headers ?? {}) } });
     return { ok: res.ok, status: res.status, data: await res.json().catch(() => ({} as never)) };
   } catch {
     return { ok: false, status: 0, data: { error: "Can't reach the game server" } as never };
@@ -87,6 +103,13 @@ export const setScreen = (code: string, token: string, on: boolean) => call<Room
 export const startTournament = (code: string, token: string, plan: (FormatId | { format: FormatId; pools: string[] })[], cut = 0) => call<RoomSnapshot>(`/${code.toUpperCase()}/tournament`, { method: "POST", body: JSON.stringify({ token, plan, cut }) });
 export const endTournament = (code: string, token: string) => call<RoomSnapshot>(`/${code.toUpperCase()}/tournament/end`, { method: "POST", body: JSON.stringify({ token }) });
 export const leaveRoom = (code: string, token: string) => call<{ ok: boolean }>(`/${code.toUpperCase()}/leave`, { method: "POST", body: JSON.stringify({ token }) });
+
+/** The host changes the room's settings. Send only what changed. */
+export const setListing = (code: string, token: string, patch: Partial<RoomListing>) => call<RoomSnapshot>(`/${code.toUpperCase()}/listing`, { method: "POST", body: JSON.stringify({ token, ...patch }) });
+export const kickPlayer = (code: string, token: string, name: string) => call<RoomSnapshot>(`/${code.toUpperCase()}/kick`, { method: "POST", body: JSON.stringify({ token, name }) });
+/** Report a player, or the room itself when `target` is left out. */
+export const reportRoom = (code: string, token: string, reason: string, target?: string) => call<{ ok: boolean }>(`/${code.toUpperCase()}/report`, { method: "POST", body: JSON.stringify({ token, reason, target }) });
+export const publicRooms = (mature: boolean) => call<{ rooms: PublicRoom[] }>(`/public${mature ? "?mature=1" : ""}`);
 
 /** Jeopardy and Feud questions come from the server's trivia bank (AI-written, checked, rotated). Null = use the bundled set. */
 export async function fetchQuiz(format: "jeopardy" | "feud", pool: string, avoid: string[], rounds = 5): Promise<QuizData | null> {

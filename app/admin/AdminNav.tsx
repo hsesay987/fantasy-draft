@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "../hooks/useAuth";
 
 const GROUPS: { title: string; items: [string, string][] }[] = [
-  { title: "Site", items: [["/admin", "Overview"], ["/admin#feedback", "Feedback"], ["/admin#ads", "Ads"], ["/admin/users", "Users"], ["/admin/admins", "Admins"]] },
+  { title: "Site", items: [["/admin", "Overview"], ["/admin#feedback", "Feedback"], ["/admin#ads", "Ads"], ["/admin/users", "Users"], ["/admin/reports", "Reports"], ["/admin/admins", "Admins"]] },
   { title: "Content", items: [["/admin/trivia", "Trivia"], ["/admin/community#games", "Games and decks"], ["/admin/community#lists", "Ranked lists"]] },
   { title: "Rankings", items: [["/admin/community#tuning", "Stat tuning"], ["/admin/community#data", "Rankings data"]] },
 ];
