@@ -3,7 +3,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Loader2, ShieldOff, Trash2 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 
@@ -173,11 +172,7 @@ export default function AdminPage() {
             <p className="text-xs uppercase tracking-widest text-muted-foreground">
               Admin
             </p>
-            <h1 className="text-3xl font-bold text-secondary">Control Room</h1>
-            <div className="flex flex-wrap gap-x-4 gap-y-1">
-              <Link href="/admin/trivia" className="text-sm text-secondary underline">Trivia ratings</Link>
-              <Link href="/admin/community" className="text-sm text-secondary underline">Community hub: games, decks, lists, stat tuning and rankings data</Link>
-            </div>
+            <h1 className="text-3xl font-bold text-secondary">Overview</h1>
           </div>
           <button
             onClick={loadData}
@@ -227,7 +222,7 @@ export default function AdminPage() {
           />
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-card/70 shadow-xl overflow-hidden">
+        <div id="ads" className="scroll-mt-4 rounded-2xl border border-white/10 bg-card/70 shadow-xl overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
             <div>
               <p className="text-xs uppercase tracking-widest text-muted-foreground">
@@ -311,7 +306,7 @@ export default function AdminPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-card/70 shadow-xl overflow-hidden">
+        <div id="feedback" className="scroll-mt-4 rounded-2xl border border-white/10 bg-card/70 shadow-xl overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
             <div>
               <p className="text-xs uppercase tracking-widest text-muted-foreground">

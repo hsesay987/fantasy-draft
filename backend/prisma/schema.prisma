@@ -61,6 +61,8 @@ model User {
   stripeCustomerId String?  @unique
   emailVerified    Boolean  @default(false)
   isAdmin          Boolean  @default(false)
+  /// Owners are admins who also decide who is an admin or an owner.
+  isOwner          Boolean  @default(false)
 
   // 🔑 monetization
   subscriptionTier String? // null | "founder" | "monthly" | "yearly"
@@ -952,6 +954,17 @@ model StatChange {
   from      Int
   to        Int?
   byId      String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// The record of who made whom an admin or owner, or took it away. action: admin, unadmin, owner, unowner.
+model AdminChange {
+  id        String   @id @default(cuid())
+  userId    String
+  byId      String
+  action    String
   createdAt DateTime @default(now())
 
   @@index([createdAt])

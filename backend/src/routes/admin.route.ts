@@ -12,12 +12,34 @@ import {
 import { adminRequired, authRequired } from "../middleware/auth";
 import { parseRating, prismaRatingStore, recordAdminRating, reviewItems, setFlaggedById, setRetiredById } from "../services/triviaRatings.service";
 
+import * as Staff from "../services/adminUsers.service";
+import { prismaAdminStore as staff } from "../services/adminUsers.store";
+import type { AuthedRequest } from "../middleware/auth";
+import type { Response } from "express";
+
 const router = Router();
+
+/** Send a service result: its error and status when it failed, the result itself when it worked. */
+async function send(res: Response, run: () => Promise<{ ok: boolean; status?: number; error?: string }>) {
+  try {
+    const r = await run();
+    if (r.ok === false) return res.status(r.status ?? 400).json({ error: r.error });
+    res.json(r);
+  } catch (e) {
+    console.error("admin roles failed", e);
+    res.status(500).json({ error: "Something went wrong on our side. Try again." });
+  }
+}
 
 // All admin routes require authentication + admin flag
 router.use(authRequired, adminRequired);
 
 router.get("/stats", getAdminStats);
+// Admins and owners. Every admin can see the list; only owners change it (the service checks).
+router.get("/admins", (_req, res) => send(res, () => Staff.list(staff)));
+router.get("/admins/log", (_req, res) => send(res, () => Staff.history(staff)));
+router.post("/admins", (req: AuthedRequest, res) => send(res, () => Staff.grant(staff, req.userId!, req.body?.email, req.body?.role)));
+router.post("/admins/:id/revoke", (req: AuthedRequest, res) => send(res, () => Staff.revoke(staff, req.userId!, String(req.params.id), req.body?.role)));
 router.get("/feedback", listFeedback);
 router.delete("/feedback/:id", deleteFeedback);
 router.patch(
