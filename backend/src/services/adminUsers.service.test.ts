@@ -59,3 +59,14 @@ describe("admin roles", () => {
     expect((await store.byId("pla"))?.isOwner).toBe(true);
   });
 });
+
+describe("all users", () => {
+  it("lists everyone, newest first, searchable by name or email, 50 a page", async () => {
+    const all = await A.users(store, {});
+    expect(all.total).toBe(3);
+    expect(all.users.map((u) => u.id)).toEqual(["pla", "adm", "own"]);
+    expect((await A.users(store, { q: "ADA" })).users.map((u) => u.id)).toEqual(["adm"]);
+    expect((await A.users(store, { q: "x.test", page: "2" })).users).toEqual([]);
+    expect(A.PAGE).toBe(50);
+  });
+});
