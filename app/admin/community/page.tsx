@@ -47,7 +47,12 @@ export default function CommunityReviewPage() {
   }, [token, what, filter, kind]);
 
   useEffect(() => {
-    const read = () => setTab(tabOf(window.location.hash));
+    const read = () => {
+      const t = tabOf(window.location.hash);
+      setTab(t);
+      // "In the game" is games only.
+      if (t === "lists") setFilter((f) => (f === "featured" ? "all" : f));
+    };
     const t = setTimeout(read, 0);
     window.addEventListener("hashchange", read);
     return () => { clearTimeout(t); window.removeEventListener("hashchange", read); };
@@ -59,11 +64,6 @@ export default function CommunityReviewPage() {
     return () => clearTimeout(t);
   }, [user?.isAdmin, load, tab]);
 
-  function pick(t: Tab) {
-    setTab(t);
-    if (t === "lists" && filter === "featured") setFilter("all");
-    history.replaceState(null, "", `#${t}`);
-  }
 
   async function decide(it: Item, action: GameAction) {
     if (!token) return;
@@ -82,16 +82,11 @@ export default function CommunityReviewPage() {
   }
 
   const sel = "min-h-10 rounded-lg border border-white/10 bg-card px-3 text-sm";
-  const tabCls = (on: boolean) => `min-h-10 rounded-lg px-4 text-sm font-semibold ${on ? "bg-white/15" : "bg-white/5 text-muted-foreground"}`;
   return (
     <main className="min-h-screen p-6 text-foreground">
       <div className="mx-auto max-w-5xl space-y-6">
         <div>
-          <Link href="/admin" className="text-sm text-muted-foreground underline">Control Room</Link>
-          <h1 className="text-3xl font-bold text-secondary">Community hub</h1>
-        </div>
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Community hub">
-          {TABS.map(([t, label]) => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => pick(t)} className={tab === t ? `${tabCls(true)}` : tabCls(false)}>{label}</button>)}
+          <h1 className="text-3xl font-bold text-secondary">{TABS.find(([t]) => t === tab)?.[1]}</h1>
         </div>
         {tab === "tuning" ? <StatTuningTab token={token!} /> : tab === "data" ? <RankingsDataTab token={token!} /> : (<>
         <div>
