@@ -63,6 +63,11 @@ model User {
   isAdmin          Boolean  @default(false)
   /// Owners are admins who also decide who is an admin or an owner.
   isOwner          Boolean  @default(false)
+  /// Set when an admin bans the account: it can't sign in, and its published work is hidden.
+  bannedAt         DateTime?
+  banReason        String?
+  /// Which published games and lists the ban hid, so unbanning puts back exactly those: { games: id[], lists: id[] }.
+  banHidden        Json?
 
   // 🔑 monetization
   subscriptionTier String? // null | "founder" | "monthly" | "yearly"

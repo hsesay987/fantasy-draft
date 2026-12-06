@@ -97,6 +97,7 @@ export async function login(req: Request, res: Response) {
 
   const match = await bcrypt.compare(password, user.passwordHash);
   if (!match) return res.status(400).json({ error: "Invalid credentials" });
+  if (user.bannedAt) return res.status(403).json({ error: "This account has been banned." });
 
   if (!user.emailVerified) {
     return res.status(403).json({
@@ -262,6 +263,8 @@ export async function googleAuth(req: Request, res: Response) {
         subscriptionTier: isFounder ? "founder" : null,
       },
     });
+  } else if (user.bannedAt) {
+    return res.status(403).json({ error: "This account has been banned." });
   } else if (!user.emailVerified) {
     user = await prisma.user.update({
       where: { id: user.id },
