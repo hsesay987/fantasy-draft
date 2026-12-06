@@ -95,7 +95,8 @@ type Room = {
   touchedAt: number;
   /** Games finished in this room, newest last. */
   /** `linked`: a one-team Mind Link game, and whether the room linked (it has no winner but is no tie). */
-  played: { format: FormatId; pool: string; title?: string; winner: string | null; linked?: boolean }[];
+  /** `deck`: a community deck's title, since its pool is only a share code. */
+  played: { format: FormatId; pool: string; title?: string; deck?: string; winner: string | null; linked?: boolean }[];
   /** Trivia already asked in this room, so the next board is different. */
   seen: string[];
   /** False once the current trivia board has been played, so a rematch gets new questions. */
@@ -1070,6 +1071,11 @@ function triviaWinner(state: GameState): string | null {
   return ranked[0] && ranked[0][1] !== ranked[1]?.[1] ? ranked[0][0] : null;
 }
 
+/** A finished game as the room's history keeps it. A mixed game is named by all its topics, a community deck by its title. */
+export function playedRecord(setup: GameSetup): Room["played"][number] {
+  return { format: setup.format, pool: setup.pool, ...((setup.pools?.length ?? 1) > 1 ? { title: setup.mission.title } : {}), ...(setup.custom ? { deck: setup.custom.title } : {}), winner: null };
+}
+
 function finish(room: Room) {
   const setup = room.setup!;
   room.status = "done";
@@ -1077,7 +1083,7 @@ function finish(room: Room) {
   trackServer("room_finished", { format: setup.format, pool: setup.pool, seats: room.seats.length, duration_s: Math.round((Date.now() - room.createdAt) / 1000), left: room.seats.filter((s) => s.left).length }, room.code);
   const { teams } = buildTeams(setup, room.state!);
   const seated = setup.players.filter((n) => room.seats.some((x) => x.name === n && !x.left && !x.screen));
-  const record: Room["played"][number] = { format: setup.format, pool: setup.pool, ...((setup.pools?.length ?? 1) > 1 ? { title: setup.mission.title } : {}), winner: null }; // a mixed game is named by all its topics
+  const record = playedRecord(setup);
   room.played = [...room.played, record].slice(-30);
   // Party games are scored by their own rules; no AI report.
   if (PARTY_FORMATS.has(setup.format)) {

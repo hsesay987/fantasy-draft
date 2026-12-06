@@ -26,6 +26,10 @@ import judgeRoutes from "./routes/judge.route";
 import playRoomRoutes from "./routes/playRooms.route";
 import customRoutes from "./routes/custom.route";
 import rankingsRoutes from "./routes/rankings.route";
+import { refresh as refreshStats } from "./services/statTuning.service";
+import { prismaStatStore, startStatRefresh } from "./services/statTuning.store";
+import { startBanRefresh } from "./lib/bans";
+import prisma from "./lib/prisma";
 import { setRoomJudge, setNpatHistory, setNpatJudge, startTicker } from "./services/playRooms";
 import { dodgeJudge } from "./services/dodgeJudge.service";
 import { judge as npatJudge } from "./services/npatJudge.instance";
@@ -124,6 +128,10 @@ setDailyNpatHistory(npatHistory);
 setNpatRouteHistory(npatHistory);
 setHistorySource((category, answer) => npatHistory.lookup(category, answer));
 npatHistory.load().catch((e) => console.error("NPAT history load failed", e));
+// Admin-approved stat changes: loaded now and every two minutes, so every machine plays the same numbers.
+startStatRefresh(() => refreshStats(prismaStatStore));
+// Banned accounts: checked on every signed-in request from memory, reloaded each minute.
+startBanRefresh(async () => (await prisma.user.findMany({ where: { bannedAt: { not: null } }, select: { id: true } })).map((u) => u.id));
 
 // Bind to localhost behind nginx by default; containers set HOST=0.0.0.0.
 const HOST = process.env.HOST || "127.0.0.1";

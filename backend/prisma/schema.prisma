@@ -61,6 +61,13 @@ model User {
   stripeCustomerId String?  @unique
   emailVerified    Boolean  @default(false)
   isAdmin          Boolean  @default(false)
+  /// Owners are admins who also decide who is an admin or an owner.
+  isOwner          Boolean  @default(false)
+  /// Set when an admin bans the account: it can't sign in, and its published work is hidden.
+  bannedAt         DateTime?
+  banReason        String?
+  /// Which published games and lists the ban hid, so unbanning puts back exactly those: { games: id[], lists: id[] }.
+  banHidden        Json?
 
   // 🔑 monetization
   subscriptionTier String? // null | "founder" | "monthly" | "yearly"
@@ -934,6 +941,44 @@ model RankListReport {
   list RankList @relation(fields: [listId], references: [id], onDelete: Cascade)
 
   @@unique([listId, userId])
+}
+
+/// An admin-approved number for one thing's stat, used by every game in place of the number it shipped with.
+model StatOverride {
+  id        String   @id @default(cuid())
+  topicId   String
+  itemId    String
+  stat      String
+  value     Int
+  setById   String?
+  updatedAt DateTime @updatedAt
+
+  @@unique([topicId, itemId, stat])
+}
+
+/// The record of stat changes: `to` is null when a change was undone (the stat went back to what it shipped with).
+model StatChange {
+  id        String   @id @default(cuid())
+  topicId   String
+  itemId    String
+  stat      String
+  from      Int
+  to        Int?
+  byId      String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// The record of who made whom an admin or owner, or took it away. action: admin, unadmin, owner, unowner.
+model AdminChange {
+  id        String   @id @default(cuid())
+  userId    String
+  byId      String
+  action    String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 /// How many times a player used something that has a cap (games, AI prompts, retries, creations) in one period.

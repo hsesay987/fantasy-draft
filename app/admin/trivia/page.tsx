@@ -104,7 +104,6 @@ export default function TriviaReviewPage() {
     <main className="min-h-screen p-6 text-foreground">
       <div className="mx-auto max-w-5xl space-y-6">
         <div>
-          <Link href="/admin" className="text-sm text-muted-foreground underline">Control Room</Link>
           <h1 className="text-3xl font-bold text-secondary">Trivia review</h1>
           <p className="text-sm text-muted-foreground">Rate any category, clue or survey yourself (stars, difficulty, answer is wrong), flag it for later, or retire it. Your rating is shown apart from the players&apos;. Marking an answer wrong retires the item at once. Player votes retire an item on their own after 5 or more votes under 2.4 stars, or repeated &quot;wrong&quot; flags.</p>
         </div>

@@ -9,6 +9,8 @@ type User = {
   name?: string | null;
   emailVerified?: boolean;
   isAdmin?: boolean;
+  /** Owners decide who is an admin or an owner. */
+  isOwner?: boolean;
   isFounder?: boolean;
   subscriptionTier?: string | null;
   subscriptionEnds?: string | null;

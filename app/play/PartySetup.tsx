@@ -1,6 +1,8 @@
 "use client";
 
 import { pickOptions } from "./communityPicks";
+import { FindDeck } from "./FindDeck";
+import type { TopicOption } from "./topicOptions";
 import { useCommunityPicks } from "./useCommunityPicks";
 import { ELIMINATION_FORMATS } from "../topicDraft/party/elimination";
 import { useState } from "react";
@@ -33,7 +35,13 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
   const meta = formatMeta(format)!;
   const decks = format === "insync" ? INSYNC_DECKS : DECKS;
   const options = topicOptions(format);
-  const picks = pickOptions(useCommunityPicks(), format);
+  const featured = useCommunityPicks();
+  /** Community decks the host found in the lobby: they join the deck list next to the game's own picks. */
+  const [found, setFound] = useState<TopicOption[]>([]);
+  const picks = [...pickOptions(featured, format), ...found.filter((o) => !pickOptions(featured, format).some((p) => p.id === o.id))];
+  const addFound = (o: TopicOption) => setFound((xs) => (xs.some((x) => x.id === o.id) ? xs : [...xs, o]));
+  /** NPAT question style: a community NPAT deck asks its own questions instead of TopPic's. */
+  const [npatDeck, setNpatDeck] = useState<string | null>(null);
   // A planned tournament game opens on its slot's topics, else its own default; otherwise the room's last mix when it fits.
   const [pools, setPools] = useState<string[]>(() => {
     const start = startPools(format, room.slotPools, room.pools?.length ? room.pools : room.pool ? [room.pool] : [], !!room.inTournament);
@@ -100,7 +108,7 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
     if (digCheck && !digCheck.ok) return setError(digCheck.reason ?? "Pick the categories first");
     setBusy(true);
     setError(null);
-    const chosen = asking ? [QUESTIONS_POOL] : digging ? digCats.map((id) => `${NPAT_CAT}${id}`) : custom ? npatCats.map((id) => `${NPAT_CAT}${id}`) : format === "npat" ? npatSheetPools(pools) : pools;
+    const chosen = asking ? [npatDeck ?? QUESTIONS_POOL] : digging ? digCats.map((id) => `${NPAT_CAT}${id}`) : custom ? npatCats.map((id) => `${NPAT_CAT}${id}`) : format === "npat" ? npatSheetPools(pools) : pools;
     const teamOpts = teamsOpen && teams ? compactTeams(seats, teams, teamMap) : { teams: 0, teamMap: {} };
     const setup: GameSetup = {
       id: "", format, pool: chosen[0]!, pools: chosen, players: [], aiPlayers: [], mission: { id: "party", title: meta.title, blurb: "", weights: { fun: 1 } },
@@ -122,22 +130,27 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
       {format === "imposter" ? (
         <Panel title="Topic" hint="The secret is picked from the topics you select. Pick several to mix them.">
           <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
+          <FindDeck format={format} onFound={(o) => { addFound(o); setPools([o.id]); }} />
         </Panel>
       ) : format === "partytrivia" || format === "toprung" ? (
         <Panel title="Topic" hint="Questions come from the topics you select. Pick several to mix them.">
           <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
+          <FindDeck format={format} onFound={(o) => { addFound(o); setPools([o.id]); }} />
         </Panel>
       ) : format === "pecking" ? (
         <Panel title="Lists" hint="Questions come from the lists you select. Pick several to mix them.">
           <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
+          <FindDeck format={format} onFound={(o) => { addFound(o); setPools([o.id]); }} />
         </Panel>
       ) : format === "sayless" ? (
         <Panel title="Lists and topics" hint="Words come from what you select. Pick several to mix them. Each deck has a par, the clue count a good describer hits.">
           <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
+          <FindDeck format={format} onFound={(o) => { addFound(o); setPools([o.id]); }} />
         </Panel>
       ) : format === "dodge" ? (
         <Panel title="Decks" hint="Categories come from the decks you select. Pick several to mix them.">
           <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
+          <FindDeck format={format} onFound={(o) => { addFound(o); setPools([o.id]); }} />
         </Panel>
       ) : format === "npat" ? (
         <>
@@ -149,9 +162,17 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
           </div>
         </Panel>
         {asking ? (
-          <Panel title="Rounds" hint={`One question and one letter each round, from ${NPAT_QUESTIONS.length} questions.`}>
+          <>
+          <Panel title="Rounds" hint={npatDeck ? "One question and one letter each round, from the community deck." : `One question and one letter each round, from ${NPAT_QUESTIONS.length} questions.`}>
             <Stepper value={questionRounds} min={QUESTION_MIN_ROUNDS} max={QUESTION_MAX_ROUNDS} onChange={setQuestionRounds} label="Rounds" />
           </Panel>
+          <Panel title="Questions" hint="TopPic's own questions, or a community deck.">
+            <div className="space-y-3">
+              <PoolPicker options={[{ id: QUESTIONS_POOL, title: "TopPic questions" }]} value={[npatDeck ?? QUESTIONS_POOL]} onChange={(ids) => setNpatDeck(ids[0] && ids[0] !== QUESTIONS_POOL ? ids[0] : null)} picks={picks} />
+              <FindDeck format="npat" onFound={(o) => { addFound(o); setNpatDeck(o.id); }} />
+            </div>
+          </Panel>
+          </>
         ) : digging && digCheck ? (
           <Panel title="Your categories" hint={`Tick ${DIG_CATEGORIES} to ${DIG_MAX_CATEGORIES}. ${digCats.length} picked.`}>
             <CategoryTicks picked={digCats} max={DIG_MAX_CATEGORIES} onChange={setDigCats} check={digCheck} />
@@ -172,6 +193,7 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
       ) : vowel ? (
         <Panel title="Topic" hint="Names come from the topics you select. Each word shows its own topic as the only hint.">
           <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
+          <FindDeck format={format} onFound={(o) => { addFound(o); setPools([o.id]); }} />
         </Panel>
       ) : format === "mafia" ? (
         <MafiaTown seats={seats.length} />
@@ -196,6 +218,7 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
       ) : (
         <Panel title={decks.length > 1 ? "Decks" : "Deck"} hint="Pick one deck, or several to mix them.">
           <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
+          <FindDeck format={format} onFound={(o) => { addFound(o); setPools([o.id]); }} />
         </Panel>
       )}
 

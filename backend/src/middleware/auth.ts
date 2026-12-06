@@ -2,6 +2,9 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import prisma from "../lib/prisma";
+import { isBanned } from "../lib/bans";
+
+const BANNED = "This account has been banned.";
 
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret";
 
@@ -20,7 +23,8 @@ export function authOptional(
   const token = auth.slice("Bearer ".length);
   try {
     const payload = jwt.verify(token, JWT_SECRET) as { userId: string };
-    req.userId = payload.userId;
+    // A banned account is treated as signed out.
+    if (!isBanned(payload.userId)) req.userId = payload.userId;
   } catch {
     // ignore invalid tokens for optional middleware
   }
@@ -40,6 +44,7 @@ export function authRequired(
   const token = auth.slice("Bearer ".length);
   try {
     const payload = jwt.verify(token, JWT_SECRET) as { userId: string };
+    if (isBanned(payload.userId)) return res.status(403).json({ error: BANNED });
     req.userId = payload.userId;
     next();
   } catch {

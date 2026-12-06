@@ -99,6 +99,7 @@ export async function login(req: Request, res: Response) {
 
   const match = await bcrypt.compare(password, user.passwordHash);
   if (!match) return res.status(400).json({ error: "Invalid credentials" });
+  if (user.bannedAt) return res.status(403).json({ error: "This account has been banned." });
 
   if (!user.emailVerified) {
     return res.status(403).json({
@@ -116,6 +117,7 @@ export async function login(req: Request, res: Response) {
       name: user.name,
       emailVerified: user.emailVerified,
       isAdmin: user.isAdmin,
+      isOwner: user.isOwner,
       isFounder: user.isFounder,
       subscriptionTier: user.subscriptionTier,
       subscriptionEnds: user.subscriptionEnds,
@@ -158,6 +160,7 @@ export async function me(req: Request & { userId?: string }, res: Response) {
       name: true,
       emailVerified: true,
       isAdmin: true,
+      isOwner: true,
       isFounder: true,
       subscriptionTier: true,
       subscriptionEnds: true,
@@ -263,6 +266,8 @@ export async function googleAuth(req: Request, res: Response) {
         subscriptionTier: isFounder ? "founder" : null,
       },
     });
+  } else if (user.bannedAt) {
+    return res.status(403).json({ error: "This account has been banned." });
   } else if (!user.emailVerified) {
     user = await prisma.user.update({
       where: { id: user.id },
@@ -280,6 +285,7 @@ export async function googleAuth(req: Request, res: Response) {
       name: user.name,
       emailVerified: user.emailVerified,
       isAdmin: user.isAdmin,
+      isOwner: user.isOwner,
       isFounder: user.isFounder,
       subscriptionTier: user.subscriptionTier,
       subscriptionEnds: user.subscriptionEnds,
@@ -345,6 +351,7 @@ export async function updateProfile(
       name: true,
       emailVerified: true,
       isAdmin: true,
+      isOwner: true,
       isFounder: true,
       subscriptionTier: true,
       subscriptionEnds: true,
