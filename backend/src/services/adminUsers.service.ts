@@ -5,7 +5,12 @@ export type Action = "admin" | "unadmin" | "owner" | "unowner";
 export type StaffRow = { id: string; email: string; name: string | null; isAdmin: boolean; isOwner: boolean };
 export type AdminChangeRow = { userId: string; byId: string; action: Action; createdAt: Date };
 
+/** One account as the admin hub's user list shows it. */
+export type UserRow = StaffRow & { createdAt: Date; emailVerified: boolean; subscriptionTier: string | null; google: boolean; games: number; lists: number };
+
 export interface AdminStore {
+  /** Accounts newest first, matching `q` in name or email when given. */
+  users(q: string, skip: number, take: number): Promise<{ users: UserRow[]; total: number }>;
   byId(id: string): Promise<StaffRow | null>;
   byEmail(email: string): Promise<StaffRow | null>;
   staff(): Promise<StaffRow[]>;
@@ -59,6 +64,15 @@ export async function revoke(store: AdminStore, actorId: string, userId: string,
   return { ok: true as const, admin: view({ ...u, ...next }) };
 }
 
+export const PAGE = 50;
+
+/** Every account, newest first, 50 a page, searchable by name or email. Admins only (the route checks). */
+export async function users(store: AdminStore, query: { q?: unknown; page?: unknown }) {
+  const page = Math.max(1, Math.floor(Number(query.page) || 1));
+  const r = await store.users(String(query.q ?? "").trim().slice(0, 100), (page - 1) * PAGE, PAGE);
+  return { ok: true as const, page, pageSize: PAGE, total: r.total, users: r.users.map((u) => ({ ...u, createdAt: u.createdAt.toISOString() })) };
+}
+
 /** Every role change, newest first. */
 export async function history(store: AdminStore, take = 100) {
   return { ok: true as const, changes: (await store.changes(take)).map((c) => ({ ...c, createdAt: c.createdAt.toISOString() })) };
@@ -71,6 +85,10 @@ export function memoryAdminStore(seed: StaffRow[]): AdminStore {
   let n = 0;
   const find = (id: string) => users.find((u) => u.id === id) ?? null;
   return {
+    users: async (q, skip, take) => {
+      const hit = users.filter((u) => !q || `${u.name ?? ""} ${u.email}`.toLowerCase().includes(q.toLowerCase())).reverse();
+      return { total: hit.length, users: hit.slice(skip, skip + take).map((u, i) => ({ ...u, createdAt: new Date(i), emailVerified: true, subscriptionTier: null, google: false, games: 0, lists: 0 })) };
+    },
     byId: async (id) => { const u = find(id); return u && { ...u }; },
     byEmail: async (email) => { const u = users.find((x) => x.email.toLowerCase() === email.toLowerCase()); return u ? { ...u } : null; },
     staff: async () => users.filter((u) => u.isAdmin || u.isOwner).sort((a, b) => Number(b.isOwner) - Number(a.isOwner)).map((u) => ({ ...u })),

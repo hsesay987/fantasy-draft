@@ -36,6 +36,7 @@ router.use(authRequired, adminRequired);
 
 router.get("/stats", getAdminStats);
 // Admins and owners. Every admin can see the list; only owners change it (the service checks).
+router.get("/users", (req, res) => send(res, () => Staff.users(staff, req.query)));
 router.get("/admins", (_req, res) => send(res, () => Staff.list(staff)));
 router.get("/admins/log", (_req, res) => send(res, () => Staff.history(staff)));
 router.post("/admins", (req: AuthedRequest, res) => send(res, () => Staff.grant(staff, req.userId!, req.body?.email, req.body?.role)));

@@ -5,6 +5,17 @@ import type { Action, AdminStore } from "./adminUsers.service";
 const pick = { id: true, email: true, name: true, isAdmin: true, isOwner: true } as const;
 
 export const prismaAdminStore: AdminStore = {
+  users: async (q, skip, take) => {
+    const where = q ? { OR: [{ email: { contains: q, mode: "insensitive" as const } }, { name: { contains: q, mode: "insensitive" as const } }] } : {};
+    const [rows, total] = await Promise.all([
+      prisma.user.findMany({
+        where, orderBy: { createdAt: "desc" }, skip, take,
+        select: { ...pick, createdAt: true, emailVerified: true, subscriptionTier: true, googleId: true, _count: { select: { customGames: true, rankLists: true } } },
+      }),
+      prisma.user.count({ where }),
+    ]);
+    return { total, users: rows.map(({ googleId, _count, ...u }) => ({ ...u, google: !!googleId, games: _count.customGames, lists: _count.rankLists })) };
+  },
   byId: (id) => prisma.user.findUnique({ where: { id }, select: pick }),
   byEmail: (email) => prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } }, select: pick }),
   staff: () => prisma.user.findMany({ where: { OR: [{ isAdmin: true }, { isOwner: true }] }, select: pick, orderBy: [{ isOwner: "desc" }, { name: "asc" }] }),
