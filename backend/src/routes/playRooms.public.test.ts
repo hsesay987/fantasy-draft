@@ -1,5 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+// These tests check the gates as they are once Pro is on sale.
+vi.hoisted(() => { process.env.PRO_LAUNCHED = "1"; });
+
 // The tier comes from the request: a "Bearer pro" or "Bearer free" header stands in for a signed-in account.
 vi.mock("../services/usage.store", () => ({
   tierForUser: async (id?: string) => (id ? (id === "pro" ? "pro" : "free") : "guest"),

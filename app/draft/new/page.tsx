@@ -2,6 +2,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { unlocked } from "../../topicDraft/plans";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ChevronRight,
@@ -181,12 +182,7 @@ export default function NewDraftPage() {
   const [stylesLoading, setStylesLoading] = useState(false);
   const [communityLoading, setCommunityLoading] = useState(false);
   const [selectedStyleId, setSelectedStyleId] = useState<string | null>(null);
-  const isPremium =
-    !!user?.isAdmin ||
-    !!user?.isFounder ||
-    (!!user?.subscriptionTier &&
-      (!user?.subscriptionEnds ||
-        new Date(user.subscriptionEnds).getTime() > Date.now()));
+  const isPremium = unlocked(user);
   const isClassic = mode === "classic";
   const isFree = mode === "free";
 
@@ -1594,12 +1590,7 @@ function CartoonDraftBuilder({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const isPremium =
-    !!user?.isAdmin ||
-    !!user?.isFounder ||
-    (!!user?.subscriptionTier &&
-      (!user?.subscriptionEnds ||
-        new Date(user.subscriptionEnds).getTime() > Date.now()));
+  const isPremium = unlocked(user);
 
   useEffect(() => {
     if (mode === "classic") {

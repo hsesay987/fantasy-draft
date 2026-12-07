@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Crown, Tv } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
-import { isPro } from "../topicDraft/plans";
+import { limitsFor, tierOf } from "../topicDraft/plans";
 import { rewardedAdsOn, showRewardedAd } from "../lib/rewardedAd";
 import { identityHeaders } from "../lib/plan";
 
@@ -15,7 +15,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
  */
 export function SecondChance({ onRetry, className = "" }: { onRetry: () => void; className?: string }) {
   const { user } = useAuth();
-  const pro = isPro(user);
+  // Pro gets a free retry a day (everyone does until Pro is on sale).
+  const pro = limitsFor(tierOf(user)).retry > 0;
   const [state, setState] = useState<"idle" | "busy" | "none">("idle");
   if (!pro && !rewardedAdsOn()) return null;
   if (state === "none") return <p className={`text-xs text-muted-foreground ${className}`}>No ad available right now. Try again in a moment.</p>;

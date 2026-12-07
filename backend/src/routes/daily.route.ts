@@ -10,7 +10,7 @@ import { cachedVerdict } from "../services/npatJudge.instance";
 import type { NpatHistoryStore } from "../services/npatHistory.service";
 import { getFeud, getJeopardy } from "../services/trivia.service";
 import type { AuthedRequest } from "../middleware/auth";
-import { LIMITS } from "../shared/topicDraft/plans";
+import { LIMITS, limitsFor } from "../shared/topicDraft/plans";
 import { tierForUser } from "../services/usage.store";
 import { recordStat } from "../services/gameStats.service";
 
@@ -73,7 +73,7 @@ router.get("/:game", async (req: AuthedRequest, res) => {
   if (asked !== today) {
     const back = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${asked}T00:00:00Z`)) / 86_400_000);
     const tier = await tierForUser(req.userId).catch(() => "guest" as const);
-    if (back > LIMITS[tier].archiveDays) return res.status(402).json({ error: tier === "guest" ? "Sign in to play past dailies" : `The full archive is a Pro feature (free accounts get the last ${LIMITS.free.archiveDays} days)`, pro: true });
+    if (back > limitsFor(tier).archiveDays) return res.status(402).json({ error: tier === "guest" ? "Sign in to play past dailies" : `The full archive is a Pro feature (free accounts get the last ${LIMITS.free.archiveDays} days)`, pro: true });
   }
   const day = asked;
   try {

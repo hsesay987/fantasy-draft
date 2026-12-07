@@ -7,6 +7,7 @@ import { LogIn, LogOut, User } from "lucide-react";
 import { useAuth } from "@/app/hooks/useAuth";
 import { useEffect, useRef, useState } from "react";
 import { UserAvatar } from "./UserAvatar";
+import { isPro, PRO_LAUNCHED } from "../topicDraft/plans";
 
 export default function UserMenu() {
   const { user, setAuth } = useAuth();
@@ -85,15 +86,17 @@ export default function UserMenu() {
           >
             My stats
           </button>
-          <button
-            onClick={() => {
-              router.push("/account/subscription");
-              setOpen(false);
-            }}
-            className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-white/10"
-          >
-            Subscription
-          </button>
+          {(PRO_LAUNCHED || isPro(user)) && (
+            <button
+              onClick={() => {
+                router.push("/account/subscription");
+                setOpen(false);
+              }}
+              className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-white/10"
+            >
+              Subscription
+            </button>
+          )}
 
           {user.isAdmin && (
             <button

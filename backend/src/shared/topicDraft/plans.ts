@@ -62,7 +62,25 @@ export function isPro(u: PlanUser | null | undefined, now = Date.now()): boolean
 }
 
 export const tierOf = (u: PlanUser | null | undefined): Tier => (!u ? "guest" : isPro(u) ? "pro" : "free");
-export const limitOf = (tier: Tier, kind: UsageKind): number => LIMITS[tier][kind];
+
+/**
+ * Whether Pro is on sale. Until it is ("1" in NEXT_PUBLIC_PRO_LAUNCHED, or PRO_LAUNCHED on the API), nobody can buy it,
+ * so nobody is capped for not having it: everyone gets Pro's games, prompts, retries, archive and party settings, and
+ * the upgrade buttons are hidden. Sign-in gates (voting, avatars, public rooms, saved stats, creating) stay as they are.
+ */
+export const PRO_LAUNCHED = (process.env.NEXT_PUBLIC_PRO_LAUNCHED ?? process.env.PRO_LAUNCHED) === "1";
+
+/** What a tier actually gets right now: its own limits once Pro is on sale, and Pro's paid perks before that. */
+export function limitsFor(tier: Tier, launched = PRO_LAUNCHED): Limits {
+  const own = LIMITS[tier];
+  if (launched || tier === "pro") return own;
+  const pro = LIMITS.pro;
+  return { ...own, game: pro.game, prompt: pro.prompt, retry: pro.retry, archiveDays: pro.archiveDays, partyControls: pro.partyControls, creation: tier === "guest" ? own.creation : pro.creation };
+}
+export const limitOf = (tier: Tier, kind: UsageKind, launched = PRO_LAUNCHED): number => limitsFor(tier, launched)[kind];
+
+/** Paid features (old premium topics, Pro room settings) are open to everyone until Pro goes on sale. */
+export const unlocked = (u: PlanUser | null | undefined, launched = PRO_LAUNCHED): boolean => !launched || isPro(u);
 
 /** The counting period a use falls in: the UTC day, or the UTC month for creations. */
 export function periodOf(kind: UsageKind, now = new Date()): string {

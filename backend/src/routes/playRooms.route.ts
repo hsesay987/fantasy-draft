@@ -12,7 +12,7 @@ import { customSlugOf, isCustomDeckPool, loadCustomDeck } from "../services/cust
 import { captureError } from "../lib/monitoring";
 import type { SetupCustom } from "../shared/topicDraft/custom";
 import type { AuthedRequest } from "../middleware/auth";
-import { proOnlySetup } from "../shared/topicDraft/plans";
+import { limitsFor, proOnlySetup, type Tier } from "../shared/topicDraft/plans";
 import { capMessage, consume, subjectOf } from "../services/usage.service";
 import { prismaUsageStore, tierForUser } from "../services/usage.store";
 import type { TriviaCategory } from "../shared/topicDraft/trivia/types";
@@ -103,7 +103,7 @@ const cleanSetup = (raw: any) => {
 };
 
 /** A setup only a Pro host may run, as a 402 reason, or null. Rooms made before this was known count as Pro (never locked mid-party). */
-const proBlock = (setup: unknown, tier: string | undefined) => (tier && tier !== "pro" ? proOnlySetup(sanitizeSetup(setup) as any) : null);
+const proBlock = (setup: unknown, tier: string | undefined) => (tier && !limitsFor(tier as Tier).partyControls ? proOnlySetup(sanitizeSetup(setup) as any) : null);
 
 // Public rooms waiting for players. Anyone can look; joining one needs an account.
 router.get("/public", (_req, res) => res.json({ rooms: listPublic() }));

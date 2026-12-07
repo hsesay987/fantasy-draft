@@ -1,6 +1,6 @@
 // Caps on games, AI prompts, retries and creations for guests and free accounts (Pro has none). The numbers live in
 // shared/topicDraft/plans.ts; this file counts uses and says yes or no.
-import { limitOf, periodOf, tierOf, type PlanUser, type Tier, type UsageKind } from "../shared/topicDraft/plans";
+import { limitOf, periodOf, PRO_LAUNCHED, tierOf, type PlanUser, type Tier, type UsageKind } from "../shared/topicDraft/plans";
 
 export const USAGE_KINDS: UsageKind[] = ["game", "prompt", "retry", "creation"];
 export const isUsageKind = (k: unknown): k is UsageKind => typeof k === "string" && (USAGE_KINDS as string[]).includes(k);
@@ -21,17 +21,24 @@ export function subjectOf(userId: string | undefined, guestId: unknown, ip: stri
 
 export type Verdict = { ok: boolean; tier: Tier; kind: UsageKind; used: number; limit: number | null };
 
-export async function consume(store: UsageStore, subject: string, tier: Tier, kind: UsageKind, now = new Date()): Promise<Verdict> {
-  const limit = limitOf(tier, kind);
-  if (limit === Infinity) return { ok: true, tier, kind, used: 0, limit: null };
+/** Before Pro is on sale guests and free players are uncapped, but their uses are still counted up to this, to see real numbers. */
+const UNCAPPED = 1_000_000_000;
+
+export async function consume(store: UsageStore, subject: string, tier: Tier, kind: UsageKind, now = new Date(), launched = PRO_LAUNCHED): Promise<Verdict> {
+  const limit = limitOf(tier, kind, launched);
+  if (limit === Infinity) {
+    if (launched || tier === "pro") return { ok: true, tier, kind, used: 0, limit: null };
+    const after = await store.bump(subject, kind, periodOf(kind, now), UNCAPPED);
+    return { ok: true, tier, kind, used: after ?? 0, limit: null };
+  }
   if (limit <= 0) return { ok: false, tier, kind, used: 0, limit };
   const after = await store.bump(subject, kind, periodOf(kind, now), limit);
   return after == null ? { ok: false, tier, kind, used: limit, limit } : { ok: true, tier, kind, used: after, limit };
 }
 
-export async function usageOf(store: UsageStore, subject: string, tier: Tier, now = new Date()) {
+export async function usageOf(store: UsageStore, subject: string, tier: Tier, now = new Date(), launched = PRO_LAUNCHED) {
   const counts = await store.counts(subject, USAGE_KINDS.map((kind) => ({ kind, period: periodOf(kind, now) })));
-  return Object.fromEntries(USAGE_KINDS.map((k) => { const l = limitOf(tier, k); return [k, { used: counts[k] ?? 0, limit: l === Infinity ? null : l }]; })) as Record<UsageKind, { used: number; limit: number | null }>;
+  return Object.fromEntries(USAGE_KINDS.map((k) => { const l = limitOf(tier, k, launched); return [k, { used: counts[k] ?? 0, limit: l === Infinity ? null : l }]; })) as Record<UsageKind, { used: number; limit: number | null }>;
 }
 
 /** The message a capped player sees, pointing guests at an account and free players at Pro. */

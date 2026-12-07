@@ -6,13 +6,13 @@ import { Check, Lock } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { archiveDays, DAILY_GAMES, DAILY_TITLES, playedOn, todayKey, type DailyGame } from "../../lib/daily";
 import { showLimit } from "../../lib/plan";
-import { LIMITS, tierOf } from "../../topicDraft/plans";
+import { LIMITS, limitsFor, tierOf } from "../../topicDraft/plans";
 
 /** Past days per daily. Free accounts open the last few days, Pro the whole archive, guests are asked to sign in. */
 export function ArchiveList() {
   const { user } = useAuth();
   const tier = tierOf(user);
-  const reach = LIMITS[tier].archiveDays;
+  const reach = limitsFor(tier).archiveDays;
   const [game, setGame] = useState<DailyGame>(DAILY_GAMES[0]!);
   const [days, setDays] = useState<string[]>([]);
   // The date comes from this browser's clock, so the list is built after mount.
@@ -29,7 +29,7 @@ export function ArchiveList() {
             className={`min-h-10 rounded-full border px-4 text-sm font-semibold ${g === game ? "border-secondary bg-secondary/20" : "border-white/10 bg-white/5"}`}>{DAILY_TITLES[g]}</button>
         ))}
       </div>
-      {tier !== "pro" && <p className="text-sm text-muted-foreground">{why}.</p>}
+      {reach !== Infinity && <p className="text-sm text-muted-foreground">{why}.</p>}
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {days.map((d, i) => {
           const done = playedOn(game, d);
