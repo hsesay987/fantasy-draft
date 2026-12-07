@@ -111,6 +111,13 @@ export const kickPlayer = (code: string, token: string, name: string) => call<Ro
 export const reportRoom = (code: string, token: string, reason: string, target?: string) => call<{ ok: boolean }>(`/${code.toUpperCase()}/report`, { method: "POST", body: JSON.stringify({ token, reason, target }) });
 export const publicRooms = (mature: boolean) => call<{ rooms: PublicRoom[] }>(`/public${mature ? "?mature=1" : ""}`);
 
+/** Online matchmaking: where a search stands. `matched` carries the seat in the room the server made. */
+export type MatchStatus = { status: "waiting"; waiting: number; need: number } | { status: "matching" } | { status: "matched"; code: string; token: string } | { status: "gone" };
+/** Join the queue for this game. Signed-in players are seated under their username, so `name` is for guests. */
+export const findMatch = (setup: GameSetup, name: string) => call<MatchStatus & { ticket: string }>("/match", { method: "POST", body: JSON.stringify({ setup, name }) });
+export const pollMatch = (ticket: string) => call<MatchStatus>(`/match/${encodeURIComponent(ticket)}`);
+export const cancelMatch = (ticket: string) => call<{ ok: boolean }>(`/match/${encodeURIComponent(ticket)}/cancel`, { method: "POST", body: "{}" });
+
 /** Jeopardy and Feud questions come from the server's trivia bank (AI-written, checked, rotated). Null = use the bundled set. */
 export async function fetchQuiz(format: "jeopardy" | "feud", pool: string, avoid: string[], rounds = 5): Promise<QuizData | null> {
   try {

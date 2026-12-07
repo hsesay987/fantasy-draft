@@ -7,7 +7,7 @@ import { Search } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import Link from "next/link";
 import { GameTile, PageShell, Panel } from "../components/ui";
-import { FORMATS } from "../play/formats";
+import { FORMATS, PARTY_GAMES, ROOM_GAMES } from "../play/formats";
 import { PARTY } from "../topicDraft/games";
 import { STAT_LEAGUES } from "../lib/statRooms";
 import { PartyLaunch } from "../play/PartyLaunch";
@@ -193,6 +193,18 @@ function OnlinePageInner() {
       <Panel title="Play with new people" hint="Public rooms are open to anyone. Find one to join, or set your own room to Public in its lobby.">
         <Link href="/online/rooms" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-6 font-semibold">Find a room</Link>
       </Panel>
+
+      <section className="space-y-4">
+        <div><h2 className="text-2xl">Online</h2><p className="text-sm text-muted-foreground">Pick a game and play it with someone new. Online is new, so few people may be searching: it can take a while or find no one.</p></div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[...PARTY_GAMES, ...ROOM_GAMES].map((f) => (
+            <GameTile key={f.id} title={f.title} blurb={f.tagline} icon={f.icon} gradient={f.gradient} href={`/online/match/${f.id}`} />
+          ))}
+          {FORMATS.filter((f) => f.id !== "loadout").map((f) => (
+            <GameTile key={f.id} title={f.title} blurb={f.tagline} icon={f.icon} gradient={f.gradient} href={`/play/${f.id}?match=1`} />
+          ))}
+        </div>
+      </section>
 
       <Panel title="Join a room" hint="Got a code from a friend? Paste it here. Works for every kind of room.">
         <form onSubmit={(e) => { e.preventDefault(); handleFindRoom(); }} className="flex max-w-lg gap-2">
