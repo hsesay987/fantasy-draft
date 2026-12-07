@@ -2,6 +2,7 @@
 "use client";
 
 import { Suspense, useMemo, useState } from "react";
+import { unlocked } from "../topicDraft/plans";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
@@ -47,12 +48,7 @@ function OnlinePageInner() {
   const [code, setCode] = useState("");
   const [finding, setFinding] = useState(false);
 
-  const isPremium =
-    !!user?.isAdmin ||
-    !!user?.isFounder ||
-    (!!user?.subscriptionTier &&
-      (!user?.subscriptionEnds ||
-        new Date(user.subscriptionEnds).getTime() > Date.now()));
+  const isPremium = unlocked(user);
 
   /* -------------------- CREATE ROOM -------------------- */
   async function handleCreateRoom(lg: League = league) {

@@ -4,6 +4,7 @@ import { authRequired, AuthedRequest } from "../middleware/auth";
 import prisma from "../lib/prisma";
 import crypto from "crypto";
 import { getIo } from "../socket";
+import { unlocked } from "../shared/topicDraft/plans";
 
 const router = Router();
 
@@ -13,12 +14,7 @@ function generateRoomCode() {
 }
 
 function isPremiumUser(user: any) {
-  return (
-    !!user?.isAdmin ||
-    !!user?.isFounder ||
-    (!!user?.subscriptionTier &&
-      (!user?.subscriptionEnds || user.subscriptionEnds.getTime() > Date.now()))
-  );
+  return unlocked(user);
 }
 
 const MAX_ROOM_PLAYERS = 20;

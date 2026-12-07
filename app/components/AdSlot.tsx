@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCommunityAds } from "../hooks/useCommunityAds";
+import { PRO_LAUNCHED } from "../topicDraft/plans";
 
 type AdSlotProps = {
   placement: "rail" | "footer";
@@ -43,9 +44,11 @@ const ADSENSE_FALLBACK_MS = 1500;
 
 export default function AdSlot({
   placement,
-  variant = "primary",
+  variant: asked = "primary",
   className = "",
 }: AdSlotProps) {
+  // The house ad sells Pro, so until Pro is on sale it invites friends instead.
+  const variant = asked === "primary" && !PRO_LAUNCHED ? "secondary" : asked;
   const copy = baseCopy[variant];
   const { ad } = useCommunityAds(placement, variant === "community");
   const slotId = placement === "rail" ? ADSENSE_RAIL_SLOT : ADSENSE_FOOTER_SLOT;
