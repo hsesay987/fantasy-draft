@@ -81,6 +81,15 @@ export default function UserMenu() {
           </button>
           <button
             onClick={() => {
+              router.push("/friends");
+              setOpen(false);
+            }}
+            className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-white/10"
+          >
+            Friends
+          </button>
+          <button
+            onClick={() => {
               router.push("/settings");
               setOpen(false);
             }}

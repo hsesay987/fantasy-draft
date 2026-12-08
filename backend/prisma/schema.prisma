@@ -97,6 +97,8 @@ model User {
   rankVotes           RankVote[]
   groupMemberships    FriendGroupMember[]
   nightRsvps          GameNightRsvp[]
+  friendsAsked        Friendship[]         @relation("FriendshipFrom")
+  friendsAsking       Friendship[]         @relation("FriendshipTo")
 }
 
 model VerificationToken {
@@ -1106,4 +1108,20 @@ model GameNightRsvp {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([nightId, userId])
+}
+
+/// A friend request, and once accepted a friendship. One row per pair: `fromId` asked, `toId` answers.
+model Friendship {
+  id         String    @id @default(cuid())
+  fromId     String
+  toId       String
+  /// "pending" until the other player accepts, then "accepted"
+  status     String    @default("pending")
+  createdAt  DateTime  @default(now())
+  acceptedAt DateTime?
+  from       User      @relation("FriendshipFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to         User      @relation("FriendshipTo", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@unique([fromId, toId])
+  @@index([toId])
 }

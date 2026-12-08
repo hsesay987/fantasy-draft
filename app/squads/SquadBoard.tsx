@@ -1,10 +1,11 @@
 "use client";
 
-// The squad's leaderboards: today's daily puzzles and the week, each game, each topic inside a game, and your ranks.
+// Leaderboards for a squad, or for you and your friends (no squadId): today's daily puzzles and the week, each game, each topic inside a game, and your ranks.
 import { useEffect, useState } from "react";
 import { Trophy } from "lucide-react";
 import { Chip } from "../components/ui";
 import { gameName } from "../lib/gameName";
+import { friendsApi } from "../lib/friendsApi";
 import { groupsApi, type Board, type BoardPeriod, type BoardRank } from "../lib/groupsApi";
 import { CATEGORIES } from "../play/categories";
 import { topicTitle } from "../play/topicOptions";
@@ -49,7 +50,8 @@ function Table({ rows }: { rows: BoardRank[] }) {
   );
 }
 
-export function SquadBoard({ token, id }: { token: string; id: string }) {
+export function SquadBoard({ token, id }: { token: string; id?: string }) {
+  const who = id ? "in the squad" : "among your friends";
   const [tab, setTab] = useState<"games" | "daily">("games");
   const [period, setPeriod] = useState<BoardPeriod>("month");
   const [board, setBoard] = useState<Board | null>(null);
@@ -58,7 +60,7 @@ export function SquadBoard({ token, id }: { token: string; id: string }) {
 
   useEffect(() => {
     let live = true;
-    groupsApi.board(token, id, period).then((r) => live && setBoard(r.ok ? r.data.board : null));
+    (id ? groupsApi.board(token, id, period) : friendsApi.board(token, period)).then((r) => live && setBoard(r.ok ? r.data.board : null));
     return () => { live = false; };
   }, [token, id, period]);
 
@@ -75,7 +77,7 @@ export function SquadBoard({ token, id }: { token: string; id: string }) {
 
       {board == null ? <p className="text-muted-foreground">Loading…</p> : tab === "daily" ? (
         board.daily.games.length === 0 && board.daily.week.length === 0 ? (
-          <p className="text-muted-foreground">Nobody in the squad has played a daily puzzle this week.</p>
+          <p className="text-muted-foreground">Nobody {who} has played a daily puzzle this week.</p>
         ) : (
           <div className="space-y-4">
             {board.daily.games.map((g) => (
@@ -115,7 +117,7 @@ export function SquadBoard({ token, id }: { token: string; id: string }) {
             </div>
           )}
           {!current ? (
-            <p className="text-muted-foreground">No games {period === "all" ? "yet" : period === "week" ? "this week" : "this month"}. Games squad members finish while signed in show up here, in rooms together or on their own.</p>
+            <p className="text-muted-foreground">No games {period === "all" ? "yet" : period === "week" ? "this week" : "this month"}. Games {id ? "squad members" : "you and your friends"} finish while signed in show up here, in rooms together or on their own.</p>
           ) : (
             <>
               <label className="block space-y-1 text-sm">

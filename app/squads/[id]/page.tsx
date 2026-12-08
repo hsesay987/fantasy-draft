@@ -12,6 +12,7 @@ import { createRoom, saveToken } from "../../play/onlineApi";
 import { loadPrefs } from "../../play/storage";
 import { NightCard } from "../NightCard";
 import { NightEditor } from "../NightEditor";
+import { AddFriends } from "../AddFriends";
 import { SquadBoard } from "../SquadBoard";
 
 export default function SquadPage({ params }: { params: Promise<{ id: string }> }) {
@@ -152,6 +153,7 @@ export default function SquadPage({ params }: { params: Promise<{ id: string }> 
             </li>
           ))}
         </ul>
+        <AddFriends token={token} id={id} onAdded={load} />
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">Invite link. Anyone with it can join.</p>
           <div className="flex flex-wrap gap-2">

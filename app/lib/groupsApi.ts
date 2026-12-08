@@ -4,10 +4,11 @@ import type { Repeat } from "../topicDraft/gameNights";
 
 export type Res<T> = { ok: true; data: T } | { ok: false; status: number; error: string };
 
-async function call<T>(path: string, init: RequestInit & { token?: string | null } = {}): Promise<Res<T>> {
+/** A call to the API; `path` starts at the API root (e.g. "/friends"). Shared with friendsApi. */
+export async function request<T>(path: string, init: RequestInit & { token?: string | null } = {}): Promise<Res<T>> {
   const { token, ...rest } = init;
   try {
-    const res = await fetch(`${API_URL}/groups${path}`, {
+    const res = await fetch(`${API_URL}${path}`, {
       ...rest,
       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(rest.headers ?? {}) },
     });
@@ -18,7 +19,8 @@ async function call<T>(path: string, init: RequestInit & { token?: string | null
     return { ok: false, status: 0, error: "Can't reach the server. Check your connection." };
   }
 }
-const post = (b: unknown = {}) => ({ method: "POST", body: JSON.stringify(b) });
+const call = <T>(path: string, init: RequestInit & { token?: string | null } = {}) => request<T>(`/groups${path}`, init);
+export const post = (b: unknown = {}) => ({ method: "POST", body: JSON.stringify(b) });
 
 export type SquadCard = { id: string; name: string; owner: boolean; members: number };
 export type Member = { key: string; name: string; owner: boolean; me: boolean };
@@ -50,6 +52,8 @@ export const groupsApi = {
   newInvite: (token: string, id: string) => call<{ inviteCode: string }>(`/${id}/invite`, { ...post(), token }),
   leave: (token: string, id: string) => call<{ ok: true }>(`/${id}/leave`, { ...post(), token }),
   kick: (token: string, id: string, key: string) => call<{ ok: true }>(`/${id}/remove`, { ...post({ key }), token }),
+  addable: (token: string, id: string) => call<{ friends: { id: string; name: string }[] }>(`/${id}/addable`, { token }),
+  addFriend: (token: string, id: string, friendId: string) => call<{ ok: true }>(`/${id}/add`, { ...post({ id: friendId }), token }),
   room: (token: string, id: string, code: string) => call<{ room: string }>(`/${id}/room`, { ...post({ code }), token }),
   preview: (code: string) => call<{ group: { id: string; name: string; members: number } }>(`/invite/${encodeURIComponent(code)}`),
   join: (token: string, code: string) => call<{ group: { id: string } }>(`/invite/${encodeURIComponent(code)}`, { ...post(), token }),

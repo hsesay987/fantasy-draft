@@ -5,6 +5,8 @@ import { captureError } from "../lib/monitoring";
 import { moderate } from "../lib/moderation";
 import { rateLimit } from "../lib/rateLimit";
 import { authRequired, type AuthedRequest } from "../middleware/auth";
+import * as F from "../services/friends.service";
+import { prismaFriendStore as friends } from "../services/friends.store";
 import * as G from "../services/groups.service";
 import { prismaGroupStore as store } from "../services/groups.store";
 import { getRoom } from "../services/playRooms";
@@ -37,6 +39,10 @@ router.delete("/:id", writes, authRequired, (req: AuthedRequest, res) => send(re
 router.post("/:id/invite", writes, authRequired, (req: AuthedRequest, res) => send(res, "group_invite", () => G.newInvite(store, req.userId!, req.params.id)));
 router.post("/:id/leave", writes, authRequired, (req: AuthedRequest, res) => send(res, "group_leave", () => G.leave(store, req.userId!, req.params.id)));
 router.post("/:id/remove", writes, authRequired, (req: AuthedRequest, res) => send(res, "group_remove", () => G.removeMember(store, req.userId!, req.params.id, req.body?.key)));
+router.get("/:id/addable", reads, authRequired, (req: AuthedRequest, res) =>
+  send(res, "group_addable", async () => G.addable(store, req.userId!, req.params.id, await F.accepted(friends, req.userId!))));
+router.post("/:id/add", writes, authRequired, (req: AuthedRequest, res) =>
+  send(res, "group_add", async () => G.addFriend(store, req.userId!, req.params.id, (await F.accepted(friends, req.userId!)).find((f) => f.id === req.body?.id) ?? null)));
 router.post("/:id/room", writes, authRequired, (req: AuthedRequest, res) => send(res, "group_room", () => G.openGroupRoom(store, req.userId!, req.params.id, req.body?.code, Date.now(), alive)));
 router.post("/:id/nights", writes, authRequired, (req: AuthedRequest, res) => send(res, "night_plan", () => G.planNight(store, moderate, req.userId!, req.params.id, req.body)));
 

@@ -217,4 +217,17 @@ describe("game nights", () => {
     for (let i = 0; i < G.MAX_NIGHTS; i++) await G.planNight(store, ok, "ann", gid, friday);
     expect(await G.planNight(store, ok, "ann", gid, friday)).toMatchObject({ ok: false });
   });
+
+  it("lets any member add one of their friends, and lists only friends who aren't in yet", async () => {
+    const { store, gid } = await crew();
+    const friends = [{ id: "f1", userId: "dee", name: "Dee" }, { id: "f2", userId: "cy", name: "Cy" }];
+    expect(await G.addable(store, "bob", gid, friends)).toEqual({ ok: true, friends: [{ id: "f1", name: "Dee" }] });
+    expect(await G.addable(store, "eve", gid, friends)).toMatchObject({ ok: false, status: 404 });
+    expect(await G.addFriend(store, "bob", gid, null)).toMatchObject({ ok: false, status: 404 });
+    expect(await G.addFriend(store, "eve", gid, friends[0]!)).toMatchObject({ ok: false, status: 404 });
+    expect(await G.addFriend(store, "bob", gid, friends[0]!)).toEqual({ ok: true });
+    const v = await G.view(store, "dee", gid, NOW, none);
+    expect(v.ok && v.group.members.find((m) => m.me)?.owner).toBe(false);
+    expect(await G.addFriend(store, "bob", gid, friends[0]!)).toEqual({ ok: true }); // already in is fine
+  });
 });

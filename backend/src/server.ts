@@ -26,6 +26,7 @@ import toppicRoutes from "./routes/toppic.route";
 import judgeRoutes from "./routes/judge.route";
 import playRoomRoutes from "./routes/playRooms.route";
 import customRoutes from "./routes/custom.route";
+import friendRoutes from "./routes/friends.route";
 import groupRoutes from "./routes/groups.route";
 import rankingsRoutes from "./routes/rankings.route";
 import { refresh as refreshStats } from "./services/statTuning.service";
@@ -103,6 +104,7 @@ app.use("/usage", usageRoutes);
 app.use("/stats", statsRoutes);
 app.use("/profiles", profileRoutes);
 app.use("/groups", groupRoutes);
+app.use("/friends", friendRoutes);
 
 // Sentry must see errors before our own handler responds (no-op without SENTRY_DSN).
 Sentry.setupExpressErrorHandler(app);

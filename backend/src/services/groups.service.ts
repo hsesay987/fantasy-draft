@@ -167,6 +167,28 @@ export async function removeMember(store: GroupStore, userId: string, groupId: s
   return { ok: true as const };
 }
 
+export type Friend = { id: string; userId: string; name: string };
+
+/** Your friends who aren't in this squad yet, so any member can add them. */
+export async function addable(store: GroupStore, userId: string, groupId: string, friends: Friend[]) {
+  const m = await membership(store, userId, groupId);
+  if (!m) return NOT_FOUND;
+  const inside = new Set(m.members.map((x) => x.userId));
+  return { ok: true as const, friends: friends.filter((f) => !inside.has(f.userId)).map((f) => ({ id: f.id, name: f.name })) };
+}
+
+/** Any member adds one of their friends to the squad, without an invite link. */
+export async function addFriend(store: GroupStore, userId: string, groupId: string, friend: Friend | null) {
+  const m = await membership(store, userId, groupId);
+  if (!m) return NOT_FOUND;
+  if (!friend) return fail(404, "That person isn't on your friends list.");
+  if (m.members.some((x) => x.userId === friend.userId)) return { ok: true as const };
+  if (m.members.length >= MAX_MEMBERS) return fail(400, `This group is full (${MAX_MEMBERS} people).`);
+  if ((await store.groupsOf(friend.userId)).length >= MAX_GROUPS) return fail(400, `${friend.name} is in ${MAX_GROUPS} groups already.`);
+  await store.addMember(groupId, friend.userId, "member");
+  return { ok: true as const };
+}
+
 /** Leave a group. An owner's group passes to the member who joined first; the last one out deletes it. */
 export async function leave(store: GroupStore, userId: string, groupId: string) {
   const m = await membership(store, userId, groupId);
