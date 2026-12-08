@@ -46,6 +46,10 @@ export type Opts = {
   veto?: number;
   /** Imposter: what the imposter is dealt. "decoy" is a look-alike pick and the imposter is not told. Missing = nothing. */
   imposterGets?: "hint" | "decoy" | "nothing";
+  /** Imposter: "question" plays question mode (see formats/imposter.ts). Missing = the word game. */
+  imposterMode?: "word" | "question";
+  /** Imposter question mode: talk it over before moving on (2 minutes), or just read the answers (20 seconds). Missing = on. */
+  imposterTalk?: boolean;
   /** Party games: sip cards on. Off by default. */
   drinking: boolean;
   /** Party games: show who voted what on the reveal. */
