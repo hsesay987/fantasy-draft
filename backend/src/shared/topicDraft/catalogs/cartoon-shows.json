@@ -1,0 +1,1003 @@
+[
+ {
+  "id": "toonshow-the-simpsons",
+  "name": "The Simpsons",
+  "universe": "Comedy",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 88,
+   "audience": 86,
+   "longevity": 100,
+   "impact": 99,
+   "visuals": 70,
+   "rewatch": 93
+  },
+  "tags": [
+   "sitcom",
+   "classic"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-family-guy",
+  "name": "Family Guy",
+  "universe": "Comedy",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 72,
+   "audience": 82,
+   "longevity": 95,
+   "impact": 90,
+   "visuals": 62,
+   "rewatch": 85
+  },
+  "tags": [
+   "sitcom"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-south-park",
+  "name": "South Park",
+  "universe": "Comedy",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 89,
+   "audience": 88,
+   "longevity": 91,
+   "impact": 96,
+   "visuals": 67,
+   "rewatch": 83
+  },
+  "tags": [
+   "satire"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toonshow-rick-and-morty",
+  "name": "Rick and Morty",
+  "universe": "Sci-fi",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 88,
+   "audience": 90,
+   "longevity": 60,
+   "impact": 88,
+   "visuals": 80,
+   "rewatch": 88
+  },
+  "tags": [
+   "sci-fi"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-futurama",
+  "name": "Futurama",
+  "universe": "Sci-fi",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 90,
+   "audience": 88,
+   "longevity": 70,
+   "impact": 82,
+   "visuals": 70,
+   "rewatch": 90
+  },
+  "tags": [
+   "sci-fi"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-king-of-the-hill",
+  "name": "King of the Hill",
+  "universe": "Comedy",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 87,
+   "audience": 83,
+   "longevity": 83,
+   "impact": 73,
+   "visuals": 68,
+   "rewatch": 83
+  },
+  "tags": [
+   "sitcom"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toonshow-bob-s-burgers",
+  "name": "Bob's Burgers",
+  "universe": "Comedy",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 85,
+   "audience": 82,
+   "longevity": 80,
+   "impact": 65,
+   "visuals": 62,
+   "rewatch": 85
+  },
+  "tags": [
+   "sitcom"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-american-dad",
+  "name": "American Dad!",
+  "universe": "Comedy",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 72,
+   "audience": 76,
+   "longevity": 90,
+   "impact": 60,
+   "visuals": 60,
+   "rewatch": 78
+  },
+  "tags": [
+   "sitcom"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-archer",
+  "name": "Archer",
+  "universe": "Action",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 85,
+   "audience": 82,
+   "longevity": 72,
+   "impact": 68,
+   "visuals": 74,
+   "rewatch": 80
+  },
+  "tags": [
+   "spy"
+  ],
+  "q": "Archer (2009 TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-bojack-horseman",
+  "name": "BoJack Horseman",
+  "universe": "Drama",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 94,
+   "audience": 88,
+   "longevity": 52,
+   "impact": 72,
+   "visuals": 72,
+   "rewatch": 75
+  },
+  "tags": [
+   "drama"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-arcane",
+  "name": "Arcane",
+  "universe": "Fantasy",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 95,
+   "audience": 93,
+   "longevity": 22,
+   "impact": 82,
+   "visuals": 98,
+   "rewatch": 87
+  },
+  "tags": [
+   "fantasy"
+  ],
+  "q": "Arcane (TV series)",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toonshow-invincible",
+  "name": "Invincible",
+  "universe": "Superhero",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 88,
+   "audience": 88,
+   "longevity": 30,
+   "impact": 74,
+   "visuals": 82,
+   "rewatch": 80
+  },
+  "tags": [
+   "superhero"
+  ],
+  "q": "Invincible (TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-beavis-and-butt-head",
+  "name": "Beavis and Butt-Head",
+  "universe": "Comedy",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 65,
+   "audience": 72,
+   "longevity": 55,
+   "impact": 75,
+   "visuals": 45,
+   "rewatch": 65
+  },
+  "tags": [
+   "satire"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-daria",
+  "name": "Daria",
+  "universe": "Comedy",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 82,
+   "audience": 74,
+   "longevity": 40,
+   "impact": 68,
+   "visuals": 55,
+   "rewatch": 68
+  },
+  "tags": [
+   "satire"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-big-mouth",
+  "name": "Big Mouth",
+  "universe": "Comedy",
+  "archetype": "Adult animation",
+  "stats": {
+   "critics": 74,
+   "audience": 70,
+   "longevity": 55,
+   "impact": 55,
+   "visuals": 62,
+   "rewatch": 62
+  },
+  "tags": [
+   "sitcom"
+  ],
+  "q": "Big Mouth (TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-spongebob-squarepants",
+  "name": "SpongeBob SquarePants",
+  "universe": "Comedy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 88,
+   "audience": 94,
+   "longevity": 98,
+   "impact": 99,
+   "visuals": 75,
+   "rewatch": 95
+  },
+  "tags": [
+   "classic"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-avatar-the-last-airbender",
+  "name": "Avatar: The Last Airbender",
+  "universe": "Fantasy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 96,
+   "audience": 97,
+   "longevity": 45,
+   "impact": 85,
+   "visuals": 85,
+   "rewatch": 96
+  },
+  "tags": [
+   "fantasy",
+   "action"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-the-legend-of-korra",
+  "name": "The Legend of Korra",
+  "universe": "Fantasy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 84,
+   "audience": 82,
+   "longevity": 40,
+   "impact": 72,
+   "visuals": 88,
+   "rewatch": 75
+  },
+  "tags": [
+   "fantasy",
+   "action"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-adventure-time",
+  "name": "Adventure Time",
+  "universe": "Fantasy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 90,
+   "audience": 88,
+   "longevity": 70,
+   "impact": 88,
+   "visuals": 80,
+   "rewatch": 85
+  },
+  "tags": [
+   "fantasy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-gravity-falls",
+  "name": "Gravity Falls",
+  "universe": "Mystery",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 91,
+   "audience": 94,
+   "longevity": 33,
+   "impact": 79,
+   "visuals": 84,
+   "rewatch": 92
+  },
+  "tags": [
+   "mystery"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toonshow-steven-universe",
+  "name": "Steven Universe",
+  "universe": "Fantasy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 88,
+   "audience": 83,
+   "longevity": 65,
+   "impact": 79,
+   "visuals": 83,
+   "rewatch": 83
+  },
+  "tags": [
+   "fantasy"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toonshow-regular-show",
+  "name": "Regular Show",
+  "universe": "Comedy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 82,
+   "audience": 82,
+   "longevity": 60,
+   "impact": 68,
+   "visuals": 68,
+   "rewatch": 82
+  },
+  "tags": [
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-the-amazing-world-of-gumball",
+  "name": "The Amazing World of Gumball",
+  "universe": "Comedy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 84,
+   "audience": 82,
+   "longevity": 55,
+   "impact": 62,
+   "visuals": 82,
+   "rewatch": 82
+  },
+  "tags": [
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-phineas-and-ferb",
+  "name": "Phineas and Ferb",
+  "universe": "Comedy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 85,
+   "audience": 86,
+   "longevity": 55,
+   "impact": 75,
+   "visuals": 72,
+   "rewatch": 85
+  },
+  "tags": [
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-teen-titans",
+  "name": "Teen Titans",
+  "universe": "Superhero",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 82,
+   "audience": 88,
+   "longevity": 35,
+   "impact": 80,
+   "visuals": 78,
+   "rewatch": 85
+  },
+  "tags": [
+   "superhero"
+  ],
+  "q": "Teen Titans (TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-ben-10",
+  "name": "Ben 10",
+  "universe": "Sci-fi",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 75,
+   "audience": 81,
+   "longevity": 45,
+   "impact": 73,
+   "visuals": 72,
+   "rewatch": 78
+  },
+  "tags": [
+   "action"
+  ],
+  "q": "Ben 10 (2005 TV series)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toonshow-danny-phantom",
+  "name": "Danny Phantom",
+  "universe": "Superhero",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 76,
+   "audience": 82,
+   "longevity": 25,
+   "impact": 62,
+   "visuals": 70,
+   "rewatch": 75
+  },
+  "tags": [
+   "superhero"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-the-fairly-oddparents",
+  "name": "The Fairly OddParents",
+  "universe": "Comedy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 74,
+   "audience": 78,
+   "longevity": 89,
+   "impact": 73,
+   "visuals": 63,
+   "rewatch": 74
+  },
+  "tags": [
+   "comedy"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toonshow-invader-zim",
+  "name": "Invader Zim",
+  "universe": "Sci-fi",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 80,
+   "audience": 76,
+   "longevity": 20,
+   "impact": 62,
+   "visuals": 72,
+   "rewatch": 72
+  },
+  "tags": [
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-kim-possible",
+  "name": "Kim Possible",
+  "universe": "Action",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 76,
+   "audience": 80,
+   "longevity": 40,
+   "impact": 68,
+   "visuals": 68,
+   "rewatch": 75
+  },
+  "tags": [
+   "action"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-dexter-s-laboratory",
+  "name": "Dexter's Laboratory",
+  "universe": "Comedy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 82,
+   "audience": 82,
+   "longevity": 40,
+   "impact": 74,
+   "visuals": 74,
+   "rewatch": 80
+  },
+  "tags": [
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-the-powerpuff-girls",
+  "name": "The Powerpuff Girls",
+  "universe": "Superhero",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 84,
+   "audience": 86,
+   "longevity": 40,
+   "impact": 82,
+   "visuals": 80,
+   "rewatch": 80
+  },
+  "tags": [
+   "superhero"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-courage-the-cowardly-dog",
+  "name": "Courage the Cowardly Dog",
+  "universe": "Horror",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 83,
+   "audience": 85,
+   "longevity": 38,
+   "impact": 71,
+   "visuals": 76,
+   "rewatch": 86
+  },
+  "tags": [
+   "horror",
+   "comedy"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toonshow-ed-edd-n-eddy",
+  "name": "Ed, Edd n Eddy",
+  "universe": "Comedy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 65,
+   "audience": 78,
+   "longevity": 55,
+   "impact": 62,
+   "visuals": 58,
+   "rewatch": 72
+  },
+  "tags": [
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-samurai-jack",
+  "name": "Samurai Jack",
+  "universe": "Action",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 90,
+   "audience": 84,
+   "longevity": 40,
+   "impact": 80,
+   "visuals": 96,
+   "rewatch": 80
+  },
+  "tags": [
+   "action"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-codename-kids-next-door",
+  "name": "Codename: Kids Next Door",
+  "universe": "Comedy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 74,
+   "audience": 78,
+   "longevity": 40,
+   "impact": 60,
+   "visuals": 68,
+   "rewatch": 72
+  },
+  "tags": [
+   "action",
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-rugrats",
+  "name": "Rugrats",
+  "universe": "Comedy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 79,
+   "audience": 84,
+   "longevity": 93,
+   "impact": 80,
+   "visuals": 65,
+   "rewatch": 82
+  },
+  "tags": [
+   "classic"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toonshow-hey-arnold",
+  "name": "Hey Arnold!",
+  "universe": "Comedy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 80,
+   "audience": 80,
+   "longevity": 45,
+   "impact": 68,
+   "visuals": 62,
+   "rewatch": 75
+  },
+  "tags": [
+   "classic"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-animaniacs",
+  "name": "Animaniacs",
+  "universe": "Comedy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 84,
+   "audience": 82,
+   "longevity": 35,
+   "impact": 75,
+   "visuals": 70,
+   "rewatch": 80
+  },
+  "tags": [
+   "classic"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-batman-the-animated-series",
+  "name": "Batman: The Animated Series",
+  "universe": "Superhero",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 93,
+   "audience": 92,
+   "longevity": 45,
+   "impact": 88,
+   "visuals": 86,
+   "rewatch": 88
+  },
+  "tags": [
+   "superhero",
+   "classic"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-x-men-the-animated-series",
+  "name": "X-Men: The Animated Series",
+  "universe": "Superhero",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 86,
+   "audience": 88,
+   "longevity": 40,
+   "impact": 85,
+   "visuals": 72,
+   "rewatch": 80
+  },
+  "tags": [
+   "superhero",
+   "classic"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-spider-man-the-animated-series",
+  "name": "Spider-Man: The Animated Series",
+  "universe": "Superhero",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 76,
+   "audience": 80,
+   "longevity": 35,
+   "impact": 72,
+   "visuals": 65,
+   "rewatch": 72
+  },
+  "tags": [
+   "superhero",
+   "classic"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-justice-league",
+  "name": "Justice League",
+  "universe": "Superhero",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 90,
+   "audience": 88,
+   "longevity": 50,
+   "impact": 81,
+   "visuals": 85,
+   "rewatch": 87
+  },
+  "tags": [
+   "superhero"
+  ],
+  "q": "Justice League (TV series)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toonshow-teenage-mutant-ninja-turtles",
+  "name": "Teenage Mutant Ninja Turtles",
+  "universe": "Action",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 70,
+   "audience": 81,
+   "longevity": 88,
+   "impact": 92,
+   "visuals": 65,
+   "rewatch": 78
+  },
+  "tags": [
+   "action",
+   "classic"
+  ],
+  "q": "Teenage Mutant Ninja Turtles (1987 TV series)",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toonshow-ducktales",
+  "name": "DuckTales",
+  "universe": "Adventure",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 84,
+   "audience": 86,
+   "longevity": 45,
+   "impact": 80,
+   "visuals": 75,
+   "rewatch": 84
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "DuckTales (1987 TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-gargoyles",
+  "name": "Gargoyles",
+  "universe": "Fantasy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 85,
+   "audience": 80,
+   "longevity": 25,
+   "impact": 65,
+   "visuals": 75,
+   "rewatch": 75
+  },
+  "tags": [
+   "classic",
+   "action"
+  ],
+  "q": "Gargoyles (TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-he-man-and-the-masters-of-the-universe",
+  "name": "He-Man and the Masters of the Universe",
+  "universe": "Fantasy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 62,
+   "audience": 78,
+   "longevity": 30,
+   "impact": 82,
+   "visuals": 55,
+   "rewatch": 65
+  },
+  "tags": [
+   "classic",
+   "action"
+  ],
+  "q": "He-Man and the Masters of the Universe (1983 TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-thundercats",
+  "name": "ThunderCats",
+  "universe": "Fantasy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 68,
+   "audience": 75,
+   "longevity": 64,
+   "impact": 71,
+   "visuals": 67,
+   "rewatch": 71
+  },
+  "tags": [
+   "classic",
+   "action"
+  ],
+  "q": "ThunderCats (1985 TV series)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toonshow-the-flintstones",
+  "name": "The Flintstones",
+  "universe": "Comedy",
+  "archetype": "Family",
+  "stats": {
+   "critics": 82,
+   "audience": 83,
+   "longevity": 65,
+   "impact": 88,
+   "visuals": 65,
+   "rewatch": 79
+  },
+  "tags": [
+   "classic",
+   "sitcom"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toonshow-the-jetsons",
+  "name": "The Jetsons",
+  "universe": "Sci-fi",
+  "archetype": "Family",
+  "stats": {
+   "critics": 65,
+   "audience": 74,
+   "longevity": 30,
+   "impact": 82,
+   "visuals": 60,
+   "rewatch": 68
+  },
+  "tags": [
+   "classic",
+   "sitcom"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-scooby-doo-where-are-you",
+  "name": "Scooby-Doo, Where Are You!",
+  "universe": "Mystery",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 72,
+   "audience": 84,
+   "longevity": 30,
+   "impact": 92,
+   "visuals": 60,
+   "rewatch": 80
+  },
+  "tags": [
+   "classic",
+   "mystery"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-arthur",
+  "name": "Arthur",
+  "universe": "Comedy",
+  "archetype": "Preschool",
+  "stats": {
+   "critics": 78,
+   "audience": 80,
+   "longevity": 99,
+   "impact": 74,
+   "visuals": 58,
+   "rewatch": 70
+  },
+  "tags": [
+   "kids"
+  ],
+  "q": "Arthur (TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-bluey",
+  "name": "Bluey",
+  "universe": "Comedy",
+  "archetype": "Preschool",
+  "stats": {
+   "critics": 95,
+   "audience": 94,
+   "longevity": 35,
+   "impact": 85,
+   "visuals": 85,
+   "rewatch": 95
+  },
+  "tags": [
+   "kids"
+  ],
+  "q": "Bluey (2018 TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toonshow-peppa-pig",
+  "name": "Peppa Pig",
+  "universe": "Comedy",
+  "archetype": "Preschool",
+  "stats": {
+   "critics": 62,
+   "audience": 55,
+   "longevity": 80,
+   "impact": 78,
+   "visuals": 45,
+   "rewatch": 50
+  },
+  "tags": [
+   "kids"
+  ],
+  "ratedBy": "editor"
+ }
+]

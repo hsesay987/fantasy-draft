@@ -1,0 +1,654 @@
+{
+ "pool": "anime-series",
+ "source": "AniList",
+ "columns": [
+  {
+   "key": "studio",
+   "label": "Studio",
+   "kind": "cat"
+  },
+  {
+   "key": "start",
+   "label": "Premiered",
+   "kind": "num",
+   "close": 4,
+   "fmt": "year"
+  },
+  {
+   "key": "episodes",
+   "label": "Episodes",
+   "kind": "num",
+   "close": 0.35,
+   "rel": true,
+   "fmt": "int"
+  },
+  {
+   "key": "source",
+   "label": "Based on",
+   "kind": "cat"
+  },
+  {
+   "key": "genre",
+   "label": "Genre",
+   "kind": "set"
+  },
+  {
+   "key": "favourites",
+   "label": "Fan favourites",
+   "kind": "num",
+   "close": 0.4,
+   "rel": true,
+   "fmt": "big"
+  }
+ ],
+ "facts": {
+  "animeseries-dragon-ball-z": {
+   "studio": "Toei Animation",
+   "start": 1989,
+   "episodes": 291,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Comedy"
+   ],
+   "favourites": 15945
+  },
+  "animeseries-dragon-ball": {
+   "studio": "Toei Animation",
+   "start": 1986,
+   "episodes": 153,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Comedy"
+   ],
+   "favourites": 9435
+  },
+  "animeseries-dragon-ball-super": {
+   "studio": "Toei Animation",
+   "start": 2015,
+   "episodes": 131,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Comedy"
+   ],
+   "favourites": 7112
+  },
+  "animeseries-naruto": {
+   "studio": "Studio Pierrot",
+   "start": 2002,
+   "episodes": 220,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Comedy"
+   ],
+   "favourites": 42549
+  },
+  "animeseries-one-piece": {
+   "studio": "Toei Animation",
+   "start": 1999,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Comedy"
+   ],
+   "favourites": 111474
+  },
+  "animeseries-bleach": {
+   "studio": "Studio Pierrot",
+   "start": 2004,
+   "episodes": 366,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Supernatural"
+   ],
+   "favourites": 33618
+  },
+  "animeseries-attack-on-titan": {
+   "studio": "WIT STUDIO",
+   "start": 2013,
+   "episodes": 25,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Drama",
+    "Fantasy"
+   ],
+   "favourites": 81349
+  },
+  "animeseries-fullmetal-alchemist-brotherhood": {
+   "studio": "bones",
+   "start": 2009,
+   "episodes": 64,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Drama"
+   ],
+   "favourites": 69905
+  },
+  "animeseries-demon-slayer": {
+   "studio": "ufotable",
+   "start": 2019,
+   "episodes": 26,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Drama"
+   ],
+   "favourites": 55257
+  },
+  "animeseries-jujutsu-kaisen": {
+   "studio": "MAPPA",
+   "start": 2020,
+   "episodes": 24,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Drama",
+    "Supernatural"
+   ],
+   "favourites": 65168
+  },
+  "animeseries-my-hero-academia": {
+   "studio": "bones",
+   "start": 2016,
+   "episodes": 13,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Comedy"
+   ],
+   "favourites": 29948
+  },
+  "animeseries-hunter-x-hunter": {
+   "studio": "Nippon Animation",
+   "start": 1999,
+   "episodes": 62,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Fantasy"
+   ],
+   "favourites": 4553
+  },
+  "animeseries-cowboy-bebop": {
+   "studio": "Sunrise",
+   "start": 1998,
+   "episodes": 26,
+   "source": "Original",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Drama"
+   ],
+   "favourites": 32736
+  },
+  "animeseries-neon-genesis-evangelion": {
+   "studio": "GAINAX",
+   "start": 1995,
+   "episodes": 26,
+   "source": "Original",
+   "genre": [
+    "Action",
+    "Drama",
+    "Mecha"
+   ],
+   "favourites": 44167
+  },
+  "animeseries-sailor-moon": {
+   "studio": "Toei Animation",
+   "start": 1992,
+   "episodes": 46,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Fantasy"
+   ],
+   "favourites": 4413
+  },
+  "animeseries-pokemon": {
+   "studio": "OLM",
+   "start": 2021,
+   "episodes": 8,
+   "source": "Video game",
+   "genre": [
+    "Action",
+    "Fantasy"
+   ],
+   "favourites": 136
+  },
+  "animeseries-one-punch-man": {
+   "studio": "MADHOUSE",
+   "start": 2015,
+   "episodes": 12,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Comedy",
+    "Sci-Fi"
+   ],
+   "favourites": 31050
+  },
+  "animeseries-mob-psycho-100": {
+   "studio": "bones",
+   "start": 2016,
+   "episodes": 12,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Comedy",
+    "Drama"
+   ],
+   "favourites": 37737
+  },
+  "animeseries-steins-gate": {
+   "studio": "WHITE FOX",
+   "start": 2011,
+   "episodes": 24,
+   "source": "Visual novel",
+   "genre": [
+    "Drama",
+    "Psychological",
+    "Sci-Fi"
+   ],
+   "favourites": 54758
+  },
+  "animeseries-code-geass": {
+   "studio": "Sunrise",
+   "start": 2024,
+   "episodes": 12,
+   "source": "Original",
+   "genre": [
+    "Action",
+    "Drama",
+    "Mecha"
+   ],
+   "favourites": 362
+  },
+  "animeseries-tokyo-ghoul": {
+   "studio": "Studio Pierrot",
+   "start": 2014,
+   "episodes": 12,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Drama",
+    "Horror"
+   ],
+   "favourites": 25529
+  },
+  "animeseries-sword-art-online": {
+   "studio": "A-1 Pictures",
+   "start": 2012,
+   "episodes": 25,
+   "source": "Light novel",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Fantasy"
+   ],
+   "favourites": 24732
+  },
+  "animeseries-haikyu": {
+   "studio": "Production I.G",
+   "start": 2014,
+   "episodes": 25,
+   "source": "Manga",
+   "genre": [
+    "Comedy",
+    "Drama",
+    "Sports"
+   ],
+   "favourites": 37043
+  },
+  "animeseries-spy-family": {
+   "studio": "CloverWorks",
+   "start": 2022,
+   "episodes": 12,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Comedy",
+    "Slice of Life"
+   ],
+   "favourites": 26812
+  },
+  "animeseries-chainsaw-man": {
+   "studio": "MAPPA",
+   "start": 2022,
+   "episodes": 12,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Drama",
+    "Horror"
+   ],
+   "favourites": 37034
+  },
+  "animeseries-fruits-basket": {
+   "studio": "Studio DEEN",
+   "start": 2001,
+   "episodes": 26,
+   "source": "Manga",
+   "genre": [
+    "Comedy",
+    "Drama",
+    "Romance"
+   ],
+   "favourites": 2280
+  },
+  "animeseries-yu-gi-oh": {
+   "studio": "Toei Animation",
+   "start": 1998,
+   "episodes": 27,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Comedy",
+    "Fantasy"
+   ],
+   "favourites": 906
+  },
+  "animeseries-digimon-adventure": {
+   "studio": "Toei Animation",
+   "start": 1999,
+   "episodes": 54,
+   "source": "Original",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Comedy"
+   ],
+   "favourites": 2618
+  },
+  "animeseries-jojo-s-bizarre-adventure": {
+   "studio": "david production",
+   "start": 2012,
+   "episodes": 26,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Supernatural"
+   ],
+   "favourites": 19209
+  },
+  "animeseries-vinland-saga": {
+   "studio": "WIT STUDIO",
+   "start": 2019,
+   "episodes": 24,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Drama"
+   ],
+   "favourites": 38563
+  },
+  "animeseries-frieren-beyond-journey-s-end": {
+   "studio": "TOHO animation STUDIO",
+   "start": 2025,
+   "episodes": 6,
+   "source": "Original",
+   "genre": [
+    "Comedy",
+    "Fantasy"
+   ],
+   "favourites": 70
+  },
+  "animeseries-gintama": {
+   "studio": "Sunrise",
+   "start": 2006,
+   "episodes": 201,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Comedy",
+    "Drama"
+   ],
+   "favourites": 16618
+  },
+  "animeseries-your-lie-in-april": {
+   "studio": "A-1 Pictures",
+   "start": 2014,
+   "episodes": 22,
+   "source": "Manga",
+   "genre": [
+    "Drama",
+    "Music",
+    "Romance"
+   ],
+   "favourites": 34832
+  },
+  "animeseries-violet-evergarden": {
+   "studio": "Kyoto Animation",
+   "start": 2018,
+   "episodes": 13,
+   "source": "Light novel",
+   "genre": [
+    "Drama",
+    "Fantasy",
+    "Slice of Life"
+   ],
+   "favourites": 37951
+  },
+  "animeseries-black-clover": {
+   "studio": "Studio Pierrot",
+   "start": 2017,
+   "episodes": 170,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Comedy"
+   ],
+   "favourites": 31570
+  },
+  "animeseries-fairy-tail": {
+   "studio": "Satelight",
+   "start": 2009,
+   "episodes": 175,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Comedy"
+   ],
+   "favourites": 14548
+  },
+  "animeseries-inuyasha": {
+   "studio": "Sunrise",
+   "start": 2000,
+   "episodes": 167,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Comedy"
+   ],
+   "favourites": 7049
+  },
+  "animeseries-ghost-in-the-shell-stand-alone-complex": {
+   "studio": "Production I.G",
+   "start": 2002,
+   "episodes": 26,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Mystery",
+    "Psychological"
+   ],
+   "favourites": 2731
+  },
+  "animeseries-samurai-champloo": {
+   "studio": "Manglobe",
+   "start": 2004,
+   "episodes": 26,
+   "source": "Original",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Comedy"
+   ],
+   "favourites": 16614
+  },
+  "animeseries-trigun": {
+   "studio": "MADHOUSE",
+   "start": 1998,
+   "episodes": 26,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Comedy"
+   ],
+   "favourites": 7240
+  },
+  "animeseries-re-zero": {
+   "studio": "WHITE FOX",
+   "start": 2016,
+   "episodes": 25,
+   "source": "Light novel",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Drama"
+   ],
+   "favourites": 36193
+  },
+  "animeseries-the-promised-neverland": {
+   "studio": "CloverWorks",
+   "start": 2019,
+   "episodes": 12,
+   "source": "Manga",
+   "genre": [
+    "Drama",
+    "Fantasy",
+    "Horror"
+   ],
+   "favourites": 24121
+  },
+  "animeseries-blue-lock": {
+   "studio": "8-bit",
+   "start": 2022,
+   "episodes": 24,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Drama",
+    "Sports"
+   ],
+   "favourites": 13380
+  },
+  "animeseries-solo-leveling": {
+   "studio": "A-1 Pictures",
+   "start": 2024,
+   "episodes": 12,
+   "source": "Other",
+   "genre": [
+    "Action",
+    "Adventure",
+    "Fantasy"
+   ],
+   "favourites": 21165
+  },
+  "animeseries-dandadan": {
+   "studio": "Science SARU",
+   "start": 2024,
+   "episodes": 12,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Comedy",
+    "Drama"
+   ],
+   "favourites": 19711
+  },
+  "animeseries-oshi-no-ko": {
+   "studio": "Doga Kobo",
+   "start": 2023,
+   "episodes": 11,
+   "source": "Manga",
+   "genre": [
+    "Drama",
+    "Mystery",
+    "Psychological"
+   ],
+   "favourites": 19141
+  },
+  "animeseries-kaguya-sama-love-is-war": {
+   "studio": "A-1 Pictures",
+   "start": 2019,
+   "episodes": 12,
+   "source": "Manga",
+   "genre": [
+    "Comedy",
+    "Psychological",
+    "Romance"
+   ],
+   "favourites": 28948
+  },
+  "animeseries-case-closed": {
+   "studio": "TMS Entertainment",
+   "start": 1996,
+   "source": "Manga",
+   "genre": [
+    "Adventure",
+    "Comedy",
+    "Mystery"
+   ],
+   "favourites": 6020
+  },
+  "animeseries-slam-dunk": {
+   "studio": "Toei Animation",
+   "start": 1993,
+   "episodes": 101,
+   "source": "Manga",
+   "genre": [
+    "Comedy",
+    "Drama",
+    "Slice of Life"
+   ],
+   "favourites": 3224
+  },
+  "animeseries-cardcaptor-sakura": {
+   "studio": "MADHOUSE",
+   "start": 1998,
+   "episodes": 70,
+   "source": "Manga",
+   "genre": [
+    "Comedy",
+    "Drama",
+    "Fantasy"
+   ],
+   "favourites": 6818
+  },
+  "animeseries-initial-d": {
+   "studio": "Studio Comet",
+   "start": 1998,
+   "episodes": 26,
+   "source": "Manga",
+   "genre": [
+    "Action",
+    "Drama",
+    "Sports"
+   ],
+   "favourites": 6386
+  }
+ }
+}

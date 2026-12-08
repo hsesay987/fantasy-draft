@@ -1,0 +1,999 @@
+[
+ {
+  "id": "animeseries-dragon-ball-z",
+  "name": "Dragon Ball Z",
+  "universe": "Action",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 82,
+   "audience": 93,
+   "longevity": 88,
+   "impact": 99,
+   "visuals": 68,
+   "rewatch": 84
+  },
+  "tags": [
+   "classic",
+   "battle"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "animeseries-dragon-ball",
+  "name": "Dragon Ball",
+  "universe": "Adventure",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 76,
+   "audience": 88,
+   "longevity": 88,
+   "impact": 97,
+   "visuals": 65,
+   "rewatch": 80
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Dragon Ball (TV series)",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "animeseries-dragon-ball-super",
+  "name": "Dragon Ball Super",
+  "universe": "Action",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 72,
+   "audience": 86,
+   "longevity": 50,
+   "impact": 78,
+   "visuals": 75,
+   "rewatch": 80
+  },
+  "tags": [
+   "battle"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "animeseries-naruto",
+  "name": "Naruto",
+  "universe": "Action",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 83,
+   "audience": 93,
+   "longevity": 98,
+   "impact": 95,
+   "visuals": 76,
+   "rewatch": 82
+  },
+  "tags": [
+   "ninja",
+   "battle"
+  ],
+  "q": "Naruto (TV series)",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "animeseries-one-piece",
+  "name": "One Piece",
+  "universe": "Adventure",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 88,
+   "audience": 93,
+   "longevity": 100,
+   "impact": 96,
+   "visuals": 80,
+   "rewatch": 75
+  },
+  "tags": [
+   "pirates",
+   "battle"
+  ],
+  "q": "One Piece (TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "animeseries-bleach",
+  "name": "Bleach",
+  "universe": "Action",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 74,
+   "audience": 83,
+   "longevity": 90,
+   "impact": 84,
+   "visuals": 76,
+   "rewatch": 70
+  },
+  "tags": [
+   "battle"
+  ],
+  "q": "Bleach (TV series)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "animeseries-attack-on-titan",
+  "name": "Attack on Titan",
+  "universe": "Action",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 95,
+   "audience": 96,
+   "longevity": 73,
+   "impact": 96,
+   "visuals": 94,
+   "rewatch": 88
+  },
+  "tags": [
+   "dark"
+  ],
+  "q": "Attack on Titan (TV series)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "animeseries-death-note",
+  "name": "Death Note",
+  "universe": "Mystery",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 90,
+   "audience": 93,
+   "longevity": 30,
+   "impact": 88,
+   "visuals": 78,
+   "rewatch": 82
+  },
+  "tags": [
+   "thriller"
+  ],
+  "q": "Death Note (TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "animeseries-fullmetal-alchemist-brotherhood",
+  "name": "Fullmetal Alchemist: Brotherhood",
+  "universe": "Fantasy",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 97,
+   "audience": 98,
+   "longevity": 50,
+   "impact": 85,
+   "visuals": 85,
+   "rewatch": 92
+  },
+  "tags": [
+   "classic"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "animeseries-demon-slayer",
+  "name": "Demon Slayer",
+  "universe": "Action",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 87,
+   "audience": 94,
+   "longevity": 45,
+   "impact": 91,
+   "visuals": 97,
+   "rewatch": 83
+  },
+  "tags": [
+   "battle"
+  ],
+  "q": "Demon Slayer: Kimetsu no Yaiba (TV series)",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "animeseries-jujutsu-kaisen",
+  "name": "Jujutsu Kaisen",
+  "universe": "Action",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 89,
+   "audience": 92,
+   "longevity": 58,
+   "impact": 81,
+   "visuals": 87,
+   "rewatch": 86
+  },
+  "tags": [
+   "battle",
+   "dark"
+  ],
+  "q": "Jujutsu Kaisen (TV series)",
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "animeseries-my-hero-academia",
+  "name": "My Hero Academia",
+  "universe": "Superhero",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 83,
+   "audience": 89,
+   "longevity": 72,
+   "impact": 85,
+   "visuals": 85,
+   "rewatch": 74
+  },
+  "tags": [
+   "superhero"
+  ],
+  "q": "My Hero Academia (TV series)",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "animeseries-hunter-x-hunter",
+  "name": "Hunter x Hunter",
+  "universe": "Adventure",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 94,
+   "audience": 94,
+   "longevity": 62,
+   "impact": 85,
+   "visuals": 88,
+   "rewatch": 90
+  },
+  "tags": [
+   "battle"
+  ],
+  "q": "Hunter × Hunter (2011 TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "animeseries-cowboy-bebop",
+  "name": "Cowboy Bebop",
+  "universe": "Sci-fi",
+  "archetype": "Seinen",
+  "stats": {
+   "critics": 96,
+   "audience": 92,
+   "longevity": 25,
+   "impact": 90,
+   "visuals": 88,
+   "rewatch": 90
+  },
+  "tags": [
+   "classic",
+   "space"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "animeseries-neon-genesis-evangelion",
+  "name": "Neon Genesis Evangelion",
+  "universe": "Sci-fi",
+  "archetype": "Mecha",
+  "stats": {
+   "critics": 95,
+   "audience": 90,
+   "longevity": 27,
+   "impact": 97,
+   "visuals": 88,
+   "rewatch": 92
+  },
+  "tags": [
+   "classic",
+   "mecha"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "animeseries-sailor-moon",
+  "name": "Sailor Moon",
+  "universe": "Fantasy",
+  "archetype": "Shōjo",
+  "stats": {
+   "critics": 84,
+   "audience": 88,
+   "longevity": 93,
+   "impact": 93,
+   "visuals": 70,
+   "rewatch": 80
+  },
+  "tags": [
+   "classic",
+   "magical girl"
+  ],
+  "q": "Sailor Moon (TV series)",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "animeseries-pokemon",
+  "name": "Pokémon",
+  "universe": "Adventure",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 65,
+   "audience": 87,
+   "longevity": 100,
+   "impact": 99,
+   "visuals": 70,
+   "rewatch": 70
+  },
+  "tags": [
+   "classic"
+  ],
+  "q": "Pokémon (TV series)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "animeseries-one-punch-man",
+  "name": "One-Punch Man",
+  "universe": "Action",
+  "archetype": "Seinen",
+  "stats": {
+   "critics": 85,
+   "audience": 90,
+   "longevity": 25,
+   "impact": 81,
+   "visuals": 91,
+   "rewatch": 83
+  },
+  "tags": [
+   "comedy",
+   "superhero"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "animeseries-mob-psycho-100",
+  "name": "Mob Psycho 100",
+  "universe": "Action",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 92,
+   "audience": 91,
+   "longevity": 28,
+   "impact": 75,
+   "visuals": 95,
+   "rewatch": 86
+  },
+  "tags": [
+   "comedy"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "animeseries-steins-gate",
+  "name": "Steins;Gate",
+  "universe": "Sci-fi",
+  "archetype": "Seinen",
+  "stats": {
+   "critics": 94,
+   "audience": 96,
+   "longevity": 25,
+   "impact": 81,
+   "visuals": 80,
+   "rewatch": 92
+  },
+  "tags": [
+   "time travel"
+  ],
+  "q": "Steins;Gate (TV series)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "animeseries-code-geass",
+  "name": "Code Geass",
+  "universe": "Sci-fi",
+  "archetype": "Mecha",
+  "stats": {
+   "critics": 90,
+   "audience": 90,
+   "longevity": 43,
+   "impact": 82,
+   "visuals": 83,
+   "rewatch": 87
+  },
+  "tags": [
+   "mecha"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "animeseries-tokyo-ghoul",
+  "name": "Tokyo Ghoul",
+  "universe": "Horror",
+  "archetype": "Seinen",
+  "stats": {
+   "critics": 68,
+   "audience": 81,
+   "longevity": 40,
+   "impact": 77,
+   "visuals": 74,
+   "rewatch": 68
+  },
+  "tags": [
+   "dark"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "animeseries-sword-art-online",
+  "name": "Sword Art Online",
+  "universe": "Fantasy",
+  "archetype": "Isekai",
+  "stats": {
+   "critics": 55,
+   "audience": 70,
+   "longevity": 55,
+   "impact": 78,
+   "visuals": 75,
+   "rewatch": 55
+  },
+  "tags": [
+   "isekai"
+  ],
+  "q": "Sword Art Online (TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "animeseries-haikyu",
+  "name": "Haikyu!!",
+  "universe": "Sports",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 88,
+   "audience": 91,
+   "longevity": 65,
+   "impact": 75,
+   "visuals": 84,
+   "rewatch": 83
+  },
+  "tags": [
+   "sports"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "animeseries-spy-family",
+  "name": "Spy × Family",
+  "universe": "Comedy",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 86,
+   "audience": 90,
+   "longevity": 45,
+   "impact": 78,
+   "visuals": 85,
+   "rewatch": 86
+  },
+  "tags": [
+   "comedy",
+   "spy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "animeseries-chainsaw-man",
+  "name": "Chainsaw Man",
+  "universe": "Horror",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 91,
+   "audience": 92,
+   "longevity": 27,
+   "impact": 79,
+   "visuals": 90,
+   "rewatch": 84
+  },
+  "tags": [
+   "dark",
+   "battle"
+  ],
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "animeseries-fruits-basket",
+  "name": "Fruits Basket",
+  "universe": "Romance",
+  "archetype": "Shōjo",
+  "stats": {
+   "critics": 89,
+   "audience": 90,
+   "longevity": 65,
+   "impact": 78,
+   "visuals": 85,
+   "rewatch": 82
+  },
+  "tags": [
+   "romance"
+  ],
+  "q": "Fruits Basket (2019 TV series)",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "animeseries-yu-gi-oh",
+  "name": "Yu-Gi-Oh!",
+  "universe": "Fantasy",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 80,
+   "audience": 90,
+   "longevity": 90,
+   "impact": 85,
+   "visuals": 71,
+   "rewatch": 78
+  },
+  "tags": [
+   "card game",
+   "classic"
+  ],
+  "q": "Yu-Gi-Oh! Duel Monsters",
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "animeseries-digimon-adventure",
+  "name": "Digimon Adventure",
+  "universe": "Adventure",
+  "archetype": "Kids",
+  "stats": {
+   "critics": 76,
+   "audience": 82,
+   "longevity": 30,
+   "impact": 78,
+   "visuals": 62,
+   "rewatch": 72
+  },
+  "tags": [
+   "classic"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "animeseries-jojo-s-bizarre-adventure",
+  "name": "JoJo's Bizarre Adventure",
+  "universe": "Action",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 90,
+   "audience": 90,
+   "longevity": 80,
+   "impact": 90,
+   "visuals": 83,
+   "rewatch": 87
+  },
+  "tags": [
+   "battle"
+  ],
+  "q": "JoJo's Bizarre Adventure (TV series)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "animeseries-vinland-saga",
+  "name": "Vinland Saga",
+  "universe": "Drama",
+  "archetype": "Seinen",
+  "stats": {
+   "critics": 92,
+   "audience": 88,
+   "longevity": 30,
+   "impact": 62,
+   "visuals": 88,
+   "rewatch": 78
+  },
+  "tags": [
+   "historical"
+  ],
+  "q": "Vinland Saga (TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "animeseries-frieren-beyond-journey-s-end",
+  "name": "Frieren: Beyond Journey's End",
+  "universe": "Fantasy",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 89,
+   "audience": 89,
+   "longevity": 13,
+   "impact": 63,
+   "visuals": 88,
+   "rewatch": 80
+  },
+  "tags": [
+   "fantasy"
+  ],
+  "q": "Frieren (TV series)",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "animeseries-gintama",
+  "name": "Gintama",
+  "universe": "Comedy",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 89,
+   "audience": 92,
+   "longevity": 80,
+   "impact": 81,
+   "visuals": 74,
+   "rewatch": 90
+  },
+  "tags": [
+   "comedy"
+  ],
+  "q": "Gintama (TV series)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "animeseries-your-lie-in-april",
+  "name": "Your Lie in April",
+  "universe": "Drama",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 87,
+   "audience": 91,
+   "longevity": 19,
+   "impact": 73,
+   "visuals": 85,
+   "rewatch": 83
+  },
+  "tags": [
+   "music",
+   "romance"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "animeseries-violet-evergarden",
+  "name": "Violet Evergarden",
+  "universe": "Drama",
+  "archetype": "Light novel",
+  "stats": {
+   "critics": 87,
+   "audience": 91,
+   "longevity": 18,
+   "impact": 71,
+   "visuals": 95,
+   "rewatch": 82
+  },
+  "tags": [
+   "drama"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "animeseries-black-clover",
+  "name": "Black Clover",
+  "universe": "Fantasy",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 73,
+   "audience": 78,
+   "longevity": 83,
+   "impact": 69,
+   "visuals": 72,
+   "rewatch": 73
+  },
+  "tags": [
+   "battle"
+  ],
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "animeseries-fairy-tail",
+  "name": "Fairy Tail",
+  "universe": "Fantasy",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 58,
+   "audience": 75,
+   "longevity": 72,
+   "impact": 66,
+   "visuals": 68,
+   "rewatch": 62
+  },
+  "tags": [
+   "battle"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "animeseries-inuyasha",
+  "name": "Inuyasha",
+  "universe": "Fantasy",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 79,
+   "audience": 84,
+   "longevity": 95,
+   "impact": 85,
+   "visuals": 77,
+   "rewatch": 79
+  },
+  "tags": [
+   "classic"
+  ],
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "animeseries-yu-yu-hakusho",
+  "name": "Yu Yu Hakusho",
+  "universe": "Action",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 83,
+   "audience": 89,
+   "longevity": 91,
+   "impact": 83,
+   "visuals": 78,
+   "rewatch": 83
+  },
+  "tags": [
+   "classic",
+   "battle"
+  ],
+  "q": "YuYu Hakusho",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "animeseries-ghost-in-the-shell-stand-alone-complex",
+  "name": "Ghost in the Shell: Stand Alone Complex",
+  "universe": "Sci-fi",
+  "archetype": "Seinen",
+  "stats": {
+   "critics": 91,
+   "audience": 89,
+   "longevity": 33,
+   "impact": 84,
+   "visuals": 90,
+   "rewatch": 87
+  },
+  "tags": [
+   "cyberpunk"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "animeseries-samurai-champloo",
+  "name": "Samurai Champloo",
+  "universe": "Action",
+  "archetype": "Seinen",
+  "stats": {
+   "critics": 90,
+   "audience": 88,
+   "longevity": 28,
+   "impact": 81,
+   "visuals": 87,
+   "rewatch": 83
+  },
+  "tags": [
+   "samurai"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "animeseries-trigun",
+  "name": "Trigun",
+  "universe": "Sci-fi",
+  "archetype": "Seinen",
+  "stats": {
+   "critics": 85,
+   "audience": 87,
+   "longevity": 28,
+   "impact": 75,
+   "visuals": 79,
+   "rewatch": 83
+  },
+  "tags": [
+   "western"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "animeseries-re-zero",
+  "name": "Re:Zero",
+  "universe": "Fantasy",
+  "archetype": "Isekai",
+  "stats": {
+   "critics": 84,
+   "audience": 89,
+   "longevity": 50,
+   "impact": 78,
+   "visuals": 81,
+   "rewatch": 79
+  },
+  "tags": [
+   "isekai"
+  ],
+  "q": "Re:Zero − Starting Life in Another World",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "animeseries-the-promised-neverland",
+  "name": "The Promised Neverland",
+  "universe": "Mystery",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 85,
+   "audience": 86,
+   "longevity": 35,
+   "impact": 76,
+   "visuals": 81,
+   "rewatch": 82
+  },
+  "tags": [
+   "thriller"
+  ],
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "animeseries-blue-lock",
+  "name": "Blue Lock",
+  "universe": "Sports",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 78,
+   "audience": 82,
+   "longevity": 25,
+   "impact": 62,
+   "visuals": 78,
+   "rewatch": 74
+  },
+  "tags": [
+   "sports"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "animeseries-solo-leveling",
+  "name": "Solo Leveling",
+  "universe": "Action",
+  "archetype": "Manhwa",
+  "stats": {
+   "critics": 80,
+   "audience": 88,
+   "longevity": 15,
+   "impact": 72,
+   "visuals": 88,
+   "rewatch": 80
+  },
+  "tags": [
+   "battle"
+  ],
+  "q": "Solo Leveling (TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "animeseries-dandadan",
+  "name": "Dandadan",
+  "universe": "Action",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 88,
+   "audience": 88,
+   "longevity": 12,
+   "impact": 65,
+   "visuals": 92,
+   "rewatch": 82
+  },
+  "tags": [
+   "comedy",
+   "battle"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "animeseries-oshi-no-ko",
+  "name": "Oshi no Ko",
+  "universe": "Drama",
+  "archetype": "Seinen",
+  "stats": {
+   "critics": 84,
+   "audience": 88,
+   "longevity": 25,
+   "impact": 65,
+   "visuals": 79,
+   "rewatch": 79
+  },
+  "tags": [
+   "idol",
+   "mystery"
+  ],
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "animeseries-kaguya-sama-love-is-war",
+  "name": "Kaguya-sama: Love Is War",
+  "universe": "Romance",
+  "archetype": "Seinen",
+  "stats": {
+   "critics": 85,
+   "audience": 88,
+   "longevity": 57,
+   "impact": 71,
+   "visuals": 81,
+   "rewatch": 86
+  },
+  "tags": [
+   "comedy",
+   "romance"
+  ],
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "animeseries-case-closed",
+  "name": "Case Closed",
+  "universe": "Mystery",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 82,
+   "audience": 87,
+   "longevity": 100,
+   "impact": 85,
+   "visuals": 72,
+   "rewatch": 76
+  },
+  "tags": [
+   "detective",
+   "classic"
+  ],
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "animeseries-slam-dunk",
+  "name": "Slam Dunk",
+  "universe": "Sports",
+  "archetype": "Shōnen",
+  "stats": {
+   "critics": 84,
+   "audience": 90,
+   "longevity": 98,
+   "impact": 78,
+   "visuals": 75,
+   "rewatch": 84
+  },
+  "tags": [
+   "sports",
+   "classic"
+  ],
+  "q": "Slam Dunk (TV series)",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "animeseries-cardcaptor-sakura",
+  "name": "Cardcaptor Sakura",
+  "universe": "Fantasy",
+  "archetype": "Shōjo",
+  "stats": {
+   "critics": 87,
+   "audience": 89,
+   "longevity": 63,
+   "impact": 76,
+   "visuals": 83,
+   "rewatch": 84
+  },
+  "tags": [
+   "magical girl",
+   "classic"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "animeseries-initial-d",
+  "name": "Initial D",
+  "universe": "Sports",
+  "archetype": "Seinen",
+  "stats": {
+   "critics": 76,
+   "audience": 84,
+   "longevity": 64,
+   "impact": 70,
+   "visuals": 68,
+   "rewatch": 76
+  },
+  "tags": [
+   "racing"
+  ],
+  "ratedBy": "gemini+groq"
+ }
+]

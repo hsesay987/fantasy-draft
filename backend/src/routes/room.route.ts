@@ -4,6 +4,7 @@ import { authRequired, AuthedRequest } from "../middleware/auth";
 import prisma from "../lib/prisma";
 import crypto from "crypto";
 import { getIo } from "../socket";
+import { unlocked } from "../shared/topicDraft/plans";
 
 const router = Router();
 
@@ -13,12 +14,7 @@ function generateRoomCode() {
 }
 
 function isPremiumUser(user: any) {
-  return (
-    !!user?.isAdmin ||
-    !!user?.isFounder ||
-    (!!user?.subscriptionTier &&
-      (!user?.subscriptionEnds || user.subscriptionEnds.getTime() > Date.now()))
-  );
+  return unlocked(user);
 }
 
 const MAX_ROOM_PLAYERS = 20;
@@ -27,6 +23,22 @@ type RoomSettings = {
   maxPlayers?: number;
   [key: string]: any;
 };
+
+// PUBLIC ROOMS: stat-draft lobbies that a signed-in host listed publicly, newest first.
+router.get("/public", async (_req, res) => {
+  try {
+    const rooms = await prisma.room.findMany({
+      where: { isPublic: true, status: "lobby", createdAt: { gt: new Date(Date.now() - 6 * 3600_000) } },
+      orderBy: { createdAt: "desc" },
+      take: 40,
+      select: { code: true, name: true, league: true, gameType: true, createdAt: true, host: { select: { name: true } }, _count: { select: { participants: true } } },
+    });
+    res.json({ rooms: rooms.map((r) => ({ code: r.code, name: r.name, league: r.league, gameType: r.gameType, host: r.host?.name ?? "Host", players: r._count.participants })) });
+  } catch (e) {
+    console.error("public rooms", e);
+    res.status(500).json({ error: "Could not load public rooms" });
+  }
+});
 
 // CREATE ROOM
 router.post("/", authRequired, async (req: AuthedRequest, res) => {
@@ -51,7 +63,7 @@ router.post("/", authRequired, async (req: AuthedRequest, res) => {
       return res.status(400).json({ error: "Invalid league" });
     }
 
-    const premiumRequired = league === "NFL" || league === "CARTOON";
+    const premiumRequired = league === "CARTOON";
     if (premiumRequired && !isPremiumUser(host)) {
       return res
         .status(403)
@@ -182,8 +194,7 @@ router.post("/:code/join", authRequired, async (req: AuthedRequest, res) => {
       return res.status(404).json({ error: "Room not found" });
     }
 
-    const premiumRequired =
-      room.league === "NFL" || room.league === "CARTOON";
+    const premiumRequired = room.league === "CARTOON";
     if (premiumRequired && !isPremiumUser(user)) {
       return res
         .status(403)

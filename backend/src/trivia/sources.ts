@@ -1,6 +1,9 @@
 // Where each trivia pool gets its facts. Wikidata (CC0) for most; Pokémon come from PokéAPI (see pokeapi.ts).
 import type { Source } from "./wikidata";
 
+/** A university or college, not a high school or prep academy. */
+const COLLEGE = /^(?!.*(high school|academy|preparatory|community college|junior college|college of the|mt\. )).*(universit|college|institute|state\b|a&m|polytechnic)/i;
+
 export const WIKIDATA: Record<string, Source> = {
   // Albums: who made them, when, and on which label. Famous albums have pages in many languages.
   music: { where: "?item wdt:P31 wd:Q482994.", minSitelinks: 25, limit: 900, facts: [
@@ -60,6 +63,19 @@ export const WIKIDATA: Record<string, Source> = {
   ], minSitelinks: 20, limit: 150, facts: [
     { key: "father", pid: "P22", kind: "item" }, { key: "mother", pid: "P25", kind: "item" }, { key: "spouse", pid: "P26", kind: "item" }, { key: "child", pid: "P40", kind: "item" },
   ] },
+  // NFL players (members of an NFL team): their college and who drafted them.
+  nfl: { where: "?item wdt:P106 wd:Q19204627; wdt:P54 ?team. ?team wdt:P118 wd:Q1215884.", minSitelinks: 8, limit: 900, facts: [
+    { key: "college", pid: "P69", kind: "item", keep: COLLEGE }, { key: "drafted", pid: "P647", kind: "item" }, { key: "born", pid: "P569", kind: "year" },
+    { key: "position", pid: "P413", kind: "item" },
+  ] },
+  // NBA players, the same way.
+  nba: { where: "?item wdt:P106 wd:Q3665646; wdt:P54 ?team. ?team wdt:P118 wd:Q155223.", minSitelinks: 25, limit: 700, facts: [
+    { key: "college", pid: "P69", kind: "item", keep: COLLEGE }, { key: "drafted", pid: "P647", kind: "item" }, { key: "born", pid: "P569", kind: "year" },
+  ] },
+  // Animated television series, for Cartoon Shows. Anime is its own class, so it is not in this list.
+  "cartoon-shows": { where: "VALUES ?cls { wd:Q581714 wd:Q117467246 } ?item wdt:P31 ?cls. FILTER NOT EXISTS { ?item wdt:P31 wd:Q63952888 } FILTER NOT EXISTS { ?item wdt:P495 wd:Q17 }", minSitelinks: 25, limit: 500, facts: [
+    { key: "network", pid: "P449", kind: "item" }, { key: "year", pid: "P580", kind: "year" }, { key: "country", pid: "P495", kind: "item" }, { key: "creator", pid: "P170", kind: "item" },
+  ] },
   // Living stars born after 1945: the names people know from screens, stages and charts.
   celebrities: { where: [
     { tag: "Actor", where: "?item wdt:P106 wd:Q33999; wdt:P569 ?b. FILTER(YEAR(?b) > 1945) FILTER NOT EXISTS { ?item wdt:P570 [] }" },
@@ -72,3 +88,8 @@ export const WIKIDATA: Record<string, Source> = {
     { key: "born", pid: "P569", kind: "year" }, { key: "country", pid: "P27", kind: "item" },
   ] },
 };
+
+// Topics that ask the same questions as another: Football Clubs uses the club facts Football already asks about, and
+// Anime Series the series facts the Anime pool already asks about.
+WIKIDATA["football-clubs"] = WIKIDATA.football!;
+WIKIDATA["anime-series"] = WIKIDATA.anime!;

@@ -1,0 +1,794 @@
+{
+ "pool": "cartoon-shows",
+ "source": "Wikidata",
+ "columns": [
+  {
+   "key": "start",
+   "label": "Premiered",
+   "kind": "num",
+   "close": 4,
+   "fmt": "year"
+  },
+  {
+   "key": "end",
+   "label": "Ended",
+   "kind": "num",
+   "close": 4,
+   "fmt": "year"
+  },
+  {
+   "key": "network",
+   "label": "Network",
+   "kind": "set"
+  },
+  {
+   "key": "genre",
+   "label": "Genre",
+   "kind": "set"
+  },
+  {
+   "key": "seasons",
+   "label": "Seasons",
+   "kind": "num",
+   "close": 2,
+   "fmt": "int"
+  },
+  {
+   "key": "country",
+   "label": "Country",
+   "kind": "cat"
+  }
+ ],
+ "facts": {
+  "toonshow-the-simpsons": {
+   "start": 1989,
+   "network": [
+    "Fox Broadcasting Company"
+   ],
+   "genre": [
+    "animated sitcom",
+    "satire",
+    "black comedy"
+   ],
+   "seasons": 38,
+   "country": "United States"
+  },
+  "toonshow-family-guy": {
+   "start": 1999,
+   "end": 2002,
+   "network": [
+    "Fox Broadcasting Company"
+   ],
+   "genre": [
+    "comedy",
+    "satire",
+    "slapstick"
+   ],
+   "seasons": 24,
+   "country": "United States"
+  },
+  "toonshow-south-park": {
+   "start": 1997,
+   "network": [
+    "Comedy Central",
+    "Paramount Comedy"
+   ],
+   "genre": [
+    "comedy",
+    "surreal humour",
+    "raunchy comedy"
+   ],
+   "seasons": 29,
+   "country": "United States"
+  },
+  "toonshow-rick-and-morty": {
+   "start": 2013,
+   "network": [
+    "Adult Swim"
+   ],
+   "genre": [
+    "sitcom",
+    "science fiction",
+    "black comedy"
+   ],
+   "seasons": 8,
+   "country": "United States"
+  },
+  "toonshow-futurama": {
+   "start": 1999,
+   "end": 2025,
+   "network": [
+    "Fox Broadcasting Company",
+    "Comedy Central"
+   ],
+   "genre": [
+    "action",
+    "comedy",
+    "science fiction"
+   ],
+   "seasons": 11,
+   "country": "United States"
+  },
+  "toonshow-king-of-the-hill": {
+   "start": 1997,
+   "end": 2010,
+   "network": [
+    "Fox Broadcasting Company",
+    "Adult Swim"
+   ],
+   "genre": [
+    "comedy drama",
+    "comedy",
+    "sitcom"
+   ],
+   "seasons": 15,
+   "country": "United States"
+  },
+  "toonshow-bob-s-burgers": {
+   "start": 2011,
+   "network": [
+    "Fox Broadcasting Company"
+   ],
+   "genre": [
+    "comedy",
+    "musical play"
+   ],
+   "seasons": 16,
+   "country": "United States"
+  },
+  "toonshow-american-dad": {
+   "start": 2005,
+   "network": [
+    "Fox Broadcasting Company",
+    "TBS"
+   ],
+   "genre": [
+    "animated sitcom",
+    "political satire",
+    "surreal humour"
+   ],
+   "seasons": 22,
+   "country": "United States"
+  },
+  "toonshow-archer": {
+   "start": 2009,
+   "end": 2023,
+   "network": [
+    "FX"
+   ],
+   "genre": [
+    "sitcom",
+    "comedy"
+   ],
+   "seasons": 14,
+   "country": "United States"
+  },
+  "toonshow-bojack-horseman": {
+   "start": 2014,
+   "end": 2020,
+   "network": [
+    "Netflix"
+   ],
+   "genre": [
+    "animated sitcom",
+    "comedy drama",
+    "comedy"
+   ],
+   "seasons": 6,
+   "country": "United States"
+  },
+  "toonshow-arcane": {
+   "start": 2021,
+   "end": 2024,
+   "network": [
+    "Netflix",
+    "Tencent Video"
+   ],
+   "genre": [
+    "adventure",
+    "fantasy",
+    "action"
+   ],
+   "seasons": 2,
+   "country": "United States"
+  },
+  "toonshow-invincible": {
+   "start": 2021,
+   "network": [
+    "Amazon Prime Video"
+   ],
+   "genre": [
+    "superhero",
+    "action",
+    "adult animated"
+   ],
+   "seasons": 4,
+   "country": "United States"
+  },
+  "toonshow-beavis-and-butt-head": {
+   "start": 1993,
+   "end": 2011,
+   "network": [
+    "MTV"
+   ],
+   "genre": [
+    "comedy",
+    "youth series"
+   ],
+   "seasons": 11,
+   "country": "United States"
+  },
+  "toonshow-daria": {
+   "start": 1997,
+   "end": 2002,
+   "network": [
+    "MTV"
+   ],
+   "genre": [
+    "comedy drama",
+    "sitcom",
+    "comedy"
+   ],
+   "seasons": 5,
+   "country": "United States"
+  },
+  "toonshow-big-mouth": {
+   "start": 2017,
+   "end": 2025,
+   "network": [
+    "Netflix"
+   ],
+   "genre": [
+    "comedy",
+    "raunchy comedy"
+   ],
+   "seasons": 8,
+   "country": "United States"
+  },
+  "toonshow-spongebob-squarepants": {
+   "start": 1999,
+   "network": [
+    "Nickelodeon",
+    "ARB Günəş"
+   ],
+   "genre": [
+    "animated sitcom",
+    "comedy",
+    "fantasy"
+   ],
+   "seasons": 16,
+   "country": "United States"
+  },
+  "toonshow-avatar-the-last-airbender": {
+   "start": 2005,
+   "end": 2008,
+   "network": [
+    "Nickelodeon"
+   ],
+   "genre": [
+    "fantasy",
+    "comedy drama",
+    "children's"
+   ],
+   "seasons": 3,
+   "country": "United States"
+  },
+  "toonshow-the-legend-of-korra": {
+   "start": 2012,
+   "end": 2014,
+   "network": [
+    "Nickelodeon"
+   ],
+   "genre": [
+    "fantasy",
+    "action",
+    "adventure"
+   ],
+   "seasons": 4,
+   "country": "United States"
+  },
+  "toonshow-adventure-time": {
+   "start": 2010,
+   "end": 2018,
+   "network": [
+    "Nicktoons",
+    "Cartoon Network"
+   ],
+   "genre": [
+    "fantasy",
+    "adventure",
+    "comedy"
+   ],
+   "seasons": 10,
+   "country": "United States"
+  },
+  "toonshow-gravity-falls": {
+   "start": 2012,
+   "end": 2016,
+   "network": [
+    "Disney Channel",
+    "Disney XD"
+   ],
+   "genre": [
+    "fantasy",
+    "comedy",
+    "adventure"
+   ],
+   "seasons": 3,
+   "country": "United States"
+  },
+  "toonshow-steven-universe": {
+   "start": 2013,
+   "end": 2019,
+   "network": [
+    "Cartoon Network"
+   ],
+   "genre": [
+    "fantasy",
+    "coming-of-age",
+    "comedy drama"
+   ],
+   "seasons": 5,
+   "country": "United States"
+  },
+  "toonshow-regular-show": {
+   "start": 2010,
+   "end": 2017,
+   "network": [
+    "Cartoon Network"
+   ],
+   "genre": [
+    "science fiction",
+    "comedy drama",
+    "fantasy"
+   ],
+   "seasons": 8,
+   "country": "United States"
+  },
+  "toonshow-the-amazing-world-of-gumball": {
+   "start": 2011,
+   "end": 2019,
+   "network": [
+    "Cartoon Network"
+   ],
+   "genre": [
+    "children's",
+    "comedy",
+    "fantasy"
+   ],
+   "seasons": 7,
+   "country": "United Kingdom"
+  },
+  "toonshow-phineas-and-ferb": {
+   "start": 2007,
+   "network": [
+    "Disney Channel",
+    "Disney XD"
+   ],
+   "genre": [
+    "children's",
+    "comedy",
+    "science fiction"
+   ],
+   "seasons": 5
+  },
+  "toonshow-teen-titans": {
+   "start": 2003,
+   "end": 2006,
+   "network": [
+    "Cartoon Network"
+   ],
+   "genre": [
+    "science fiction",
+    "action",
+    "fantasy"
+   ],
+   "seasons": 5,
+   "country": "United States"
+  },
+  "toonshow-ben-10": {
+   "start": 2005,
+   "end": 2008,
+   "network": [
+    "Cartoon Network"
+   ],
+   "genre": [
+    "children's",
+    "science fiction",
+    "adventure"
+   ],
+   "seasons": 4,
+   "country": "United States"
+  },
+  "toonshow-danny-phantom": {
+   "start": 2004,
+   "end": 2007,
+   "network": [
+    "Nickelodeon",
+    "Nicktoons"
+   ],
+   "genre": [
+    "fantasy",
+    "adventure",
+    "action"
+   ],
+   "seasons": 3,
+   "country": "United States"
+  },
+  "toonshow-the-fairly-oddparents": {
+   "start": 2001,
+   "end": 2017,
+   "network": [
+    "Nickelodeon"
+   ],
+   "genre": [
+    "children's",
+    "fantasy",
+    "satire"
+   ],
+   "seasons": 10,
+   "country": "United States"
+  },
+  "toonshow-invader-zim": {
+   "start": 2001,
+   "end": 2006,
+   "network": [
+    "Nickelodeon"
+   ],
+   "genre": [
+    "children's",
+    "comedy",
+    "science fiction"
+   ],
+   "seasons": 2,
+   "country": "United States"
+  },
+  "toonshow-kim-possible": {
+   "start": 2002,
+   "end": 2007,
+   "network": [
+    "Disney Channel"
+   ],
+   "genre": [
+    "children's",
+    "adventure",
+    "action"
+   ],
+   "seasons": 4,
+   "country": "United States"
+  },
+  "toonshow-dexter-s-laboratory": {
+   "start": 1996,
+   "end": 2003,
+   "network": [
+    "Cartoon Network"
+   ],
+   "genre": [
+    "children's",
+    "science fiction",
+    "comedy"
+   ],
+   "seasons": 4,
+   "country": "United States"
+  },
+  "toonshow-the-powerpuff-girls": {
+   "start": 1998,
+   "end": 2005,
+   "network": [
+    "Cartoon Network"
+   ],
+   "genre": [
+    "children's",
+    "comedy",
+    "fantasy"
+   ],
+   "seasons": 6,
+   "country": "United States"
+  },
+  "toonshow-courage-the-cowardly-dog": {
+   "start": 1999,
+   "end": 2002,
+   "network": [
+    "Cartoon Network"
+   ],
+   "genre": [
+    "black comedy",
+    "comedy horror",
+    "science fantasy"
+   ],
+   "seasons": 4,
+   "country": "United States"
+  },
+  "toonshow-ed-edd-n-eddy": {
+   "start": 1999,
+   "end": 2009,
+   "network": [
+    "Cartoon Network"
+   ],
+   "genre": [
+    "slapstick",
+    "comedy"
+   ],
+   "seasons": 6,
+   "country": "Canada"
+  },
+  "toonshow-samurai-jack": {
+   "start": 2001,
+   "end": 2017,
+   "network": [
+    "Cartoon Network",
+    "Adult Swim"
+   ],
+   "genre": [
+    "fantasy",
+    "action",
+    "thriller"
+   ],
+   "seasons": 5,
+   "country": "United States"
+  },
+  "toonshow-codename-kids-next-door": {
+   "start": 2002,
+   "end": 2008,
+   "network": [
+    "Cartoon Network"
+   ],
+   "genre": [
+    "children's",
+    "adventure",
+    "fantasy"
+   ],
+   "seasons": 6,
+   "country": "United States"
+  },
+  "toonshow-rugrats": {
+   "start": 1991,
+   "end": 2004,
+   "network": [
+    "Nickelodeon"
+   ],
+   "genre": [
+    "comedy",
+    "adventure",
+    "slice of life"
+   ],
+   "seasons": 9,
+   "country": "United States"
+  },
+  "toonshow-hey-arnold": {
+   "start": 1996,
+   "end": 2004,
+   "network": [
+    "Nickelodeon",
+    "RTL"
+   ],
+   "genre": [
+    "sitcom",
+    "comedy drama",
+    "children's"
+   ],
+   "seasons": 5,
+   "country": "United States"
+  },
+  "toonshow-animaniacs": {
+   "start": 1993,
+   "end": 1998,
+   "network": [
+    "Kids' WB"
+   ],
+   "genre": [
+    "comedy",
+    "musical",
+    "children's"
+   ],
+   "seasons": 5,
+   "country": "United States"
+  },
+  "toonshow-batman-the-animated-series": {
+   "start": 1992,
+   "end": 1995,
+   "network": [
+    "Fox Kids"
+   ],
+   "genre": [
+    "neo-noir",
+    "superhero",
+    "adventure"
+   ],
+   "seasons": 2,
+   "country": "United States"
+  },
+  "toonshow-x-men-the-animated-series": {
+   "start": 1992,
+   "end": 1997,
+   "network": [
+    "Fox Broadcasting Company",
+    "Fox Kids"
+   ],
+   "genre": [
+    "children's",
+    "action",
+    "fantasy"
+   ],
+   "seasons": 5,
+   "country": "United States"
+  },
+  "toonshow-spider-man-the-animated-series": {
+   "start": 1994,
+   "end": 1998,
+   "network": [
+    "Fox Broadcasting Company",
+    "Fox Kids"
+   ],
+   "genre": [
+    "fantasy",
+    "adventure",
+    "action"
+   ],
+   "seasons": 5,
+   "country": "United States"
+  },
+  "toonshow-justice-league": {
+   "start": 2001,
+   "end": 2004,
+   "network": [
+    "Cartoon Network"
+   ],
+   "genre": [
+    "action",
+    "superhero"
+   ],
+   "seasons": 2,
+   "country": "United States"
+  },
+  "toonshow-teenage-mutant-ninja-turtles": {
+   "start": 1987,
+   "end": 1996,
+   "network": [
+    "CBS"
+   ],
+   "genre": [
+    "children's",
+    "adventure",
+    "action"
+   ],
+   "seasons": 10,
+   "country": "United States"
+  },
+  "toonshow-ducktales": {
+   "start": 1987,
+   "end": 1990,
+   "network": [
+    "broadcast syndication",
+    "Disney Channel"
+   ],
+   "genre": [
+    "adventure",
+    "comedy"
+   ],
+   "seasons": 4,
+   "country": "United States"
+  },
+  "toonshow-gargoyles": {
+   "start": 1994,
+   "end": 1997,
+   "network": [
+    "American Broadcasting Company"
+   ],
+   "genre": [
+    "science fiction",
+    "fantasy"
+   ],
+   "seasons": 3,
+   "country": "United States"
+  },
+  "toonshow-he-man-and-the-masters-of-the-universe": {
+   "start": 1983,
+   "end": 1985,
+   "network": [
+    "broadcast syndication"
+   ],
+   "genre": [
+    "children's",
+    "action",
+    "science fantasy"
+   ],
+   "seasons": 2,
+   "country": "United States"
+  },
+  "toonshow-thundercats": {
+   "start": 1985,
+   "end": 1989,
+   "network": [
+    "broadcast syndication"
+   ],
+   "genre": [
+    "science fiction"
+   ],
+   "seasons": 4,
+   "country": "United States"
+  },
+  "toonshow-the-flintstones": {
+   "start": 1960,
+   "end": 1966,
+   "network": [
+    "American Broadcasting Company"
+   ],
+   "genre": [
+    "sitcom",
+    "fantasy"
+   ],
+   "seasons": 6,
+   "country": "United States"
+  },
+  "toonshow-the-jetsons": {
+   "start": 1962,
+   "end": 1987,
+   "network": [
+    "American Broadcasting Company",
+    "broadcast syndication"
+   ],
+   "genre": [
+    "science fiction",
+    "comedy",
+    "fantasy"
+   ],
+   "seasons": 3,
+   "country": "United States"
+  },
+  "toonshow-scooby-doo-where-are-you": {
+   "start": 1969,
+   "end": 1970,
+   "network": [
+    "CBS"
+   ],
+   "genre": [
+    "horror",
+    "thriller",
+    "adventure"
+   ],
+   "seasons": 2,
+   "country": "United States"
+  },
+  "toonshow-arthur": {
+   "start": 1996,
+   "end": 2022,
+   "network": [
+    "PBS"
+   ],
+   "genre": [
+    "comedy drama",
+    "slice of life",
+    "problem solving"
+   ],
+   "seasons": 25,
+   "country": "United States"
+  },
+  "toonshow-bluey": {
+   "start": 2018,
+   "network": [
+    "ABC Kids"
+   ],
+   "genre": [
+    "children's",
+    "adventure"
+   ],
+   "seasons": 3,
+   "country": "Australia"
+  },
+  "toonshow-peppa-pig": {
+   "start": 2004,
+   "network": [
+    "Channel 5",
+    "Nick Jr."
+   ],
+   "genre": [
+    "children's",
+    "comedy",
+    "educational television"
+   ],
+   "seasons": 10,
+   "country": "United Kingdom"
+  }
+ }
+}

@@ -6,7 +6,7 @@
   "archetype": "Plain Field",
   "stats": {
    "colors": 42,
-   "recognition": 82,
+   "recognition": 85,
    "simplicity": 99,
    "symbolism": 85,
    "uniqueness": 90
@@ -24,7 +24,7 @@
   "archetype": "Emblem",
   "stats": {
    "colors": 42,
-   "recognition": 86,
+   "recognition": 88,
    "simplicity": 88,
    "symbolism": 90,
    "uniqueness": 95
@@ -42,7 +42,7 @@
   "archetype": "Stars and Stripes",
   "stats": {
    "colors": 60,
-   "recognition": 96,
+   "recognition": 97,
    "simplicity": 45,
    "symbolism": 92,
    "uniqueness": 82
@@ -60,7 +60,7 @@
   "archetype": "Crosses",
   "stats": {
    "colors": 60,
-   "recognition": 89,
+   "recognition": 90,
    "simplicity": 40,
    "symbolism": 90,
    "uniqueness": 88
@@ -77,7 +77,7 @@
   "archetype": "Emblem",
   "stats": {
    "colors": 76,
-   "recognition": 77,
+   "recognition": 81,
    "simplicity": 40,
    "symbolism": 88,
    "uniqueness": 95
@@ -95,7 +95,7 @@
   "archetype": "Bands",
   "stats": {
    "colors": 96,
-   "recognition": 68,
+   "recognition": 74,
    "simplicity": 50,
    "symbolism": 92,
    "uniqueness": 97
@@ -112,7 +112,7 @@
   "archetype": "Unique Shape",
   "stats": {
    "colors": 60,
-   "recognition": 69,
+   "recognition": 75,
    "simplicity": 55,
    "symbolism": 90,
    "uniqueness": 99
@@ -129,7 +129,7 @@
   "archetype": "Crosses",
   "stats": {
    "colors": 42,
-   "recognition": 63,
+   "recognition": 71,
    "simplicity": 98,
    "symbolism": 85,
    "uniqueness": 92
@@ -147,7 +147,7 @@
   "archetype": "Emblem",
   "stats": {
    "colors": 76,
-   "recognition": 76,
+   "recognition": 81,
    "simplicity": 45,
    "symbolism": 97,
    "uniqueness": 96
@@ -164,7 +164,7 @@
   "archetype": "Tricolour",
   "stats": {
    "colors": 60,
-   "recognition": 85,
+   "recognition": 87,
    "simplicity": 45,
    "symbolism": 97,
    "uniqueness": 88
@@ -182,7 +182,7 @@
   "archetype": "Emblem",
   "stats": {
    "colors": 76,
-   "recognition": 46,
+   "recognition": 52,
    "simplicity": 35,
    "symbolism": 96,
    "uniqueness": 99
@@ -199,7 +199,7 @@
   "archetype": "Emblem",
   "stats": {
    "colors": 76,
-   "recognition": 55,
+   "recognition": 63,
    "simplicity": 30,
    "symbolism": 95,
    "uniqueness": 96
@@ -216,7 +216,7 @@
   "archetype": "Emblem",
   "stats": {
    "colors": 60,
-   "recognition": 67,
+   "recognition": 74,
    "simplicity": 45,
    "symbolism": 90,
    "uniqueness": 99
@@ -233,7 +233,7 @@
   "archetype": "Bands",
   "stats": {
    "colors": 76,
-   "recognition": 50,
+   "recognition": 58,
    "simplicity": 50,
    "symbolism": 94,
    "uniqueness": 92
@@ -250,7 +250,7 @@
   "archetype": "Saltire",
   "stats": {
    "colors": 60,
-   "recognition": 58,
+   "recognition": 66,
    "simplicity": 85,
    "symbolism": 85,
    "uniqueness": 95
@@ -267,7 +267,7 @@
   "archetype": "Crescent",
   "stats": {
    "colors": 42,
-   "recognition": 66,
+   "recognition": 73,
    "simplicity": 92,
    "symbolism": 88,
    "uniqueness": 82
@@ -285,7 +285,7 @@
   "archetype": "Stripes",
   "stats": {
    "colors": 42,
-   "recognition": 69,
+   "recognition": 75,
    "simplicity": 80,
    "symbolism": 96,
    "uniqueness": 85
@@ -302,7 +302,7 @@
   "archetype": "Emblem",
   "stats": {
    "colors": 60,
-   "recognition": 58,
+   "recognition": 66,
    "simplicity": 70,
    "symbolism": 92,
    "uniqueness": 95
@@ -319,7 +319,7 @@
   "archetype": "Map",
   "stats": {
    "colors": 60,
-   "recognition": 44,
+   "recognition": 48,
    "simplicity": 75,
    "symbolism": 85,
    "uniqueness": 95
@@ -354,7 +354,7 @@
   "archetype": "Rays",
   "stats": {
    "colors": 88,
-   "recognition": 36,
+   "recognition": 35,
    "simplicity": 70,
    "symbolism": 80,
    "uniqueness": 97
@@ -371,7 +371,7 @@
   "archetype": "Emblem",
   "stats": {
    "colors": 88,
-   "recognition": 56,
+   "recognition": 64,
    "simplicity": 35,
    "symbolism": 92,
    "uniqueness": 96
@@ -388,7 +388,7 @@
   "archetype": "Tricolour",
   "stats": {
    "colors": 60,
-   "recognition": 88,
+   "recognition": 90,
    "simplicity": 95,
    "symbolism": 82,
    "uniqueness": 70
@@ -406,7 +406,7 @@
   "archetype": "Tricolour",
   "stats": {
    "colors": 60,
-   "recognition": 85,
+   "recognition": 87,
    "simplicity": 97,
    "symbolism": 92,
    "uniqueness": 70
@@ -423,7 +423,7 @@
   "archetype": "Tricolour",
   "stats": {
    "colors": 60,
-   "recognition": 79,
+   "recognition": 83,
    "simplicity": 97,
    "symbolism": 85,
    "uniqueness": 65
@@ -457,7 +457,7 @@
   "archetype": "Tricolour",
   "stats": {
    "colors": 60,
-   "recognition": 53,
+   "recognition": 62,
    "simplicity": 97,
    "symbolism": 75,
    "uniqueness": 65
@@ -474,7 +474,7 @@
   "archetype": "Tricolour",
   "stats": {
    "colors": 60,
-   "recognition": 70,
+   "recognition": 76,
    "simplicity": 97,
    "symbolism": 78,
    "uniqueness": 60
@@ -492,7 +492,7 @@
   "archetype": "Tricolour",
   "stats": {
    "colors": 60,
-   "recognition": 81,
+   "recognition": 84,
    "simplicity": 96,
    "symbolism": 78,
    "uniqueness": 55
@@ -510,7 +510,7 @@
   "archetype": "Nordic Cross",
   "stats": {
    "colors": 42,
-   "recognition": 62,
+   "recognition": 70,
    "simplicity": 92,
    "symbolism": 82,
    "uniqueness": 80
@@ -527,7 +527,7 @@
   "archetype": "Nordic Cross",
   "stats": {
    "colors": 60,
-   "recognition": 78,
+   "recognition": 82,
    "simplicity": 85,
    "symbolism": 82,
    "uniqueness": 75
@@ -544,7 +544,7 @@
   "archetype": "Nordic Cross",
   "stats": {
    "colors": 42,
-   "recognition": 57,
+   "recognition": 65,
    "simplicity": 95,
    "symbolism": 92,
    "uniqueness": 82
@@ -562,7 +562,7 @@
   "archetype": "Nordic Cross",
   "stats": {
    "colors": 42,
-   "recognition": 55,
+   "recognition": 64,
    "simplicity": 95,
    "symbolism": 82,
    "uniqueness": 72
@@ -579,7 +579,7 @@
   "archetype": "Nordic Cross",
   "stats": {
    "colors": 60,
-   "recognition": 44,
+   "recognition": 49,
    "simplicity": 85,
    "symbolism": 85,
    "uniqueness": 72
@@ -596,7 +596,7 @@
   "archetype": "Stripes",
   "stats": {
    "colors": 42,
-   "recognition": 62,
+   "recognition": 70,
    "simplicity": 70,
    "symbolism": 90,
    "uniqueness": 82
@@ -614,7 +614,7 @@
   "archetype": "Stars",
   "stats": {
    "colors": 42,
-   "recognition": 80,
+   "recognition": 84,
    "simplicity": 82,
    "symbolism": 92,
    "uniqueness": 80
@@ -650,7 +650,7 @@
   "archetype": "Stripes",
   "stats": {
    "colors": 60,
-   "recognition": 65,
+   "recognition": 73,
    "simplicity": 80,
    "symbolism": 90,
    "uniqueness": 85
@@ -667,7 +667,7 @@
   "archetype": "Ensign",
   "stats": {
    "colors": 60,
-   "recognition": 84,
+   "recognition": 86,
    "simplicity": 45,
    "symbolism": 88,
    "uniqueness": 60
@@ -685,7 +685,7 @@
   "archetype": "Ensign",
   "stats": {
    "colors": 60,
-   "recognition": 71,
+   "recognition": 76,
    "simplicity": 48,
    "symbolism": 88,
    "uniqueness": 58
@@ -703,7 +703,7 @@
   "archetype": "Stars",
   "stats": {
    "colors": 42,
-   "recognition": 59,
+   "recognition": 68,
    "simplicity": 95,
    "symbolism": 85,
    "uniqueness": 75
@@ -721,7 +721,7 @@
   "archetype": "Plain Field",
   "stats": {
    "colors": 42,
-   "recognition": 52,
+   "recognition": 62,
    "simplicity": 95,
    "symbolism": 85,
    "uniqueness": 80
@@ -739,7 +739,7 @@
   "archetype": "Plain Field",
   "stats": {
    "colors": 42,
-   "recognition": 38,
+   "recognition": 39,
    "simplicity": 97,
    "symbolism": 82,
    "uniqueness": 85
@@ -757,7 +757,7 @@
   "archetype": "Tricolour",
   "stats": {
    "colors": 76,
-   "recognition": 48,
+   "recognition": 54,
    "simplicity": 75,
    "symbolism": 92,
    "uniqueness": 85
@@ -775,7 +775,7 @@
   "archetype": "Tricolour",
   "stats": {
    "colors": 42,
-   "recognition": 51,
+   "recognition": 60,
    "simplicity": 97,
    "symbolism": 80,
    "uniqueness": 70
@@ -793,7 +793,7 @@
   "archetype": "Emblem",
   "stats": {
    "colors": 76,
-   "recognition": 52,
+   "recognition": 61,
    "simplicity": 60,
    "symbolism": 92,
    "uniqueness": 85
@@ -810,7 +810,7 @@
   "archetype": "Emblem",
   "stats": {
    "colors": 42,
-   "recognition": 54,
+   "recognition": 63,
    "simplicity": 92,
    "symbolism": 88,
    "uniqueness": 85
@@ -828,7 +828,7 @@
   "archetype": "Emblem",
   "stats": {
    "colors": 42,
-   "recognition": 71,
+   "recognition": 76,
    "simplicity": 60,
    "symbolism": 97,
    "uniqueness": 92
@@ -846,7 +846,7 @@
   "archetype": "Crescent",
   "stats": {
    "colors": 42,
-   "recognition": 64,
+   "recognition": 72,
    "simplicity": 85,
    "symbolism": 92,
    "uniqueness": 82
@@ -864,7 +864,7 @@
   "archetype": "Unique Shape",
   "stats": {
    "colors": 42,
-   "recognition": 47,
+   "recognition": 53,
    "simplicity": 88,
    "symbolism": 85,
    "uniqueness": 92
@@ -881,7 +881,7 @@
   "archetype": "Bands",
   "stats": {
    "colors": 42,
-   "recognition": 67,
+   "recognition": 73,
    "simplicity": 99,
    "symbolism": 92,
    "uniqueness": 72
@@ -898,7 +898,7 @@
   "archetype": "Bands",
   "stats": {
    "colors": 42,
-   "recognition": 72,
+   "recognition": 77,
    "simplicity": 99,
    "symbolism": 82,
    "uniqueness": 55
@@ -915,7 +915,7 @@
   "archetype": "Bands",
   "stats": {
    "colors": 42,
-   "recognition": 60,
+   "recognition": 69,
    "simplicity": 99,
    "symbolism": 85,
    "uniqueness": 50
@@ -933,7 +933,7 @@
   "archetype": "Saltire",
   "stats": {
    "colors": 42,
-   "recognition": 74,
+   "recognition": 78,
    "simplicity": 95,
    "symbolism": 92,
    "uniqueness": 82
@@ -943,5 +943,1275 @@
    "cross"
   ],
   "q": "gb-sct"
+ },
+ {
+  "id": "spain",
+  "name": "Spain",
+  "universe": "Europe",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 42,
+   "recognition": 86,
+   "simplicity": 62,
+   "symbolism": 82,
+   "uniqueness": 75
+  },
+  "tags": [
+   "shield",
+   "red"
+  ],
+  "q": "es",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "egypt",
+  "name": "Egypt",
+  "universe": "Africa",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 76,
+   "recognition": 71,
+   "simplicity": 72,
+   "symbolism": 85,
+   "uniqueness": 72
+  },
+  "tags": [
+   "eagle",
+   "tricolour"
+  ],
+  "q": "eg",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "thailand",
+  "name": "Thailand",
+  "universe": "Asia",
+  "archetype": "Stripes",
+  "stats": {
+   "colors": 60,
+   "recognition": 68,
+   "simplicity": 90,
+   "symbolism": 70,
+   "uniqueness": 68
+  },
+  "tags": [
+   "stripes"
+  ],
+  "q": "th",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "peru",
+  "name": "Peru",
+  "universe": "South America",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 42,
+   "recognition": 67,
+   "simplicity": 78,
+   "symbolism": 72,
+   "uniqueness": 62
+  },
+  "tags": [
+   "tricolour",
+   "red"
+  ],
+  "q": "pe",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "united-arab-emirates",
+  "name": "United Arab Emirates",
+  "universe": "Asia",
+  "archetype": "Bands",
+  "stats": {
+   "colors": 76,
+   "recognition": 65,
+   "simplicity": 85,
+   "symbolism": 65,
+   "uniqueness": 62
+  },
+  "tags": [
+   "bands"
+  ],
+  "q": "ae",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "singapore",
+  "name": "Singapore",
+  "universe": "Asia",
+  "archetype": "Crescent",
+  "stats": {
+   "colors": 42,
+   "recognition": 71,
+   "simplicity": 72,
+   "symbolism": 80,
+   "uniqueness": 70
+  },
+  "tags": [
+   "crescent",
+   "stars",
+   "red"
+  ],
+  "q": "sg",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "portugal",
+  "name": "Portugal",
+  "universe": "Europe",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 60,
+   "recognition": 75,
+   "simplicity": 50,
+   "symbolism": 88,
+   "uniqueness": 82
+  },
+  "tags": [
+   "shield",
+   "green"
+  ],
+  "q": "pt",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "iran",
+  "name": "Iran",
+  "universe": "Asia",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 76,
+   "recognition": 79,
+   "simplicity": 60,
+   "symbolism": 88,
+   "uniqueness": 72
+  },
+  "tags": [
+   "tricolour",
+   "emblem"
+  ],
+  "q": "ir",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "cuba",
+  "name": "Cuba",
+  "universe": "North America",
+  "archetype": "Stripes",
+  "stats": {
+   "colors": 60,
+   "recognition": 67,
+   "simplicity": 88,
+   "symbolism": 82,
+   "uniqueness": 78
+  },
+  "tags": [
+   "star",
+   "stripes"
+  ],
+  "q": "cu",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "chile",
+  "name": "Chile",
+  "universe": "South America",
+  "archetype": "Stars",
+  "stats": {
+   "colors": 60,
+   "recognition": 60,
+   "simplicity": 90,
+   "symbolism": 75,
+   "uniqueness": 62
+  },
+  "tags": [
+   "star",
+   "red"
+  ],
+  "q": "cl",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "colombia",
+  "name": "Colombia",
+  "universe": "South America",
+  "archetype": "Bands",
+  "stats": {
+   "colors": 60,
+   "recognition": 67,
+   "simplicity": 95,
+   "symbolism": 72,
+   "uniqueness": 55
+  },
+  "tags": [
+   "bands"
+  ],
+  "q": "co",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "maldives",
+  "name": "Maldives",
+  "universe": "Asia",
+  "archetype": "Crescent",
+  "stats": {
+   "colors": 60,
+   "recognition": 36,
+   "simplicity": 80,
+   "symbolism": 75,
+   "uniqueness": 78
+  },
+  "tags": [
+   "crescent",
+   "green"
+  ],
+  "q": "mv",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "bolivia",
+  "name": "Bolivia",
+  "universe": "South America",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 60,
+   "recognition": 53,
+   "simplicity": 90,
+   "symbolism": 65,
+   "uniqueness": 55
+  },
+  "tags": [
+   "tricolour"
+  ],
+  "q": "bo",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "ecuador",
+  "name": "Ecuador",
+  "universe": "South America",
+  "archetype": "Bands",
+  "stats": {
+   "colors": 96,
+   "recognition": 58,
+   "simplicity": 55,
+   "symbolism": 78,
+   "uniqueness": 52
+  },
+  "tags": [
+   "emblem"
+  ],
+  "q": "ec",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "paraguay",
+  "name": "Paraguay",
+  "universe": "South America",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 60,
+   "recognition": 50,
+   "simplicity": 65,
+   "symbolism": 72,
+   "uniqueness": 78
+  },
+  "tags": [
+   "tricolour",
+   "emblem"
+  ],
+  "q": "py",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "uruguay",
+  "name": "Uruguay",
+  "universe": "South America",
+  "archetype": "Stripes",
+  "stats": {
+   "colors": 60,
+   "recognition": 49,
+   "simplicity": 72,
+   "symbolism": 82,
+   "uniqueness": 82
+  },
+  "tags": [
+   "sun",
+   "stripes"
+  ],
+  "q": "uy",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "venezuela",
+  "name": "Venezuela",
+  "universe": "South America",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 76,
+   "recognition": 64,
+   "simplicity": 72,
+   "symbolism": 78,
+   "uniqueness": 58
+  },
+  "tags": [
+   "stars",
+   "tricolour"
+  ],
+  "q": "ve",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "costa-rica",
+  "name": "Costa Rica",
+  "universe": "North America",
+  "archetype": "Stripes",
+  "stats": {
+   "colors": 60,
+   "recognition": 52,
+   "simplicity": 92,
+   "symbolism": 65,
+   "uniqueness": 55
+  },
+  "tags": [
+   "stripes"
+  ],
+  "q": "cr",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "panama",
+  "name": "Panama",
+  "universe": "North America",
+  "archetype": "Stars",
+  "stats": {
+   "colors": 60,
+   "recognition": 47,
+   "simplicity": 90,
+   "symbolism": 80,
+   "uniqueness": 80
+  },
+  "tags": [
+   "stars"
+  ],
+  "q": "pa",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "guatemala",
+  "name": "Guatemala",
+  "universe": "North America",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 42,
+   "recognition": 56,
+   "simplicity": 62,
+   "symbolism": 85,
+   "uniqueness": 78
+  },
+  "tags": [
+   "bird"
+  ],
+  "q": "gt",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dominican-republic",
+  "name": "Dominican Republic",
+  "universe": "North America",
+  "archetype": "Crosses",
+  "stats": {
+   "colors": 60,
+   "recognition": 68,
+   "simplicity": 58,
+   "symbolism": 82,
+   "uniqueness": 72
+  },
+  "tags": [
+   "cross"
+  ],
+  "q": "do",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "bahamas",
+  "name": "Bahamas",
+  "universe": "North America",
+  "archetype": "Bands",
+  "stats": {
+   "colors": 60,
+   "recognition": 45,
+   "simplicity": 85,
+   "symbolism": 72,
+   "uniqueness": 78
+  },
+  "tags": [
+   "triangle"
+  ],
+  "q": "bs",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "trinidad-and-tobago",
+  "name": "Trinidad and Tobago",
+  "universe": "North America",
+  "archetype": "Bands",
+  "stats": {
+   "colors": 60,
+   "recognition": 43,
+   "simplicity": 88,
+   "symbolism": 72,
+   "uniqueness": 82
+  },
+  "tags": [
+   "diagonal",
+   "red"
+  ],
+  "q": "tt",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "senegal",
+  "name": "Senegal",
+  "universe": "Africa",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 60,
+   "recognition": 36,
+   "simplicity": 88,
+   "symbolism": 70,
+   "uniqueness": 52
+  },
+  "tags": [
+   "star",
+   "tricolour"
+  ],
+  "q": "sn",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "tanzania",
+  "name": "Tanzania",
+  "universe": "Africa",
+  "archetype": "Bands",
+  "stats": {
+   "colors": 76,
+   "recognition": 43,
+   "simplicity": 82,
+   "symbolism": 70,
+   "uniqueness": 72
+  },
+  "tags": [
+   "diagonal"
+  ],
+  "q": "tz",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "uganda",
+  "name": "Uganda",
+  "universe": "Africa",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 76,
+   "recognition": 50,
+   "simplicity": 62,
+   "symbolism": 82,
+   "uniqueness": 85
+  },
+  "tags": [
+   "bird",
+   "stripes"
+  ],
+  "q": "ug",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "rwanda",
+  "name": "Rwanda",
+  "universe": "Africa",
+  "archetype": "Rays",
+  "stats": {
+   "colors": 60,
+   "recognition": 44,
+   "simplicity": 82,
+   "symbolism": 78,
+   "uniqueness": 78
+  },
+  "tags": [
+   "sun"
+  ],
+  "q": "rw",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "cameroon",
+  "name": "Cameroon",
+  "universe": "Africa",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 60,
+   "recognition": 38,
+   "simplicity": 88,
+   "symbolism": 70,
+   "uniqueness": 52
+  },
+  "tags": [
+   "star",
+   "tricolour"
+  ],
+  "q": "cm",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "ivory-coast",
+  "name": "Ivory Coast",
+  "universe": "Africa",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 60,
+   "recognition": 51,
+   "simplicity": 98,
+   "symbolism": 55,
+   "uniqueness": 35
+  },
+  "tags": [
+   "tricolour"
+  ],
+  "q": "ci",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "algeria",
+  "name": "Algeria",
+  "universe": "Africa",
+  "archetype": "Crescent",
+  "stats": {
+   "colors": 60,
+   "recognition": 51,
+   "simplicity": 80,
+   "symbolism": 85,
+   "uniqueness": 80
+  },
+  "tags": [
+   "crescent",
+   "bicolour"
+  ],
+  "q": "dz",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "tunisia",
+  "name": "Tunisia",
+  "universe": "Africa",
+  "archetype": "Crescent",
+  "stats": {
+   "colors": 42,
+   "recognition": 44,
+   "simplicity": 82,
+   "symbolism": 82,
+   "uniqueness": 62
+  },
+  "tags": [
+   "crescent",
+   "red"
+  ],
+  "q": "tn",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "zimbabwe",
+  "name": "Zimbabwe",
+  "universe": "Africa",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 76,
+   "recognition": 47,
+   "simplicity": 58,
+   "symbolism": 88,
+   "uniqueness": 80
+  },
+  "tags": [
+   "bird",
+   "stripes"
+  ],
+  "q": "zw",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "zambia",
+  "name": "Zambia",
+  "universe": "Africa",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 76,
+   "recognition": 42,
+   "simplicity": 62,
+   "symbolism": 82,
+   "uniqueness": 78
+  },
+  "tags": [
+   "bird",
+   "green"
+  ],
+  "q": "zm",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "angola",
+  "name": "Angola",
+  "universe": "Africa",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 60,
+   "recognition": 56,
+   "simplicity": 72,
+   "symbolism": 88,
+   "uniqueness": 85
+  },
+  "tags": [
+   "bicolour",
+   "star"
+  ],
+  "q": "ao",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "sierra-leone",
+  "name": "Sierra Leone",
+  "universe": "Africa",
+  "archetype": "Bands",
+  "stats": {
+   "colors": 60,
+   "recognition": 41,
+   "simplicity": 98,
+   "symbolism": 62,
+   "uniqueness": 45
+  },
+  "tags": [
+   "bands"
+  ],
+  "q": "sl",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "dr-congo",
+  "name": "DR Congo",
+  "universe": "Africa",
+  "archetype": "Stars",
+  "stats": {
+   "colors": 60,
+   "recognition": 54,
+   "simplicity": 80,
+   "symbolism": 75,
+   "uniqueness": 72
+  },
+  "tags": [
+   "star",
+   "diagonal"
+  ],
+  "q": "cd",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "madagascar",
+  "name": "Madagascar",
+  "universe": "Africa",
+  "archetype": "Bands",
+  "stats": {
+   "colors": 60,
+   "recognition": 39,
+   "simplicity": 92,
+   "symbolism": 62,
+   "uniqueness": 62
+  },
+  "tags": [
+   "bicolour"
+  ],
+  "q": "mg",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "botswana",
+  "name": "Botswana",
+  "universe": "Africa",
+  "archetype": "Bands",
+  "stats": {
+   "colors": 60,
+   "recognition": 38,
+   "simplicity": 92,
+   "symbolism": 72,
+   "uniqueness": 85
+  },
+  "tags": [
+   "bands"
+  ],
+  "q": "bw",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "namibia",
+  "name": "Namibia",
+  "universe": "Africa",
+  "archetype": "Rays",
+  "stats": {
+   "colors": 88,
+   "recognition": 40,
+   "simplicity": 68,
+   "symbolism": 78,
+   "uniqueness": 82
+  },
+  "tags": [
+   "sun",
+   "diagonal"
+  ],
+  "q": "na",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "sudan",
+  "name": "Sudan",
+  "universe": "Africa",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 76,
+   "recognition": 52,
+   "simplicity": 80,
+   "symbolism": 75,
+   "uniqueness": 55
+  },
+  "tags": [
+   "triangle",
+   "tricolour"
+  ],
+  "q": "sd",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "mali",
+  "name": "Mali",
+  "universe": "Africa",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 60,
+   "recognition": 37,
+   "simplicity": 98,
+   "symbolism": 62,
+   "uniqueness": 40
+  },
+  "tags": [
+   "tricolour"
+  ],
+  "q": "ml",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "libya",
+  "name": "Libya",
+  "universe": "Africa",
+  "archetype": "Crescent",
+  "stats": {
+   "colors": 76,
+   "recognition": 60,
+   "simplicity": 78,
+   "symbolism": 80,
+   "uniqueness": 62
+  },
+  "tags": [
+   "crescent",
+   "bands"
+  ],
+  "q": "ly",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "mauritius",
+  "name": "Mauritius",
+  "universe": "Africa",
+  "archetype": "Bands",
+  "stats": {
+   "colors": 76,
+   "recognition": 41,
+   "simplicity": 92,
+   "symbolism": 72,
+   "uniqueness": 85
+  },
+  "tags": [
+   "colourful",
+   "stripes"
+  ],
+  "q": "mu",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "austria",
+  "name": "Austria",
+  "universe": "Europe",
+  "archetype": "Bands",
+  "stats": {
+   "colors": 42,
+   "recognition": 66,
+   "simplicity": 98,
+   "symbolism": 68,
+   "uniqueness": 60
+  },
+  "tags": [
+   "bands",
+   "red"
+  ],
+  "q": "at",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "czech-republic",
+  "name": "Czech Republic",
+  "universe": "Europe",
+  "archetype": "Bands",
+  "stats": {
+   "colors": 60,
+   "recognition": 57,
+   "simplicity": 88,
+   "symbolism": 70,
+   "uniqueness": 78
+  },
+  "tags": [
+   "triangle"
+  ],
+  "q": "cz",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "hungary",
+  "name": "Hungary",
+  "universe": "Europe",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 60,
+   "recognition": 61,
+   "simplicity": 98,
+   "symbolism": 65,
+   "uniqueness": 42
+  },
+  "tags": [
+   "tricolour",
+   "stripes"
+  ],
+  "q": "hu",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "romania",
+  "name": "Romania",
+  "universe": "Europe",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 60,
+   "recognition": 65,
+   "simplicity": 98,
+   "symbolism": 62,
+   "uniqueness": 30
+  },
+  "tags": [
+   "tricolour"
+  ],
+  "q": "ro",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "croatia",
+  "name": "Croatia",
+  "universe": "Europe",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 96,
+   "recognition": 56,
+   "simplicity": 62,
+   "symbolism": 85,
+   "uniqueness": 82
+  },
+  "tags": [
+   "shield",
+   "tricolour"
+  ],
+  "q": "hr",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "serbia",
+  "name": "Serbia",
+  "universe": "Europe",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 60,
+   "recognition": 59,
+   "simplicity": 62,
+   "symbolism": 85,
+   "uniqueness": 72
+  },
+  "tags": [
+   "eagle",
+   "tricolour"
+  ],
+  "q": "rs",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "bulgaria",
+  "name": "Bulgaria",
+  "universe": "Europe",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 60,
+   "recognition": 54,
+   "simplicity": 98,
+   "symbolism": 62,
+   "uniqueness": 40
+  },
+  "tags": [
+   "tricolour",
+   "stripes"
+  ],
+  "q": "bg",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "estonia",
+  "name": "Estonia",
+  "universe": "Europe",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 60,
+   "recognition": 51,
+   "simplicity": 98,
+   "symbolism": 65,
+   "uniqueness": 62
+  },
+  "tags": [
+   "tricolour",
+   "stripes"
+  ],
+  "q": "ee",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "latvia",
+  "name": "Latvia",
+  "universe": "Europe",
+  "archetype": "Bands",
+  "stats": {
+   "colors": 42,
+   "recognition": 46,
+   "simplicity": 95,
+   "symbolism": 70,
+   "uniqueness": 82
+  },
+  "tags": [
+   "bands"
+  ],
+  "q": "lv",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "lithuania",
+  "name": "Lithuania",
+  "universe": "Europe",
+  "archetype": "Tricolour",
+  "stats": {
+   "colors": 60,
+   "recognition": 55,
+   "simplicity": 98,
+   "symbolism": 62,
+   "uniqueness": 62
+  },
+  "tags": [
+   "tricolour",
+   "stripes"
+  ],
+  "q": "lt",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "malta",
+  "name": "Malta",
+  "universe": "Europe",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 42,
+   "recognition": 58,
+   "simplicity": 82,
+   "symbolism": 80,
+   "uniqueness": 80
+  },
+  "tags": [
+   "cross",
+   "bicolour"
+  ],
+  "q": "mt",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "georgia",
+  "name": "Georgia",
+  "universe": "Asia",
+  "archetype": "Crosses",
+  "stats": {
+   "colors": 42,
+   "recognition": 69,
+   "simplicity": 85,
+   "symbolism": 90,
+   "uniqueness": 88
+  },
+  "tags": [
+   "crosses",
+   "red"
+  ],
+  "q": "ge",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "philippines",
+  "name": "Philippines",
+  "universe": "Asia",
+  "archetype": "Rays",
+  "stats": {
+   "colors": 76,
+   "recognition": 80,
+   "simplicity": 72,
+   "symbolism": 90,
+   "uniqueness": 82
+  },
+  "tags": [
+   "sun",
+   "stars"
+  ],
+  "q": "ph",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "malaysia",
+  "name": "Malaysia",
+  "universe": "Asia",
+  "archetype": "Stars and Stripes",
+  "stats": {
+   "colors": 76,
+   "recognition": 77,
+   "simplicity": 60,
+   "symbolism": 85,
+   "uniqueness": 72
+  },
+  "tags": [
+   "crescent",
+   "stripes"
+  ],
+  "q": "my",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "kuwait",
+  "name": "Kuwait",
+  "universe": "Asia",
+  "archetype": "Bands",
+  "stats": {
+   "colors": 76,
+   "recognition": 42,
+   "simplicity": 82,
+   "symbolism": 70,
+   "uniqueness": 75
+  },
+  "tags": [
+   "trapezoid"
+  ],
+  "q": "kw",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "oman",
+  "name": "Oman",
+  "universe": "Asia",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 60,
+   "recognition": 45,
+   "simplicity": 68,
+   "symbolism": 82,
+   "uniqueness": 82
+  },
+  "tags": [
+   "emblem",
+   "red"
+  ],
+  "q": "om",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "jordan",
+  "name": "Jordan",
+  "universe": "Asia",
+  "archetype": "Stars",
+  "stats": {
+   "colors": 76,
+   "recognition": 53,
+   "simplicity": 78,
+   "symbolism": 85,
+   "uniqueness": 62
+  },
+  "tags": [
+   "star",
+   "triangle"
+  ],
+  "q": "jo",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "kazakhstan",
+  "name": "Kazakhstan",
+  "universe": "Asia",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 42,
+   "recognition": 55,
+   "simplicity": 60,
+   "symbolism": 85,
+   "uniqueness": 90
+  },
+  "tags": [
+   "sun",
+   "bird"
+  ],
+  "q": "kz",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "uzbekistan",
+  "name": "Uzbekistan",
+  "universe": "Asia",
+  "archetype": "Crescent",
+  "stats": {
+   "colors": 76,
+   "recognition": 48,
+   "simplicity": 72,
+   "symbolism": 80,
+   "uniqueness": 72
+  },
+  "tags": [
+   "crescent",
+   "stars"
+  ],
+  "q": "uz",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "mongolia",
+  "name": "Mongolia",
+  "universe": "Asia",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 60,
+   "recognition": 57,
+   "simplicity": 62,
+   "symbolism": 90,
+   "uniqueness": 90
+  },
+  "tags": [
+   "symbols"
+  ],
+  "q": "mn",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "cambodia",
+  "name": "Cambodia",
+  "universe": "Asia",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 60,
+   "recognition": 61,
+   "simplicity": 65,
+   "symbolism": 92,
+   "uniqueness": 96
+  },
+  "tags": [
+   "temple"
+  ],
+  "q": "kh",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "myanmar",
+  "name": "Myanmar",
+  "universe": "Asia",
+  "archetype": "Stars",
+  "stats": {
+   "colors": 76,
+   "recognition": 55,
+   "simplicity": 80,
+   "symbolism": 75,
+   "uniqueness": 62
+  },
+  "tags": [
+   "star",
+   "tricolour"
+  ],
+  "q": "mm",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "north-korea",
+  "name": "North Korea",
+  "universe": "Asia",
+  "archetype": "Stars",
+  "stats": {
+   "colors": 60,
+   "recognition": 62,
+   "simplicity": 72,
+   "symbolism": 85,
+   "uniqueness": 72
+  },
+  "tags": [
+   "star",
+   "red"
+  ],
+  "q": "kp",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "fiji",
+  "name": "Fiji",
+  "universe": "Oceania",
+  "archetype": "Ensign",
+  "stats": {
+   "colors": 60,
+   "recognition": 49,
+   "simplicity": 52,
+   "symbolism": 80,
+   "uniqueness": 72
+  },
+  "tags": [
+   "ensign",
+   "shield"
+  ],
+  "q": "fj",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "papua-new-guinea",
+  "name": "Papua New Guinea",
+  "universe": "Oceania",
+  "archetype": "Emblem",
+  "stats": {
+   "colors": 76,
+   "recognition": 46,
+   "simplicity": 62,
+   "symbolism": 88,
+   "uniqueness": 90
+  },
+  "tags": [
+   "bird",
+   "diagonal"
+  ],
+  "q": "pg",
+  "ratedBy": "editor"
  }
 ]

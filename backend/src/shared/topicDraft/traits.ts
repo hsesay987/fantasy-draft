@@ -36,6 +36,14 @@ export const VOICES: Record<string, Voice> = {
   mythology: v((u) => `From ${u} mythology`, (a) => `Known as: ${a}`),
   animals: v((u) => `Lives in: ${u}`, (a) => `Known as: ${a}`),
   celebrities: v((u) => `Famous in: ${u}`, (a) => `Known as: ${a}`),
+  nfl: v((u) => `Spent the most seasons with the ${u}`, (a) => `Plays ${a}`),
+  "nba-teams": v((u) => `Plays in the ${u}`, (a) => `Division: ${a}`),
+  "nfl-teams": v((u) => `Plays in the ${u}`, (a) => `Division: ${a}`),
+  "football-clubs": v((u) => `Based in ${u}`, (a) => `Plays in the ${a}`),
+  cartoons: v((u) => `Appears in ${u}`, (a) => `Type: ${a}`),
+  "cartoon-shows": v((u) => `Genre: ${u}`, (a) => `Style: ${a}`),
+  "anime-series": v((u) => `Genre: ${u}`, (a) => `Style: ${a}`),
+  desserts: v((u) => `${u} cuisine`, (a) => `Served as: ${a}`),
 };
 const FALLBACK: Voice = v((u) => `Category: ${u}`, (a) => `Type: ${a}`);
 

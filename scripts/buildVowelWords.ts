@@ -20,7 +20,7 @@ const EXCLUDE: Record<string, string[]> = {
   films: ["Se7en", "Léon: The Professional", "Dune: Part Two", "The Good, the Bad and the Ugly"],
   shows: ["Dark", "Lost", "Star Trek: The Next Generation"],
   nba: ["Dolph Schayes", "Bob Pettit", "Artis Gilmore", "Dan Issel", "Hal Greer", "Paul Arizin", "Bill Sharman", "Chet Walker", "Jerry Lucas", "Neil Johnston", "Bailey Howell", "Ed Macauley", "Sam Jones", "Vern Mikkelsen", "Walt Bellamy", "Zelmo Beaty", "Cliff Hagan", "Detlef Schrempf", "Richie Guerin", "Harry Gallatin", "Lou Hudson", "Jack Twyman", "Gail Goodrich", "Spencer Haywood", "Tom Heinsohn", "Walter Davis", "Slater Martin", "Bob Dandridge", "Larry Foust", "Otis Thorpe", "Louie Dampier", "Tom Chambers", "Terry Cummings", "Sam Perkins", "Marques Johnson", "Larry Costello", "George Yardley", "Clyde Lovellette", "Connie Hawkins", "Calvin Murphy", "Bobby Jones", "Terry Porter", "Dave Bing", "George McGinnis", "Mark Price", "Jack Sikma", "Adrian Dantley", "Bernard King", "Buck Williams", "Billy Cunningham", "Dennis Johnson", "Paul Westphal", "Bob McAdoo", "Glen Rice", "Jeff Hornacek", "Bob Lanier", "Alex English", "Sidney Moncrief", "Nate Thurmond", "Lenny Wilkens", "Eddie Jones", "Tiny Archibald", "A.C. Green", "Kevin Johnson", "Maurice Cheeks", "Mark Price", "Anthony Mason", "Jason Terry", "Joe Johnson", "Rashard Lewis", "Paul Millsap", "Larry Nance", "Jermaine O'Neal", "Mike Conley", "Horace Grant", "Mitch Richmond", "Joe Dumars", "Bill Laimbeer", "Marc Gasol", "Bob Cousy", "Elgin Baylor", "Rick Barry", "Robert Parish", "Elvin Hayes", "John Havlicek", "Walt Frazier", "Wes Unseld", "Dave Cowens", "George Mikan", "Willis Reed", "Earl Monroe", "Dave DeBusschere", "Rudy Tomjanovich", "Chris Mullin", "Tim Hardaway", "Shawn Marion", "Ben Wallace", "Rasheed Wallace", "Tyson Chandler", "DeAndre Jordan", "Elton Brand", "Vlade Divac", "James Worthy", "Chauncey Billups", "LaMarcus Aldridge"],
-  food: ["Kimchi Jjigae", "Doro Wat", "Bunny Chow", "Xiaolongbao"],
+  food: ["Kimchi Jjigae", "Doro Wat", "Bunny Chow", "Xiaolongbao", "Thieboudienne", "Kelewele", "Pap and Vleis", "Ajiaco", "Chakalaka", "Akara", "Mafé", "Salteña", "Bobotie", "Pabellón Criollo", "Anticuchos", "Pastel de Choclo", "Nyama Choma", "Chivito", "Kibbeh", "Lahmacun", "Bun Cha", "Khao Soi", "Japchae", "Pozole"],
   books: ["Nineteen Eighty-Four", "Foundation", "Beloved"],
 };
 
@@ -29,6 +29,14 @@ const RENAME: Record<string, string> = {
   "Martin Luther King Jr.": "Martin Luther King",
   "Neymar Jr": "Neymar",
   "Star Wars: A New Hope": "Star Wars",
+  "American Dad!": "American Dad",
+  "Ed, Edd n Eddy": "Ed Edd n Eddy",
+  "Hey Arnold!": "Hey Arnold",
+  "Scooby-Doo, Where Are You!": "Scooby-Doo Where Are You",
+  "Haikyu!!": "Haikyu",
+  "Spy × Family": "Spy x Family",
+  "Yu-Gi-Oh!": "Yu-Gi-Oh",
+  "Steins;Gate": "Steins Gate",
 };
 
 const topics: { id: string; title: string }[] = [];

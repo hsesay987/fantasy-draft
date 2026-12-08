@@ -138,7 +138,7 @@ export type DraftRules = {
 
   // NEW: whether to show system suggestions
   suggestionsEnabled?: boolean;
-  // NFL beta toggles
+  // NFL toggles
   lineup?: string[]; // e.g., ["QB","RB","RB","WR","WR","TE","FLEX","DEF"]
   fantasyScoring?: boolean;
   allowDefense?: boolean;
@@ -413,11 +413,9 @@ export async function createDraft(data: any, userId?: string) {
     rules.lineup = NFL_DEFAULT_LINEUP;
   }
 
-  if (isNfl || isCartoon) {
+  if (isCartoon) {
     if (!userId) {
-      throw new Error(
-        `${isNfl ? "NFL" : "Cartoon"} beta drafts are premium-only. Please log in.`
-      );
+      throw new Error("Cartoon beta drafts are premium-only. Please log in.");
     }
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -435,9 +433,7 @@ export async function createDraft(data: any, userId?: string) {
         (!user.subscriptionEnds ||
           user.subscriptionEnds.getTime() > Date.now()));
     if (!premium) {
-      throw new Error(
-        `${isNfl ? "NFL" : "Cartoon"} beta is available to premium members only.`
-      );
+      throw new Error("Cartoon beta is available to premium members only.");
     }
   }
 
@@ -573,7 +569,7 @@ export async function createDraft(data: any, userId?: string) {
     }
 
     if (isNfl) {
-      // NFL beta defaults
+      // NFL defaults
       rules.playersPerTeam = rules.playersPerTeam || getNflLineup(rules).length;
       rules.allowDefense =
         rules.allowDefense !== undefined ? rules.allowDefense : true;

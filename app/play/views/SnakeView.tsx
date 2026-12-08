@@ -6,6 +6,7 @@ import { Button, PageShell, TimerRing } from "../../components/ui";
 import { PoolGrid } from "../../topicDraft/components/PoolGrid";
 import { TeamPanel } from "../../topicDraft/components/TeamPanel";
 import { RollRow, rollMs } from "../../topicDraft/components/RollRow";
+import { PoolOptions, hostPoolDefault, usePoolPrefs } from "../../topicDraft/components/PoolOptions";
 import { currentTurn, previewAuto, type SnakeRun } from "../../topicDraft/core";
 import { useSound } from "../../components/SoundProvider";
 import { AiQuip } from "../../components/AiQuip";
@@ -30,6 +31,7 @@ export function SnakeView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
   const [pickHint, setPickHint] = useState<string | null>(null); // AI's chosen card, shown before it lands
   const landedFor = useRef<string>("");
   const [landedKey, setLandedKey] = useState("");
+  const [poolPrefs, setPoolPrefs] = usePoolPrefs(hostPoolDefault(setup.opts));
 
   const roles = draft.config.roles;
   const mineSoFar = player ? draft.picks.filter((p) => p.player === player) : [];
@@ -111,7 +113,9 @@ export function SnakeView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
               onAllLanded={() => setLandedKey(rollKey)}
               onSelect={mine ? (id) => setSelected(id) : undefined}
               onQuickPick={mine ? choose : undefined}
+              hideStats={!poolPrefs.stats}
             />
+            <PoolOptions prefs={poolPrefs} onChange={setPoolPrefs} search={false} />
           </div>
         )}
 
@@ -125,6 +129,8 @@ export function SnakeView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
             disabled={!mine}
             onSelect={(id) => { setError(null); setSelected(id); }}
             onQuickPick={choose}
+            prefs={poolPrefs}
+            onPrefs={setPoolPrefs}
           />
         )}
       </GameFrame>

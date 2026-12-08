@@ -1,0 +1,1152 @@
+[
+ {
+  "id": "toon-homer-simpson",
+  "name": "Homer Simpson",
+  "universe": "The Simpsons",
+  "archetype": "Dad",
+  "stats": {
+   "power": 35,
+   "intellect": 15,
+   "speed": 20,
+   "durability": 85,
+   "combat": 25
+  },
+  "tags": [
+   "comedy",
+   "family"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-marge-simpson",
+  "name": "Marge Simpson",
+  "universe": "The Simpsons",
+  "archetype": "Mom",
+  "stats": {
+   "power": 20,
+   "intellect": 62,
+   "speed": 30,
+   "durability": 55,
+   "combat": 25
+  },
+  "tags": [
+   "comedy",
+   "family"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-bart-simpson",
+  "name": "Bart Simpson",
+  "universe": "The Simpsons",
+  "archetype": "Troublemaker",
+  "stats": {
+   "power": 33,
+   "intellect": 35,
+   "speed": 38,
+   "durability": 65,
+   "combat": 38
+  },
+  "tags": [
+   "comedy",
+   "kid"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toon-lisa-simpson",
+  "name": "Lisa Simpson",
+  "universe": "The Simpsons",
+  "archetype": "Genius",
+  "stats": {
+   "power": 15,
+   "intellect": 94,
+   "speed": 28,
+   "durability": 35,
+   "combat": 20
+  },
+  "tags": [
+   "comedy",
+   "kid"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-peter-griffin",
+  "name": "Peter Griffin",
+  "universe": "Family Guy",
+  "archetype": "Dad",
+  "stats": {
+   "power": 40,
+   "intellect": 23,
+   "speed": 30,
+   "durability": 88,
+   "combat": 30
+  },
+  "tags": [
+   "comedy",
+   "adult"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toon-stewie-griffin",
+  "name": "Stewie Griffin",
+  "universe": "Family Guy",
+  "archetype": "Mastermind",
+  "stats": {
+   "power": 60,
+   "intellect": 96,
+   "speed": 45,
+   "durability": 40,
+   "combat": 70
+  },
+  "tags": [
+   "comedy",
+   "adult",
+   "kid"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-brian-griffin",
+  "name": "Brian Griffin",
+  "universe": "Family Guy",
+  "archetype": "Talking animal",
+  "stats": {
+   "power": 25,
+   "intellect": 70,
+   "speed": 45,
+   "durability": 35,
+   "combat": 25
+  },
+  "tags": [
+   "comedy",
+   "adult",
+   "dog"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-rick-sanchez",
+  "name": "Rick Sanchez",
+  "universe": "Rick and Morty",
+  "archetype": "Mad scientist",
+  "stats": {
+   "power": 70,
+   "intellect": 100,
+   "speed": 60,
+   "durability": 50,
+   "combat": 65
+  },
+  "tags": [
+   "sci-fi",
+   "adult"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-morty-smith",
+  "name": "Morty Smith",
+  "universe": "Rick and Morty",
+  "archetype": "Sidekick",
+  "stats": {
+   "power": 35,
+   "intellect": 55,
+   "speed": 45,
+   "durability": 60,
+   "combat": 55
+  },
+  "tags": [
+   "sci-fi",
+   "adult",
+   "kid"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-stan-smith",
+  "name": "Stan Smith",
+  "universe": "American Dad!",
+  "archetype": "Dad",
+  "stats": {
+   "power": 55,
+   "intellect": 60,
+   "speed": 58,
+   "durability": 73,
+   "combat": 80
+  },
+  "tags": [
+   "comedy",
+   "adult",
+   "agent"
+  ],
+  "q": "Stan Smith (American Dad!)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-roger-the-alien",
+  "name": "Roger the Alien",
+  "universe": "American Dad!",
+  "archetype": "Alien",
+  "stats": {
+   "power": 63,
+   "intellect": 80,
+   "speed": 53,
+   "durability": 78,
+   "combat": 63
+  },
+  "tags": [
+   "comedy",
+   "adult",
+   "alien"
+  ],
+  "q": "Roger (American Dad!)",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toon-philip-j-fry",
+  "name": "Philip J. Fry",
+  "universe": "Futurama",
+  "archetype": "Hero",
+  "stats": {
+   "power": 25,
+   "intellect": 25,
+   "speed": 40,
+   "durability": 65,
+   "combat": 40
+  },
+  "tags": [
+   "sci-fi",
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-turanga-leela",
+  "name": "Turanga Leela",
+  "universe": "Futurama",
+  "archetype": "Captain",
+  "stats": {
+   "power": 53,
+   "intellect": 73,
+   "speed": 65,
+   "durability": 63,
+   "combat": 85
+  },
+  "tags": [
+   "sci-fi",
+   "comedy",
+   "fighter"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-bender",
+  "name": "Bender",
+  "universe": "Futurama",
+  "archetype": "Robot",
+  "stats": {
+   "power": 63,
+   "intellect": 73,
+   "speed": 53,
+   "durability": 83,
+   "combat": 58
+  },
+  "tags": [
+   "sci-fi",
+   "comedy",
+   "robot"
+  ],
+  "q": "Bender (Futurama)",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toon-spongebob-squarepants",
+  "name": "SpongeBob SquarePants",
+  "universe": "SpongeBob SquarePants",
+  "archetype": "Hero",
+  "stats": {
+   "power": 30,
+   "intellect": 35,
+   "speed": 45,
+   "durability": 90,
+   "combat": 35
+  },
+  "tags": [
+   "comedy",
+   "sea"
+  ],
+  "q": "SpongeBob SquarePants (character)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-patrick-star",
+  "name": "Patrick Star",
+  "universe": "SpongeBob SquarePants",
+  "archetype": "Sidekick",
+  "stats": {
+   "power": 28,
+   "intellect": 8,
+   "speed": 15,
+   "durability": 88,
+   "combat": 20
+  },
+  "tags": [
+   "comedy",
+   "sea"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-squidward-tentacles",
+  "name": "Squidward Tentacles",
+  "universe": "SpongeBob SquarePants",
+  "archetype": "Grump",
+  "stats": {
+   "power": 15,
+   "intellect": 55,
+   "speed": 25,
+   "durability": 45,
+   "combat": 15
+  },
+  "tags": [
+   "comedy",
+   "sea"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-mr-krabs",
+  "name": "Mr. Krabs",
+  "universe": "SpongeBob SquarePants",
+  "archetype": "Boss",
+  "stats": {
+   "power": 35,
+   "intellect": 65,
+   "speed": 45,
+   "durability": 60,
+   "combat": 50
+  },
+  "tags": [
+   "comedy",
+   "sea"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-sandy-cheeks",
+  "name": "Sandy Cheeks",
+  "universe": "SpongeBob SquarePants",
+  "archetype": "Scientist",
+  "stats": {
+   "power": 55,
+   "intellect": 85,
+   "speed": 60,
+   "durability": 70,
+   "combat": 80
+  },
+  "tags": [
+   "comedy",
+   "sea",
+   "fighter"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-plankton",
+  "name": "Plankton",
+  "universe": "SpongeBob SquarePants",
+  "archetype": "Villain",
+  "stats": {
+   "power": 55,
+   "intellect": 90,
+   "speed": 30,
+   "durability": 40,
+   "combat": 45
+  },
+  "tags": [
+   "comedy",
+   "sea",
+   "villain"
+  ],
+  "q": "Plankton and Karen",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-scooby-doo",
+  "name": "Scooby-Doo",
+  "universe": "Scooby-Doo",
+  "archetype": "Talking animal",
+  "stats": {
+   "power": 35,
+   "intellect": 30,
+   "speed": 75,
+   "durability": 60,
+   "combat": 25
+  },
+  "tags": [
+   "mystery",
+   "dog"
+  ],
+  "q": "Scooby-Doo (character)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-shaggy-rogers",
+  "name": "Shaggy Rogers",
+  "universe": "Scooby-Doo",
+  "archetype": "Sidekick",
+  "stats": {
+   "power": 25,
+   "intellect": 30,
+   "speed": 75,
+   "durability": 55,
+   "combat": 20
+  },
+  "tags": [
+   "mystery"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-velma-dinkley",
+  "name": "Velma Dinkley",
+  "universe": "Scooby-Doo",
+  "archetype": "Genius",
+  "stats": {
+   "power": 15,
+   "intellect": 91,
+   "speed": 28,
+   "durability": 20,
+   "combat": 23
+  },
+  "tags": [
+   "mystery"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-bugs-bunny",
+  "name": "Bugs Bunny",
+  "universe": "Looney Tunes",
+  "archetype": "Trickster",
+  "stats": {
+   "power": 45,
+   "intellect": 85,
+   "speed": 80,
+   "durability": 90,
+   "combat": 70
+  },
+  "tags": [
+   "classic",
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-daffy-duck",
+  "name": "Daffy Duck",
+  "universe": "Looney Tunes",
+  "archetype": "Hothead",
+  "stats": {
+   "power": 40,
+   "intellect": 68,
+   "speed": 78,
+   "durability": 85,
+   "combat": 60
+  },
+  "tags": [
+   "classic",
+   "comedy"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-elmer-fudd",
+  "name": "Elmer Fudd",
+  "universe": "Looney Tunes",
+  "archetype": "Hunter",
+  "stats": {
+   "power": 48,
+   "intellect": 63,
+   "speed": 53,
+   "durability": 65,
+   "combat": 60
+  },
+  "tags": [
+   "classic",
+   "comedy"
+  ],
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "toon-yosemite-sam",
+  "name": "Yosemite Sam",
+  "universe": "Looney Tunes",
+  "archetype": "Outlaw",
+  "stats": {
+   "power": 45,
+   "intellect": 35,
+   "speed": 50,
+   "durability": 55,
+   "combat": 60
+  },
+  "tags": [
+   "classic",
+   "comedy",
+   "villain"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-tweety",
+  "name": "Tweety",
+  "universe": "Looney Tunes",
+  "archetype": "Little bird",
+  "stats": {
+   "power": 20,
+   "intellect": 65,
+   "speed": 60,
+   "durability": 70,
+   "combat": 30
+  },
+  "tags": [
+   "classic",
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-sylvester",
+  "name": "Sylvester",
+  "universe": "Looney Tunes",
+  "archetype": "Hunter",
+  "stats": {
+   "power": 35,
+   "intellect": 40,
+   "speed": 60,
+   "durability": 80,
+   "combat": 45
+  },
+  "tags": [
+   "classic",
+   "comedy",
+   "cat"
+  ],
+  "q": "Sylvester the Cat",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-wile-e-coyote",
+  "name": "Wile E. Coyote",
+  "universe": "Looney Tunes",
+  "archetype": "Schemer",
+  "stats": {
+   "power": 50,
+   "intellect": 75,
+   "speed": 70,
+   "durability": 97,
+   "combat": 45
+  },
+  "tags": [
+   "classic",
+   "comedy"
+  ],
+  "q": "Wile E. Coyote and the Road Runner",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-road-runner",
+  "name": "Road Runner",
+  "universe": "Looney Tunes",
+  "archetype": "Speedster",
+  "stats": {
+   "power": 25,
+   "intellect": 60,
+   "speed": 99,
+   "durability": 85,
+   "combat": 25
+  },
+  "tags": [
+   "classic",
+   "comedy"
+  ],
+  "q": "Wile E. Coyote and the Road Runner",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-tom-cat",
+  "name": "Tom Cat",
+  "universe": "Tom and Jerry",
+  "archetype": "Hunter",
+  "stats": {
+   "power": 40,
+   "intellect": 40,
+   "speed": 70,
+   "durability": 92,
+   "combat": 50
+  },
+  "tags": [
+   "classic",
+   "comedy",
+   "cat"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-jerry-mouse",
+  "name": "Jerry Mouse",
+  "universe": "Tom and Jerry",
+  "archetype": "Trickster",
+  "stats": {
+   "power": 30,
+   "intellect": 75,
+   "speed": 80,
+   "durability": 80,
+   "combat": 65
+  },
+  "tags": [
+   "classic",
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-popeye",
+  "name": "Popeye",
+  "universe": "Popeye",
+  "archetype": "Hero",
+  "stats": {
+   "power": 90,
+   "intellect": 35,
+   "speed": 60,
+   "durability": 85,
+   "combat": 92
+  },
+  "tags": [
+   "classic",
+   "fighter"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-bluto",
+  "name": "Bluto",
+  "universe": "Popeye",
+  "archetype": "Brute",
+  "stats": {
+   "power": 75,
+   "intellect": 25,
+   "speed": 38,
+   "durability": 80,
+   "combat": 60
+  },
+  "tags": [
+   "classic",
+   "villain"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-finn-the-human",
+  "name": "Finn the Human",
+  "universe": "Adventure Time",
+  "archetype": "Hero",
+  "stats": {
+   "power": 73,
+   "intellect": 60,
+   "speed": 70,
+   "durability": 78,
+   "combat": 85
+  },
+  "tags": [
+   "fantasy",
+   "fighter"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toon-jake-the-dog",
+  "name": "Jake the Dog",
+  "universe": "Adventure Time",
+  "archetype": "Shapeshifter",
+  "stats": {
+   "power": 80,
+   "intellect": 60,
+   "speed": 68,
+   "durability": 85,
+   "combat": 78
+  },
+  "tags": [
+   "fantasy",
+   "dog"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-princess-bubblegum",
+  "name": "Princess Bubblegum",
+  "universe": "Adventure Time",
+  "archetype": "Scientist",
+  "stats": {
+   "power": 60,
+   "intellect": 97,
+   "speed": 35,
+   "durability": 50,
+   "combat": 48
+  },
+  "tags": [
+   "fantasy",
+   "royal"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toon-ice-king",
+  "name": "Ice King",
+  "universe": "Adventure Time",
+  "archetype": "Wizard",
+  "stats": {
+   "power": 80,
+   "intellect": 40,
+   "speed": 60,
+   "durability": 70,
+   "combat": 55
+  },
+  "tags": [
+   "fantasy",
+   "villain"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-steven-universe",
+  "name": "Steven Universe",
+  "universe": "Steven Universe",
+  "archetype": "Hero",
+  "stats": {
+   "power": 85,
+   "intellect": 60,
+   "speed": 55,
+   "durability": 80,
+   "combat": 70
+  },
+  "tags": [
+   "fantasy",
+   "kid"
+  ],
+  "q": "Steven Universe (character)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-bojack-horseman",
+  "name": "BoJack Horseman",
+  "universe": "BoJack Horseman",
+  "archetype": "Antihero",
+  "stats": {
+   "power": 33,
+   "intellect": 60,
+   "speed": 30,
+   "durability": 48,
+   "combat": 38
+  },
+  "tags": [
+   "comedy",
+   "adult"
+  ],
+  "q": "BoJack Horseman (character)",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toon-bluey",
+  "name": "Bluey",
+  "universe": "Bluey",
+  "archetype": "Kid",
+  "stats": {
+   "power": 20,
+   "intellect": 60,
+   "speed": 65,
+   "durability": 55,
+   "combat": 25
+  },
+  "tags": [
+   "preschool",
+   "dog"
+  ],
+  "q": "Bluey (2018 TV series)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-peppa-pig",
+  "name": "Peppa Pig",
+  "universe": "Peppa Pig",
+  "archetype": "Kid",
+  "stats": {
+   "power": 10,
+   "intellect": 45,
+   "speed": 35,
+   "durability": 40,
+   "combat": 15
+  },
+  "tags": [
+   "preschool"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-he-man",
+  "name": "He-Man",
+  "universe": "Masters of the Universe",
+  "archetype": "Warrior",
+  "stats": {
+   "power": 90,
+   "intellect": 55,
+   "speed": 65,
+   "durability": 83,
+   "combat": 85
+  },
+  "tags": [
+   "classic",
+   "fighter"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-skeletor",
+  "name": "Skeletor",
+  "universe": "Masters of the Universe",
+  "archetype": "Sorcerer",
+  "stats": {
+   "power": 85,
+   "intellect": 75,
+   "speed": 55,
+   "durability": 80,
+   "combat": 80
+  },
+  "tags": [
+   "classic",
+   "villain"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-blossom",
+  "name": "Blossom",
+  "universe": "The Powerpuff Girls",
+  "archetype": "Superhero",
+  "stats": {
+   "power": 84,
+   "intellect": 78,
+   "speed": 85,
+   "durability": 80,
+   "combat": 85
+  },
+  "tags": [
+   "superhero",
+   "kid"
+  ],
+  "q": "The Powerpuff Girls",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toon-bubbles",
+  "name": "Bubbles",
+  "universe": "The Powerpuff Girls",
+  "archetype": "Superhero",
+  "stats": {
+   "power": 82,
+   "intellect": 50,
+   "speed": 92,
+   "durability": 78,
+   "combat": 78
+  },
+  "tags": [
+   "superhero",
+   "kid"
+  ],
+  "q": "The Powerpuff Girls",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-buttercup",
+  "name": "Buttercup",
+  "universe": "The Powerpuff Girls",
+  "archetype": "Superhero",
+  "stats": {
+   "power": 83,
+   "intellect": 53,
+   "speed": 78,
+   "durability": 83,
+   "combat": 85
+  },
+  "tags": [
+   "superhero",
+   "kid",
+   "fighter"
+  ],
+  "q": "The Powerpuff Girls",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toon-dexter",
+  "name": "Dexter",
+  "universe": "Dexter's Laboratory",
+  "archetype": "Boy genius",
+  "stats": {
+   "power": 50,
+   "intellect": 98,
+   "speed": 40,
+   "durability": 40,
+   "combat": 40
+  },
+  "tags": [
+   "sci-fi",
+   "kid"
+  ],
+  "q": "Dexter's Laboratory",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-johnny-bravo",
+  "name": "Johnny Bravo",
+  "universe": "Johnny Bravo",
+  "archetype": "Show-off",
+  "stats": {
+   "power": 55,
+   "intellect": 20,
+   "speed": 50,
+   "durability": 60,
+   "combat": 55
+  },
+  "tags": [
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-courage-the-cowardly-dog",
+  "name": "Courage the Cowardly Dog",
+  "universe": "Courage the Cowardly Dog",
+  "archetype": "Scaredy-cat hero",
+  "stats": {
+   "power": 30,
+   "intellect": 55,
+   "speed": 70,
+   "durability": 85,
+   "combat": 30
+  },
+  "tags": [
+   "horror",
+   "comedy",
+   "dog"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-samurai-jack",
+  "name": "Samurai Jack",
+  "universe": "Samurai Jack",
+  "archetype": "Warrior",
+  "stats": {
+   "power": 65,
+   "intellect": 70,
+   "speed": 80,
+   "durability": 70,
+   "combat": 95
+  },
+  "tags": [
+   "action",
+   "fighter"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-aku",
+  "name": "Aku",
+  "universe": "Samurai Jack",
+  "archetype": "Demon",
+  "stats": {
+   "power": 94,
+   "intellect": 84,
+   "speed": 72,
+   "durability": 96,
+   "combat": 84
+  },
+  "tags": [
+   "action",
+   "villain"
+  ],
+  "q": "Aku (Samurai Jack)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-ben-tennyson",
+  "name": "Ben Tennyson",
+  "universe": "Ben 10",
+  "archetype": "Hero",
+  "stats": {
+   "power": 90,
+   "intellect": 68,
+   "speed": 80,
+   "durability": 80,
+   "combat": 78
+  },
+  "tags": [
+   "sci-fi",
+   "kid"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toon-danny-phantom",
+  "name": "Danny Phantom",
+  "universe": "Danny Phantom",
+  "archetype": "Hero",
+  "stats": {
+   "power": 80,
+   "intellect": 65,
+   "speed": 85,
+   "durability": 68,
+   "combat": 80
+  },
+  "tags": [
+   "superhero",
+   "ghost"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-kim-possible",
+  "name": "Kim Possible",
+  "universe": "Kim Possible",
+  "archetype": "Hero",
+  "stats": {
+   "power": 53,
+   "intellect": 78,
+   "speed": 73,
+   "durability": 58,
+   "combat": 88
+  },
+  "tags": [
+   "action",
+   "spy"
+  ],
+  "q": "Kim Possible (character)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-aang",
+  "name": "Aang",
+  "universe": "Avatar: The Last Airbender",
+  "archetype": "Avatar",
+  "stats": {
+   "power": 92,
+   "intellect": 70,
+   "speed": 90,
+   "durability": 70,
+   "combat": 85
+  },
+  "tags": [
+   "fantasy",
+   "fighter",
+   "bender"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-katara",
+  "name": "Katara",
+  "universe": "Avatar: The Last Airbender",
+  "archetype": "Waterbender",
+  "stats": {
+   "power": 84,
+   "intellect": 75,
+   "speed": 73,
+   "durability": 73,
+   "combat": 85
+  },
+  "tags": [
+   "fantasy",
+   "fighter",
+   "bender"
+  ],
+  "q": "Katara (Avatar: The Last Airbender)",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toon-zuko",
+  "name": "Zuko",
+  "universe": "Avatar: The Last Airbender",
+  "archetype": "Firebender",
+  "stats": {
+   "power": 80,
+   "intellect": 68,
+   "speed": 70,
+   "durability": 78,
+   "combat": 88
+  },
+  "tags": [
+   "fantasy",
+   "fighter",
+   "bender"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-toph-beifong",
+  "name": "Toph Beifong",
+  "universe": "Avatar: The Last Airbender",
+  "archetype": "Earthbender",
+  "stats": {
+   "power": 84,
+   "intellect": 73,
+   "speed": 63,
+   "durability": 80,
+   "combat": 91
+  },
+  "tags": [
+   "fantasy",
+   "fighter",
+   "bender"
+  ],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "toon-korra",
+  "name": "Korra",
+  "universe": "The Legend of Korra",
+  "archetype": "Avatar",
+  "stats": {
+   "power": 93,
+   "intellect": 73,
+   "speed": 85,
+   "durability": 80,
+   "combat": 94
+  },
+  "tags": [
+   "fantasy",
+   "fighter",
+   "bender"
+  ],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "toon-dora-the-explorer",
+  "name": "Dora the Explorer",
+  "universe": "Dora the Explorer",
+  "archetype": "Explorer",
+  "stats": {
+   "power": 15,
+   "intellect": 60,
+   "speed": 55,
+   "durability": 45,
+   "combat": 15
+  },
+  "tags": [
+   "preschool",
+   "kid"
+  ],
+  "ratedBy": "editor"
+ }
+]

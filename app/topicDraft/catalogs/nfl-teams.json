@@ -1,0 +1,518 @@
+[
+ {
+  "id": "nflteam-buffalo-bills",
+  "name": "Buffalo Bills",
+  "universe": "AFC",
+  "archetype": "AFC East",
+  "stats": {
+   "titles": 20,
+   "legacy": 60,
+   "fans": 88,
+   "recent": 88,
+   "look": 78,
+   "home": 92
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-miami-dolphins",
+  "name": "Miami Dolphins",
+  "universe": "AFC",
+  "archetype": "AFC East",
+  "stats": {
+   "titles": 45,
+   "legacy": 75,
+   "fans": 78,
+   "recent": 55,
+   "look": 82,
+   "home": 70
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-new-england-patriots",
+  "name": "New England Patriots",
+  "universe": "AFC",
+  "archetype": "AFC East",
+  "stats": {
+   "titles": 82,
+   "legacy": 92,
+   "fans": 85,
+   "recent": 35,
+   "look": 72,
+   "home": 75
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-new-york-jets",
+  "name": "New York Jets",
+  "universe": "AFC",
+  "archetype": "AFC East",
+  "stats": {
+   "titles": 20,
+   "legacy": 52,
+   "fans": 74,
+   "recent": 28,
+   "look": 70,
+   "home": 65
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-baltimore-ravens",
+  "name": "Baltimore Ravens",
+  "universe": "AFC",
+  "archetype": "AFC North",
+  "stats": {
+   "titles": 70,
+   "legacy": 83,
+   "fans": 83,
+   "recent": 80,
+   "look": 82,
+   "home": 87
+  },
+  "tags": [],
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "nflteam-cincinnati-bengals",
+  "name": "Cincinnati Bengals",
+  "universe": "AFC",
+  "archetype": "AFC North",
+  "stats": {
+   "titles": 0,
+   "legacy": 42,
+   "fans": 72,
+   "recent": 62,
+   "look": 78,
+   "home": 72
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-cleveland-browns",
+  "name": "Cleveland Browns",
+  "universe": "AFC",
+  "archetype": "AFC North",
+  "stats": {
+   "titles": 55,
+   "legacy": 72,
+   "fans": 85,
+   "recent": 25,
+   "look": 62,
+   "home": 80
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-pittsburgh-steelers",
+  "name": "Pittsburgh Steelers",
+  "universe": "AFC",
+  "archetype": "AFC North",
+  "stats": {
+   "titles": 95,
+   "legacy": 96,
+   "fans": 92,
+   "recent": 62,
+   "look": 82,
+   "home": 85
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-houston-texans",
+  "name": "Houston Texans",
+  "universe": "AFC",
+  "archetype": "AFC South",
+  "stats": {
+   "titles": 5,
+   "legacy": 22,
+   "fans": 55,
+   "recent": 60,
+   "look": 60,
+   "home": 62
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-indianapolis-colts",
+  "name": "Indianapolis Colts",
+  "universe": "AFC",
+  "archetype": "AFC South",
+  "stats": {
+   "titles": 40,
+   "legacy": 72,
+   "fans": 70,
+   "recent": 45,
+   "look": 72,
+   "home": 72
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-jacksonville-jaguars",
+  "name": "Jacksonville Jaguars",
+  "universe": "AFC",
+  "archetype": "AFC South",
+  "stats": {
+   "titles": 5,
+   "legacy": 23,
+   "fans": 50,
+   "recent": 52,
+   "look": 68,
+   "home": 60
+  },
+  "tags": [],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nflteam-tennessee-titans",
+  "name": "Tennessee Titans",
+  "universe": "AFC",
+  "archetype": "AFC South",
+  "stats": {
+   "titles": 15,
+   "legacy": 42,
+   "fans": 58,
+   "recent": 28,
+   "look": 70,
+   "home": 62
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-denver-broncos",
+  "name": "Denver Broncos",
+  "universe": "AFC",
+  "archetype": "AFC West",
+  "stats": {
+   "titles": 60,
+   "legacy": 80,
+   "fans": 82,
+   "recent": 60,
+   "look": 74,
+   "home": 88
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-kansas-city-chiefs",
+  "name": "Kansas City Chiefs",
+  "universe": "AFC",
+  "archetype": "AFC West",
+  "stats": {
+   "titles": 76,
+   "legacy": 85,
+   "fans": 89,
+   "recent": 94,
+   "look": 78,
+   "home": 90
+  },
+  "tags": [],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nflteam-las-vegas-raiders",
+  "name": "Las Vegas Raiders",
+  "universe": "AFC",
+  "archetype": "AFC West",
+  "stats": {
+   "titles": 68,
+   "legacy": 89,
+   "fans": 84,
+   "recent": 43,
+   "look": 93,
+   "home": 73
+  },
+  "tags": [],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nflteam-los-angeles-chargers",
+  "name": "Los Angeles Chargers",
+  "universe": "AFC",
+  "archetype": "AFC West",
+  "stats": {
+   "titles": 10,
+   "legacy": 48,
+   "fans": 55,
+   "recent": 62,
+   "look": 85,
+   "home": 55
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-dallas-cowboys",
+  "name": "Dallas Cowboys",
+  "universe": "NFC",
+  "archetype": "NFC East",
+  "stats": {
+   "titles": 75,
+   "legacy": 92,
+   "fans": 96,
+   "recent": 55,
+   "look": 85,
+   "home": 85
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-new-york-giants",
+  "name": "New York Giants",
+  "universe": "NFC",
+  "archetype": "NFC East",
+  "stats": {
+   "titles": 87,
+   "legacy": 92,
+   "fans": 89,
+   "recent": 43,
+   "look": 83,
+   "home": 75
+  },
+  "tags": [],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nflteam-philadelphia-eagles",
+  "name": "Philadelphia Eagles",
+  "universe": "NFC",
+  "archetype": "NFC East",
+  "stats": {
+   "titles": 74,
+   "legacy": 84,
+   "fans": 89,
+   "recent": 85,
+   "look": 83,
+   "home": 86
+  },
+  "tags": [],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nflteam-washington-commanders",
+  "name": "Washington Commanders",
+  "universe": "NFC",
+  "archetype": "NFC East",
+  "stats": {
+   "titles": 68,
+   "legacy": 78,
+   "fans": 74,
+   "recent": 43,
+   "look": 70,
+   "home": 64
+  },
+  "tags": [],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nflteam-chicago-bears",
+  "name": "Chicago Bears",
+  "universe": "NFC",
+  "archetype": "NFC North",
+  "stats": {
+   "titles": 72,
+   "legacy": 92,
+   "fans": 85,
+   "recent": 40,
+   "look": 70,
+   "home": 80
+  },
+  "tags": [
+   "original"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-detroit-lions",
+  "name": "Detroit Lions",
+  "universe": "NFC",
+  "archetype": "NFC North",
+  "stats": {
+   "titles": 35,
+   "legacy": 60,
+   "fans": 82,
+   "recent": 82,
+   "look": 74,
+   "home": 82
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-green-bay-packers",
+  "name": "Green Bay Packers",
+  "universe": "NFC",
+  "archetype": "NFC North",
+  "stats": {
+   "titles": 96,
+   "legacy": 98,
+   "fans": 90,
+   "recent": 68,
+   "look": 78,
+   "home": 98
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-minnesota-vikings",
+  "name": "Minnesota Vikings",
+  "universe": "NFC",
+  "archetype": "NFC North",
+  "stats": {
+   "titles": 18,
+   "legacy": 74,
+   "fans": 81,
+   "recent": 57,
+   "look": 82,
+   "home": 85
+  },
+  "tags": [],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nflteam-atlanta-falcons",
+  "name": "Atlanta Falcons",
+  "universe": "NFC",
+  "archetype": "NFC South",
+  "stats": {
+   "titles": 10,
+   "legacy": 38,
+   "fans": 65,
+   "recent": 48,
+   "look": 73,
+   "home": 73
+  },
+  "tags": [],
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "nflteam-carolina-panthers",
+  "name": "Carolina Panthers",
+  "universe": "NFC",
+  "archetype": "NFC South",
+  "stats": {
+   "titles": 0,
+   "legacy": 38,
+   "fans": 62,
+   "recent": 25,
+   "look": 68,
+   "home": 68
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-new-orleans-saints",
+  "name": "New Orleans Saints",
+  "universe": "NFC",
+  "archetype": "NFC South",
+  "stats": {
+   "titles": 20,
+   "legacy": 62,
+   "fans": 82,
+   "recent": 40,
+   "look": 78,
+   "home": 92
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-tampa-bay-buccaneers",
+  "name": "Tampa Bay Buccaneers",
+  "universe": "NFC",
+  "archetype": "NFC South",
+  "stats": {
+   "titles": 40,
+   "legacy": 58,
+   "fans": 72,
+   "recent": 65,
+   "look": 72,
+   "home": 72
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-arizona-cardinals",
+  "name": "Arizona Cardinals",
+  "universe": "NFC",
+  "archetype": "NFC West",
+  "stats": {
+   "titles": 15,
+   "legacy": 42,
+   "fans": 55,
+   "recent": 38,
+   "look": 68,
+   "home": 62
+  },
+  "tags": [
+   "original"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-los-angeles-rams",
+  "name": "Los Angeles Rams",
+  "universe": "NFC",
+  "archetype": "NFC West",
+  "stats": {
+   "titles": 45,
+   "legacy": 68,
+   "fans": 65,
+   "recent": 72,
+   "look": 80,
+   "home": 68
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "nflteam-san-francisco-49ers",
+  "name": "San Francisco 49ers",
+  "universe": "NFC",
+  "archetype": "NFC West",
+  "stats": {
+   "titles": 83,
+   "legacy": 96,
+   "fans": 88,
+   "recent": 78,
+   "look": 88,
+   "home": 80
+  },
+  "tags": [],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "nflteam-seattle-seahawks",
+  "name": "Seattle Seahawks",
+  "universe": "NFC",
+  "archetype": "NFC West",
+  "stats": {
+   "titles": 30,
+   "legacy": 62,
+   "fans": 82,
+   "recent": 65,
+   "look": 82,
+   "home": 96
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ }
+]

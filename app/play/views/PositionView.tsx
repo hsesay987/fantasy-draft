@@ -5,6 +5,7 @@ import { Dices, Lock, RefreshCw, Wand2 } from "lucide-react";
 import { Button, PageShell } from "../../components/ui";
 import { HeroCard } from "../../topicDraft/components/HeroCard";
 import { RollRow, rollMs } from "../../topicDraft/components/RollRow";
+import { PoolOptions, hostPoolDefault, usePoolPrefs } from "../../topicDraft/components/PoolOptions";
 import { AiQuip } from "../../components/AiQuip";
 import * as P from "../../topicDraft/formats/position";
 import { useSound } from "../../components/SoundProvider";
@@ -24,6 +25,7 @@ export function PositionView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl })
   const [revealed, setRevealed] = useState<string | null>(humans.length > 1 && !ctl.online ? null : humans[0] ?? null);
   const [selected, setSelected] = useState<string | null>(null);
   const [roleId, setRoleId] = useState<string | null>(null);
+  const [poolPrefs, setPoolPrefs] = usePoolPrefs(hostPoolDefault(setup.opts));
 
   const stateRef = useRef(s);
   stateRef.current = s;
@@ -135,6 +137,7 @@ export function PositionView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl })
       <GameFrame kicker={rolled ? "Positions · Random roll" : "Positions"} headline={`${current}: assign your lineup`} mission={setup.mission} mystery={setup.mystery} right={clock ? <TurnClock deadline={clock.deadline} total={clock.total} offset={ctl.offset} paused={ctl.paused} /> : undefined}>
         <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
           <section aria-label={rolled ? "Rolled options" : "Your hand"} className="space-y-3">
+            <PoolOptions prefs={poolPrefs} onChange={setPoolPrefs} search={false} />
             {rolled ? (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -145,7 +148,7 @@ export function PositionView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl })
                   </div>
                 </div>
                 {offerItems.length > 0 && activeRole && (
-                  <RollRow items={offerItems} shuffleFrom={ctl.pool} rollKey={`${current}-${activeRole}-${offerIds.join(",")}`} selectedId={selected} onSelect={(id) => setSelected(selected === id ? null : id)} onQuickPick={(id) => putIn(activeRole, id)} />
+                  <RollRow items={offerItems} shuffleFrom={ctl.pool} rollKey={`${current}-${activeRole}-${offerIds.join(",")}`} selectedId={selected} onSelect={(id) => setSelected(selected === id ? null : id)} onQuickPick={(id) => putIn(activeRole, id)} hideStats={!poolPrefs.stats} />
                 )}
                 {sel && activeRole && <Button variant="accent" className="w-full" onClick={() => putIn(activeRole, sel.id)}>Take {sel.name} as {activeDef?.label}</Button>}
               </>
@@ -164,7 +167,7 @@ export function PositionView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl })
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {hand.map((i) => (
-                    <HeroCard key={i.id} item={i} selected={selected === i.id} taken={usedIds.has(i.id)} onClick={() => setSelected(selected === i.id ? null : i.id)}
+                    <HeroCard key={i.id} item={i} hideStats={!poolPrefs.stats} selected={selected === i.id} taken={usedIds.has(i.id)} onClick={() => setSelected(selected === i.id ? null : i.id)}
                       onDoubleClick={() => { const r = s.roles.filter((x) => !assigned[x.id]).sort((a, b) => P.roleFit(i, b) - P.roleFit(i, a))[0]; if (r) putIn(r.id, i.id); }} />
                   ))}
                 </div>
@@ -202,7 +205,7 @@ export function PositionView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl })
             <div className="space-y-3 rounded-2xl border border-secondary/40 bg-primary/10 p-4">
               <AiQuip who={aiView.who} seed={items.length + aiView.role.length} />
               <p className="flex items-center gap-2 text-sm"><Dices className="h-4 w-4 text-secondary" aria-hidden /> {aiView.who} rolls for {aiView.role}</p>
-              <RollRow items={items} shuffleFrom={ctl.pool} rollKey={`ai-${aiView.who}-${aiView.role}-${offer.join(",")}`} highlightId={aiView.choice} />
+              <RollRow items={items} shuffleFrom={ctl.pool} rollKey={`ai-${aiView.who}-${aiView.role}-${offer.join(",")}`} highlightId={aiView.choice} hideStats={!poolPrefs.stats} />
             </div>
           ) : null;
         })()}

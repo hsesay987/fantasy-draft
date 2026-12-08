@@ -26,7 +26,11 @@ describe("presolved character pictures", () => {
   });
 
   it("covers most catalog pictures", () => {
-    expect(Object.keys(STATIC).length / queries.size).toBeGreaterThan(0.9);
+    // Teams and TV shows lead their Wikipedia pages with a crest, logo or title card, which the picker skips on purpose
+    // (usableThumb), so most of them have no picture to presolve; they are left out of this count.
+    const LOGO_LED = new Set(["shows", "cartoon-shows", "nba-teams", "nfl-teams", "football-clubs"]);
+    const pictured = new Set(CATALOG_IDS.filter((id) => !LOGO_LED.has(id)).flatMap((id) => getCatalog(id).map((i) => i.q).filter(Boolean)));
+    expect([...pictured].filter((q) => STATIC[q!]).length / pictured.size).toBeGreaterThan(0.9);
   });
 
   it("falls back to Wikipedia for heroes the hero dataset lacks", () => {

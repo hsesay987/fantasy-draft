@@ -173,12 +173,22 @@ export function statsOf(scores: number[], score?: number): Stats {
   return { players: n, average, percentile, buckets, best: n ? Math.max(...scores) : 0 };
 }
 
+/**
+ * A game a daily result can be sent for: the server-built dailies, plus the dailies the browser builds itself
+ * (Pinpoint and Common Thread, one per topic), which only send results so players can compare.
+ */
+export type ResultGame = DailyGame | `pinpoint:${string}` | `thread:${string}`;
+export const isResultGame = (g: unknown): g is ResultGame => isDailyGame(g) || (typeof g === "string" && /^(pinpoint|thread):[a-z0-9-]{2,30}$/.test(g));
+
+/** The first day the archive reaches back to. Move it forward when the launch version resets the dailies. */
+export const ARCHIVE_EPOCH = LAUNCH_DAY;
+
 export interface DailyStore {
   puzzle(game: DailyGame, day: string): Promise<unknown | null>;
   savePuzzle(game: DailyGame, day: string, content: unknown): Promise<unknown>;
-  addResult(r: { game: DailyGame; day: string; player: string; score: number; detail?: unknown }): Promise<boolean>;
-  scores(game: DailyGame, day: string): Promise<number[]>;
-  resultOf(game: DailyGame, day: string, player: string): Promise<number | null>;
+  addResult(r: { game: ResultGame; day: string; player: string; score: number; detail?: unknown; userId?: string }): Promise<boolean>;
+  scores(game: ResultGame, day: string): Promise<number[]>;
+  resultOf(game: ResultGame, day: string, player: string): Promise<number | null>;
 }
 
 /** Today's puzzle, building and saving it the first time. `build` makes a fresh one from the banks. */
@@ -190,7 +200,7 @@ export async function puzzleFor(store: DailyStore, game: DailyGame, day: string,
 
 /** Records a player's first result for the day (later ones are ignored) and returns the day's stats for their score.
  * `added` is whether this was that first result. */
-export async function submitResult(store: DailyStore, r: { game: DailyGame; day: string; player: string; score: number; detail?: unknown }) {
+export async function submitResult(store: DailyStore, r: { game: ResultGame; day: string; player: string; score: number; detail?: unknown; userId?: string }) {
   const added = await store.addResult(r);
   const mine = (await store.resultOf(r.game, r.day, r.player)) ?? r.score;
   return { score: mine, stats: statsOf(await store.scores(r.game, r.day), mine), added };
@@ -214,7 +224,7 @@ export const prismaDailyStore: DailyStore = {
   },
   async addResult(r) {
     try {
-      await db().dailyResult.create({ data: { game: r.game, day: r.day, player: r.player, score: r.score, detail: (r.detail ?? undefined) as any } });
+      await db().dailyResult.create({ data: { game: r.game, day: r.day, player: r.player, score: r.score, detail: (r.detail ?? undefined) as any, userId: r.userId ?? null } });
       return true;
     } catch {
       return false; // already played today
