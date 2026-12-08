@@ -51,27 +51,27 @@ enum CartoonDraftEntity {
 }
 
 model User {
-  id               String   @id @default(cuid())
-  email            String   @unique
-  passwordHash     String?
-  name             String?
+  id                String    @id @default(cuid())
+  email             String    @unique
+  passwordHash      String?
+  name              String?
   /// Unique name shown to other players, as typed; `usernameKey` is its lowercase form, unique.
   username          String?
   usernameKey       String?   @unique
   usernameChangedAt DateTime?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-  googleId         String?  @unique
-  stripeCustomerId String?  @unique
-  emailVerified    Boolean  @default(false)
-  isAdmin          Boolean  @default(false)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  googleId          String?   @unique
+  stripeCustomerId  String?   @unique
+  emailVerified     Boolean   @default(false)
+  isAdmin           Boolean   @default(false)
   /// Owners are admins who also decide who is an admin or an owner.
-  isOwner          Boolean  @default(false)
+  isOwner           Boolean   @default(false)
   /// Set when an admin bans the account: it can't sign in, and its published work is hidden.
-  bannedAt         DateTime?
-  banReason        String?
+  bannedAt          DateTime?
+  banReason         String?
   /// Which published games and lists the ban hid, so unbanning puts back exactly those: { games: id[], lists: id[] }.
-  banHidden        Json?
+  banHidden         Json?
 
   // 🔑 monetization
   subscriptionTier String? // null | "founder" | "monthly" | "yearly"
@@ -79,7 +79,7 @@ model User {
   isFounder        Boolean   @default(false)
 
   // Account icon: a glyph and colours chosen in the account editor ({ glyph, bg, fg }).
-  avatar           Json?
+  avatar Json?
 
   // relationships
   drafts              Draft[]
@@ -541,10 +541,19 @@ model TriviaCategory {
   lastUsedAt DateTime?
   retired    Boolean   @default(false)
   flagged    Boolean   @default(false) // an admin marked it for review
+  level      Int? // admin classification: 1 Easy, 2 Medium, 3 Hard
+  labels     String[]  @default([]) // QuestionLabel ids an admin put on it
   createdAt  DateTime  @default(now())
 
   @@unique([pool, name])
   @@index([pool, uses])
+}
+
+/// A label the admins make up to sort trivia questions, like "Kids" or "Spicy".
+model QuestionLabel {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
 }
 
 /// A Family Feud survey: a question with its ranked answers and some plausible wrong ones.
@@ -559,6 +568,8 @@ model TriviaSurvey {
   lastUsedAt DateTime?
   retired    Boolean   @default(false)
   flagged    Boolean   @default(false) // an admin marked it for review
+  level      Int? // admin classification: 1 Easy, 2 Medium, 3 Hard
+  labels     String[]  @default([]) // QuestionLabel ids an admin put on it
   createdAt  DateTime  @default(now())
 
   @@unique([pool, q])
@@ -763,21 +774,21 @@ model Mission {
 /// A player's own version of a game. `content` is checked by the shared rules in app/topicDraft/custom.ts
 /// before it is saved and again before it is published.
 model CustomGame {
-  id          String    @id @default(cuid())
+  id           String    @id @default(cuid())
   /// Short share code in the link: toppicgames.com/community/k3f9x2ab
-  slug        String    @unique
-  authorId    String
-  kind        String // "draft" | "summit" | "hotair"
-  title       String
-  description String    @default("")
-  content     Json
-  status      String    @default("draft") // "draft" | "published" | "hidden" (by an admin) | "removed"
+  slug         String    @unique
+  authorId     String
+  kind         String // "draft" | "summit" | "hotair"
+  title        String
+  description  String    @default("")
+  content      Json
+  status       String    @default("draft") // "draft" | "published" | "hidden" (by an admin) | "removed"
   /// "public" games are listed; "unlisted" ones open only from their link.
-  visibility  String    @default("public")
-  plays       Int       @default(0)
-  likes       Int       @default(0)
-  dislikes    Int       @default(0)
-  reports     Int       @default(0)
+  visibility   String    @default("public")
+  plays        Int       @default(0)
+  likes        Int       @default(0)
+  dislikes     Int       @default(0)
+  reports      Int       @default(0)
   /// For grown-ups (swearing, crude or sexual jokes). Hidden from listings unless the viewer asks for it.
   mature       Boolean   @default(false)
   /// Who said so: "author" | "filter" | "admin". An admin's call stands until the content changes.
@@ -786,9 +797,9 @@ model CustomGame {
   reviewedAt   DateTime?
   /// When an admin added it to the game as a "Community pick". An edit, unpublish, 18+ label or hide clears it.
   featuredAt   DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  publishedAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  publishedAt  DateTime?
 
   author      User               @relation(fields: [authorId], references: [id])
   ratings     CustomGameRating[]
@@ -872,23 +883,23 @@ model NpatDispute {
 /// A ranking players vote on. Built-in lists (`games`, `topics`, `category`) are kept by syncRankings.ts;
 /// `player` lists are written by signed-in players and checked by app/topicDraft/rankings.ts.
 model RankList {
-  id          String    @id @default(cuid())
-  slug        String    @unique
-  kind        String // "games" | "topics" | "category" | "player"
-  topicId     String?
-  authorId    String?
-  title       String
-  description String    @default("")
-  status      String    @default("draft") // "draft" | "published" | "hidden" (by an admin) | "removed"
-  reports     Int       @default(0)
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  kind         String // "games" | "topics" | "category" | "player"
+  topicId      String?
+  authorId     String?
+  title        String
+  description  String    @default("")
+  status       String    @default("draft") // "draft" | "published" | "hidden" (by an admin) | "removed"
+  reports      Int       @default(0)
   mature       Boolean   @default(false)
   matureSource String?
   reviewedAt   DateTime?
   /// Thumbs on all its entries, kept with each vote so lists can be sorted by how much they get voted on.
-  votes       Int       @default(0)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  publishedAt DateTime?
+  votes        Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  publishedAt  DateTime?
 
   author      User?            @relation(fields: [authorId], references: [id])
   entries     RankEntry[]

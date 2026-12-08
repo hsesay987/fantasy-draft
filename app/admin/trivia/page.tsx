@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ShieldOff } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { TRIVIA_POOLS } from "../../topicDraft/trivia";
+import { ItemSort, LabelManager, LEVELS, type Label } from "./Sorting";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 const DIFF = ["", "Too easy", "Easy", "Just right", "Hard", "Too hard"];
@@ -15,6 +16,7 @@ type Mine = { quality: number | null; difficulty: number | null; wrong: boolean 
 type Clue = { index: number; q: string; right: string; wrong: string[]; summary: Summary; mine: Mine };
 type Item = {
   kind: "category" | "survey"; id: string; pool: string; title: string; source: string; uses: number; retired: boolean; flagged: boolean;
+  level: number | null; labels: string[];
   summary: Summary; mine: Mine; clues?: Clue[]; answers?: string[];
 };
 
@@ -58,6 +60,9 @@ export default function TriviaReviewPage() {
   const [status, setStatus] = useState<"active" | "retired" | "flagged" | "all">("active");
   const [unrated, setUnrated] = useState(false);
   const [search, setSearch] = useState("");
+  const [level, setLevel] = useState("");
+  const [label, setLabel] = useState("");
+  const [labels, setLabels] = useState<Label[]>([]);
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -65,7 +70,7 @@ export default function TriviaReviewPage() {
     if (!token) return;
     setError(null);
     try {
-      const q = new URLSearchParams({ kind, sort, status, unrated: unrated ? "1" : "0", ...(pool ? { pool } : {}), ...(search.trim() ? { search: search.trim() } : {}) });
+      const q = new URLSearchParams({ kind, sort, status, unrated: unrated ? "1" : "0", ...(pool ? { pool } : {}), ...(level ? { level } : {}), ...(label ? { label } : {}), ...(search.trim() ? { search: search.trim() } : {}) });
       const res = await fetch(`${API_URL}/admin/trivia/review?${q}`, { headers: { Authorization: `Bearer ${token}` } });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to load");
@@ -73,7 +78,12 @@ export default function TriviaReviewPage() {
     } catch (e: any) {
       setError(e.message);
     }
-  }, [token, kind, sort, status, unrated, pool, search]);
+  }, [token, kind, sort, status, unrated, pool, search, level, label]);
+
+  useEffect(() => {
+    if (!user?.isAdmin || !token) return;
+    fetch(`${API_URL}/admin/trivia/labels`, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()).then((d) => setLabels(d.labels ?? [])).catch(() => {});
+  }, [user?.isAdmin, token]);
 
   useEffect(() => {
     if (!user?.isAdmin) return;
@@ -105,16 +115,19 @@ export default function TriviaReviewPage() {
       <div className="mx-auto max-w-5xl space-y-6">
         <div>
           <h1 className="text-3xl font-bold text-secondary">Trivia review</h1>
-          <p className="text-sm text-muted-foreground">Rate any category, clue or survey yourself (stars, difficulty, answer is wrong), flag it for later, or retire it. Your rating is shown apart from the players&apos;. Marking an answer wrong retires the item at once. Player votes retire an item on their own after 5 or more votes under 2.4 stars, or repeated &quot;wrong&quot; flags.</p>
+          <p className="text-sm text-muted-foreground">Rate any category, clue or survey yourself (stars, difficulty, answer is wrong), flag it for later, or retire it. Your rating is shown apart from the players&apos;. Marking an answer wrong retires the item at once. Player votes retire an item on their own after 5 or more votes under 2.4 stars, or repeated &quot;wrong&quot; flags. Sort boards and surveys by level and by your own labels; anything you sort shows up without ticking &quot;Include unrated&quot;.</p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-sm">Type<br /><select className={sel} value={kind} onChange={(e) => setKind(e.target.value as "category" | "survey")}><option value="category">Summit categories</option><option value="survey">Hot Air surveys</option></select></label>
           <label className="text-sm">Topic<br /><select className={sel} value={pool} onChange={(e) => setPool(e.target.value)}><option value="">All</option>{TRIVIA_POOLS.map((p) => <option key={p}>{p}</option>)}</select></label>
           <label className="text-sm">Show<br /><select className={sel} value={status} onChange={(e) => setStatus(e.target.value as typeof status)}><option value="active">In play</option><option value="flagged">Flagged for review</option><option value="retired">Retired</option><option value="all">Everything</option></select></label>
           <label className="text-sm">Sort<br /><select className={sel} value={sort} onChange={(e) => setSort(e.target.value as typeof sort)}><option value="worst">Lowest quality first</option><option value="best">Highest quality first</option><option value="votes">Most votes first</option></select></label>
+          <label className="text-sm">Level<br /><select className={sel} value={level} onChange={(e) => setLevel(e.target.value)}><option value="">Any</option>{LEVELS.map((l) => <option key={l.value} value={l.value}>{l.name}</option>)}<option value="none">Not sorted yet</option></select></label>
+          <label className="text-sm">Label<br /><select className={sel} value={label} onChange={(e) => setLabel(e.target.value)}><option value="">Any</option>{labels.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
           <label className="text-sm">Search<br /><input className={sel} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Title, question or answer" /></label>
           <label className="flex min-h-10 items-center gap-2 text-sm"><input type="checkbox" checked={unrated} onChange={(e) => setUnrated(e.target.checked)} /> Include unrated</label>
         </div>
+        {token && <LabelManager token={token} labels={labels} onChange={(next) => { setLabels(next); if (label && !next.some((l) => l.id === label)) setLabel(""); }} />}
         {error && <p role="alert" className="text-accent">{error}</p>}
         {items == null ? <p className="text-muted-foreground">Loading…</p> : items.length === 0 ? <p className="text-muted-foreground">Nothing here yet. Tick &quot;Include unrated&quot; to rate items nobody has voted on.</p> : (
           <ul className="space-y-3">
@@ -130,6 +143,7 @@ export default function TriviaReviewPage() {
                     <button onClick={() => setRetired(it, !it.retired)} className={`min-h-10 rounded-lg px-4 text-sm font-semibold ${it.retired ? "bg-primary" : "bg-accent/80"}`}>{it.retired ? "Restore" : "Retire"}</button>
                   </div>
                 </div>
+                {token && <ItemSort token={token} kind={it.kind} id={it.id} level={it.level} chosen={it.labels.filter((l) => labels.some((x) => x.id === l))} labels={labels} onSaved={(patch) => patchItem(it.id, patch)} />}
                 {token && <AdminRate token={token} kind={it.kind} id={it.id} mine={it.mine} wrongLabel="Board is wrong" onRetired={() => patchItem(it.id, { retired: true })} />}
                 {it.answers && <p className="text-sm"><span className="text-muted-foreground">Board:</span> <span className="text-emerald-300">{it.answers.join(", ")}</span></p>}
                 {it.clues && (

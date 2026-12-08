@@ -10,7 +10,8 @@ import {
   setCharacterEligibility,
 } from "../controllers/cartoon.controller";
 import { adminRequired, authRequired } from "../middleware/auth";
-import { parseRating, prismaRatingStore, recordAdminRating, reviewItems, setFlaggedById, setRetiredById } from "../services/triviaRatings.service";
+import { classifyById, createLabel, deleteLabel, listLabels, parseRating, prismaRatingStore, recordAdminRating, renameLabel, reviewItems, setFlaggedById, setRetiredById } from "../services/triviaRatings.service";
+import { LABEL_MAX, cleanLabelName, parseClassify } from "../services/questionLabels";
 
 import * as Staff from "../services/adminUsers.service";
 import { prismaAdminStore as staff } from "../services/adminUsers.store";
@@ -76,6 +77,8 @@ router.get("/trivia/review", async (req: any, res) => {
     pool: typeof q.pool === "string" && q.pool ? q.pool.slice(0, 40) : undefined,
     search: typeof q.search === "string" ? q.search.slice(0, 80) : undefined,
     limit: Math.min(200, Number(q.limit) || 100), adminId: req.userId,
+    level: q.level === "none" ? "none" : [1, 2, 3].includes(Number(q.level)) ? Number(q.level) : undefined,
+    label: typeof q.label === "string" && q.label ? q.label.slice(0, 40) : undefined,
   });
   res.json({ items });
 });
@@ -101,6 +104,36 @@ router.post("/trivia/retire", async (req, res) => {
   const kind = req.body?.kind === "survey" ? "survey" : req.body?.kind === "category" ? "category" : null;
   if (!kind || typeof req.body?.id !== "string") return res.status(400).json({ error: "kind and id are required" });
   await setRetiredById(kind, req.body.id, req.body.retired === true);
+  res.json({ ok: true });
+});
+
+/** Labels the admins make up to sort questions. */
+router.get("/trivia/labels", async (_req, res) => res.json({ labels: await listLabels() }));
+router.post("/trivia/labels", async (req, res) => {
+  const name = cleanLabelName(req.body?.name);
+  if (!name) return res.status(400).json({ error: "A label needs a name of 1 to 30 characters" });
+  const label = await createLabel(name);
+  if (!label) return res.status(409).json({ error: `That label exists already, or there are ${LABEL_MAX} labels` });
+  res.json({ label });
+});
+router.patch("/trivia/labels/:id", async (req, res) => {
+  const name = cleanLabelName(req.body?.name);
+  if (!name) return res.status(400).json({ error: "A label needs a name of 1 to 30 characters" });
+  const ok = await renameLabel(String(req.params.id), name).catch(() => false);
+  if (!ok) return res.status(409).json({ error: "Another label has that name" });
+  res.json({ ok: true });
+});
+router.delete("/trivia/labels/:id", async (req, res) => {
+  await deleteLabel(String(req.params.id)).catch(() => null);
+  res.json({ ok: true });
+});
+
+/** Set a board's or survey's level and labels. */
+router.post("/trivia/classify", async (req, res) => {
+  const known = (await listLabels()).map((l) => l.id);
+  const c = parseClassify(req.body, known);
+  if (!c) return res.status(400).json({ error: "Not a valid level or label" });
+  await classifyById(c);
   res.json({ ok: true });
 });
 
