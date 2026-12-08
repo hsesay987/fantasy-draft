@@ -379,6 +379,13 @@ router.post("/:code/action", async (req, res) => {
     const mod = await moderate([normalizeClue(text)]);
     if (!mod.ok) return res.status(400).json({ ok: false, error: mod.reason });
   }
+  // Imposter question answers are read out to everyone the same way.
+  if (req.body?.action?.type === "answer" && room.setup?.format === "imposter") {
+    const text = req.body.action.text;
+    if (typeof text !== "string" || text.length > 60) return res.status(400).json({ ok: false, error: "Invalid answer" });
+    const mod = await moderate([normalizeClue(text)]);
+    if (!mod.ok) return res.status(400).json({ ok: false, error: mod.reason });
+  }
   const r = act(room, req.body?.token, req.body?.action);
   res.status(r.ok ? 200 : 409).json({ ...r, snapshot: snapshot(room, req.body?.token) });
 });

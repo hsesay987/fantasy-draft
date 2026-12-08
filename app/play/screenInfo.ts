@@ -38,6 +38,7 @@ export function screenInfo(setup: GameSetup, state: GameState): ScreenInfo {
     case "imposter": {
       const s = state as IM.ImposterState;
       if (done) return { turn: null, phase: "Masks off" };
+      if (s.mode === "question" && s.phase !== "vote") return { turn: null, phase: `Question ${IM.askRound(s) + 1} of ${s.rounds} · ${s.phase === "answer" ? "Answer" : s.talk === false ? "Read the answers" : "Talk it out"}` };
       const round = Math.min(s.rounds, Math.floor(s.clues.length / Math.max(1, s.order.length)) + 1);
       return s.phase === "clue" ? { turn: IM.turnPlayer(s), phase: `Clues · round ${round} of ${s.rounds}` } : { turn: null, phase: s.phase === "vote" ? "Vote for the imposter" : "Last guess" };
     }
@@ -117,7 +118,7 @@ export function screenClock(setup: GameSetup, state: GameState): { deadline: num
   switch (setup.format) {
     case "imposter": {
       const s = state as IM.ImposterState;
-      return at(s.phase === "clue" ? IM.CLUE_MS : s.phase === "vote" ? IM.VOTE_MS : IM.GUESS_MS, s.phaseAt);
+      return at(s.phase === "clue" ? IM.CLUE_MS : s.phase === "answer" ? IM.ANSWER_MS : s.phase === "talk" ? IM.talkMs(s) : s.phase === "vote" ? IM.VOTE_MS : IM.GUESS_MS, s.phaseAt);
     }
     case "insync": {
       const s = state as IS.InSyncState;

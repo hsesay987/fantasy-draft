@@ -6,7 +6,6 @@ import { CharacterAvatar } from "../../components/CharacterAvatar";
 import { PixelBox, PixelButton, PixelShell } from "../../components/pixel/PixelUI";
 import { Sprite } from "../../components/pixel/Sprite";
 import { WorldScene } from "../../components/pixel/WorldScene";
-import type { Sprite as SpriteData } from "../../components/pixel/sprites";
 import { useSound } from "../../components/SoundProvider";
 import { DrinkCard, LeaveGame, PartyActions, PartyClock, playerSprite, WaterLine } from "./partyBits";
 import { has, own } from "../../topicDraft/party/own";
@@ -15,39 +14,19 @@ import type { GameSetup } from "../types";
 import { teamsFor } from "../teamStandings";
 import { TeamBoard } from "./TeamBoard";
 import { PoolOptions, SEARCH_MIN, hostPoolDefault, usePoolPrefs } from "../../topicDraft/components/PoolOptions";
+import { ENVELOPE, MaskedPlayer, SCENE, VENETIAN } from "./ballBits";
+import { ImposterAskResults, ImposterAskView } from "./ImposterAskView";
 
-const SCENE = "A moonlit ballroom with a candle chandelier and masked couples waltzing";
-
-const MASK_COLORS = ["#ffd23f", "#f4f6ff", "#ff4d6d", "#f4f6ff", "#c084fc", "#ffd23f"];
-/** A half-mask cut to sit on a player sprite, the same size so the two line up. */
-const faceMask = (seat: number): SpriteData => ({
-  rows: ["......F.", ".....F..", ".MMMMMM.", "MM0MM0MM", "..M..M..", "........", "........", "........", "........", "........"],
-  pal: { M: MASK_COLORS[seat % MASK_COLORS.length]!, 0: "#0d0414", F: "#e8c26a" },
-});
-const VENETIAN: SpriteData = {
-  rows: ["GG............GG", "GWGG........GGWG", "GWWWGGGGGGGGWWWG", "GWWWWWWWWWWWWWWG", "GWW00WWWWWW00WWG", ".GW000WWWW000WG.", ".GWWWWWGGWWWWWG.", "..GGWSG..GSWGG..", "....GG....GG...."],
-  pal: { G: "#e8c26a", W: "#b3203f", S: "#7a1230", 0: "#0d0414" },
-};
-const ENVELOPE: SpriteData = {
-  rows: ["XXXXXXXXXXXXXXXX", "XWWWWWWWWWWWWWWX", "XXWWWWWWWWWWWWXX", "XDXWWWWWWWWWWXDX", "XDDXWWWWWWWWXDDX", "XDDDXWWRRWWXDDDX", "XDDDDXRRRRXDDDDX", "XDDDXDRRRRDXDDDX", "XDDXDDDRRDDDXDDX", "XDXDDDDDDDDDDXDX", "XXDDDDDDDDDDDDXX", "XXXXXXXXXXXXXXXX"],
-  pal: { X: "#2b1420", W: "#fff7e6", D: "#e4d6b4", R: "#b3203f" },
-};
-
-/** A player at the ball: their usual sprite wearing a mask. */
-function MaskedPlayer({ seat, size = 24 }: { seat: number; size?: number }) {
-  return (
-    <span className="masked">
-      <Sprite sprite={playerSprite(seat)} size={size} />
-      <Sprite sprite={faceMask(seat)} size={size} className="mask" />
-    </span>
-  );
-}
 
 /**
  * Imposter on a phone, at a masked ball. Your secret card is a sealed invitation so nobody can read it over your
  * shoulder. Clues build up on the dance card, then everyone votes. The imposter gets a "name the secret" button.
  */
 export function ImposterView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
+  return (ctl.state as IM.ImposterState).mode === "question" ? <ImposterAskView setup={setup} ctl={ctl} /> : <ImposterWordView setup={setup} ctl={ctl} />;
+}
+
+function ImposterWordView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
   const { play } = useSound();
   const s = ctl.state as IM.ImposterState;
   const me = ctl.me ?? "";
@@ -258,6 +237,7 @@ export function ImposterView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl })
 /** Final screen, masks off: who the imposter was, the secret, and how it ended. */
 export function ImposterResults({ setup, ctl, onAgain, onRematch }: { setup: GameSetup; ctl: GameCtl; onAgain?: () => void; onRematch?: () => void }) {
   const s = ctl.state as IM.ImposterState;
+  if (s.mode === "question") return <ImposterAskResults setup={setup} ctl={ctl} onAgain={onAgain} onRematch={onRematch} />;
   const teams = teamsFor(setup, s.players);
   const item = ctl.pool.find((i) => i.id === s.secretId);
   const seat = (p: string) => Math.max(0, s.players.indexOf(p));

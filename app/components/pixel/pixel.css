@@ -358,6 +358,9 @@ a.px-chip, button.px-chip { display: inline-flex; align-items: center; min-heigh
 .ball-term .in { box-shadow: 0 0 0 4px #6a4a1a; }
 .ball-err { margin: 2px 4px; color: #ff9db0; font-size: 20px; }
 .ball-card .hint-line { display: block; margin-top: 4px; font-size: 26px; line-height: 1; color: var(--px-gold); overflow-wrap: anywhere; }
+.ball-dance .ask-q { margin: 0 0 8px; font-size: 23px; line-height: 1.05; }
+.ball-card .ask-b { font-size: 22px; line-height: 1.1; }
+.ball-clues li.odd .who, .ball-clues li.odd .said { color: #b3203f; font-weight: 700; }
 .ball-rule { margin: 0 4px; padding: 6px 10px; font-size: 19px; line-height: 1.1; color: var(--px-gold); background: var(--px-ink); box-shadow: 0 0 0 3px #6a4a1a; overflow-wrap: anywhere; }
 .ball-suggest { margin: 6px 4px 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .ball-suggest button { width: 100%; min-height: 44px; padding: 6px 10px; text-align: left; font-size: 21px; color: var(--px-fg); background: var(--px-ink); box-shadow: 0 0 0 3px var(--px-panel2); overflow-wrap: anywhere; }

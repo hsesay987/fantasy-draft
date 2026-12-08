@@ -6,6 +6,9 @@
 // imposter gets one last guess. With ending "vote" the vote alone decides it.
 // What the imposter is dealt (`gets`): "hint" is a short hint about the secret; "decoy" is a different pick from the
 // same topic and the imposter is not told (they think it is everyone's secret); "nothing" (older games) is no card.
+// Question mode (`mode: "question"`) has no secret: each round everyone answers the same question with a number or a
+// word, except the imposter, who gets a different question and is not told. The answers are read out next to the real
+// question, the room talks it over (out loud, on a call or in person), and after the last round everyone votes.
 import type { Item } from "../types";
 import HINTS from "../party/imposterHints.json";
 import { closestAnswer, fold as foldName } from "../spelling";
@@ -13,11 +16,17 @@ import { shuffle } from "../rng";
 import { addCalls, initDrinks, type DrinkCall, type DrinkState } from "../party/drinks";
 import { normalizeClue } from "../party/clueText";
 import { has, own } from "../party/own";
+import { cleanAnswer, type AskPair } from "../imposter/asks";
 
 export type Ending = "guess" | "vote";
 export type ImposterGets = "hint" | "decoy" | "nothing";
-export type ImposterPhase = "clue" | "vote" | "guess" | "done";
+export type ImposterMode = "word" | "question";
+export type ImposterPhase = "clue" | "answer" | "talk" | "vote" | "guess" | "done";
 export const CLUE_MS = 60_000;
+/** Question mode: time to answer, time to talk it over, and (with talking off) time to read the answers. */
+export const ANSWER_MS = 60_000;
+export const TALK_MS = 120_000;
+export const READ_MS = 20_000;
 export const VOTE_MS = 60_000;
 export const GUESS_MS = 30_000;
 export const OPTION_COUNT = 12;
@@ -41,6 +50,16 @@ export type ImposterState = {
   decoyId?: string;
   /** Hidden from everyone else until the end (the server blanks it). */
   imposter: string;
+  /** "question" for question mode. Missing is the word game. */
+  mode?: ImposterMode;
+  /** Question mode: one pair a round. The server blanks what each phone may not see yet. */
+  asks?: AskPair[];
+  /** Question mode: each round's answers by player, "" for none. Others show "?" until the round is read out. */
+  answers?: Record<string, string>[];
+  /** Question mode: who is done talking this round. */
+  ready?: string[];
+  /** Question mode: talking it over is on (2 minutes) or off (20 seconds to read the answers). */
+  talk?: boolean;
   order: string[];
   rounds: number;
   clues: { by: string; text: string }[];
@@ -84,7 +103,8 @@ export function hintsFor(item: Item): string[] {
 }
 
 /** With `topics` (two or more) the game draws one of them at random, and the secret and its look-alikes all come from it. */
-export function init(o: { players: string[]; pool: Item[]; topic: string; topics?: ImposterTopic[]; rounds: number; ending: Ending; gets?: ImposterGets; drinking?: boolean; seed: number; now: number }): ImposterState {
+export function init(o: { players: string[]; pool: Item[]; topic: string; topics?: ImposterTopic[]; rounds: number; ending: Ending; gets?: ImposterGets; mode?: ImposterMode; asks?: AskPair[]; talk?: boolean; drinking?: boolean; seed: number; now: number }): ImposterState {
+  if (o.mode === "question") return initAsk(o);
   let seed = o.seed;
   let pool = o.pool, topic = o.topic, topicId: string | undefined;
   if (o.topics && o.topics.length > 1) {
@@ -118,6 +138,64 @@ export function init(o: { players: string[]; pool: Item[]; topic: string; topics
     points: Object.fromEntries(o.players.map((p) => [p, 0])), ...(o.drinking ? { drinks: initDrinks(o.players) } : {}), phaseAt: o.now, done: false, seed, startedAt: o.now,
   };
 }
+
+/** Question mode: the pairs are shuffled and one is dealt a round. Questions always end on the vote. */
+function initAsk(o: Parameters<typeof init>[0]): ImposterState {
+  const rounds = Math.max(1, Math.min(3, o.rounds));
+  const [asks, s1] = shuffle(o.asks ?? [], o.seed);
+  const [order, s2] = shuffle(o.players, s1);
+  const [who, s3] = shuffle(o.players, s2);
+  return {
+    players: o.players, secret: "", secretId: "", topic: o.topic, options: [], imposter: who[0]!, mode: "question", asks: asks.slice(0, rounds),
+    answers: [{}], ready: [], talk: o.talk !== false, order, rounds: Math.min(rounds, asks.length), clues: [], phase: "answer", ending: "vote", votes: {},
+    caught: null, guess: null, winner: null, points: Object.fromEntries(o.players.map((p) => [p, 0])), ...(o.drinking ? { drinks: initDrinks(o.players) } : {}),
+    phaseAt: o.now, done: false, seed: s3, startedAt: o.now,
+  };
+}
+
+const asking = (s: ImposterState) => s.mode === "question";
+/** Question mode: the round being played (0-based). */
+export const askRound = (s: ImposterState) => Math.max(0, (s.answers?.length ?? 1) - 1);
+/** Question mode: how long the talk lasts. */
+export const talkMs = (s: ImposterState) => (s.talk === false ? READ_MS : TALK_MS);
+
+/** The answers are read out: a missing one is blank. */
+function readOut(s: ImposterState, now: number): ImposterState {
+  const r = askRound(s);
+  const answers = [...s.answers!];
+  answers[r] = Object.fromEntries(s.players.map((p) => [p, own(answers[r]!, p) ?? ""]));
+  return { ...s, answers, ready: [], phase: "talk", phaseAt: now };
+}
+
+/** After the talk: the next question, or the vote after the last. */
+function afterTalk(s: ImposterState, now: number): ImposterState {
+  if (askRound(s) + 1 < s.rounds) return { ...s, answers: [...s.answers!, {}], ready: [], phase: "answer", phaseAt: now };
+  return { ...s, ready: [], phase: "vote", phaseAt: now };
+}
+
+/** Question mode: one answer a player a round, a number or a word as the question asks. */
+export function answer(s: ImposterState, by: string, text: unknown, now: number): ImposterState {
+  if (!asking(s) || s.phase !== "answer" || !s.players.includes(by)) return s;
+  const r = askRound(s);
+  const round = s.answers![r]!;
+  if (has(round, by)) return s;
+  const clean = cleanAnswer(s.asks![r]!.kind, text);
+  if (clean == null) return s;
+  const answers = [...s.answers!];
+  answers[r] = { ...round, [by]: clean };
+  const next = { ...s, answers };
+  return s.players.every((p) => has(answers[r]!, p)) ? readOut(next, now) : next;
+}
+
+/** Question mode: a player is done talking. When everyone is, the game moves on. */
+export function ready(s: ImposterState, by: string, now: number): ImposterState {
+  if (!asking(s) || s.phase !== "talk" || !s.players.includes(by) || s.ready?.includes(by)) return s;
+  const next = { ...s, ready: [...(s.ready ?? []), by] };
+  return s.players.every((p) => next.ready.includes(p)) ? afterTalk(next, now) : next;
+}
+
+/** Question mode: the host ends the talk. */
+export const skipTalk = (s: ImposterState, now: number): ImposterState => (asking(s) && s.phase === "talk" ? afterTalk(s, now) : s);
 
 export const turnPlayer = (s: ImposterState) => (s.phase === "clue" ? s.order[s.clues.length % s.order.length]! : null);
 const totalClues = (s: ImposterState) => s.rounds * s.order.length;
@@ -207,6 +285,9 @@ export function guess(s: ImposterState, by: string, typed: string, now: number):
 export function settle(s: ImposterState, gone: string[], now: number): ImposterState {
   if (s.done || !s.players.some((p) => !gone.includes(p))) return s;
   let x = s;
+  const here = (p: string) => !gone.includes(p);
+  if (x.phase === "answer" && x.players.filter(here).every((p) => has(x.answers![askRound(x)]!, p))) return readOut(x, now);
+  if (x.phase === "talk" && x.players.filter(here).every((p) => x.ready?.includes(p))) return afterTalk(x, now);
   while (x.phase === "clue" && gone.includes(turnPlayer(x)!)) x = clue(x, turnPlayer(x)!, "", now);
   if (x.phase === "vote" && x.players.every((p) => gone.includes(p) || has(x.votes, p))) return tally(x, now);
   if (x.phase === "guess" && gone.includes(x.imposter)) return finish(x, "crew", now, { guess: null });
@@ -217,6 +298,8 @@ export function settle(s: ImposterState, gone: string[], now: number): ImposterS
 export function tick(s: ImposterState, now: number): ImposterState {
   if (s.done) return s;
   if (s.phase === "clue" && now - s.phaseAt > CLUE_MS) return clue(s, turnPlayer(s)!, "", now);
+  if (s.phase === "answer" && now - s.phaseAt > ANSWER_MS) return readOut(s, now);
+  if (s.phase === "talk" && now - s.phaseAt > talkMs(s)) return afterTalk(s, now);
   if (s.phase === "vote" && now - s.phaseAt > VOTE_MS) return tally(s, now);
   if (s.phase === "guess" && now - s.phaseAt > GUESS_MS) return finish(s, "crew", now, { guess: null });
   return s;
@@ -225,6 +308,7 @@ export function tick(s: ImposterState, now: number): ImposterState {
 /** What one player is allowed to see while the game runs. */
 export function redactFor(s: ImposterState, me: string | null): ImposterState {
   if (s.done) return s;
+  if (asking(s)) return redactAsk(s, me);
   const votes = s.phase === "vote" ? Object.fromEntries(Object.keys(s.votes).map((k) => [k, k === me ? s.votes[k]! : "?"])) : s.votes;
   // Only a seated crew member may know the secret, and only the imposter's own seat may know the imposter. With a
   // decoy the imposter's seat looks like any crew seat (the decoy as its secret, no imposter) until they are caught.
@@ -236,4 +320,28 @@ export function redactFor(s: ImposterState, me: string | null): ImposterState {
     ...s, ...secret, imposter: imp && !fooled ? s.imposter : "", votes, seed: 0,
     hint: imp ? s.hint : undefined, decoy: imp && !fooled ? s.decoy : undefined, decoyId: imp && !fooled ? s.decoyId : undefined,
   };
+}
+
+/**
+ * Question mode, for one phone. While a round is being answered the crew sees the real question, the imposter sees
+ * their own question as if it were everyone's, and a screen with no seat sees neither (the room could read it).
+ * Others' answers show as "?". Once a round is read out everyone sees the real question and the answers, and the
+ * imposter also learns they had the odd one. The odd question stays hidden from the crew until the end, and later
+ * rounds stay hidden from everyone.
+ */
+function redactAsk(s: ImposterState, me: string | null): ImposterState {
+  const r = askRound(s);
+  const answering = s.phase === "answer";
+  const seated = me != null && s.players.includes(me);
+  const imp = seated && me === s.imposter;
+  const asks = s.asks!.map((a, i): AskPair => {
+    const blank = { id: "", crew: "", odd: "", kind: a.kind };
+    if (i > r) return blank;
+    const open = i < r || !answering;
+    if (imp) return open ? { ...a, id: "" } : { ...blank, crew: a.odd };
+    return open || seated ? { ...blank, crew: a.crew } : blank;
+  });
+  const answers = s.answers!.map((round, i) => (i === r && answering ? Object.fromEntries(Object.entries(round).map(([p, v]) => [p, p === me ? v : "?"])) : round));
+  const votes = s.phase === "vote" ? Object.fromEntries(Object.keys(s.votes).map((k) => [k, k === me ? s.votes[k]! : "?"])) : s.votes;
+  return { ...s, asks, answers, votes, seed: 0, imposter: imp && (r > 0 || !answering) ? s.imposter : "" };
 }

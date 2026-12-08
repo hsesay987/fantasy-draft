@@ -18,6 +18,14 @@ describe("screenInfo turn", () => {
     expect(screenInfo(setup("imposter"), clue)).toEqual({ turn: "Ann", phase: "Clues · round 1 of 2" });
     expect(screenInfo(setup("imposter"), st({ phase: "vote", order: players, clues: [], rounds: 1 })).turn).toBeNull();
   });
+  it("Imposter question mode: the question number and whether it's answering or talking", () => {
+    const q = (o: Record<string, unknown>) => st({ mode: "question", order: players, clues: [], rounds: 2, answers: [{}, {}], ...o });
+    expect(screenInfo(setup("imposter"), q({ phase: "answer" }))).toEqual({ turn: null, phase: "Question 2 of 2 · Answer" });
+    expect(screenInfo(setup("imposter"), q({ phase: "talk" })).phase).toBe("Question 2 of 2 · Talk it out");
+    expect(screenInfo(setup("imposter"), q({ phase: "talk", talk: false })).phase).toBe("Question 2 of 2 · Read the answers");
+    expect(screenInfo(setup("imposter"), q({ phase: "vote" })).phase).toBe("Vote for the imposter");
+    expect(screenClock(setup("imposter"), q({ phase: "talk", talk: false }))).toEqual({ deadline: 1000 + IM.READ_MS, total: IM.READ_MS });
+  });
   it("In-Sync: the giver while giving and tuning, nobody on the reveal", () => {
     const s = (phase: string) => st({ phase, giverAt: 5, round: 1, pairs: [{}, {}, {}] });
     expect(screenInfo(setup("insync"), s("clue"))).toEqual({ turn: "Bob", phase: "Round 2 of 3 · Clue" });
