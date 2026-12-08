@@ -155,7 +155,7 @@ export default function RoomPage() {
           </div>
         )}
         {night && !snap.screen && <div className="pixel mx-auto max-w-xl px-1 py-2">{night}</div>}
-        <PlayingRoom code={code} snap={{ ...snap, setup }} offset={offset} dispatch={dispatchRemote} onNew={actions.lobby ? toLobby : undefined} onRematch={actions.rematch ? rematch : undefined} onLeave={leave} tournament={night} />
+        <PlayingRoom code={code} token={token} refresh={refresh} snap={{ ...snap, setup }} offset={offset} dispatch={dispatchRemote} onNew={actions.lobby ? toLobby : undefined} onRematch={actions.rematch ? rematch : undefined} onLeave={leave} tournament={night} />
       </>
     );
   }
@@ -166,8 +166,8 @@ export default function RoomPage() {
 /** The server decides who hosts: the first seat that hasn't left and whose phone is awake. */
 const hostName = (snap: RoomSnapshot) => snap.seats.find((s) => s.host)?.name ?? "the host";
 
-function PlayingRoom({ code, snap, offset, dispatch, onNew, onRematch, onLeave, tournament }: { code: string; snap: RoomSnapshot & { setup: GameSetup }; offset: number; dispatch: ReturnType<typeof useRemoteRoom>["dispatchRemote"]; onNew?: () => void; onRematch?: () => void; onLeave: () => void; tournament?: ReactNode }) {
-  const ctl = useRemoteCtl(snap, offset, dispatch, onLeave);
+function PlayingRoom({ code, token, refresh, snap, offset, dispatch, onNew, onRematch, onLeave, tournament }: { code: string; token: string; refresh: () => void; snap: RoomSnapshot & { setup: GameSetup }; offset: number; dispatch: ReturnType<typeof useRemoteRoom>["dispatchRemote"]; onNew?: () => void; onRematch?: () => void; onLeave: () => void; tournament?: ReactNode }) {
+  const ctl = useRemoteCtl(snap, offset, dispatch, onLeave, { code, token, refresh });
   const screen = snap.screen ? { title: formatMeta(snap.setup.format)?.title ?? "Party night", topic: topicOf(snap.setup), code, tournament } : undefined;
   return <GameBody setup={snap.setup} ctl={ctl} serverVerdict={snap.verdict} serverStory={snap.story ?? null} onNew={onNew} onRematch={onRematch} screen={screen} />;
 }

@@ -5,7 +5,7 @@ import { newSeed, shuffle } from "../shared/topicDraft/rng";
 import { poolsOf } from "../shared/play/types";
 import { normalizeClue } from "../shared/topicDraft/party/clueText";
 import { BANK_CATEGORIES } from "../shared/topicDraft/formats/toprung";
-import { sanitizeSetup, act, backToLobby, createRoom, getRoom, isHost, joinRoom, leaveRoom, needsQuiz, seatFor, seenIn, seenSeat, setGame, setScreen, setStatLink, snapshot, startRoom, startTournament, endTournament, hostToken, kickSeat, publicRooms, seatInfo, setListing, shouldAutoStart, roomHostInfo, type Joiner } from "../services/playRooms";
+import { sanitizeSetup, act, backToLobby, createRoom, getRoom, isHost, joinRoom, leaveRoom, needsQuiz, seatFor, seenIn, seenSeat, setGame, setScreen, setStatLink, snapshot, startRoom, startTournament, endTournament, hostToken, kickSeat, handHost, endGame, publicRooms, seatInfo, setListing, shouldAutoStart, roomHostInfo, type Joiner } from "../services/playRooms";
 import crypto from "crypto";
 import * as Match from "../services/matchmaking";
 import prisma from "../lib/prisma";
@@ -260,6 +260,24 @@ router.post("/:code/kick", (req, res) => {
   const room = getRoom(req.params.code);
   if (!room) return res.status(404).json({ error: "Room not found" });
   const r = kickSeat(room, req.body?.token, req.body?.name);
+  if ("error" in r) return res.status(400).json({ error: r.error });
+  res.json(snapshot(room, req.body?.token));
+});
+
+// The host hands the crown to another player.
+router.post("/:code/host", (req, res) => {
+  const room = getRoom(req.params.code);
+  if (!room) return res.status(404).json({ error: "Room not found" });
+  const r = handHost(room, req.body?.token, req.body?.name);
+  if ("error" in r) return res.status(400).json({ error: r.error });
+  res.json(snapshot(room, req.body?.token));
+});
+
+// The host stops the game early, with no result, and everyone goes back to the room.
+router.post("/:code/end", (req, res) => {
+  const room = getRoom(req.params.code);
+  if (!room) return res.status(404).json({ error: "Room not found" });
+  const r = endGame(room, req.body?.token);
   if ("error" in r) return res.status(400).json({ error: r.error });
   res.json(snapshot(room, req.body?.token));
 });

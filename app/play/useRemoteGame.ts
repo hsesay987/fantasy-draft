@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import { applyAction, poolFor, type Action } from "../topicDraft/core";
-import { API_URL, getRoom, loadToken, sendAction, type RoomSnapshot } from "./onlineApi";
-import type { GameCtl, MoveResult } from "./useGame";
+import { API_URL, endGame, getRoom, handHost, kickPlayer, loadToken, sendAction, type RoomSnapshot } from "./onlineApi";
+import type { GameCtl, HostTools, MoveResult } from "./useGame";
 import { trackAction } from "./trackAction";
 import { PARTY_FORMATS } from "./types";
 
@@ -72,12 +72,13 @@ export function useRemoteRoom(code: string) {
   return { snap, missing, offset, refresh, dispatchRemote, setToken: (t: string) => (token.current = t) };
 }
 
-export function useRemoteCtl(snap: RoomSnapshot & { setup: NonNullable<RoomSnapshot["setup"]> }, offset: number, dispatch: (a: Action) => void | Promise<MoveResult>, leave?: () => void): GameCtl {
+export function useRemoteCtl(snap: RoomSnapshot & { setup: NonNullable<RoomSnapshot["setup"]> }, offset: number, dispatch: (a: Action) => void | Promise<MoveResult>, leave?: () => void, room?: { code: string; token: string; refresh: () => void }): GameCtl {
   const pool = useMemo(() => poolFor(snap.setup), [snap.setup]);
   const map = useMemo(() => new Map(pool.map((i) => [i.id, i])), [pool]);
   // Out of this game (elimination mode): the seat watches, like a late joiner, and nobody waits on it.
   const out = snap.out ?? [];
   const meOut = !!snap.me && out.some((o) => o.name === snap.me);
+  const amHost = snap.seats.some((s) => s.host && s.name === snap.me);
   return {
     state: snap.state!,
     dispatch,
@@ -96,6 +97,22 @@ export function useRemoteCtl(snap: RoomSnapshot & { setup: NonNullable<RoomSnaps
     gone: [...snap.seats.filter((s) => s.left).map((s) => s.name), ...out.map((o) => o.name)],
     leave,
     paused: !!snap.paused,
-    setPaused: snap.seats.some((s) => s.host && s.name === snap.me) ? (on) => void dispatch({ type: on ? "pause" : "resume" } as unknown as Action) : undefined,
+    setPaused: amHost ? (on) => void dispatch({ type: on ? "pause" : "resume" } as unknown as Action) : undefined,
+    hostTools: amHost && room ? hostTools(snap, room) : undefined,
+  };
+}
+
+/** The host's pause-menu tools: each call refreshes the room and resolves to the server's error, or null. */
+function hostTools(snap: RoomSnapshot, room: { code: string; token: string; refresh: () => void }): HostTools {
+  const run = async (p: Promise<{ ok: boolean; data: { error?: string } }>) => {
+    const r = await p;
+    room.refresh();
+    return r.ok ? null : r.data.error ?? "That didn't work";
+  };
+  return {
+    seats: snap.seats.filter((s) => !s.left).map((s) => ({ name: s.name, host: s.host, screen: s.screen })),
+    kick: (name) => run(kickPlayer(room.code, room.token, name)),
+    makeHost: (name) => run(handHost(room.code, room.token, name)),
+    endGame: () => run(endGame(room.code, room.token)),
   };
 }

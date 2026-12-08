@@ -72,6 +72,15 @@ export default function UserMenu() {
           )}
           <button
             onClick={() => {
+              router.push("/settings");
+              setOpen(false);
+            }}
+            className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-white/10"
+          >
+            Settings
+          </button>
+          <button
+            onClick={() => {
               router.push("/account");
               setOpen(false);
             }}
