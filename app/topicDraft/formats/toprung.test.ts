@@ -384,3 +384,51 @@ describe("toprung room engine", () => {
     expect(answer(a, "Ann", right(s, "Ann"), T0)).toBe(a);
   });
 });
+
+describe("toprung lives", () => {
+  const withLives = (lives: number) => init({ players: PLAYERS, topic: "general", categories: bank(8), seed: 42, now: T0, lives });
+
+  it("a miss with lives left costs a life, keeps the points and the climb", () => {
+    let s = withLives(3);
+    s = clearRung(s);
+    s = answer(s, "Ann", right(s, "Ann"), T0);
+    s = answer(s, "Bob", wrong(s, "Bob"), T0);
+    s = answer(s, "Cy", right(s, "Cy"), T0);
+    expect(s.phase).toBe("reveal");
+    expect(s.climbers.Bob!.status).toBe("climbing");
+    expect(s.climbers.Bob!.lives).toBe(2);
+    expect(s.points.Bob).toBe(pointsAt(1));
+    expect(s.points.Ann).toBe(pointsAt(2));
+    expect(s.history.at(-1)!.missed).toEqual(["Bob"]);
+    expect(s.history.at(-1)!.fell).toEqual([]);
+    s = next(s, T0);
+    expect(s.rung).toBe(3);
+    expect(answer(s, "Bob", right(s, "Bob"), T0).climbers.Bob!.pick).toBe(right(s, "Bob"));
+  });
+
+  it("the last life's miss falls to the ledge as before", () => {
+    let s = withLives(2);
+    for (let r = 0; r < 2; r++) {
+      for (const p of PLAYERS) s = answer(s, p, p === "Bob" ? wrong(s, p) : right(s, p), T0);
+      s = next(s, T0);
+    }
+    expect(s.climbers.Bob!.status).toBe("fell");
+    expect(s.climbers.Bob!.lives).toBe(0);
+    expect(s.history.at(-1)!.fell).toEqual(["Bob"]);
+  });
+
+  it("running out of time counts as a miss and costs a life", () => {
+    let s = withLives(3);
+    s = answer(s, "Ann", right(s, "Ann"), T0);
+    s = answer(s, "Bob", right(s, "Bob"), T0);
+    s = tick(s, T0 + ANSWER_MS);
+    expect(s.climbers.Cy!.status).toBe("climbing");
+    expect(s.climbers.Cy!.lives).toBe(2);
+  });
+
+  it("lives are clamped to 1 to 5, and a game made without lives has one", () => {
+    expect(withLives(9).climbers.Ann!.lives).toBe(5);
+    expect(withLives(0).climbers.Ann!.lives).toBe(1);
+    expect(make().climbers.Ann!.lives).toBe(1);
+  });
+});

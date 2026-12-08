@@ -75,8 +75,16 @@ describe("trPhase", () => {
 
 describe("rungOutcome", () => {
   it("splits the last rung into who climbed, fell and walked", () => {
-    expect(rungOutcome(view({ phase: "reveal" }))).toEqual({ rung: 6, answer: "b", climbed: ["Cy"], fell: ["Ann"], walked: [] });
+    expect(rungOutcome(view({ phase: "reveal" }))).toEqual({ rung: 6, answer: "b", climbed: ["Cy"], missed: [], fell: ["Ann"], walked: [] });
     expect(rungOutcome(view())).toBeNull();
+  });
+
+  it("keeps players who lost a life apart from those who climbed", () => {
+    const v = view({ phase: "reveal" });
+    const last = v.history[v.history.length - 1]!;
+    const o = rungOutcome({ ...v, history: [...v.history.slice(0, -1), { ...last, missed: ["Cy"] }] });
+    expect(o?.climbed).toEqual([]);
+    expect(o?.missed).toEqual(["Cy"]);
   });
 });
 

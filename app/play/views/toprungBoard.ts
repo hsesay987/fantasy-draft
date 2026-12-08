@@ -35,16 +35,17 @@ export function trPhase(s: TRView): string {
 }
 
 /** The rung just closed, while its reveal is up: the answer and who climbed, fell or walked on it. */
-export function rungOutcome(s: TRView): { rung: number; answer: string; climbed: string[]; fell: string[]; walked: string[] } | null {
+export function rungOutcome(s: TRView): { rung: number; answer: string; climbed: string[]; missed: string[]; fell: string[]; walked: string[] } | null {
   const h = s.phase === "reveal" && !s.done ? s.history[s.history.length - 1] : undefined;
   if (!h) return null;
-  const climbed = Object.keys(h.picks).filter((p) => !h.fell.includes(p));
-  return { rung: h.rung, answer: h.answer, climbed, fell: h.fell, walked: h.walked };
+  const missed = h.missed ?? [];
+  const climbed = Object.keys(h.picks).filter((p) => !h.fell.includes(p) && !missed.includes(p));
+  return { rung: h.rung, answer: h.answer, climbed, missed, fell: h.fell, walked: h.walked };
 }
 
-/** This rung's outcome names `me`: they climbed, fell or walked on it (not on an earlier rung). */
+/** This rung's outcome names `me`: they climbed, missed, fell or walked on it (not on an earlier rung). */
 export const mineThisRung = (o: ReturnType<typeof rungOutcome>, me: string): boolean =>
-  !!o && (o.climbed.includes(me) || o.fell.includes(me) || o.walked.includes(me));
+  !!o && (o.climbed.includes(me) || o.missed.includes(me) || o.fell.includes(me) || o.walked.includes(me));
 
 /** A climber's controls close at the deadline on the server clock; never while the game is paused, as that clock stands still. */
 export const timeUp = (deadline: number, serverNow: number, paused: boolean): boolean => !paused && serverNow >= deadline;

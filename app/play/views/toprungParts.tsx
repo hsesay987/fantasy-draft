@@ -100,15 +100,16 @@ export function TrLadder({ s, me, gone = [] }: { s: TRView; me?: string | null; 
   );
 }
 
-/** Who climbed, fell and walked on the rung just closed. */
-export function TrOutcome({ o }: { o: { climbed: string[]; fell: string[]; walked: string[] } }) {
+/** Who climbed, lost a life, fell and walked on the rung just closed. */
+export function TrOutcome({ o }: { o: { climbed: string[]; missed?: string[]; fell: string[]; walked: string[] } }) {
   const line = (label: string, names: string[], cls: string) => names.length > 0 && <p className={`trr-out ${cls}`}><b>{label}</b> {names.join(", ")}</p>;
   return (
     <div className="trr-outcome" role="status">
       {line("Climbed:", o.climbed, "up")}
+      {line("Lost a life:", o.missed ?? [], "down")}
       {line("Fell:", o.fell, "down")}
       {line("Walked:", o.walked, "walk")}
-      {o.climbed.length + o.fell.length + o.walked.length === 0 && <p className="trr-out">Nobody was climbing.</p>}
+      {o.climbed.length + (o.missed?.length ?? 0) + o.fell.length + o.walked.length === 0 && <p className="trr-out">Nobody was climbing.</p>}
     </div>
   );
 }

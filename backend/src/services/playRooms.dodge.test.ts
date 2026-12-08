@@ -54,6 +54,8 @@ describe("Dodge setup", () => {
     expect(one.opts.dodgeLaps).toBe(1);
     expect(sanitizeSetup(dodge({ dodgeLaps: 3 }, ["food", "sport"]))!.opts.dodgeLaps).toBe(3);
     expect(sanitizeSetup(dodge({ dodgeLaps: 9 }))!.opts.dodgeLaps).toBe(3);
+    expect(sanitizeSetup(dodge({ dodgeSeconds: 120 }))!.opts.dodgeSeconds).toBe(120);
+    expect(sanitizeSetup(dodge({ dodgeSeconds: 45 }))!.opts.dodgeSeconds).toBe(20);
     expect(sanitizeSetup(dodge({ dodgeLaps: "x" }))!.opts.dodgeLaps).toBe(1);
     expect(sanitizeSetup(dodge({}, ["nope"]))).toBeNull();
   });

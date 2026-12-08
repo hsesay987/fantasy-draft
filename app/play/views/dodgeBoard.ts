@@ -1,15 +1,15 @@
 // Dodge's pure helpers for the room screens: the phase clock, the phase line, the reveal's groups and the standings.
 import type { DodgeRound, DodgeView } from "../../topicDraft/formats/dodge";
-import { chosen } from "../../topicDraft/formats/dodge";
-import { ANSWER_MS, JUDGE_MS, REVEAL_MS, matchKey } from "../../topicDraft/dodge/rules";
+import { answerMsOf, chosen } from "../../topicDraft/formats/dodge";
+import { JUDGE_MS, REVEAL_MS, matchKey } from "../../topicDraft/dodge/rules";
 import { own } from "../../topicDraft/party/own";
 
-type Clocked = Pick<DodgeView, "phase" | "phaseAt" | "done">;
+type Clocked = Pick<DodgeView, "phase" | "phaseAt" | "done"> & Partial<Pick<DodgeView, "answerMs">>;
 
-/** How long the current phase runs: the 20 s answer (without its grace), the judge's limit, the reveal. */
+/** How long the current phase runs: the answer time (without its grace), the judge's limit, the reveal. */
 export function dodgeClock(s: Clocked): { deadline: number; total: number } | null {
   if (s.done) return null;
-  const total = s.phase === "answer" ? ANSWER_MS : s.phase === "judge" ? JUDGE_MS : REVEAL_MS;
+  const total = s.phase === "answer" ? answerMsOf(s) : s.phase === "judge" ? JUDGE_MS : REVEAL_MS;
   return { deadline: s.phaseAt + total, total };
 }
 

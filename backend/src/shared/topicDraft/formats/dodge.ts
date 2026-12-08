@@ -5,7 +5,7 @@
 // ("peperoni" for "pepperoni") wait for a short judge phase that the server feeds with `judged`, the way NPAT dig does.
 // Pure: the server runs it for rooms.
 import { categoryKey } from "../dodge/decks";
-import { ANSWER_MAX, ANSWER_MS, JUDGE_MS, REVEAL_MS, WRITE_GRACE_MS, close, matchKey, sameThing } from "../dodge/rules";
+import { ANSWER_MAX, ANSWER_MS, ANSWER_SECONDS, JUDGE_MS, REVEAL_MS, WRITE_GRACE_MS, close, matchKey, sameThing } from "../dodge/rules";
 import { addCalls, initDrinks, type DrinkCall, type DrinkState } from "../party/drinks";
 import { has, own } from "../party/own";
 import { shuffle } from "../rng";
@@ -48,6 +48,8 @@ export type DodgeState = {
   done: boolean;
   seed: number;
   drinks?: DrinkState;
+  /** How long a round's answers stay open. Missing means ANSWER_MS. */
+  answerMs?: number;
 };
 
 /**
@@ -60,7 +62,10 @@ export type DodgeVerdict = { player: string; same: boolean };
 
 export const chosen = (s: Pick<DodgeState, "players" | "round">): string => s.players[s.round % s.players.length]!;
 
-export function init(o: { players: string[]; decks: string[]; categories: string[]; laps: number; avoid?: string[]; drinking?: boolean; seed: number; now: number }): DodgeState {
+/** How long this game's answers stay open. */
+export const answerMsOf = (s: Pick<DodgeState, "answerMs">): number => s.answerMs ?? ANSWER_MS;
+
+export function init(o: { players: string[]; decks: string[]; categories: string[]; laps: number; avoid?: string[]; drinking?: boolean; seed: number; now: number; seconds?: number }): DodgeState {
   const laps = Math.max(1, Math.min(3, Math.floor(Number.isFinite(o.laps) ? o.laps : 1)));
   const rounds = o.players.length * laps;
   const avoid = new Set(o.avoid ?? []);
@@ -80,11 +85,12 @@ export function init(o: { players: string[]; decks: string[]; categories: string
     players: o.players, decks: o.decks, categories, round: 0, phase: "answer", typed: {}, locked: [], closing: null,
     points: Object.fromEntries(o.players.map((p) => [p, 0])), history: [], gone: [], phaseAt: o.now, startedAt: o.now,
     done: categories.length === 0, seed, ...(o.drinking ? { drinks: initDrinks(o.players) } : {}),
+    ...(o.seconds !== undefined && o.seconds !== ANSWER_MS / 1000 && (ANSWER_SECONDS as readonly number[]).includes(o.seconds) ? { answerMs: o.seconds * 1000 } : {}),
   };
 }
 
 const here = (s: DodgeState) => s.players.filter((p) => !s.gone.includes(p));
-const answering = (s: DodgeState, now: number) => !s.done && s.phase === "answer" && now - s.phaseAt < ANSWER_MS + WRITE_GRACE_MS;
+const answering = (s: DodgeState, now: number) => !s.done && s.phase === "answer" && now - s.phaseAt < answerMsOf(s) + WRITE_GRACE_MS;
 
 /** Saves (or replaces) a player's answer. Refused outside the answer phase, after locking, or if too long or not text. */
 export function answer(s: DodgeState, by: string, text: unknown, now: number): DodgeState {
@@ -173,7 +179,7 @@ export function next(s: DodgeState, now: number): DodgeState {
 export function tick(s: DodgeState, now: number): DodgeState {
   if (s.done) return s;
   const t = now - s.phaseAt;
-  if (s.phase === "answer") return t >= ANSWER_MS + WRITE_GRACE_MS ? close_(s, now) : s;
+  if (s.phase === "answer") return t >= answerMsOf(s) + WRITE_GRACE_MS ? close_(s, now) : s;
   if (s.phase === "judge") return t >= JUDGE_MS ? reveal(s, now) : s;
   return t >= REVEAL_MS ? advance(s, now) : s;
 }

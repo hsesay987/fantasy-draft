@@ -4,6 +4,8 @@
 
 /** Everyone, the chosen player included, has this long to type one answer. */
 export const ANSWER_MS = 20_000;
+/** Answer times a host can pick, in seconds: the quick default, or two minutes to talk it over first. */
+export const ANSWER_SECONDS = [20, 120] as const;
 /** An answer sent as the clock runs out still counts if it arrives this soon after. */
 export const WRITE_GRACE_MS = 500;
 /** How long close calls wait for the AI judge before only exact matches count. */

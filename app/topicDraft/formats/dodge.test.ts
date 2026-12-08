@@ -199,3 +199,19 @@ describe("winners and keys", () => {
     expect(D.seenKeys(s)).toEqual([`dg:${s.categories[0]!.toLowerCase()}`]);
   });
 });
+
+describe("answer time", () => {
+  it("a two-minute game keeps answering open past 20 seconds and closes at two minutes", () => {
+    let s = start({ seconds: 120 });
+    expect(D.answerMsOf(s)).toBe(120_000);
+    expect(D.answer(s, "Ben", "ham", ANSWER_MS + WRITE_GRACE_MS).typed.Ben).toBe("ham");
+    expect(D.tick(s, ANSWER_MS + WRITE_GRACE_MS).phase).toBe("answer");
+    s = D.tick(s, 120_000 + WRITE_GRACE_MS);
+    expect(s.phase).not.toBe("answer");
+  });
+  it("only 20 seconds or two minutes; anything else, or an older game, is 20 seconds", () => {
+    expect(D.answerMsOf(start({ seconds: 45 }))).toBe(ANSWER_MS);
+    expect(D.answerMsOf(start())).toBe(ANSWER_MS);
+    expect(start().answerMs).toBeUndefined();
+  });
+});
