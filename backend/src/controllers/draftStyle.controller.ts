@@ -1,8 +1,10 @@
 import { Request, Response } from "express";
 import prisma from "../lib/prisma";
 import { AuthedRequest } from "../middleware/auth";
+import { PRO_LAUNCHED, unlocked } from "../shared/topicDraft/plans";
 
 async function isPremiumUser(userId: string) {
+  if (!PRO_LAUNCHED) return true;
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
@@ -12,13 +14,7 @@ async function isPremiumUser(userId: string) {
       subscriptionEnds: true,
     },
   });
-  if (!user) return false;
-  return (
-    user.isAdmin ||
-    user.isFounder ||
-    (!!user.subscriptionTier &&
-      (!user.subscriptionEnds || user.subscriptionEnds.getTime() > Date.now()))
-  );
+  return !!user && unlocked(user);
 }
 
 export async function listStyles(req: AuthedRequest, res: Response) {

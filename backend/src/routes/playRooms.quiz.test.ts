@@ -9,6 +9,8 @@ const { bySlug } = vi.hoisted(() => ({ bySlug: vi.fn() }));
 vi.mock("../lib/prisma", () => ({ default: { user: { findUnique: async () => null }, roomReport: { create: async () => ({}) } } }));
 vi.mock("../services/customGames.store", () => ({ prismaCustomStore: { bySlug } }));
 vi.mock("../services/trivia.service", () => ({ getFeud: vi.fn(), getJeopardy, isTriviaPool: (p: unknown) => p === "superheroes" || p === "villains" }));
+// Mixing topics is a Pro setting: these rooms are made by a Pro host, and nothing is counted in a database.
+vi.mock("../services/usage.store", () => ({ tierForUser: async () => "pro", prismaUsageStore: { bump: async () => 1, counts: async () => ({}) } }));
 
 import express from "express";
 import type { Server } from "node:http";

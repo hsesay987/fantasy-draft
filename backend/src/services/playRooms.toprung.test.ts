@@ -40,7 +40,7 @@ describe("Top Rung setup", () => {
   });
 
   it("refuses a topic with no trivia", () => {
-    expect(sanitizeSetup({ format: "toprung", pool: "nfl" })).toBeNull();
+    expect(sanitizeSetup({ format: "toprung", pool: "gadgets" })).toBeNull();
   });
 });
 

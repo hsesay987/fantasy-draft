@@ -9,7 +9,7 @@ import { CLUE_MAX, normalizeClue } from "../party/clueText";
 import { addCalls, initDrinks, type DrinkCall, type DrinkState } from "../party/drinks";
 
 export type { Pair };
-export const CLUE_MS = 45_000;
+export const CLUE_MS = 60_000;
 export const TUNE_MS = 60_000;
 export const REVEAL_MS = 10_000;
 export { CLUE_MAX };

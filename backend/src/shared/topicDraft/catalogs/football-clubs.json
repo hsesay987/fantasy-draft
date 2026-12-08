@@ -1,0 +1,991 @@
+[
+ {
+  "id": "club-real-madrid",
+  "name": "Real Madrid",
+  "universe": "Spain",
+  "archetype": "La Liga",
+  "stats": {
+   "titles": 100,
+   "legacy": 100,
+   "fans": 98,
+   "recent": 92,
+   "look": 88,
+   "home": 95
+  },
+  "tags": [],
+  "q": "Real Madrid CF",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-fc-barcelona",
+  "name": "FC Barcelona",
+  "universe": "Spain",
+  "archetype": "La Liga",
+  "stats": {
+   "titles": 94,
+   "legacy": 97,
+   "fans": 98,
+   "recent": 80,
+   "look": 91,
+   "home": 96
+  },
+  "tags": [],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "club-atletico-madrid",
+  "name": "Atlético Madrid",
+  "universe": "Spain",
+  "archetype": "La Liga",
+  "stats": {
+   "titles": 71,
+   "legacy": 86,
+   "fans": 88,
+   "recent": 79,
+   "look": 83,
+   "home": 89
+  },
+  "tags": [],
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "club-sevilla",
+  "name": "Sevilla",
+  "universe": "Spain",
+  "archetype": "La Liga",
+  "stats": {
+   "titles": 68,
+   "legacy": 70,
+   "fans": 68,
+   "recent": 63,
+   "look": 76,
+   "home": 79
+  },
+  "tags": [],
+  "q": "Sevilla FC",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "club-valencia",
+  "name": "Valencia",
+  "universe": "Spain",
+  "archetype": "La Liga",
+  "stats": {
+   "titles": 45,
+   "legacy": 72,
+   "fans": 70,
+   "recent": 30,
+   "look": 72,
+   "home": 82
+  },
+  "tags": [],
+  "q": "Valencia CF",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-athletic-bilbao",
+  "name": "Athletic Bilbao",
+  "universe": "Spain",
+  "archetype": "La Liga",
+  "stats": {
+   "titles": 45,
+   "legacy": 80,
+   "fans": 75,
+   "recent": 58,
+   "look": 74,
+   "home": 88
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-manchester-united",
+  "name": "Manchester United",
+  "universe": "England",
+  "archetype": "Premier League",
+  "stats": {
+   "titles": 92,
+   "legacy": 98,
+   "fans": 98,
+   "recent": 45,
+   "look": 90,
+   "home": 92
+  },
+  "tags": [],
+  "q": "Manchester United F.C.",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-liverpool",
+  "name": "Liverpool",
+  "universe": "England",
+  "archetype": "Premier League",
+  "stats": {
+   "titles": 91,
+   "legacy": 96,
+   "fans": 96,
+   "recent": 88,
+   "look": 90,
+   "home": 96
+  },
+  "tags": [],
+  "q": "Liverpool F.C.",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "club-manchester-city",
+  "name": "Manchester City",
+  "universe": "England",
+  "archetype": "Premier League",
+  "stats": {
+   "titles": 82,
+   "legacy": 68,
+   "fans": 89,
+   "recent": 98,
+   "look": 78,
+   "home": 83
+  },
+  "tags": [],
+  "q": "Manchester City F.C.",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "club-chelsea",
+  "name": "Chelsea",
+  "universe": "England",
+  "archetype": "Premier League",
+  "stats": {
+   "titles": 80,
+   "legacy": 72,
+   "fans": 90,
+   "recent": 62,
+   "look": 82,
+   "home": 82
+  },
+  "tags": [],
+  "q": "Chelsea F.C.",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-arsenal",
+  "name": "Arsenal",
+  "universe": "England",
+  "archetype": "Premier League",
+  "stats": {
+   "titles": 78,
+   "legacy": 88,
+   "fans": 92,
+   "recent": 80,
+   "look": 86,
+   "home": 85
+  },
+  "tags": [],
+  "q": "Arsenal F.C.",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-tottenham-hotspur",
+  "name": "Tottenham Hotspur",
+  "universe": "England",
+  "archetype": "Premier League",
+  "stats": {
+   "titles": 40,
+   "legacy": 62,
+   "fans": 82,
+   "recent": 55,
+   "look": 78,
+   "home": 85
+  },
+  "tags": [],
+  "q": "Tottenham Hotspur F.C.",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-newcastle-united",
+  "name": "Newcastle United",
+  "universe": "England",
+  "archetype": "Premier League",
+  "stats": {
+   "titles": 45,
+   "legacy": 68,
+   "fans": 88,
+   "recent": 68,
+   "look": 76,
+   "home": 90
+  },
+  "tags": [],
+  "q": "Newcastle United F.C.",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-aston-villa",
+  "name": "Aston Villa",
+  "universe": "England",
+  "archetype": "Premier League",
+  "stats": {
+   "titles": 70,
+   "legacy": 79,
+   "fans": 75,
+   "recent": 45,
+   "look": 79,
+   "home": 80
+  },
+  "tags": [],
+  "q": "Aston Villa F.C.",
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "club-everton",
+  "name": "Everton",
+  "universe": "England",
+  "archetype": "Premier League",
+  "stats": {
+   "titles": 45,
+   "legacy": 72,
+   "fans": 74,
+   "recent": 30,
+   "look": 70,
+   "home": 72
+  },
+  "tags": [],
+  "q": "Everton F.C.",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-west-ham-united",
+  "name": "West Ham United",
+  "universe": "England",
+  "archetype": "Premier League",
+  "stats": {
+   "titles": 33,
+   "legacy": 60,
+   "fans": 68,
+   "recent": 57,
+   "look": 74,
+   "home": 82
+  },
+  "tags": [],
+  "q": "West Ham United F.C.",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "club-nottingham-forest",
+  "name": "Nottingham Forest",
+  "universe": "England",
+  "archetype": "Premier League",
+  "stats": {
+   "titles": 52,
+   "legacy": 75,
+   "fans": 65,
+   "recent": 58,
+   "look": 72,
+   "home": 70
+  },
+  "tags": [],
+  "q": "Nottingham Forest F.C.",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-leeds-united",
+  "name": "Leeds United",
+  "universe": "England",
+  "archetype": "Premier League",
+  "stats": {
+   "titles": 35,
+   "legacy": 62,
+   "fans": 68,
+   "recent": 30,
+   "look": 70,
+   "home": 82
+  },
+  "tags": [],
+  "q": "Leeds United F.C.",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-bayern-munich",
+  "name": "Bayern Munich",
+  "universe": "Germany",
+  "archetype": "Bundesliga",
+  "stats": {
+   "titles": 96,
+   "legacy": 95,
+   "fans": 93,
+   "recent": 90,
+   "look": 86,
+   "home": 92
+  },
+  "tags": [],
+  "q": "FC Bayern Munich",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "club-borussia-dortmund",
+  "name": "Borussia Dortmund",
+  "universe": "Germany",
+  "archetype": "Bundesliga",
+  "stats": {
+   "titles": 65,
+   "legacy": 82,
+   "fans": 90,
+   "recent": 72,
+   "look": 85,
+   "home": 98
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-bayer-leverkusen",
+  "name": "Bayer Leverkusen",
+  "universe": "Germany",
+  "archetype": "Bundesliga",
+  "stats": {
+   "titles": 35,
+   "legacy": 55,
+   "fans": 65,
+   "recent": 85,
+   "look": 74,
+   "home": 70
+  },
+  "tags": [],
+  "q": "Bayer 04 Leverkusen",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-schalke-04",
+  "name": "Schalke 04",
+  "universe": "Germany",
+  "archetype": "2. Bundesliga",
+  "stats": {
+   "titles": 40,
+   "legacy": 68,
+   "fans": 80,
+   "recent": 15,
+   "look": 72,
+   "home": 82
+  },
+  "tags": [],
+  "q": "FC Schalke 04",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-ac-milan",
+  "name": "AC Milan",
+  "universe": "Italy",
+  "archetype": "Serie A",
+  "stats": {
+   "titles": 90,
+   "legacy": 95,
+   "fans": 92,
+   "recent": 68,
+   "look": 89,
+   "home": 92
+  },
+  "tags": [],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "club-inter-milan",
+  "name": "Inter Milan",
+  "universe": "Italy",
+  "archetype": "Serie A",
+  "stats": {
+   "titles": 85,
+   "legacy": 90,
+   "fans": 88,
+   "recent": 80,
+   "look": 86,
+   "home": 90
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-juventus",
+  "name": "Juventus",
+  "universe": "Italy",
+  "archetype": "Serie A",
+  "stats": {
+   "titles": 92,
+   "legacy": 95,
+   "fans": 91,
+   "recent": 72,
+   "look": 86,
+   "home": 83
+  },
+  "tags": [],
+  "q": "Juventus FC",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "club-napoli",
+  "name": "Napoli",
+  "universe": "Italy",
+  "archetype": "Serie A",
+  "stats": {
+   "titles": 38,
+   "legacy": 80,
+   "fans": 78,
+   "recent": 73,
+   "look": 80,
+   "home": 80
+  },
+  "tags": [],
+  "q": "SSC Napoli",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "club-as-roma",
+  "name": "AS Roma",
+  "universe": "Italy",
+  "archetype": "Serie A",
+  "stats": {
+   "titles": 41,
+   "legacy": 68,
+   "fans": 78,
+   "recent": 48,
+   "look": 79,
+   "home": 84
+  },
+  "tags": [],
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "club-lazio",
+  "name": "Lazio",
+  "universe": "Italy",
+  "archetype": "Serie A",
+  "stats": {
+   "titles": 38,
+   "legacy": 62,
+   "fans": 72,
+   "recent": 50,
+   "look": 72,
+   "home": 78
+  },
+  "tags": [],
+  "q": "SS Lazio",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-fiorentina",
+  "name": "Fiorentina",
+  "universe": "Italy",
+  "archetype": "Serie A",
+  "stats": {
+   "titles": 35,
+   "legacy": 62,
+   "fans": 70,
+   "recent": 52,
+   "look": 82,
+   "home": 72
+  },
+  "tags": [],
+  "q": "ACF Fiorentina",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-paris-saint-germain",
+  "name": "Paris Saint-Germain",
+  "universe": "France",
+  "archetype": "Ligue 1",
+  "stats": {
+   "titles": 68,
+   "legacy": 58,
+   "fans": 88,
+   "recent": 83,
+   "look": 86,
+   "home": 82
+  },
+  "tags": [],
+  "q": "Paris Saint-Germain F.C.",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "club-marseille",
+  "name": "Marseille",
+  "universe": "France",
+  "archetype": "Ligue 1",
+  "stats": {
+   "titles": 58,
+   "legacy": 78,
+   "fans": 85,
+   "recent": 52,
+   "look": 78,
+   "home": 90
+  },
+  "tags": [],
+  "q": "Olympique de Marseille",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-lyon",
+  "name": "Lyon",
+  "universe": "France",
+  "archetype": "Ligue 1",
+  "stats": {
+   "titles": 50,
+   "legacy": 62,
+   "fans": 70,
+   "recent": 45,
+   "look": 70,
+   "home": 72
+  },
+  "tags": [],
+  "q": "Olympique Lyonnais",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-monaco",
+  "name": "Monaco",
+  "universe": "France",
+  "archetype": "Ligue 1",
+  "stats": {
+   "titles": 40,
+   "legacy": 60,
+   "fans": 52,
+   "recent": 62,
+   "look": 74,
+   "home": 58
+  },
+  "tags": [],
+  "q": "AS Monaco FC",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-ajax",
+  "name": "Ajax",
+  "universe": "Netherlands",
+  "archetype": "Eredivisie",
+  "stats": {
+   "titles": 88,
+   "legacy": 96,
+   "fans": 82,
+   "recent": 73,
+   "look": 89,
+   "home": 89
+  },
+  "tags": [],
+  "q": "AFC Ajax",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "club-psv-eindhoven",
+  "name": "PSV Eindhoven",
+  "universe": "Netherlands",
+  "archetype": "Eredivisie",
+  "stats": {
+   "titles": 81,
+   "legacy": 79,
+   "fans": 72,
+   "recent": 62,
+   "look": 83,
+   "home": 82
+  },
+  "tags": [],
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "club-feyenoord",
+  "name": "Feyenoord",
+  "universe": "Netherlands",
+  "archetype": "Eredivisie",
+  "stats": {
+   "titles": 52,
+   "legacy": 72,
+   "fans": 78,
+   "recent": 62,
+   "look": 70,
+   "home": 85
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-benfica",
+  "name": "Benfica",
+  "universe": "Portugal",
+  "archetype": "Primeira Liga",
+  "stats": {
+   "titles": 85,
+   "legacy": 84,
+   "fans": 82,
+   "recent": 63,
+   "look": 81,
+   "home": 85
+  },
+  "tags": [],
+  "q": "S.L. Benfica",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "club-porto",
+  "name": "Porto",
+  "universe": "Portugal",
+  "archetype": "Primeira Liga",
+  "stats": {
+   "titles": 79,
+   "legacy": 82,
+   "fans": 68,
+   "recent": 75,
+   "look": 81,
+   "home": 83
+  },
+  "tags": [],
+  "q": "FC Porto",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "club-sporting-cp",
+  "name": "Sporting CP",
+  "universe": "Portugal",
+  "archetype": "Primeira Liga",
+  "stats": {
+   "titles": 55,
+   "legacy": 68,
+   "fans": 74,
+   "recent": 74,
+   "look": 78,
+   "home": 74
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-celtic",
+  "name": "Celtic",
+  "universe": "Scotland",
+  "archetype": "Scottish Premiership",
+  "stats": {
+   "titles": 70,
+   "legacy": 85,
+   "fans": 85,
+   "recent": 72,
+   "look": 80,
+   "home": 92
+  },
+  "tags": [],
+  "q": "Celtic F.C.",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-rangers",
+  "name": "Rangers",
+  "universe": "Scotland",
+  "archetype": "Scottish Premiership",
+  "stats": {
+   "titles": 88,
+   "legacy": 87,
+   "fans": 83,
+   "recent": 68,
+   "look": 81,
+   "home": 89
+  },
+  "tags": [],
+  "q": "Rangers F.C.",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "club-galatasaray",
+  "name": "Galatasaray",
+  "universe": "Turkey",
+  "archetype": "Süper Lig",
+  "stats": {
+   "titles": 73,
+   "legacy": 80,
+   "fans": 88,
+   "recent": 70,
+   "look": 84,
+   "home": 86
+  },
+  "tags": [],
+  "q": "Galatasaray S.K. (football)",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "club-fenerbahce",
+  "name": "Fenerbahçe",
+  "universe": "Turkey",
+  "archetype": "Süper Lig",
+  "stats": {
+   "titles": 52,
+   "legacy": 70,
+   "fans": 85,
+   "recent": 55,
+   "look": 74,
+   "home": 92
+  },
+  "tags": [],
+  "q": "Fenerbahçe S.K. (football)",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-besiktas",
+  "name": "Beşiktaş",
+  "universe": "Turkey",
+  "archetype": "Süper Lig",
+  "stats": {
+   "titles": 31,
+   "legacy": 64,
+   "fans": 72,
+   "recent": 48,
+   "look": 78,
+   "home": 79
+  },
+  "tags": [],
+  "q": "Beşiktaş J.K. (football)",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "club-olympiacos",
+  "name": "Olympiacos",
+  "universe": "Greece",
+  "archetype": "Super League Greece",
+  "stats": {
+   "titles": 72,
+   "legacy": 67,
+   "fans": 68,
+   "recent": 70,
+   "look": 78,
+   "home": 79
+  },
+  "tags": [],
+  "q": "Olympiacos F.C.",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "club-red-star-belgrade",
+  "name": "Red Star Belgrade",
+  "universe": "Serbia",
+  "archetype": "Serbian SuperLiga",
+  "stats": {
+   "titles": 55,
+   "legacy": 78,
+   "fans": 82,
+   "recent": 48,
+   "look": 72,
+   "home": 90
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-shakhtar-donetsk",
+  "name": "Shakhtar Donetsk",
+  "universe": "Ukraine",
+  "archetype": "Ukrainian Premier League",
+  "stats": {
+   "titles": 52,
+   "legacy": 55,
+   "fans": 62,
+   "recent": 40,
+   "look": 70,
+   "home": 55
+  },
+  "tags": [],
+  "q": "FC Shakhtar Donetsk",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-boca-juniors",
+  "name": "Boca Juniors",
+  "universe": "Argentina",
+  "archetype": "Argentine Primera División",
+  "stats": {
+   "titles": 81,
+   "legacy": 94,
+   "fans": 92,
+   "recent": 65,
+   "look": 84,
+   "home": 93
+  },
+  "tags": [],
+  "ratedBy": "cloudflare+groq"
+ },
+ {
+  "id": "club-river-plate",
+  "name": "River Plate",
+  "universe": "Argentina",
+  "archetype": "Argentine Primera División",
+  "stats": {
+   "titles": 82,
+   "legacy": 91,
+   "fans": 92,
+   "recent": 78,
+   "look": 86,
+   "home": 90
+  },
+  "tags": [],
+  "q": "Club Atlético River Plate",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "club-flamengo",
+  "name": "Flamengo",
+  "universe": "Brazil",
+  "archetype": "Campeonato Brasileiro Série A",
+  "stats": {
+   "titles": 73,
+   "legacy": 84,
+   "fans": 95,
+   "recent": 82,
+   "look": 80,
+   "home": 89
+  },
+  "tags": [],
+  "q": "CR Flamengo",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "club-santos",
+  "name": "Santos",
+  "universe": "Brazil",
+  "archetype": "Campeonato Brasileiro Série A",
+  "stats": {
+   "titles": 68,
+   "legacy": 93,
+   "fans": 78,
+   "recent": 33,
+   "look": 84,
+   "home": 65
+  },
+  "tags": [],
+  "q": "Santos FC",
+  "ratedBy": "gemini+groq"
+ },
+ {
+  "id": "club-palmeiras",
+  "name": "Palmeiras",
+  "universe": "Brazil",
+  "archetype": "Campeonato Brasileiro Série A",
+  "stats": {
+   "titles": 85,
+   "legacy": 89,
+   "fans": 85,
+   "recent": 80,
+   "look": 80,
+   "home": 87
+  },
+  "tags": [],
+  "q": "Sociedade Esportiva Palmeiras",
+  "ratedBy": "groq+cloudflare"
+ },
+ {
+  "id": "club-corinthians",
+  "name": "Corinthians",
+  "universe": "Brazil",
+  "archetype": "Campeonato Brasileiro Série A",
+  "stats": {
+   "titles": 68,
+   "legacy": 82,
+   "fans": 90,
+   "recent": 48,
+   "look": 74,
+   "home": 85
+  },
+  "tags": [],
+  "q": "Sport Club Corinthians Paulista",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-club-america",
+  "name": "Club América",
+  "universe": "Mexico",
+  "archetype": "Liga MX",
+  "stats": {
+   "titles": 72,
+   "legacy": 82,
+   "fans": 88,
+   "recent": 72,
+   "look": 74,
+   "home": 82
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-al-ahly",
+  "name": "Al Ahly",
+  "universe": "Egypt",
+  "archetype": "Egyptian Premier League",
+  "stats": {
+   "titles": 94,
+   "legacy": 92,
+   "fans": 96,
+   "recent": 86,
+   "look": 77,
+   "home": 88
+  },
+  "tags": [],
+  "q": "Al Ahly SC",
+  "ratedBy": "groq+gemini"
+ },
+ {
+  "id": "club-al-hilal",
+  "name": "Al Hilal",
+  "universe": "Saudi Arabia",
+  "archetype": "Saudi Pro League",
+  "stats": {
+   "titles": 72,
+   "legacy": 62,
+   "fans": 78,
+   "recent": 80,
+   "look": 72,
+   "home": 70
+  },
+  "tags": [],
+  "q": "Al Hilal SFC",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-al-nassr",
+  "name": "Al Nassr",
+  "universe": "Saudi Arabia",
+  "archetype": "Saudi Pro League",
+  "stats": {
+   "titles": 45,
+   "legacy": 45,
+   "fans": 74,
+   "recent": 65,
+   "look": 72,
+   "home": 62
+  },
+  "tags": [],
+  "q": "Al Nassr FC",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-inter-miami",
+  "name": "Inter Miami",
+  "universe": "United States",
+  "archetype": "Major League Soccer",
+  "stats": {
+   "titles": 12,
+   "legacy": 15,
+   "fans": 72,
+   "recent": 62,
+   "look": 85,
+   "home": 45
+  },
+  "tags": [],
+  "q": "Inter Miami CF",
+  "ratedBy": "editor"
+ },
+ {
+  "id": "club-la-galaxy",
+  "name": "LA Galaxy",
+  "universe": "United States",
+  "archetype": "Major League Soccer",
+  "stats": {
+   "titles": 55,
+   "legacy": 58,
+   "fans": 62,
+   "recent": 58,
+   "look": 70,
+   "home": 60
+  },
+  "tags": [],
+  "ratedBy": "editor"
+ }
+]

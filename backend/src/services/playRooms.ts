@@ -115,6 +115,10 @@ type Room = {
   /** False once the current trivia board has been played, so a rematch gets new questions. */
   freshQuiz: boolean;
   statLink: StatLink | null;
+  /** Who made the room, for counting its games against their daily cap ("u:<id>", "g:<id>" or "ip:<ip>"). */
+  hostSubject?: string;
+  /** The creator's tier when the room was made: Pro unlocks every setting (see plans.ts proOnlySetup). */
+  hostTier?: "guest" | "free" | "pro";
   /** Vowel Play and Say Less: recent guess times per seat name, for the rate limit. Lives and dies with the room. */
   guessAt?: Map<string, number[]>;
   /** Say Less: recent clue times per seat name, kept apart from guesses so one never uses up the other. */
@@ -376,7 +380,7 @@ function withCustom(setup: GameSetup, custom?: SetupCustom): GameSetup | { error
   return { ...setup, custom, mission: { ...setup.mission, title: setup.mission.title.replace(setup.pool, custom.title) } };
 }
 
-export function createRoom(input: unknown, hostName: string, quiz?: QuizData, custom?: SetupCustom, who: Joiner = {}): { room: Room; seat: Seat } | { error: string } {
+export function createRoom(input: unknown, hostName: string, quiz?: QuizData, custom?: SetupCustom, who: Joiner = {}, host: { isPublic?: boolean; subject?: string; tier?: "guest" | "free" | "pro" } = {}): { room: Room; seat: Seat } | { error: string } {
   const asked = input == null ? null : sanitizeSetup(input);
   if (input != null && !asked) return { error: "Invalid game setup" };
   const made = asked ? withCustom(asked, custom) : null;
@@ -389,6 +393,8 @@ export function createRoom(input: unknown, hostName: string, quiz?: QuizData, cu
   const room: Room = {
     code: code(), setup: setup && { ...setup, id: `room-${Date.now()}`, players: [name], ...(quiz ? { quiz } : {}) }, seats: [seat], status: "lobby", state: null,
     turnMarker: "", turnStartedAt: 0, verdict: null, version: 1, createdAt: Date.now(), touchedAt: Date.now(), played: [], seen: [], freshQuiz: !!quiz, statLink: null,
+    hostSubject: host.subject, hostTier: host.tier,
+    ...(host.isPublic && setup ? { listing: { public: true, title: `${name}'s room`, size: seatCap(setup.format), locked: false, autoStart: false } } : {}),
   };
   rooms.set(room.code, room);
   trackServer("room_created_server", { format: setup?.format ?? "none", pool: setup?.pool ?? "none" }, room.code);
@@ -667,6 +673,9 @@ export function publicRooms({ mature }: { mature: boolean }) {
       };
     });
 }
+
+/** Who made a room and how (listed publicly, tier), for the route's gates. */
+export const roomHostInfo = (c: string) => { const r = getRoom(c); return r ? { isPublic: !!r.listing?.public, subject: r.hostSubject, tier: r.hostTier } : null; };
 
 export function joinRoom(c: string, name: string, who: Joiner = {}): { room: Room; seat: Seat } | { error: string } {
   const room = getRoom(c);

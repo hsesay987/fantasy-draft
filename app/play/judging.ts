@@ -91,3 +91,39 @@ export async function fetchVerdict(
     return localVerdict(teams, mission);
   }
 }
+
+/**
+ * The written showdown, only when a player asks for it: the same judge call with `narrative: true`, which reaches the AI
+ * even for plain numbers and keeps the decision scores. Returns the AI's paragraphs, or null when it fell back or failed.
+ */
+export async function fetchShowdown(
+  apiUrl: string,
+  token: string | null,
+  game: string,
+  mission: Pick<Scenario, "title" | "blurb"> & { weights?: Record<string, number>; custom?: boolean },
+  teams: JudgeTeamInput[],
+  /** Extra headers (the web passes its guest id, which the daily prompt cap counts by). */
+  extraHeaders: Record<string, string> = {},
+  /** Called when the cap is reached (402), with the API's message. */
+  onLimit?: (reason: string) => void
+): Promise<string[] | null> {
+  try {
+    const res = await fetch(`${apiUrl}/judge`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...extraHeaders, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ game, narrative: true, scenario: { title: mission.title, blurb: mission.blurb, weights: mission.weights, custom: mission.custom }, teams }),
+    });
+    if (res.status === 402) {
+      const d = (await res.json().catch(() => null)) as { error?: string } | null;
+      onLimit?.(d?.error ?? "Daily AI limit reached");
+      return null;
+    }
+    if (!res.ok) return null;
+    const v = (await res.json()) as Verdict;
+    if (v.source !== "ai") return null;
+    const paras = [v.summary, ...(v.analysis ?? [])].filter((p) => typeof p === "string" && p.trim());
+    return paras.length ? paras : null;
+  } catch {
+    return null;
+  }
+}

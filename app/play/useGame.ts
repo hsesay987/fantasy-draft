@@ -6,6 +6,7 @@ import type { Item } from "../topicDraft/types";
 import type { GameSetup } from "./types";
 import { useRunState } from "./useRunState";
 import { trackAction } from "./trackAction";
+import { recordLocalGame } from "../lib/stats";
 
 /** `suggest`: a typed near miss was refused at no cost; this is the answer it was close to, to fill the input with. */
 export type MoveResult = { ok: boolean; error?: string; suggest?: string };
@@ -66,5 +67,7 @@ export function useLocalGame(setup: GameSetup): GameCtl {
     [setState, setup]
   );
   const isAi = useCallback((p: string | null) => !!p && setup.aiPlayers.includes(p), [setup.aiPlayers]);
-  return { state, dispatch, me: null, online: false, finish, offset: 0, pool, byId: (id) => map.get(id), controls: (p) => !!p && !setup.aiPlayers.includes(p), isAi };
+  // Finishing also adds the game to a signed-in player's history (once: the finished run is cleared right after).
+  const finishAndRecord = useCallback(() => { recordLocalGame(setup, latest.current); finish(); }, [finish, setup]);
+  return { state, dispatch, me: null, online: false, finish: finishAndRecord, offset: 0, pool, byId: (id) => map.get(id), controls: (p) => !!p && !setup.aiPlayers.includes(p), isAi };
 }

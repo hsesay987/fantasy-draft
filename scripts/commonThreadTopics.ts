@@ -632,3 +632,109 @@ SPECS.celebrities = {
     f("nominated", "wdt:P1411", (v) => `Nominated for the ${v}`),
   ],
 };
+
+// NFL players: teams, draft, college and position.
+SPECS.nfl = {
+  where: "?item wdt:P106 wd:Q19204627; wdt:P54 ?nflTeam. ?nflTeam wdt:P118 wd:Q1215884.",
+  minSitelinks: 10,
+  limit: 1400,
+  facts: [
+    x("team", "wdt:P54", "?v wdt:P118 wd:Q1215884.", (v) => `Played for the ${v}`),
+    x("drafted", "wdt:P647", "?v wdt:P118 wd:Q1215884.", (v) => `Drafted by the ${v}`),
+    f("college", "wdt:P69", (v) => (/high school|academy|preparatory/i.test(v) ? null : `Played college football at ${v}`)),
+    f("position", "wdt:P413", (v) => `Plays as ${art(v.replace(/\s*\(American football\)/, ""))}`),
+    d("born", "wdt:P569", decade("Born")),
+    f("award", "wdt:P166", (v) => (/hall of fame/i.test(v) ? `Inducted into the ${v}` : `Won the ${v}`)),
+    one("birthplace", "wdt:P19", (v) => `Born in ${place(v)}`),
+    f("event", "wdt:P1344", (v) => `Took part in ${v.replace(/^(?!the )/i, "the ")}`),
+  ],
+};
+
+// Animated series that are not anime: who aired, made and voiced them.
+const NOT_ANIME = "FILTER NOT EXISTS { ?item wdt:P31 wd:Q63952888 } FILTER NOT EXISTS { ?item wdt:P495 wd:Q17 }";
+SPECS["cartoon-shows"] = {
+  where: [`?item wdt:P31 wd:Q581714. ${NOT_ANIME}`, `?item wdt:P31 wd:Q117467246. ${NOT_ANIME}`],
+  minSitelinks: 12,
+  limit: 900,
+  facts: [
+    f("network", "wdt:P449", (v) => `Aired on ${v}`),
+    f("voice", "wdt:P725", (v) => `Featuring the voice of ${v}`),
+    f("cast", "wdt:P161", (v) => `Starring ${v}`),
+    f("genre", "wdt:P136", genreOf("cartoons", /\s+(television series|television program|animated series|series|tv series|show|animation)$/i), /animat|cartoon|^(film|television|fiction|nonfiction|literature|art|music|work|drama)$/i),
+    d("decade", "wdt:P580", decade("Premiered")),
+    one("country", "wdt:P495", (v) => `Made in ${place(v)}`),
+    f("creator", "wdt:P170", (v) => `Created by ${v}`),
+    f("studio", "wdt:P272", (v) => `Produced by ${v}`),
+    f("composer", "wdt:P86", (v) => `Music by ${v}`),
+    f("award", "wdt:P166", (v) => `Won the ${v}`),
+    f("basedOn", "wdt:P144", (v) => `Based on ${v}`),
+  ],
+};
+
+// Anime series from AniList: the most popular TV anime, with their studio, genres, themes and source material.
+// (Wikidata's anime facts are mostly Japanese voice credits, which make threads nobody outside Japan can follow.)
+const SOURCE_OF: Record<string, string> = { MANGA: "Adapted from a manga", LIGHT_NOVEL: "Adapted from a light novel", ORIGINAL: "An original anime, not adapted", VIDEO_GAME: "Adapted from a video game", VISUAL_NOVEL: "Adapted from a visual novel", NOVEL: "Adapted from a novel", WEB_NOVEL: "Adapted from a web novel" };
+SPECS["anime-series"] = {
+  exclusive: ["decade", "source"],
+  async load({ fetchJson }) {
+    const query = `query($p:Int){Page(page:$p,perPage:50){media(type:ANIME,format:TV,sort:POPULARITY_DESC,isAdult:false){title{english romaji} popularity startDate{year} source genres
+      studios(isMain:true){nodes{name}} tags{name rank category isGeneralSpoiler isMediaSpoiler}}}}`;
+    const out = new Map<string, Entity>();
+    for (let p = 1; p <= 24; p++) {
+      const d = await fetchJson<any>("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query, variables: { p } }) });
+      for (const m of d.data.Page.media) {
+        const name: string | undefined = (m.title?.english ?? m.title?.romaji)?.replace(/\s+/g, " ").trim();
+        if (!name || out.has(name)) continue;
+        const e: Entity = { id: name, name, fame: m.popularity ?? 0, facts: {} };
+        const put = (k: string, v?: string | null) => { if (v) (e.facts[k] ??= new Set()).add(v); };
+        const studio: string | undefined = m.studios?.nodes?.[0]?.name?.replace(/\s+/g, " ").trim();
+        put("studio", studio && `Animated by ${studio}`);
+        if (m.startDate?.year) put("decade", `Premiered in the ${Math.floor(m.startDate.year / 10) * 10}s`);
+        put("source", SOURCE_OF[m.source]);
+        for (const g of m.genres ?? []) put("genre", `${A_OR_AN(String(g).toLowerCase())} anime`);
+        for (const t of m.tags ?? []) {
+          if (t.rank < 70 || t.isGeneralSpoiler || t.isMediaSpoiler || /^(Technical|Sexual Content)/.test(t.category)) continue;
+          const tag = String(t.name);
+          if (t.category === "Demographic") put("demographic", `${A_OR_AN(tag.toLowerCase())} anime`);
+          else if (t.category === "Cast-Main Cast") put("cast", `Has ${art(tag.toLowerCase())}`);
+          else if (String(t.category).startsWith("Setting")) put("setting", `Setting: ${tag.toLowerCase()}`);
+          else if (String(t.category).startsWith("Theme")) put("theme", `About ${tag.toLowerCase()}`);
+        }
+        out.set(name, e);
+      }
+    }
+    return [...out.values()];
+  },
+};
+
+// Football clubs around the world: league, country, city and colours.
+SPECS["football-clubs"] = {
+  where: "?item wdt:P31 wd:Q476028.",
+  minSitelinks: 35,
+  limit: 1100,
+  facts: [
+    f("league", "wdt:P118", (v) => `Plays in the ${v.replace(/^the\s+/i, "")}`),
+    one("country", "wdt:P17", (v) => `Based in ${place(v)}`),
+    d("founded", "wdt:P571", decade("Founded")),
+    one("city", "wdt:P159", (v) => `Based in ${place(v)}`),
+    f("colour", "wdt:P6364", (v) => `Plays in ${v.toLowerCase()}`),
+    f("ground", "wdt:P115", (v) => `Plays home games at ${v}`),
+    f("award", "wdt:P166", (v) => `Won the ${v}`),
+    f("member", "wdt:P463", (v) => `Member of the ${v.replace(/^the\s+/i, "")}`),
+    f("owner", "wdt:P127", (v) => `Owned by ${v}`),
+  ],
+};
+
+// Desserts and sweets: what they are made with and where they come from.
+SPECS.desserts = {
+  where: ["VALUES ?cls { wd:Q182940 wd:Q13276 wd:Q9053 wd:Q477248 wd:Q13233 wd:Q866153 wd:Q625825 wd:Q13360264 wd:Q13266 } ?item wdt:P31 ?cls.", "VALUES ?cls { wd:Q182940 wd:Q13276 wd:Q9053 wd:Q477248 wd:Q866153 wd:Q625825 wd:Q13360264 wd:Q13266 } ?item wdt:P279 ?cls."],
+  minSitelinks: 6,
+  limit: 1500,
+  facts: [
+    f("ingredient", "(wdt:P527|wdt:P186)", (v) => `Made with ${v}`),
+    f("cuisine", "wdt:P2012", (v) => `Part of ${v}`),
+    f("is", "(wdt:P31|wdt:P279)", (v) => A_OR_AN(v), /^(dessert|food|dish|sweet|confectionery|class of food|type of food)$/i),
+    f("region", "wdt:P495", (v) => `From ${place(v)}`),
+    d("created", "wdt:P571", decade("Created")),
+  ],
+};

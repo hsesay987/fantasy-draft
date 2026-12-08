@@ -195,6 +195,39 @@ describe("decision model first, AI only when needed", () => {
   });
 });
 
+describe("showdown narrative on demand", () => {
+  beforeEach(() => { delete process.env.JUDGE_MODE; });
+  const plain: JudgeReq = {
+    scenario: { title: "Heist", weights: { intellect: 3, power: 1 } },
+    teams: [
+      { player: "Ann", items: [{ name: "Brainy", stats: { intellect: 90, power: 10 } }] },
+      { player: "Bob", items: [{ name: "Brute", stats: { intellect: 10, power: 90 } }] },
+    ],
+  };
+  // The AI tries to flip the result; the showdown must keep the decision scores.
+  const flip: LLM = { complete: async () => '{"teams":[{"player":"Ann","score":10,"highlights":["x"],"roast":"r"},{"player":"Bob","score":99,"highlights":["y"],"roast":"s"}],"summary":"What a fight.","analysis":["One.","Two.","Three."]}' };
+
+  it("narrative skips the plain-numbers gate and keeps the decision scores and winner", async () => {
+    let system = "";
+    const v = await judge({ ...plain, narrative: true }, { complete: async (s, u) => { system = s; return flip.complete(s, u); } });
+    expect(v.source).toBe("ai");
+    expect(v.summary).toBe("What a fight.");
+    expect(v.analysis).toEqual(["One.", "Two.", "Three."]);
+    expect(v.winner).toBe("Ann");
+    expect(v.teams.find((t) => t.player === "Ann")!.score).toBe(70);
+    expect(system).toMatch(/FINAL/);
+  });
+  it("without a key the narrative request says it fell back", async () => {
+    const v = await judge({ ...plain, narrative: true }, null);
+    expect(v.source).toBe("fallback");
+  });
+  it("JUDGE_MODE=off still wins over a narrative request", async () => {
+    process.env.JUDGE_MODE = "off";
+    const v = await judge({ ...plain, narrative: true }, { complete: async () => { throw new Error("must not be called"); } });
+    expect(v.source).toBe("decision");
+  });
+});
+
 describe("daily AI cap", () => {
   const { takeAiCall, resetAiBudget, withAiCap } = judgeCap;
   afterEach(() => { delete process.env.AI_DAILY_CALLS; resetAiBudget(); });

@@ -128,10 +128,39 @@ export const MUSIC_MISSIONS: Scenario[] = [
   { id: "all-around-music", title: "Greatest Lineup", blurb: "No theme. Pure talent.", weights: { vocals: 1, songwriting: 1, hits: 1, stage: 1, legacy: 1, longevity: 1 } },
 ];
 
+export const GRIDIRON_MISSIONS: Scenario[] = [
+  { id: "super-bowl", title: "Win the Super Bowl", blurb: "One game, everything on the line. Balance and big moments.", weights: { impact: 3, passing: 1.5, rushing: 1.5, receiving: 1.5, defense: 1.5, athleticism: 1 } },
+  { id: "air-raid", title: "Air Raid Offense", blurb: "Throw it deep and throw it often.", weights: { passing: 3, receiving: 3, athleticism: 1, impact: 1, rushing: 0.5, defense: 0.5 } },
+  { id: "ground-and-pound", title: "Ground and Pound", blurb: "Run it down their throats and kill the clock.", weights: { rushing: 3, athleticism: 2, impact: 1, receiving: 0.5, passing: 0.5, defense: 1 } },
+  { id: "no-fly-zone", title: "No-Fly Zone", blurb: "Defence wins championships.", weights: { defense: 3.5, athleticism: 2, impact: 1, passing: 0.5, rushing: 0.5, receiving: 0.5 } },
+  { id: "two-minute-drill", title: "Two-Minute Drill", blurb: "Down by five, 80 yards to go, no timeouts.", weights: { passing: 2.5, receiving: 2.5, athleticism: 1.5, impact: 2, rushing: 1, defense: 0.3 } },
+  { id: "all-around-nfl", title: "Greatest Roster", blurb: "No scheme. Pure greatness.", weights: { passing: 1, rushing: 1, receiving: 1, defense: 1, athleticism: 1, impact: 1 } },
+];
+
+// Whole teams are judged on a lens, like films: what kind of fan are you?
+export const TEAM_MISSIONS: Scenario[] = [
+  { id: "dynasty", title: "Back a Dynasty", blurb: "Trophies and the history to match.", weights: { titles: 3, legacy: 2.5, fans: 1, recent: 0.5, look: 0.3, home: 0.5 } },
+  { id: "bandwagon", title: "Jump on the Bandwagon", blurb: "Who is winning right now?", weights: { recent: 3.5, fans: 1, titles: 0.5, look: 0.5, legacy: 0.3, home: 0.5 } },
+  { id: "matchday", title: "Best Matchday", blurb: "Noise, atmosphere and a ground worth the trip.", weights: { home: 3, fans: 2.5, legacy: 1, recent: 0.5, look: 0.5, titles: 0.3 } },
+  { id: "merch-store", title: "Sell the Most Shirts", blurb: "A look and a fanbase that sell out the store.", weights: { look: 3, fans: 2.5, recent: 1, legacy: 0.5, titles: 0.5, home: 0.3 } },
+  { id: "storied", title: "Storied History", blurb: "Legends, rivalries and moments everyone remembers.", weights: { legacy: 3, titles: 1.5, fans: 1.5, home: 1, look: 0.5, recent: 0.3 } },
+  { id: "all-around-teams", title: "Best Teams Overall", blurb: "No lens. The best franchises.", weights: { titles: 1, legacy: 1, fans: 1, recent: 1, look: 1, home: 1 } },
+];
+
+export const DESSERT_MISSIONS: Scenario[] = [
+  { id: "birthday-party", title: "Cater a Birthday Party", blurb: "Something everyone at the table will want.", weights: { taste: 2.5, comfort: 2.5, sweetness: 1.5, presentation: 1.5, richness: 0.5, lightness: 0.5 } },
+  { id: "fine-dining", title: "Close a Tasting Menu", blurb: "Elegant, refined and beautiful on the plate.", weights: { presentation: 3, taste: 2.5, lightness: 1, richness: 1, comfort: 0.3, sweetness: 0.5 } },
+  { id: "summer-picnic", title: "Summer Picnic", blurb: "Cool, fresh and easy in the heat.", weights: { lightness: 3, taste: 2, comfort: 1, sweetness: 1, presentation: 0.5, richness: 0.3 } },
+  { id: "sugar-rush", title: "Sugar Rush", blurb: "Sweet, rich and completely over the top.", weights: { sweetness: 3, richness: 2.5, taste: 1.5, comfort: 1, presentation: 0.5, lightness: 0.3 } },
+  { id: "cosy-night", title: "Cosy Night In", blurb: "Warm, rich and made for the sofa.", weights: { comfort: 3, richness: 2, taste: 2, sweetness: 1, presentation: 0.3, lightness: 0.3 } },
+  { id: "all-around-desserts", title: "Greatest Dessert Table", blurb: "No theme. Pure indulgence.", weights: { taste: 1, sweetness: 1, richness: 1, comfort: 1, presentation: 1, lightness: 1 } },
+];
+
 const BY_FAMILY: Record<string, Scenario[]> = {
   characters: SCENARIOS, pokemon: POKEMON_MISSIONS, basketball: BASKETBALL_MISSIONS, football: FOOTBALL_MISSIONS, films: FILM_MISSIONS, shows: SHOW_MISSIONS,
   food: FOOD_MISSIONS, countries: COUNTRY_MISSIONS, flags: FLAG_MISSIONS, books: BOOK_MISSIONS, music: MUSIC_MISSIONS, history: HISTORY_MISSIONS,
   mythology: MYTHOLOGY_MISSIONS, animals: ANIMAL_MISSIONS, celebrities: CELEBRITY_MISSIONS,
+  gridiron: GRIDIRON_MISSIONS, teams: TEAM_MISSIONS, desserts: DESSERT_MISSIONS,
 };
 
 /** Missions that suit a topic: the ones written for its stat family. */

@@ -10,6 +10,8 @@ import { available, setUsername } from "../services/username.service";
 import { prismaUsernameStore } from "../services/username.store";
 import { moderate } from "../lib/moderation";
 import { checkUsername } from "../shared/topicDraft/username";
+import { Prisma } from "@prisma/client";
+import { cleanAvatar } from "../shared/topicDraft/avatar";
 
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret";
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
@@ -178,6 +180,7 @@ export async function me(req: Request & { userId?: string }, res: Response) {
       isFounder: true,
       subscriptionTier: true,
       subscriptionEnds: true,
+      avatar: true,
     },
   });
 
@@ -352,9 +355,13 @@ export async function updateProfile(
 
   if (!req.userId) return res.status(401).json({ error: "Unauthorized" });
 
+  // The icon is optional in an update: leave it out to keep it, send null to clear it.
+  const avatar = "avatar" in (req.body ?? {}) ? cleanAvatar(req.body.avatar) : undefined;
+  if ("avatar" in (req.body ?? {}) && avatar === undefined) return res.status(400).json({ error: "Invalid icon" });
+
   const updated = await prisma.user.update({
     where: { id: req.userId },
-    data: { name },
+    data: { ...(name !== undefined ? { name } : {}), ...(avatar !== undefined ? { avatar: avatar ?? Prisma.JsonNull } : {}) },
     select: {
       id: true,
       email: true,
@@ -366,6 +373,7 @@ export async function updateProfile(
       isFounder: true,
       subscriptionTier: true,
       subscriptionEnds: true,
+      avatar: true,
     },
   });
 

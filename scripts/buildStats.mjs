@@ -330,7 +330,7 @@ async function shows() {
 }
 
 // ------------------------------------------------------------------ Geography
-const ISO_ALIAS = { "United States": "USA", "United Kingdom": "GBR", "South Korea": "KOR", "North Korea": "PRK", Russia: "RUS", Egypt: "EGY", Turkey: "TUR", Iran: "IRN", Vietnam: "VNM", "Czech Republic": "CZE", "New Zealand": "NZL", "South Africa": "ZAF", "Saudi Arabia": "SAU", "United Arab Emirates": "ARE", Bahamas: "BHS", Venezuela: "VEN", Syria: "SYR", Laos: "LAO", "Ivory Coast": "CIV", "Costa Rica": "CRI", "Sri Lanka": "LKA" };
+const ISO_ALIAS = { "United States": "USA", "United Kingdom": "GBR", "South Korea": "KOR", "North Korea": "PRK", Russia: "RUS", Egypt: "EGY", Turkey: "TUR", Iran: "IRN", Vietnam: "VNM", "Czech Republic": "CZE", "New Zealand": "NZL", "South Africa": "ZAF", "Saudi Arabia": "SAU", "United Arab Emirates": "ARE", Bahamas: "BHS", Venezuela: "VEN", Syria: "SYR", Laos: "LAO", "Ivory Coast": "CIV", "Costa Rica": "CRI", "Sri Lanka": "LKA", "DR Congo": "COD", Georgia: "GEO" };
 async function worldBank(indicator, query) {
   const d = await getJson(`https://api.worldbank.org/v2/country/all/indicator/${indicator}?format=json&per_page=20000&${query}`);
   const best = new Map();
@@ -367,7 +367,8 @@ async function flags() {
   const facts = JSON.parse(fs.readFileSync(path.join(root, "app/pinpoint/data/flags.json"), "utf8")).facts;
   const views = [];
   for (const it of items) {
-    const title = `Flag_of_${(/^(United States|United Kingdom|Netherlands|Philippines|Bahamas|Maldives|Seychelles|Czech Republic|Dominican Republic|United Arab Emirates)$/.test(it.name) ? "the_" : "") + it.name.replace(/ /g, "_")}`;
+    const FLAG_PAGE = { "DR Congo": "the_Democratic_Republic_of_the_Congo", Georgia: "Georgia_(country)" };
+    const title = FLAG_PAGE[it.name] ? `Flag_of_${FLAG_PAGE[it.name]}` : `Flag_of_${(/^(United States|United Kingdom|Netherlands|Philippines|Bahamas|Maldives|Seychelles|Czech Republic|Dominican Republic|United Arab Emirates)$/.test(it.name) ? "the_" : "") + it.name.replace(/ /g, "_")}`;
     const d = await getJson(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${encodeURIComponent(title)}/monthly/20250101/20251231`);
     views.push(d?.items?.length ? d.items.reduce((a, x) => a + x.views, 0) : null);
     await sleep(60);

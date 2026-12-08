@@ -1,8 +1,9 @@
-import { Router } from "express";
+import { Router, type NextFunction, type Response } from "express";
 import { AuthedRequest } from "../middleware/auth";
 import { moderate } from "../lib/moderation";
 import { bossIdeas, judge } from "../services/judge.service";
 import { writeStory } from "../services/story.service";
+import { uses } from "./usage.route";
 
 const router = Router();
 
@@ -23,8 +24,13 @@ function limited(userId: string): boolean {
 }
 
 // Guests can play solo; rate limit per user or IP instead of requiring login.
-router.post("/", async (req: AuthedRequest, res) => {
+/** A showdown write-up asked for by the player counts as an AI prompt (free and guest players get a few a day). */
+const countWriteUp = (req: AuthedRequest, res: Response, next: NextFunction) => (req.body?.narrative === true ? uses("prompt")(req, res, next) : next());
+
+router.post("/", (req: AuthedRequest, res, next) => {
   if (limited(req.userId ?? req.ip ?? "anon")) return res.status(429).json({ error: "Slow down — try again in a minute" });
+  next();
+}, countWriteUp, async (req: AuthedRequest, res) => {
   const body = req.body;
   if (!body?.scenario || !Array.isArray(body?.teams)) {
     return res.status(400).json({ error: "scenario and teams are required" });

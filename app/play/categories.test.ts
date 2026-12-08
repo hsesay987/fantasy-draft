@@ -42,6 +42,6 @@ describe("categories", () => {
     const ids = TOPICS.map((t) => t.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toContain("fictional");
-    expect(ids).toEqual(expect.arrayContaining(["nba", "nfl", "football", "cartoon"]));
+    expect(ids).toEqual(expect.arrayContaining(["nba", "nfl", "football", "cartoons", "nba-teams", "nfl-teams", "football-clubs", "cartoon-shows", "anime-series", "desserts"]));
   });
 });

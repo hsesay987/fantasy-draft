@@ -1,6 +1,6 @@
 // The one definition of a player's clue text. The engines store exactly this, and the server moderates exactly this,
 // so nothing can reach other players' phones without being checked.
-export const CLUE_MAX = 40;
+export const CLUE_MAX = 60;
 
 /**
  * Whitespace collapsed, ends trimmed, capped. Anything but a string counts as no clue. Interior spaces survive as one

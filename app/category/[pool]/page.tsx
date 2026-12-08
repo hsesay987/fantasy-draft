@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { notFound, useParams } from "next/navigation";
+import { notFound, redirect, useParams } from "next/navigation";
 import { motion } from "motion/react";
 import { useEffect } from "react";
 import { BarChart3, Sparkles } from "lucide-react";
 import { track } from "../../lib/analytics";
 import { PageHeader, PageShell } from "../../components/ui";
-import { category, CLASSIC_DRAFTS, formatsFor, FORMAT_WHY, topic, topicTint } from "../../play/categories";
+import { category, CLASSIC_DRAFTS, formatsFor, FORMAT_WHY, topic, TOPIC_ALIASES, topicTint } from "../../play/categories";
 import { formatMeta } from "../../play/formats";
 import { getCatalog } from "../../topicDraft/catalogs";
 
@@ -20,6 +20,7 @@ export default function CategoryPage() {
   useEffect(() => {
     if (top) track("category_opened", { pool });
   }, [top, pool]);
+  if (Object.hasOwn(TOPIC_ALIASES, pool)) redirect(`/category/${TOPIC_ALIASES[pool]}`);
   if (!top) return notFound();
   const formats = cat ? formatsFor(pool) : [];
   const classic = CLASSIC_DRAFTS[pool] ?? [];

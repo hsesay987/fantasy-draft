@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PRO_LAUNCHED } from "../topicDraft/plans";
 import { SOURCES } from "../topicDraft/stats";
 
 const DATA = [SOURCES.wikidata, SOURCES.worldbank, SOURCES.unesco, SOURCES.pantheon, SOURCES.pokeapi, SOURCES.bbref, SOURCES["superhero-api"]];
@@ -16,7 +17,7 @@ export default function SiteFooter() {
           <Link href="/online" className="hover:text-white">Party</Link>
           <Link href="/daily" className="hover:text-white">Daily</Link>
           <Link href="/community" className="hover:text-white">Community</Link>
-          <Link href="/account/subscription" className="hover:text-white">Plans</Link>
+          {PRO_LAUNCHED && <Link href="/account/subscription" className="hover:text-white">Plans</Link>}
           <Link href="/ads/submit" className="hover:text-white">Advertise</Link>
         </nav>
         <p>
