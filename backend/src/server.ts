@@ -20,6 +20,7 @@ import dailyRoutes, { setDailyNpatHistory } from "./routes/daily.route";
 import npatRoutes, { setNpatRouteHistory } from "./routes/npat.route";
 import usageRoutes from "./routes/usage.route";
 import statsRoutes from "./routes/stats.route";
+import profileRoutes from "./routes/profile.route";
 import cartoonRoutes from "./routes/cartoon.route";
 import toppicRoutes from "./routes/toppic.route";
 import judgeRoutes from "./routes/judge.route";
@@ -98,6 +99,7 @@ app.use("/rankings", rankingsRoutes);
 app.use("/npat", npatRoutes);
 app.use("/usage", usageRoutes);
 app.use("/stats", statsRoutes);
+app.use("/profiles", profileRoutes);
 
 // Sentry must see errors before our own handler responds (no-op without SENTRY_DSN).
 Sentry.setupExpressErrorHandler(app);

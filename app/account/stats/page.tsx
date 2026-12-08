@@ -5,20 +5,11 @@ import { BarChart3 } from "lucide-react";
 import { PageHeader, PageShell } from "../../components/ui";
 import { SignInGate } from "../../components/SignInGate";
 import { useAuth } from "../../hooks/useAuth";
-import { formatMeta } from "../../play/formats";
-import { DAILY_TITLES, isDailyGame } from "../../lib/daily";
-import { CATEGORIES } from "../../play/categories";
+import { gameName } from "../../lib/gameName";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 type Totals = { game: string; played: number; wins: number; losses: number; best: number | null; average: number | null; last: string };
 
-/** "daily:summit" → "Daily Summit", "pinpoint:films" → "Pinpoint · Films", "snake" → "Snake Draft". */
-function gameName(id: string): string {
-  const [kind, rest] = id.split(":");
-  if (kind === "daily" && rest && isDailyGame(rest)) return `Daily ${DAILY_TITLES[rest]}`;
-  if ((kind === "pinpoint" || kind === "thread") && rest) return `${kind === "pinpoint" ? "Pinpoint" : "Common Thread"} · ${CATEGORIES.find((c) => c.id === rest)?.title ?? rest}`;
-  return formatMeta(id as never)?.title ?? id;
-}
 const pct = (x: number | null) => (x == null ? "–" : `${Math.round(x * 100)}%`);
 
 /** A signed-in player's record across every game they finished. */

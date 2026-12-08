@@ -8,7 +8,7 @@ import type { Moderation } from "../lib/moderation";
 import { HIDDEN, isReviewAction, matureFrom, reviewFilter, reviewPatch, type ReviewFilter } from "./review";
 
 export type Row = {
-  id: string; slug: string; authorId: string; authorName: string | null; kind: string; title: string; description: string; content: unknown;
+  id: string; slug: string; authorId: string; authorName: string | null; /** The author's username, for a link to their profile. */ authorUsername?: string | null; kind: string; title: string; description: string; content: unknown;
   status: string; visibility: string; plays: number; likes: number; dislikes: number; reports: number; updatedAt: Date; publishedAt: Date | null;
   mature: boolean; matureSource: string | null; reviewedAt: Date | null;
   /** When an admin added it to the game as a "Community pick"; null when it isn't in the game. */
@@ -50,7 +50,7 @@ const fail = (status: number, error: string, errors?: string[]): Fail => ({ ok: 
 /** What everyone may see of a game. `content` only goes out with a single game, never in a list. */
 export function card(r: Row) {
   return {
-    slug: r.slug, kind: r.kind, title: r.title, description: r.description, author: r.authorName ?? "A player",
+    slug: r.slug, kind: r.kind, title: r.title, description: r.description, author: r.authorName ?? "A player", authorUsername: r.authorUsername ?? null,
     summary: customSummary({ kind: r.kind as CustomKind, content: r.content as never }),
     plays: r.plays, likes: r.likes, dislikes: r.dislikes, status: r.status, visibility: r.visibility, mature: r.mature, featured: !!r.featuredAt,
     updatedAt: r.updatedAt.toISOString(), publishedAt: r.publishedAt?.toISOString() ?? null,
