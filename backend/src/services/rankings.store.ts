@@ -3,10 +3,10 @@ import prisma from "../lib/prisma";
 import { REVIEW_PRISMA } from "./review";
 import type { EntryRow, ListRow, RankStore } from "./rankings.service";
 
-const include = { author: { select: { name: true } }, _count: { select: { entries: { where: { hidden: false } } } } } as const;
+const include = { author: { select: { name: true, username: true } }, _count: { select: { entries: { where: { hidden: false } } } } } as const;
 const row = (l: any): ListRow => {
   const { author, _count, ...rest } = l;
-  return { ...rest, authorName: author?.name ?? null, entryCount: _count?.entries ?? 0 };
+  return { ...rest, authorName: author?.username ?? author?.name ?? null, entryCount: _count?.entries ?? 0 };
 };
 
 export const prismaRankStore: RankStore = {

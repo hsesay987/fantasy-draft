@@ -6,6 +6,10 @@ import crypto from "crypto";
 import prisma from "../lib/prisma";
 import { sendVerificationEmail, sendPasswordResetEmail } from "../lib/email";
 import { OAuth2Client } from "google-auth-library";
+import { available, setUsername } from "../services/username.service";
+import { prismaUsernameStore } from "../services/username.store";
+import { moderate } from "../lib/moderation";
+import { checkUsername } from "../shared/topicDraft/username";
 import { Prisma } from "@prisma/client";
 import { cleanAvatar } from "../shared/topicDraft/avatar";
 
@@ -40,6 +44,15 @@ export async function signup(req: Request, res: Response) {
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) return res.status(400).json({ error: "Email already in use" });
 
+  // A username picked on the form is checked first, so a taken or rude one doesn't leave a half-made account.
+  let username: { value: string; key: string } | null = null;
+  if (req.body?.username) {
+    const free = await available(prismaUsernameStore, moderate, req.body.username);
+    if (!free.free) return res.status(400).json({ error: free.reason });
+    const c = checkUsername(req.body.username);
+    if (c.ok) username = c;
+  }
+
   const passwordHash = await bcrypt.hash(password, 10);
 
   const userCount = await prisma.user.count();
@@ -53,6 +66,7 @@ export async function signup(req: Request, res: Response) {
       name,
       isFounder,
       subscriptionTier: isFounder ? "founder" : null,
+      ...(username ? { username: username.value, usernameKey: username.key, usernameChangedAt: new Date() } : {}),
     },
   });
 
@@ -118,6 +132,7 @@ export async function login(req: Request, res: Response) {
       emailVerified: user.emailVerified,
       isAdmin: user.isAdmin,
       isOwner: user.isOwner,
+      username: user.username,
       isFounder: user.isFounder,
       subscriptionTier: user.subscriptionTier,
       subscriptionEnds: user.subscriptionEnds,
@@ -161,6 +176,7 @@ export async function me(req: Request & { userId?: string }, res: Response) {
       emailVerified: true,
       isAdmin: true,
       isOwner: true,
+      username: true,
       isFounder: true,
       subscriptionTier: true,
       subscriptionEnds: true,
@@ -286,6 +302,7 @@ export async function googleAuth(req: Request, res: Response) {
       emailVerified: user.emailVerified,
       isAdmin: user.isAdmin,
       isOwner: user.isOwner,
+      username: user.username,
       isFounder: user.isFounder,
       subscriptionTier: user.subscriptionTier,
       subscriptionEnds: user.subscriptionEnds,
@@ -352,6 +369,7 @@ export async function updateProfile(
       emailVerified: true,
       isAdmin: true,
       isOwner: true,
+      username: true,
       isFounder: true,
       subscriptionTier: true,
       subscriptionEnds: true,
@@ -398,4 +416,16 @@ export async function changePassword(
   await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
 
   res.json({ message: "Password updated." });
+}
+
+/** GET /auth/username?u= : whether a username is free (the signed-in player's own name counts as free). */
+export async function usernameAvailable(req: Request & { userId?: string }, res: Response) {
+  res.json(await available(prismaUsernameStore, moderate, req.query.u, req.userId));
+}
+
+/** PUT /auth/username : pick or change your username. */
+export async function updateUsername(req: Request & { userId?: string }, res: Response) {
+  const r = await setUsername(prismaUsernameStore, moderate, req.userId!, req.body?.username);
+  if (r.ok === false) return res.status(r.status).json({ error: r.error });
+  res.json(r);
 }

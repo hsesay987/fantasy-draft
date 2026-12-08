@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { UsernameField, useUsernameCheck } from "../components/UsernameField";
 import { useRouter } from "next/navigation";
 import { GoogleLogin } from "@react-oauth/google";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
@@ -21,6 +22,8 @@ export default function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
+  const nameState = useUsernameCheck(username);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -30,6 +33,12 @@ export default function SignupPage() {
     setLoading(true);
     setMessage(null);
     setError(null);
+
+    if (nameState.status !== "free") {
+      setError(nameState.reason || "Pick a username first.");
+      setLoading(false);
+      return;
+    }
 
     if (password !== confirmPassword) {
       setError("Passwords do not match");
@@ -41,7 +50,7 @@ export default function SignupPage() {
       const res = await fetch(`${API_URL}/auth/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password, name, turnstileToken: human.token }),
+        body: JSON.stringify({ email, password, name, username, turnstileToken: human.token }),
       });
 
       const data = await res.json();
@@ -104,6 +113,10 @@ export default function SignupPage() {
             {message}
           </div>
         )}
+
+        <div className="mb-3">
+          <UsernameField value={username} onChange={setUsername} state={nameState} />
+        </div>
 
         <input
           value={name}

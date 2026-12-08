@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { saveUsername, UsernameField, useUsernameCheck } from "../components/UsernameField";
 import { useAuth } from "../hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { CheckCircle, Loader2, MailWarning, ShieldCheck } from "lucide-react";
@@ -200,6 +201,7 @@ export default function AccountPage() {
         <AvatarEditor />
 
         <div className="grid md:grid-cols-2 gap-6">
+          <UsernameCard />
           <div className="rounded-2xl border border-white/10 bg-card/70 p-6 shadow-xl">
             <h2 className="text-lg font-semibold mb-4">Profile</h2>
             <label className="text-xs text-muted-foreground">Display name</label>
@@ -296,5 +298,34 @@ export default function AccountPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+/** Your username: other players see it. Changeable once every 30 days (the server says when). */
+function UsernameCard() {
+  const { user, token, setAuth } = useAuth();
+  const [value, setValue] = useState(user?.username ?? "");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const state = useUsernameCheck(value, token, user?.username);
+  const changed = value.trim() !== (user?.username ?? "");
+
+  async function save() {
+    if (!token || !user) return;
+    const r = await saveUsername(token, value);
+    if (r.ok === false) return setMsg({ ok: false, text: r.error });
+    setAuth(token, { ...user, username: r.username });
+    setMsg({ ok: true, text: "Username saved." });
+  }
+
+  return (
+    <div className="rounded-2xl border border-white/10 bg-card/70 p-6 shadow-xl md:col-span-2">
+      <h2 className="text-lg font-semibold mb-1">Username</h2>
+      <p className="mb-3 text-sm text-muted-foreground">Unique to you. You can change it once every 30 days.</p>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-0 flex-1"><UsernameField id="account-username" value={value} onChange={(v) => { setValue(v); setMsg(null); }} state={state} /></div>
+        <button onClick={save} disabled={!changed || state.status !== "free"} className="mb-6 rounded-xl bg-primary px-4 py-2 text-sm font-semibold hover:bg-[#8b5cf6] disabled:opacity-60">Save username</button>
+      </div>
+      {msg && <p role={msg.ok ? "status" : "alert"} className={`text-sm ${msg.ok ? "text-emerald-300" : "text-accent"}`}>{msg.text}</p>}
+    </div>
   );
 }

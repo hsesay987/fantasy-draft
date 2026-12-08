@@ -1,7 +1,7 @@
 // src/routes/auth.route.ts
 import { Router } from "express";
 import * as authController from "../controllers/auth.controller";
-import { authRequired } from "../middleware/auth";
+import { authOptional, authRequired } from "../middleware/auth";
 import { rateLimit } from "../lib/rateLimit";
 import { requireTurnstile } from "../lib/turnstile";
 
@@ -17,6 +17,8 @@ router.post("/signup", strict, human, authController.signup);
 router.post("/login", strict, authController.login);
 router.get("/me", authController.me);
 router.put("/me", authRequired, authController.updateProfile);
+router.get("/username", rateLimit({ max: 60 }), authOptional, authController.usernameAvailable);
+router.put("/username", strict, authRequired, authController.updateUsername);
 router.get("/verify", authController.verifyEmail);
 router.post("/forgot-password", mail, human, authController.forgotPassword);
 router.post("/reset-password", strict, authController.resetPassword);
