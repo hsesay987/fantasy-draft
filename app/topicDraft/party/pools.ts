@@ -12,6 +12,7 @@ import { QUESTIONS_POOL } from "../npat/questions";
 import { PECKING_META } from "../pecking/meta";
 import { DODGE_DECK_IDS, dodgeDeckOf } from "../dodge/decks";
 import { VOWEL_TOPICS, vowelTopicTitle } from "./vowelTopics";
+import { ASK_POOL } from "../imposter/asks";
 
 /** Mind Link's one pool: it has no topic, its words come from the Say Less easy and medium decks. */
 export const MINDLINK_POOL = "words";
@@ -49,6 +50,7 @@ export function poolTitleFor(format: FormatId, id: string): string {
     case "sayless": return sayDeckOf(id)?.title ?? id;
     case "dodge": return dodgeDeckOf(id)?.title ?? id;
     case "mindlink": return id === MINDLINK_POOL ? "Everyday words" : id;
+    case "imposter": return id === ASK_POOL ? "Questions" : CATALOG_META.find((m) => m.id === id)?.title ?? id;
     case "npat": return id === QUESTIONS_POOL ? "Questions" : id.startsWith("cat:") ? categoryOf(id.slice(4))?.title ?? id : setOf(id)?.title ?? id;
     default: return CATALOG_META.find((m) => m.id === id)?.title ?? id;
   }

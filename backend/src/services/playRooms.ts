@@ -20,6 +20,7 @@ import { writeStory, type Story } from "./story.service";
 import { cutAfter, eliminationOn, outSip, pickOut, roundOf, ELIMINATION_FORMATS } from "../shared/topicDraft/party/elimination";
 import { addCalls, type DrinkState } from "../shared/topicDraft/party/drinks";
 import * as IM from "../shared/topicDraft/formats/imposter";
+import { ASK_POOL } from "../shared/topicDraft/imposter/asks";
 import * as V from "../shared/topicDraft/formats/vote";
 import * as IS from "../shared/topicDraft/formats/insync";
 import * as PT from "../shared/topicDraft/formats/partytrivia";
@@ -289,7 +290,11 @@ function sanitizeParty(format: FormatId, input: any): GameSetup | null {
   const ownNpat = format === "npat" && asked.length === 1 && isCustomDeckPool(format, asked[0]);
   const o = { ...(input.opts ?? {}), ...(ownNpat ? { npatStyle: "question" } : {}) };
   let pools: string[];
-  if (format === "mafia") {
+  // Imposter question mode has no topic: it plays from the question bank, whatever topics came with it.
+  const imposterAsks = format === "imposter" && o.imposterMode === "question";
+  if (imposterAsks) {
+    pools = [ASK_POOL];
+  } else if (format === "mafia") {
     if (clean(input.pool, 30) !== "mafia") return null;
     pools = ["mafia"];
   } else {
@@ -318,6 +323,7 @@ function sanitizeParty(format: FormatId, input: any): GameSetup | null {
     teamSize: format === "pecking" ? nearest([4, 6, 8, 10], o.teamSize, 6) : format === "vowelplay" ? ([10, 15, 20].reduce((a, b) => (Math.abs(b - wanted) < Math.abs(a - wanted) ? b : a), 15)) : format === "vowelparty" ? 10 : format === "imposter" ? num(o.teamSize, 1, 3, 2) : format === "partytrivia" ? ([10, 15, 20].reduce((a, b) => (Math.abs(b - Number(o.teamSize)) < Math.abs(a - Number(o.teamSize)) ? b : a))) : num(o.teamSize, 3, 15, 8),
     ending: (o.ending === "vote" ? "vote" : "guess") as "guess" | "vote",
     ...(format === "imposter" ? { imposterGets: (o.imposterGets === "decoy" || o.imposterGets === "nothing" ? o.imposterGets : "hint") as "hint" | "decoy" | "nothing" } : {}),
+    ...(imposterAsks ? { imposterMode: "question" as const, imposterTalk: o.imposterTalk !== false, ending: "vote" as const } : {}),
     avoid: (Array.isArray(o.avoid) ? o.avoid : []).slice(0, 200).map((x: any) => clean(x, 40)),
     drinking: format === "vowelplay" || format === "toprung" || format === "mindlink" ? false : o.drinking === true,
     ...(ELIMINATION_FORMATS.has(format) && o.elimination === true ? { elimination: true } : {}),

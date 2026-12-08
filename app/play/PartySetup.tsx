@@ -29,6 +29,7 @@ import { DEFAULT_OPTS, NPAT_DIG_IDS, type GameSetup } from "./types";
 import { DIG_CATEGORIES, DIG_MAX_CATEGORIES, digCountOk, QUESTION_MAX_ROUNDS, QUESTION_MIN_ROUNDS } from "../topicDraft/npat/rules";
 import { NPAT_QUESTIONS, QUESTIONS_POOL } from "../topicDraft/npat/questions";
 import { DrinkingToggle, ShowVotesToggle } from "./views/partyBits";
+import { ASK_POOL } from "../topicDraft/imposter/asks";
 
 /** The host's setup for a party game: a topic or deck, how long, and how it ends or who plays with whom. Saves to the room. `seats` is the room's current players. */
 export function PartySetup({ format, room, seats = [], onSetup }: { format: "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink"; room: { code: string; token: string; pool?: string; pools?: string[]; slotPools?: string[] | null; inTournament?: boolean; /** The room's last NPAT setup, if the last game picked was NPAT. */ npat?: Pick<GameSetup, "opts" | "pool" | "pools"> | null; /** The room's last game picked, so Dodge reopens on its laps. */ last?: Pick<GameSetup, "format" | "opts"> | null; onDone: () => void; onCancel: () => void }; seats?: string[]; /** Online matchmaking: hand the setup over instead of saving it to a room. */ onSetup?: (setup: GameSetup) => void }) {
@@ -55,6 +56,11 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
   const [dodgeLaps, setDodgeLaps] = useState(() => startLaps(room.last));
   const [dodgeSeconds, setDodgeSeconds] = useState(() => (room.last?.format === "dodge" && room.last.opts.dodgeSeconds === 120 ? 120 : 20));
   const [trLives, setTrLives] = useState(() => (room.last?.format === "toprung" ? room.last.opts.trLives ?? 3 : 3));
+  // Imposter reopens on the room's last mode and talk setting.
+  const lastImposter = room.last?.format === "imposter" ? room.last.opts : null;
+  const [imposterMode, setImposterMode] = useState<"word" | "question">(() => (lastImposter?.imposterMode === "question" ? "question" : "word"));
+  const [imposterTalk, setImposterTalk] = useState(() => lastImposter?.imposterTalk !== false);
+  const askMode = format === "imposter" && imposterMode === "question";
   /** Mind Link: one team or points (a tournament slot always plays points), how many words go up, and where the first words come from. Reopens on the room's last Mind Link setup. */
   const mlLast = room.last?.format === "mindlink" ? room.last.opts : null;
   const [mlMode, setMlMode] = useState<"team" | "points">(mlLast?.mlMode ?? "team");
@@ -110,11 +116,11 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
     if (digCheck && !digCheck.ok) return setError(digCheck.reason ?? "Pick the categories first");
     setBusy(true);
     setError(null);
-    const chosen = asking ? [npatDeck ?? QUESTIONS_POOL] : digging ? digCats.map((id) => `${NPAT_CAT}${id}`) : custom ? npatCats.map((id) => `${NPAT_CAT}${id}`) : format === "npat" ? npatSheetPools(pools) : pools;
+    const chosen = askMode ? [ASK_POOL] : asking ? [npatDeck ?? QUESTIONS_POOL] : digging ? digCats.map((id) => `${NPAT_CAT}${id}`) : custom ? npatCats.map((id) => `${NPAT_CAT}${id}`) : format === "npat" ? npatSheetPools(pools) : pools;
     const teamOpts = teamsOpen && teams ? compactTeams(seats, teams, teamMap) : { teams: 0, teamMap: {} };
     const setup: GameSetup = {
       id: "", format, pool: chosen[0]!, pools: chosen, players: [], aiPlayers: [], mission: { id: "party", title: meta.title, blurb: "", weights: { fun: 1 } },
-      mystery: false, loadout: null, roles: [], opts: { ...DEFAULT_OPTS, ...(format === "sayless" ? {} : { teamSize: length }), ending, ...(format === "imposter" ? { imposterGets } : {}), drinking, ...(ELIMINATION_FORMATS.has(format) && elimination ? { elimination: true } : {}), showVotes, vowelMode, vowelAnswer, answer: buzzable ? answer : "phones", ...(format === "pecking" ? { peckMode } : {}), ...(format === "sayless" ? { saylessRounds, saylessWords, saylessSlack, saylessGuard } : {}), ...(format === "npat" ? { npatRounds: asking ? questionRounds : npatRounds, npatSeconds, npatHard, npatStop, npatStyle } : {}), ...(format === "dodge" ? { dodgeLaps, dodgeSeconds } : {}), ...(format === "toprung" ? { trLives } : {}), ...(format === "mindlink" ? { mlMode: mlPlays, mlWords, mlStart } : {}), ...teamOpts }, seed: 0,
+      mystery: false, loadout: null, roles: [], opts: { ...DEFAULT_OPTS, ...(format === "sayless" ? {} : { teamSize: length }), ending: askMode ? "vote" : ending, ...(format === "imposter" ? { imposterGets, ...(askMode ? { imposterMode: "question" as const, imposterTalk } : {}) } : {}), drinking, ...(ELIMINATION_FORMATS.has(format) && elimination ? { elimination: true } : {}), showVotes, vowelMode, vowelAnswer, answer: buzzable ? answer : "phones", ...(format === "pecking" ? { peckMode } : {}), ...(format === "sayless" ? { saylessRounds, saylessWords, saylessSlack, saylessGuard } : {}), ...(format === "npat" ? { npatRounds: asking ? questionRounds : npatRounds, npatSeconds, npatHard, npatStop, npatStyle } : {}), ...(format === "dodge" ? { dodgeLaps, dodgeSeconds } : {}), ...(format === "toprung" ? { trLives } : {}), ...(format === "mindlink" ? { mlMode: mlPlays, mlWords, mlStart } : {}), ...teamOpts }, seed: 0,
     };
     if (onSetup) {
       setBusy(false);
@@ -133,7 +139,20 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
         <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">{meta.how.map((h) => <li key={h}>{h}</li>)}</ol>
       </Panel>
 
-      {format === "imposter" ? (
+      {format === "imposter" && (
+        <Panel title="Mode">
+          <div className="grid gap-2 sm:grid-cols-2">
+            {([["word", "Secret word", "Everyone but the imposter sees a secret pick from a topic. Take turns giving clues."], ["question", "Questions", "Everyone answers the same question with a number or a word. The imposter gets a different question and isn't told."]] as const).map(([id, title, blurb]) => (
+              <button key={id} type="button" onClick={() => setImposterMode(id)} aria-pressed={imposterMode === id}
+                className={`rounded-xl border p-3 text-left ${imposterMode === id ? "border-secondary bg-primary/25" : "border-white/10 bg-white/5 hover:bg-white/10"}`}>
+                <b className="block">{title}</b><span className="text-sm text-muted-foreground">{blurb}</span>
+              </button>
+            ))}
+          </div>
+        </Panel>
+      )}
+
+      {askMode ? null : format === "imposter" ? (
         <Panel title="Topic" hint="The secret is picked from the topics you select. Pick several to mix them.">
           <PoolPicker options={options} value={pools} onChange={setPools} picks={picks} />
           <FindDeck format={format} onFound={(o) => { addFound(o); setPools([o.id]); }} />
@@ -354,14 +373,28 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
           <p className="text-sm text-muted-foreground">One round per player, so everyone gets the mic. Never fewer than 4.</p>
         </Panel>
       ) : (
-        <Panel title={format === "imposter" ? "Clue rounds" : format === "partytrivia" || format === "pecking" ? "Questions" : "Cards"}>
+        <Panel title={askMode ? "Questions" : format === "imposter" ? "Clue rounds" : format === "partytrivia" || format === "pecking" ? "Questions" : "Cards"}>
           <div className="flex flex-wrap gap-2">
             {(format === "imposter" ? [1, 2, 3] : format === "partytrivia" ? [10, 15, 20] : format === "pecking" ? [4, 6, 8, 10] : [5, 8, 12]).map((n) => <Chip key={n} selected={length === n} onClick={() => setLength(n)}>{n}</Chip>)}
           </div>
         </Panel>
       )}
 
-      {format === "imposter" && (
+      {askMode && (
+        <Panel title="After the answers">
+          <div className="grid gap-2 sm:grid-cols-2">
+            {([[true, "Talk it out", "On a call or in the same room: 2 minutes to question each other and defend your answer, then move on."], [false, "No talking", "Just read the answers for 20 seconds and work out who doesn't fit. Good for playing over text."]] as const).map(([on, title, blurb]) => (
+              <button key={title} type="button" onClick={() => setImposterTalk(on)} aria-pressed={imposterTalk === on}
+                className={`rounded-xl border p-3 text-left ${imposterTalk === on ? "border-secondary bg-primary/25" : "border-white/10 bg-white/5 hover:bg-white/10"}`}>
+                <b className="block">{title}</b><span className="text-sm text-muted-foreground">{blurb}</span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">Everyone votes after the last question. The host can end the talk early.</p>
+        </Panel>
+      )}
+
+      {format === "imposter" && !askMode && (
         <Panel title="The imposter gets">
           <div className="grid gap-2 sm:grid-cols-2">
             {([["hint", "A hint", "The imposter knows they're the imposter and gets a hint, like \"injury\" for Derrick Rose."], ["decoy", "A decoy word", "The imposter gets a different pick from the same topic, like John Wall for Derrick Rose, and isn't told. Everyone hears this rule before the game."]] as const).map(([id, title, blurb]) => (
@@ -374,7 +407,7 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
         </Panel>
       )}
 
-      {format === "imposter" && (
+      {format === "imposter" && !askMode && (
         <Panel title="How it ends">
           <div className="grid gap-2 sm:grid-cols-2">
             {([["guess", "Imposter can guess", "The imposter can name the secret any time. Right wins, wrong loses. Caught imposters get one last guess."], ["vote", "Vote only", "After the clues, everyone votes. Catch the imposter to win."]] as const).map(([id, title, blurb]) => (

@@ -16,6 +16,7 @@ import * as K from "./formats/keep";
 import * as FD from "./formats/feud";
 import * as J from "./formats/jeopardy";
 import * as IM from "./formats/imposter";
+import { ASK_PAIRS } from "./imposter/asks";
 import * as V from "./formats/vote";
 import * as IS from "./formats/insync";
 import * as PT from "./formats/partytrivia";
@@ -133,6 +134,7 @@ function initBase(setup: GameSetup, now: number): GameState {
     case "jeopardy":
       return J.init({ players: setup.players, categories: setup.quiz?.categories?.length ? setup.quiz.categories : bundledCategories(setup.pool), avoid: o.avoid, seed: setup.seed });
     case "imposter":
+      if (o.imposterMode === "question") return IM.init({ players: setup.players, pool: [], topic: "Questions", rounds: o.teamSize, ending: "vote", mode: "question", asks: ASK_PAIRS, talk: o.imposterTalk !== false, drinking: o.drinking, seed: setup.seed, now });
       return IM.init({ players: setup.players, pool, topic: catalogMeta(setup.pool)?.title ?? setup.pool, topics: poolsOf(setup).length > 1 ? poolsOf(setup).map((id) => ({ id, title: catalogMeta(id)?.title ?? id, pool: poolFor({ ...setup, pool: id }) })) : undefined, rounds: o.teamSize, ending: o.ending, gets: o.imposterGets ?? "nothing", drinking: o.drinking, seed: setup.seed, now });
     case "vote":
       return V.init({ players: setup.players, deck: setup.pool, cards: setup.custom?.cards ?? poolsOf(setup).flatMap((id) => deckOf(id)?.cards ?? []), rounds: o.teamSize, avoid: o.avoid, showVotes: o.showVotes, drinking: o.drinking, seed: setup.seed, now });
@@ -350,6 +352,9 @@ function applyBase(setup: GameSetup, s: GameState, a: Action, now: number): Game
       if (a.type === "clue") return IM.clue(x, a.by, a.text, now);
       if (a.type === "accuse") return IM.accuse(x, a.by, String(a.target ?? ""), now);
       if (a.type === "guess") return IM.guess(x, a.by, String(a.name ?? ""), now);
+      if (a.type === "answer") return IM.answer(x, a.by, a.text, now);
+      if (a.type === "next") return IM.ready(x, a.by, now);
+      if (a.type === "skipTalk") return IM.skipTalk(x, now);
       if (a.type === "tick") return IM.tick(x, now);
       return s;
     }
