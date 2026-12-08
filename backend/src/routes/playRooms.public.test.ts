@@ -8,6 +8,7 @@ vi.mock("../services/usage.store", () => ({
   tierForUser: async (id?: string) => (id ? (id === "pro" ? "pro" : "free") : "guest"),
   prismaUsageStore: { bump: async () => 1, counts: async () => ({}) },
 }));
+vi.mock("../lib/prisma", () => ({ default: { user: { findUnique: async () => null } } }));
 
 import express from "express";
 import type { Server } from "node:http";
@@ -32,20 +33,19 @@ const post = async (path: string, body: unknown, user?: string) => {
 const setup = { format: "vote", pool: "icks", pools: ["icks"] };
 
 describe("public party rooms", () => {
-  it("only lets a signed-in host list a room, and lists it while it has seats", async () => {
-    expect((await post("/", { name: "Ann", setup, public: true })).status).toBe(401);
-    const made = await post("/", { name: "Ann", setup, public: true }, "free");
+  it("lets any host list a room, guests too, and lists it while it has seats", async () => {
+    const made = await post("/", { name: "Ann", setup, public: true });
     expect(made.status).toBe(200);
     const list = (await fetch(`${base}/public`).then((r) => r.json())) as { rooms: { code: string }[] };
     expect(list.rooms.map((r) => r.code)).toContain(made.data.code);
   });
 
-  it("lets anyone join a private room by code, but only accounts join a public one", async () => {
+  it("lets anyone join a private room by code, and guests join public ones too", async () => {
     const priv = await post("/", { name: "Ann", setup });
     expect((await post(`/${priv.data.code}/join`, { name: "Bob" })).status).toBe(200);
     const pub = await post("/", { name: "Ann", setup, public: true }, "free");
-    expect((await post(`/${pub.data.code}/join`, { name: "Bob" })).status).toBe(401);
-    expect((await post(`/${pub.data.code}/join`, { name: "Bob" }, "free")).status).toBe(200);
+    expect((await post(`/${pub.data.code}/join`, { name: "Bob" })).status).toBe(200);
+    expect((await post(`/${pub.data.code}/join`, { name: "Cy" }, "free")).status).toBe(200);
   });
 
   it("keeps mixed topics for Pro hosts", async () => {

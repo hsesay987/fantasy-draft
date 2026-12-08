@@ -62,7 +62,7 @@ describe("plans", () => {
 
   it("keeps the sign-in gates before Pro is on sale and opens the paid perks", () => {
     const guest = limitsFor("guest", false), free = limitsFor("free", false);
-    expect(guest).toMatchObject({ game: Infinity, archiveDays: Infinity, partyControls: true, retry: 1, creation: 0, vote: false, avatar: false, publicRooms: false, saveStats: false });
+    expect(guest).toMatchObject({ game: Infinity, archiveDays: Infinity, partyControls: true, retry: 1, creation: 0, vote: false, avatar: false, publicRooms: true, saveStats: false });
     expect(free).toMatchObject({ game: Infinity, creation: Infinity, partyControls: true, vote: true });
     expect(limitsFor("free", true).game).toBe(15);
     expect(unlocked({}, false)).toBe(true);

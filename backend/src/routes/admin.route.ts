@@ -16,6 +16,7 @@ import * as Staff from "../services/adminUsers.service";
 import { prismaAdminStore as staff } from "../services/adminUsers.store";
 import type { AuthedRequest } from "../middleware/auth";
 import type { Response } from "express";
+import prisma from "../lib/prisma";
 
 const router = Router();
 
@@ -45,6 +46,16 @@ router.get("/admins", (_req, res) => send(res, () => Staff.list(staff)));
 router.get("/admins/log", (_req, res) => send(res, () => Staff.history(staff)));
 router.post("/admins", (req: AuthedRequest, res) => send(res, () => Staff.grant(staff, req.userId!, req.body?.email, req.body?.role)));
 router.post("/admins/:id/revoke", (req: AuthedRequest, res) => send(res, () => Staff.revoke(staff, req.userId!, String(req.params.id), req.body?.role)));
+// Reports players made in online rooms. Open ones first; `all=1` includes resolved ones.
+router.get("/reports", (req, res) => send(res, async () => {
+  const where = req.query.all === "1" ? {} : { resolvedAt: null };
+  const reports = await prisma.roomReport.findMany({ where, orderBy: { createdAt: "desc" }, take: 200 });
+  return { ok: true, reports };
+}));
+router.post("/reports/:id/resolve", (req, res) => send(res, async () => {
+  const r = await prisma.roomReport.updateMany({ where: { id: String(req.params.id), resolvedAt: null }, data: { resolvedAt: new Date() } });
+  return r.count ? { ok: true } : { ok: false, status: 404, error: "Report not found or already resolved." };
+}));
 router.get("/feedback", listFeedback);
 router.delete("/feedback/:id", deleteFeedback);
 router.patch(

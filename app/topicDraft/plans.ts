@@ -29,7 +29,7 @@ export type Limits = {
 };
 
 export const LIMITS: Record<Tier, Limits> = {
-  guest: { game: 5, prompt: 3, retry: 0, creation: 0, archiveDays: 0, partyControls: false, publicRooms: false, saveStats: false, avatar: false, vote: false },
+  guest: { game: 5, prompt: 3, retry: 0, creation: 0, archiveDays: 0, partyControls: false, publicRooms: true, saveStats: false, avatar: false, vote: false },
   free: { game: 15, prompt: 3, retry: 0, creation: 1, archiveDays: 3, partyControls: false, publicRooms: true, saveStats: true, avatar: true, vote: true },
   pro: { game: Infinity, prompt: Infinity, retry: 1, creation: Infinity, archiveDays: Infinity, partyControls: true, publicRooms: true, saveStats: true, avatar: true, vote: true },
 };
@@ -64,7 +64,7 @@ export const tierOf = (u: PlanUser | null | undefined): Tier => (!u ? "guest" : 
 /**
  * Whether Pro is on sale. Until it is ("1" in NEXT_PUBLIC_PRO_LAUNCHED, or PRO_LAUNCHED on the API), nobody can buy it,
  * so nobody is capped for not having it: everyone gets Pro's games, prompts, retries, archive and party settings, and
- * the upgrade buttons are hidden. Sign-in gates (voting, avatars, public rooms, saved stats, creating) stay as they are.
+ * the upgrade buttons are hidden. Sign-in gates (voting, avatars, saved stats, creating) stay as they are.
  */
 export const PRO_LAUNCHED = (process.env.NEXT_PUBLIC_PRO_LAUNCHED ?? process.env.PRO_LAUNCHED) === "1";
 

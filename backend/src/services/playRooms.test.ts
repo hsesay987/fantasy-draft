@@ -1144,7 +1144,7 @@ describe("party rooms with people coming and going", () => {
       expect(r.version).toBe(version);
       expect(r.touchedAt).toBe(touchedAt);
       expect(snapshot(r, toks.Ann).version).toBe(version);
-      for (const s of snapshot(r, toks.Ann).seats) expect(Object.keys(s).sort()).toEqual(["host", "left", "name", "screen"]);
+      for (const s of snapshot(r, toks.Ann).seats) expect(Object.keys(s).sort()).toEqual(["guest", "host", "left", "name", "screen"]);
     });
 
     it("a sleeping phone isn't treated as departed: it keeps its place in the game", () => {

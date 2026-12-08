@@ -3,6 +3,7 @@ import express from "express";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
+vi.mock("../lib/prisma", () => ({ default: { user: { findUnique: async () => null }, roomReport: { create: async () => ({}) } } }));
 vi.mock("../services/trivia.service", () => ({ getFeud: vi.fn(), getJeopardy: vi.fn(), isTriviaPool: () => false }));
 
 import router from "./playRooms.route";

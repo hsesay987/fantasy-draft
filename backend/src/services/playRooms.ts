@@ -73,7 +73,16 @@ const HOST_AWAY_MS = 45_000;
 const HOST_AWAY_LOBBY_MS = 5 * 60_000;
 
 /** `lastSeen` stays on the server: nothing in a snapshot changes because a phone polled. */
-type Seat = { name: string; token: string; left: boolean; lastSeen: number; /** The host's seat when it runs the night from a screen: keeps host controls, never plays. */ screen?: boolean };
+type Seat = {
+  name: string; token: string; left: boolean; lastSeen: number;
+  /** The host's seat when it runs the night from a screen: keeps host controls, never plays. */ screen?: boolean;
+  /** The account behind the seat (its name is then the username); guests have none. Server only. */ userId?: string;
+  /** Hashed network address, so a kicked guest can't walk straight back in. Server only. */ addr?: string;
+};
+/** Who is taking a seat: a signed-in player (seated under their username) or a guest (typed name). */
+export type Joiner = { userId?: string; username?: string | null; addr?: string };
+/** A room strangers can find: public rooms are listed on Find a room; unlisted ones join by code only. */
+export type Listing = { public: boolean; title: string; size: number; locked: boolean; autoStart: boolean };
 /** An NBA, NFL or Cartoon stat draft room the host opened for this group (those rooms need accounts). */
 type StatLink = { code: string; league: "NBA" | "NFL" | "CARTOON" };
 type Room = {
@@ -97,13 +106,15 @@ type Room = {
   /** `linked`: a one-team Mind Link game, and whether the room linked (it has no winner but is no tie). */
   /** `deck`: a community deck's title, since its pool is only a share code. */
   played: { format: FormatId; pool: string; title?: string; deck?: string; winner: string | null; linked?: boolean }[];
+  /** Set once the host opens the room to strangers (public or unlisted, size, lock, auto-start). */
+  listing?: Listing;
+  /** Accounts and guest addresses the host removed: they can't rejoin this room. */
+  kicked?: { users: string[]; addrs: string[] };
   /** Trivia already asked in this room, so the next board is different. */
   seen: string[];
   /** False once the current trivia board has been played, so a rematch gets new questions. */
   freshQuiz: boolean;
   statLink: StatLink | null;
-  /** Listed on the public rooms page (only a signed-in host can list one; only signed-in players can join one). */
-  isPublic?: boolean;
   /** Who made the room, for counting its games against their daily cap ("u:<id>", "g:<id>" or "ip:<ip>"). */
   hostSubject?: string;
   /** The creator's tier when the room was made: Pro unlocks every setting (see plans.ts proOnlySetup). */
@@ -369,20 +380,21 @@ function withCustom(setup: GameSetup, custom?: SetupCustom): GameSetup | { error
   return { ...setup, custom, mission: { ...setup.mission, title: setup.mission.title.replace(setup.pool, custom.title) } };
 }
 
-export function createRoom(input: unknown, hostName: string, quiz?: QuizData, custom?: SetupCustom, host: { isPublic?: boolean; subject?: string; tier?: "guest" | "free" | "pro" } = {}): { room: Room; seat: Seat } | { error: string } {
+export function createRoom(input: unknown, hostName: string, quiz?: QuizData, custom?: SetupCustom, who: Joiner = {}, host: { isPublic?: boolean; subject?: string; tier?: "guest" | "free" | "pro" } = {}): { room: Room; seat: Seat } | { error: string } {
   const asked = input == null ? null : sanitizeSetup(input);
   if (input != null && !asked) return { error: "Invalid game setup" };
   const made = asked ? withCustom(asked, custom) : null;
   if (made && "error" in made) return made;
   const setup = made as GameSetup | null;
-  const name = clean(hostName, 20);
+  const name = seatName(hostName, who);
   if (!name) return { error: "Enter a name" };
   if (rooms.size >= MAX_ROOMS) return { error: "Server is busy, try again soon" };
-  const seat: Seat = { name, token: crypto.randomBytes(16).toString("hex"), left: false, lastSeen: Date.now() };
+  const seat: Seat = { name, token: crypto.randomBytes(16).toString("hex"), left: false, lastSeen: Date.now(), ...whoOf(who) };
   const room: Room = {
     code: code(), setup: setup && { ...setup, id: `room-${Date.now()}`, players: [name], ...(quiz ? { quiz } : {}) }, seats: [seat], status: "lobby", state: null,
     turnMarker: "", turnStartedAt: 0, verdict: null, version: 1, createdAt: Date.now(), touchedAt: Date.now(), played: [], seen: [], freshQuiz: !!quiz, statLink: null,
-    isPublic: !!host.isPublic, hostSubject: host.subject, hostTier: host.tier,
+    hostSubject: host.subject, hostTier: host.tier,
+    ...(host.isPublic && setup ? { listing: { public: true, title: `${name}'s room`, size: seatCap(setup.format), locked: false, autoStart: false } } : {}),
   };
   rooms.set(room.code, room);
   trackServer("room_created_server", { format: setup?.format ?? "none", pool: setup?.pool ?? "none" }, room.code);
@@ -590,32 +602,97 @@ export const needsQuiz = (room: Room) => !!room.setup && (room.setup.format === 
 /** Trivia already asked in this room (to avoid repeats on the next board). */
 export const seenIn = (room: Room) => room.seen;
 
-/** Who made a room and how (public, tier), for the route's gates. */
-export const roomHostInfo = (c: string) => { const r = getRoom(c); return r ? { isPublic: !!r.isPublic, subject: r.hostSubject, tier: r.hostTier } : null; };
+/** A signed-in player sits under their username; a guest under the name they typed. */
+const seatName = (typed: string, who: Joiner) => clean(who.userId && who.username ? who.username : typed, 20);
+const whoOf = (who: Joiner): Partial<Seat> => ({ ...(who.userId && who.username ? { userId: who.userId } : {}), ...(who.addr ? { addr: who.addr } : {}) });
+/** The most players this room takes: the host's chosen size, never above the game's own limit. */
+const roomCap = (room: Room) => Math.min(room.listing?.size ?? Infinity, seatCap(room.setup?.format));
+const TITLE_MAX = 40;
 
-/** Public rooms waiting in the lobby with a free seat, newest first, for the public rooms list. */
-export function listPublic(limit = 40): { code: string; host: string; format: FormatId | null; pool: string | null; title: string | null; players: number; seats: number }[] {
-  return [...rooms.values()]
-    .filter((r) => r.isPublic && r.status === "lobby")
-    .map((r) => ({ r, players: r.seats.filter((s) => !s.left && !s.screen).length, seats: seatCap(r.setup?.format) }))
-    .filter((x) => x.players > 0 && x.players < x.seats)
-    .sort((a, b) => b.r.createdAt - a.r.createdAt)
-    .slice(0, limit)
-    .map(({ r, players, seats }) => ({ code: r.code, host: hostSeat(r)?.name ?? r.seats[0]?.name ?? "Host", format: r.setup?.format ?? null, pool: r.setup?.pool ?? null, title: r.setup?.mission?.title ?? null, players, seats }));
+/** The host opens the room to strangers, or changes how: public or unlisted, its name, size, lock and auto-start. */
+export function setListing(room: Room, token: unknown, patch: Partial<Listing>): { ok: true } | { error: string } {
+  if (!isHost(room, token)) return { error: "Only the host can change the room." };
+  if (!room.setup) return { error: "Pick a game first, so players know what they're joining." };
+  const cur = room.listing ?? { public: false, title: "", size: seatCap(room.setup.format), locked: false, autoStart: false };
+  const next: Listing = {
+    public: patch.public ?? cur.public,
+    title: patch.title !== undefined ? clean(String(patch.title), TITLE_MAX) : cur.title,
+    size: patch.size !== undefined ? Math.floor(Number(patch.size)) : cur.size,
+    locked: patch.locked ?? cur.locked,
+    autoStart: patch.autoStart ?? cur.autoStart,
+  };
+  const cap = seatCap(room.setup.format);
+  const inRoom = room.seats.filter((s) => !s.left && !s.screen).length;
+  const least = Math.max(2, inRoom, MIN_PLAYERS[room.setup.format] ?? 2);
+  if (!Number.isFinite(next.size) || next.size > cap) return { error: `This game takes at most ${cap} players.` };
+  if (next.size < least) return { error: `The room needs space for at least ${least} players.` };
+  if (next.public && !next.title) next.title = `${room.seats.find((s) => !s.left)?.name ?? "A"}'s room`;
+  room.listing = next;
+  bump(room);
+  return { ok: true };
 }
 
-export function joinRoom(c: string, name: string): { room: Room; seat: Seat } | { error: string } {
+/** The host removes a player. That account (or that guest's network) can't rejoin this room. */
+export function kickSeat(room: Room, token: unknown, name: unknown): { ok: true } | { error: string } {
+  if (!isHost(room, token)) return { error: "Only the host can remove players." };
+  const seat = room.seats.find((s) => !s.left && s.name === String(name ?? ""));
+  if (!seat) return { error: "That player isn't in the room." };
+  if (seat === seatFor(room, token)) return { error: "You can't remove yourself. Leave the room instead." };
+  room.kicked ??= { users: [], addrs: [] };
+  if (seat.userId) room.kicked.users.push(seat.userId);
+  else if (seat.addr) room.kicked.addrs.push(seat.addr);
+  leaveRoom(room, seat.token);
+  return { ok: true };
+}
+
+/** The token of whoever hosts now, for starts the server makes itself (auto-start, matchmaking). */
+export const hostToken = (room: Room) => hostSeat(room)?.token;
+/** What a report needs to know about a seat: its account if it has one. */
+export const seatInfo = (room: Room, name: string) => {
+  const s = room.seats.find((x) => x.name === name);
+  return s ? { name: s.name, userId: s.userId ?? null } : null;
+};
+
+/** A room set to auto-start that just filled up starts as if the host pressed Start. */
+export const shouldAutoStart = (room: Room) =>
+  !!room.listing?.autoStart && room.status !== "playing" && !!room.setup && room.seats.filter((s) => !s.left && !s.screen).length >= roomCap(room);
+
+/** Find a room: public rooms, newest first. 18+ rooms (an 18+ community deck) only when the player turned 18+ on. */
+export function publicRooms({ mature }: { mature: boolean }) {
+  return [...rooms.values()]
+    .filter((r) => r.listing?.public && r.setup && r.seats.some((s) => !s.left) && (mature || !r.setup.custom?.mature))
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, 100)
+    .map((r) => {
+      const players = r.seats.filter((s) => !s.left && !s.screen).length;
+      const size = roomCap(r);
+      return {
+        code: r.code, title: r.listing!.title, game: r.setup!.mission.title, format: r.setup!.format,
+        players, size, host: hostSeat(r)?.name ?? "", status: r.status, locked: r.listing!.locked, mature: !!r.setup!.custom?.mature,
+        joinable: r.status !== "playing" && !r.listing!.locked && players < size,
+      };
+    });
+}
+
+/** Who made a room and how (listed publicly, tier), for the route's gates. */
+export const roomHostInfo = (c: string) => { const r = getRoom(c); return r ? { isPublic: !!r.listing?.public, subject: r.hostSubject, tier: r.hostTier } : null; };
+
+export function joinRoom(c: string, name: string, who: Joiner = {}): { room: Room; seat: Seat } | { error: string } {
   const room = getRoom(c);
   if (!room) return { error: "Room not found" };
   refreshScreen(room);
+  if ((who.userId && room.kicked?.users.includes(who.userId)) || (who.addr && room.kicked?.addrs.includes(who.addr))) return { error: "The host removed you from this room." };
+  if (room.listing?.locked) return { error: "This room is locked. The host isn't letting new players in." };
   if (room.status === "playing") return { error: "A game is running. You can join when it ends." };
-  const n = clean(name, 20);
+  const n = seatName(name, who);
   if (!n) return { error: "Enter a name" };
   // Seats that walked out of the last game go when this join sends the room back to the lobby: their places and names are free.
   const seated = room.seats.filter((s) => !s.left);
-  if (seated.filter((s) => !s.screen).length >= seatCap(room.setup?.format)) return { error: `Room is full (${seatCap(room.setup?.format)} players for this game)` };
+  const cap = roomCap(room);
+  if (seated.filter((s) => !s.screen).length >= cap) return { error: `Room is full (${cap} players${room.listing ? "" : " for this game"})` };
+  if (who.userId && seated.some((s) => s.userId === who.userId)) return { error: "You're already in this room on another device." };
   if (seated.some((s) => s.name.toLowerCase() === n.toLowerCase())) return { error: "That name is taken" };
-  const seat: Seat = { name: n, token: crypto.randomBytes(16).toString("hex"), left: false, lastSeen: Date.now() };
+  const seat: Seat = { name: n, token: crypto.randomBytes(16).toString("hex"), left: false, lastSeen: Date.now(), ...whoOf(who) };
   room.seats.push(seat);
   if (room.status === "done") resetToLobby(room); // a newcomer after a game: everyone heads back to the lobby
   if (room.setup) room.setup.players = playerNames(room);
@@ -1383,7 +1460,8 @@ export function snapshot(room: Room, token: unknown) {
     setup: withoutCustomWords(room.setup && PARTY_FORMATS.has(room.setup.format) && (room.status !== "done" || keepsAvoid(room.setup.format))
       ? withoutQuiz({ ...room.setup, seed: 0, ...(keepsAvoid(room.setup.format) ? { opts: { ...room.setup.opts, avoid: [] } } : {}) })
       : room.setup),
-    seats: room.seats.map((s) => ({ name: s.name, host: s === host, left: s.left, screen: !!s.screen })),
+    seats: room.seats.map((s) => ({ name: s.name, host: s === host, left: s.left, screen: !!s.screen, guest: !s.userId })),
+    listing: room.listing ? { ...room.listing, size: roomCap(room) } : null,
     screen: !!seat?.screen,
     me: seat?.name ?? null,
     state: withoutLeftDrinks(room, redact(room, playing ? seat!.name : null)),

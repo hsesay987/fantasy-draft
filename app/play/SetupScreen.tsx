@@ -345,9 +345,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
           <Chip selected={mode === "online"} onClick={() => setMode("online")}>Online</Chip>
         </div>
         {mode === "online" && <p className="text-sm text-muted-foreground">You&apos;ll get a room code to share. Friends join from any device — 2 to 6 players.</p>}
-        {mode === "online" && !room && (signedIn
-          ? <div className="flex flex-wrap gap-2"><Chip selected={!listPublic} onClick={() => setListPublic(false)}>Private (code only)</Chip><Chip selected={listPublic} onClick={() => setListPublic(true)}>Public: list it for anyone</Chip></div>
-          : <p className="text-xs text-muted-foreground">Sign in to list your room publicly so anyone can join.</p>)}
+        {mode === "online" && !room && <div className="flex flex-wrap gap-2"><Chip selected={!listPublic} onClick={() => setListPublic(false)}>Private (code only)</Chip><Chip selected={listPublic} onClick={() => setListPublic(true)}>Public: list it for anyone</Chip></div>}
         {mode !== "local" ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Your name"><input className={inputCls} maxLength={20} value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" /></Field>
