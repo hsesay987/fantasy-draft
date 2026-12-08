@@ -4,6 +4,7 @@
 import crypto from "crypto";
 import { DECK_FORMATS, checkNight, isRoomTime, nextStart, type NightInput, type Repeat } from "../shared/topicDraft/gameNights";
 import type { Moderation } from "../lib/moderation";
+import { PERIODS, PERIOD_MS, buildBoard, lastWeek, type BoardDaily, type BoardStat, type Period } from "./squadBoard";
 
 export type GroupRow = { id: string; name: string; inviteCode: string; createdAt: Date; roomCode?: string | null; roomOpenedAt?: Date | null };
 export type MemberRow = { groupId: string; userId: string; role: "owner" | "member"; joinedAt: Date; username: string | null };
@@ -31,6 +32,10 @@ export type GroupStore = {
   rsvps(nightIds: string[]): Promise<RsvpRow[]>;
   setRsvp(r: RsvpRow): Promise<void>;
   deck(slug: string): Promise<DeckInfo | null>;
+  /** Finished games of these accounts since `since` (all when null), newest first, capped. */
+  stats(userIds: string[], since: Date | null): Promise<BoardStat[]>;
+  /** Daily puzzle results of these accounts on these UTC days. */
+  dailies(userIds: string[], days: string[]): Promise<BoardDaily[]>;
 };
 type Mod = (t: unknown[]) => Promise<Moderation>;
 export type Fail = { ok: false; status: number; error: string };
@@ -274,4 +279,16 @@ export async function openGroupRoom(store: GroupStore, userId: string, groupId: 
   if (!roomAlive(room)) return fail(400, "That room isn't open.");
   await store.updateGroup(groupId, { roomCode: room, roomOpenedAt: new Date(now) });
   return { ok: true as const, room };
+}
+
+/** The squad's leaderboards for a period: dailies (today and this week), each game, each topic, and your rank in each game. */
+export async function board(store: GroupStore, userId: string, groupId: string, rawPeriod: unknown, now: number) {
+  const m = await membership(store, userId, groupId);
+  if (!m) return NOT_FOUND;
+  const period: Period = PERIODS.includes(rawPeriod as Period) ? (rawPeriod as Period) : "month";
+  const ids = m.members.map((x) => x.userId);
+  const since = PERIOD_MS[period];
+  const [stats, dailies] = await Promise.all([store.stats(ids, since == null ? null : new Date(now - since)), store.dailies(ids, lastWeek(now))]);
+  const members = m.members.map((x) => ({ userId: x.userId, name: nameOf(x) }));
+  return { ok: true as const, board: buildBoard(members, userId, stats, dailies, period, now) };
 }

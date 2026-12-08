@@ -49,4 +49,11 @@ export const prismaGroupStore: GroupStore = {
     await prisma.gameNightRsvp.upsert({ where: { nightId_userId: { nightId: r.nightId, userId: r.userId } }, create: r, update: { answer: r.answer, forStart: r.forStart } });
   },
   deck: (slug) => prisma.customGame.findUnique({ where: { slug }, select: { slug: true, title: true, kind: true, status: true, authorId: true } }),
+  stats: (userIds, since) => prisma.gameStat.findMany({
+    where: { userId: { in: userIds }, ...(since ? { createdAt: { gte: since } } : {}) }, orderBy: { createdAt: "desc" }, take: 20_000,
+    select: { userId: true, game: true, pool: true, result: true, score: true, createdAt: true },
+  }),
+  dailies: async (userIds, days) =>
+    (await prisma.dailyResult.findMany({ where: { userId: { in: userIds }, day: { in: days } }, select: { userId: true, game: true, day: true, score: true } }))
+      .flatMap((d) => (d.userId ? [{ userId: d.userId, game: d.game, day: d.day, score: d.score }] : [])),
 };

@@ -30,11 +30,20 @@ export type Night = {
   going: { yes: string[]; maybe: string[]; no: string[]; mine: Answer | null }; canEdit: boolean;
 };
 export type Squad = { id: string; name: string; inviteCode: string; owner: boolean; room: string | null; members: Member[]; nights: Night[] };
+export type BoardPeriod = "week" | "month" | "all";
+export type BoardRank = { rank: number; name: string; me: boolean; played: number; wins: number; best: number | null; avg: number | null };
+export type Board = {
+  period: BoardPeriod;
+  daily: { day: string; games: { game: string; rows: { rank: number; name: string; me: boolean; score: number }[] }[]; week: { rank: number; name: string; me: boolean; points: number; days: number }[] };
+  games: { game: string; plays: number; rows: BoardRank[]; topics: { pool: string; plays: number; rows: BoardRank[] }[] }[];
+  mine: { game: string; rank: number; of: number }[];
+};
 export type NightForm = { title: string; date: string; time: string; timeZone: string; repeat: Repeat; note: string; deckSlug?: string | null; format?: string | null };
 
 export const groupsApi = {
   mine: (token: string) => call<{ groups: SquadCard[] }>("", { token }),
   create: (token: string, name: string) => call<{ group: { id: string; name: string } }>("", { ...post({ name }), token }),
+  board: (token: string, id: string, period: BoardPeriod) => call<{ board: Board }>(`/${id}/board?period=${period}`, { token }),
   view: (token: string, id: string) => call<{ group: Squad }>(`/${id}`, { token }),
   rename: (token: string, id: string, name: string) => call<{ ok: true }>(`/${id}`, { method: "PATCH", body: JSON.stringify({ name }), token }),
   remove: (token: string, id: string) => call<{ ok: true }>(`/${id}`, { method: "DELETE", token }),

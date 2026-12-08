@@ -30,6 +30,7 @@ router.post("/invite/:code", writes, authRequired, (req: AuthedRequest, res) => 
 
 router.get("/", reads, authRequired, (req: AuthedRequest, res) => send(res, "group_list", () => G.listMine(store, req.userId!)));
 router.post("/", writes, authRequired, (req: AuthedRequest, res) => send(res, "group_create", () => G.create(store, moderate, req.userId!, req.body?.name)));
+router.get("/:id/board", reads, authRequired, (req: AuthedRequest, res) => send(res, "group_board", () => G.board(store, req.userId!, req.params.id, req.query.period, Date.now())));
 router.get("/:id", reads, authRequired, (req: AuthedRequest, res) => send(res, "group_view", () => G.view(store, req.userId!, req.params.id, Date.now(), alive)));
 router.patch("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "group_rename", () => G.rename(store, moderate, req.userId!, req.params.id, req.body?.name)));
 router.delete("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "group_delete", () => G.deleteGroup(store, req.userId!, req.params.id)));

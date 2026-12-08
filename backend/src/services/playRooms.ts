@@ -1187,6 +1187,29 @@ function triviaWinner(state: GameState): string | null {
 }
 
 /** A finished game as the room's history keeps it. A mixed game is named by all its topics, a community deck by its title. */
+/** Where finished room games go for signed-in players' stats (gameStats.service recordStat; set by the server). */
+export type ResultSink = (userId: string, r: { game: string; pool: string | null; result: "win" | "loss" | "done"; score: null }) => void;
+let resultSink: ResultSink | null = null;
+export const setResultSink = (fn: ResultSink | null) => { resultSink = fn; };
+
+const STAT_POOL = /^[a-z0-9:-]{1,40}$/;
+/**
+ * Credit a finished room game to every seated player with an account: a win for the single winner, a loss for the
+ * rest, or played for all when the game has no single winner (teams, sides, co-operative or a tie). A community deck
+ * counts as the game with no topic; a mix of topics too.
+ */
+function creditSeats(room: Room, setup: GameSetup, winner: string | null) {
+  if (!resultSink) return;
+  const single = winner != null && setup.players.includes(winner) ? winner : null;
+  const pool = setup.custom || (setup.pools?.length ?? 1) > 1 || !STAT_POOL.test(setup.pool) ? null : setup.pool;
+  for (const seat of room.seats) {
+    if (!seat.userId || seat.left || seat.screen || !setup.players.includes(seat.name)) continue;
+    try {
+      resultSink(seat.userId, { game: setup.format, pool, result: single == null ? "done" : seat.name === single ? "win" : "loss", score: null });
+    } catch { /* stats never break a room */ }
+  }
+}
+
 export function playedRecord(setup: GameSetup): Room["played"][number] {
   return { format: setup.format, pool: setup.pool, ...((setup.pools?.length ?? 1) > 1 ? { title: setup.mission.title } : {}), ...(setup.custom ? { deck: setup.custom.title } : {}), winner: null };
 }
@@ -1257,6 +1280,7 @@ function finish(room: Room) {
       room.seen = [...room.seen, ...TR.seenKeys(room.state as TR.TRState), ...(setup.quiz?.categories ?? []).map((c) => `cat:${c.name}`)].slice(-400);
     }
     recordTournamentGame(room, awardsFor(setup, room.state!, seated));
+    creditSeats(room, setup, record.winner);
     if (setup.format === "partytrivia") room.seen = [...room.seen, ...(setup.quiz?.categories ?? []).map((c) => `cat:${c.name}`)].slice(-400);
     if (setup.format === "insync") room.seen = [...room.seen, ...(room.state as IS.InSyncState).pairs.map((q) => q.id)].slice(-400);
     if (setup.format === "vote") room.seen = [...room.seen, ...(room.state as V.VoteState).cards.map((c) => c.id)].slice(-400);
@@ -1266,6 +1290,7 @@ function finish(room: Room) {
   if (setup.format === "jeopardy" || setup.format === "feud") {
     record.winner = triviaWinner(room.state!);
     recordTournamentGame(room, awardsFor(setup, room.state!, seated));
+    creditSeats(room, setup, record.winner);
     const s = room.state as { cats?: string[]; rounds?: { q: string }[] };
     room.seen = [...room.seen, ...(s.cats ?? []).map((c) => `cat:${c}`), ...(s.rounds ?? []).map((r) => r.q)].slice(-400);
     return;
@@ -1277,6 +1302,7 @@ function finish(room: Room) {
   judge({ game: setup.format, scenario: { title: m.title, blurb: m.blurb, weights: m.weights }, teams: teams as any })
     .then((v) => {
       record.winner = v?.winner ?? null;
+      creditSeats(room, setup, record.winner);
       if (slot !== null) creditTournamentGame(room, seq, slot, awardsFor(setup, state, seated, v));
       if (room.state !== state) return; // the room already moved on to another game
       room.verdict = v;
@@ -1289,6 +1315,7 @@ function finish(room: Room) {
       }).catch(() => {});
     })
     .catch(() => {
+      creditSeats(room, setup, null);
       if (slot !== null) creditTournamentGame(room, seq, slot, awardsFor(setup, state, seated));
       room.verdict = null;
     });

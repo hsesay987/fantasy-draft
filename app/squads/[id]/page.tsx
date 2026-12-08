@@ -12,6 +12,7 @@ import { createRoom, saveToken } from "../../play/onlineApi";
 import { loadPrefs } from "../../play/storage";
 import { NightCard } from "../NightCard";
 import { NightEditor } from "../NightEditor";
+import { SquadBoard } from "../SquadBoard";
 
 export default function SquadPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -128,6 +129,10 @@ export default function SquadPage({ params }: { params: Promise<{ id: string }> 
             ? <NightEditor token={token} onSave={(f) => saveNight(f)} onClose={() => setEditing(null)} />
             : <Button variant="ghost" onClick={() => setEditing("new")} className="min-h-11 rounded-xl px-5">Plan a game night</Button>}
         </div>
+      </Panel>
+
+      <Panel title="Leaderboards" hint="Who's ahead in the squad, game by game and topic by topic.">
+        <SquadBoard token={token} id={id} />
       </Panel>
 
       <Panel title="Who's in">

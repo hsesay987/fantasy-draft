@@ -42,6 +42,11 @@ function memStore(decks: DeckInfo[] = []) {
       if (i >= 0) rsvps[i] = r; else rsvps.push(r);
     },
     deck: async (slug) => decks.find((d) => d.slug === slug) ?? null,
+    stats: async (ids) => [
+      { userId: "ann", game: "vote", pool: "icks", result: "win", score: null, createdAt: new Date(NOW - 86_400_000) },
+      { userId: "dee", game: "vote", pool: "icks", result: "win", score: null, createdAt: new Date(NOW - 86_400_000) },
+    ].filter((s) => ids.includes(s.userId)),
+    dailies: async () => [],
   };
   return { store, groups, members, nights };
 }
@@ -109,6 +114,18 @@ describe("friend groups", () => {
     v = await G.view(store, "ann", gid, NOW, isAlive);
     expect(v.ok && v.group.room).toBeNull();
     expect(await G.openGroupRoom(store, "cy", gid, "FGHIJ", NOW, isAlive)).toEqual({ ok: true, room: "FGHIJ" });
+  });
+
+  it("shows the squad's boards to members only, with members' names", async () => {
+    const { store, gid } = await crew();
+    const b = await G.board(store, "bob", gid, "week", NOW);
+    if (!b.ok) throw new Error(b.error);
+    expect(b.board.period).toBe("week");
+    expect(b.board.games[0]!.rows.map((r) => r.name)).toEqual(["Ann"]);
+    expect(b.board.mine).toEqual([]);
+    const fallback = await G.board(store, "ann", gid, "nonsense", NOW);
+    expect(fallback.ok && fallback.board.period).toBe("month");
+    expect(await G.board(store, "dee", gid, "week", NOW)).toMatchObject({ ok: false, status: 404 });
   });
 
   it("refuses names the moderation check blocks", async () => {

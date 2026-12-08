@@ -32,7 +32,8 @@ import { refresh as refreshStats } from "./services/statTuning.service";
 import { prismaStatStore, startStatRefresh } from "./services/statTuning.store";
 import { startBanRefresh } from "./lib/bans";
 import prisma from "./lib/prisma";
-import { setRoomJudge, setNpatHistory, setNpatJudge, startTicker } from "./services/playRooms";
+import { setRoomJudge, setNpatHistory, setNpatJudge, setResultSink, startTicker } from "./services/playRooms";
+import { recordStat } from "./services/gameStats.service";
 import { dodgeJudge } from "./services/dodgeJudge.service";
 import { judge as npatJudge } from "./services/npatJudge.instance";
 import { createNpatHistory, prismaNpatAnswerDb } from "./services/npatHistory.service";
@@ -128,6 +129,7 @@ const npatHistory = createNpatHistory(prismaNpatAnswerDb);
 setNpatHistory(npatHistory);
 setNpatJudge(npatJudge); // dig rooms ask it about answers not on the lists
 setRoomJudge(dodgeJudge()); // Dodge and Mind Link rooms ask it about close calls
+setResultSink((userId, r) => void recordStat(userId, r)); // finished room games count in signed-in players' stats and squad boards
 setDailyNpatHistory(npatHistory);
 setNpatRouteHistory(npatHistory);
 setHistorySource((category, answer) => npatHistory.lookup(category, answer));
