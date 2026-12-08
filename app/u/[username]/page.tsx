@@ -8,6 +8,7 @@ import { UserAvatar } from "../../components/UserAvatar";
 import { useAuth } from "../../hooks/useAuth";
 import { useShowMature } from "../../community/mature";
 import { gameName } from "../../lib/gameName";
+import { FriendButton } from "./FriendButton";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 type Games = { game: string; played: number; wins: number };
@@ -21,7 +22,7 @@ const monthOf = (ym: string) => { const [y, m] = ym.split("-"); return `${MONTHS
 /** A player's public page: their icon, how long they've played, their game record and what they made for the community. */
 export default function ProfilePage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = use(params);
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const [showMature] = useShowMature();
   const [p, setP] = useState<Profile | null | "missing">(null);
   useEffect(() => {
@@ -53,6 +54,7 @@ export default function ProfilePage({ params }: { params: Promise<{ username: st
           <p className="text-sm text-muted-foreground">Playing since {monthOf(p.joined)}</p>
         </div>
         {mine && <Link href="/account" className="ml-auto text-sm text-secondary hover:underline">Edit</Link>}
+        {!mine && token && <FriendButton token={token} name={p.username} />}
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

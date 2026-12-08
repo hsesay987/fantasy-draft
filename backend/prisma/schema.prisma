@@ -95,6 +95,10 @@ model User {
   customGames         CustomGame[]
   rankLists           RankList[]
   rankVotes           RankVote[]
+  groupMemberships    FriendGroupMember[]
+  nightRsvps          GameNightRsvp[]
+  friendsAsked        Friendship[]         @relation("FriendshipFrom")
+  friendsAsking       Friendship[]         @relation("FriendshipTo")
 }
 
 model VerificationToken {
@@ -1038,4 +1042,86 @@ model GameStat {
 
   @@index([userId, game])
   @@index([userId, createdAt])
+}
+
+/// A friend group: people who play together and plan game nights. Members join with the invite link.
+model FriendGroup {
+  id           String              @id @default(cuid())
+  name         String
+  /// The code in the invite link (toppic.io/groups/join/<code>). The owner can make a new one, which kills the old link.
+  inviteCode   String              @unique
+  /// A room any member opened for the squad ("Start a room"), shown to everyone while it lasts.
+  roomCode     String?
+  roomOpenedAt DateTime?
+  createdAt    DateTime            @default(now())
+  members      FriendGroupMember[]
+  nights       GameNight[]
+}
+
+model FriendGroupMember {
+  groupId  String
+  userId   String
+  /// "owner" (renames, removes members, makes a new invite link, deletes the group) | "member"
+  role     String      @default("member")
+  joinedAt DateTime    @default(now())
+  group    FriendGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
+}
+
+/// A planned game night, once or repeating. Stored as the host's local date and time plus time zone (see gameNights.ts).
+model GameNight {
+  id           String          @id @default(cuid())
+  groupId      String
+  /// The member who planned it. Not a foreign key: the night stays if they leave.
+  hostId       String
+  title        String
+  date         String // "YYYY-MM-DD", the first night
+  time         String // "HH:MM"
+  timeZone     String
+  repeat       String          @default("none") // "none" | "weekly" | "biweekly" | "monthly"
+  note         String          @default("")
+  /// A deck the host prepared (theirs, published or not) and the room game it plays as.
+  deckSlug     String?
+  format       String?
+  /// The room opened for the current night, while it lasts.
+  roomCode     String?
+  roomOpenedAt DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  group        FriendGroup     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  rsvps        GameNightRsvp[]
+
+  @@index([groupId])
+}
+
+/// A member's answer for one night: `forStart` is the night it was given for, so a repeating night asks again each time.
+model GameNightRsvp {
+  nightId   String
+  userId    String
+  answer    String // "yes" | "maybe" | "no"
+  forStart  DateTime
+  updatedAt DateTime  @updatedAt
+  night     GameNight @relation(fields: [nightId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([nightId, userId])
+}
+
+/// A friend request, and once accepted a friendship. One row per pair: `fromId` asked, `toId` answers.
+model Friendship {
+  id         String    @id @default(cuid())
+  fromId     String
+  toId       String
+  /// "pending" until the other player accepts, then "accepted"
+  status     String    @default("pending")
+  createdAt  DateTime  @default(now())
+  acceptedAt DateTime?
+  from       User      @relation("FriendshipFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to         User      @relation("FriendshipTo", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@unique([fromId, toId])
+  @@index([toId])
 }

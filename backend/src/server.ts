@@ -26,12 +26,15 @@ import toppicRoutes from "./routes/toppic.route";
 import judgeRoutes from "./routes/judge.route";
 import playRoomRoutes from "./routes/playRooms.route";
 import customRoutes from "./routes/custom.route";
+import friendRoutes from "./routes/friends.route";
+import groupRoutes from "./routes/groups.route";
 import rankingsRoutes from "./routes/rankings.route";
 import { refresh as refreshStats } from "./services/statTuning.service";
 import { prismaStatStore, startStatRefresh } from "./services/statTuning.store";
 import { startBanRefresh } from "./lib/bans";
 import prisma from "./lib/prisma";
-import { setRoomJudge, setNpatHistory, setNpatJudge, startTicker } from "./services/playRooms";
+import { setRoomJudge, setNpatHistory, setNpatJudge, setResultSink, startTicker } from "./services/playRooms";
+import { recordStat } from "./services/gameStats.service";
 import { dodgeJudge } from "./services/dodgeJudge.service";
 import { judge as npatJudge } from "./services/npatJudge.instance";
 import { createNpatHistory, prismaNpatAnswerDb } from "./services/npatHistory.service";
@@ -100,6 +103,8 @@ app.use("/npat", npatRoutes);
 app.use("/usage", usageRoutes);
 app.use("/stats", statsRoutes);
 app.use("/profiles", profileRoutes);
+app.use("/groups", groupRoutes);
+app.use("/friends", friendRoutes);
 
 // Sentry must see errors before our own handler responds (no-op without SENTRY_DSN).
 Sentry.setupExpressErrorHandler(app);
@@ -126,6 +131,7 @@ const npatHistory = createNpatHistory(prismaNpatAnswerDb);
 setNpatHistory(npatHistory);
 setNpatJudge(npatJudge); // dig rooms ask it about answers not on the lists
 setRoomJudge(dodgeJudge()); // Dodge and Mind Link rooms ask it about close calls
+setResultSink((userId, r) => void recordStat(userId, r)); // finished room games count in signed-in players' stats and squad boards
 setDailyNpatHistory(npatHistory);
 setNpatRouteHistory(npatHistory);
 setHistorySource((category, answer) => npatHistory.lookup(category, answer));
