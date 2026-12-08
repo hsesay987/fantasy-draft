@@ -48,7 +48,7 @@ import type { NpatHistoryStore } from "./npatHistory.service";
 import { VOWEL_TOPICS } from "../shared/topicDraft/party/vowelTopics";
 import { TRIVIA_POOLS } from "../shared/topicDraft/trivia";
 import { deckOf } from "../shared/topicDraft/party/decks";
-import { NOT_PUBLISHED, isCustomDeckPool } from "./customDeck";
+import { NOT_PUBLISHED, PRIVATE_ONLY, isCustomDeckPool } from "./customDeck";
 import type { SetupCustom } from "../shared/topicDraft/custom";
 import { insyncDeckOf } from "../shared/topicDraft/party/insyncDecks";
 import { mixTitle, poolIdsFor, poolTitleFor } from "../shared/topicDraft/party/pools";
@@ -120,6 +120,8 @@ type Room = {
   hostSubject?: string;
   /** The creator's tier when the room was made: Pro unlocks every setting (see plans.ts proOnlySetup). */
   hostTier?: "guest" | "free" | "pro";
+  /** The account whose unpublished deck the room plays, so a rematch can load it again. Server only. */
+  deckOwner?: string;
   /** Vowel Play and Say Less: recent guess times per seat name, for the rate limit. Lives and dies with the room. */
   guessAt?: Map<string, number[]>;
   /** Say Less: recent clue times per seat name, kept apart from guesses so one never uses up the other. */
@@ -392,6 +394,7 @@ export function createRoom(input: unknown, hostName: string, quiz?: QuizData, cu
   if (input != null && !asked) return { error: "Invalid game setup" };
   const made = asked ? withCustom(asked, custom) : null;
   if (made && "error" in made) return made;
+  if (host.isPublic && (made as GameSetup | null)?.custom?.unpublished) return { error: PRIVATE_ONLY };
   const setup = made as GameSetup | null;
   const name = seatName(hostName, who);
   if (!name) return { error: "Enter a name" };
@@ -483,6 +486,7 @@ export function setGame(room: Room, token: unknown, input: unknown, quiz?: QuizD
   if (!asked) return { error: "Invalid game setup" };
   const setup = withCustom(asked, custom);
   if ("error" in setup) return setup;
+  if (room.listing?.public && setup.custom?.unpublished) return { error: PRIVATE_ONLY };
   resetToLobby(room);
   room.setup = { ...setup, id: `room-${Date.now()}`, players: playerNames(room), ...(quiz ? { quiz } : {}) };
   room.freshQuiz = !!quiz;
@@ -633,6 +637,7 @@ export function setListing(room: Room, token: unknown, patch: Partial<Listing>):
   const least = Math.max(2, inRoom, MIN_PLAYERS[room.setup.format] ?? 2);
   if (!Number.isFinite(next.size) || next.size > cap) return { error: `This game takes at most ${cap} players.` };
   if (next.size < least) return { error: `The room needs space for at least ${least} players.` };
+  if (next.public && room.setup.custom?.unpublished) return { error: PRIVATE_ONLY };
   if (next.public && !next.title) next.title = `${room.seats.find((s) => !s.left)?.name ?? "A"}'s room`;
   room.listing = next;
   bump(room);
@@ -693,7 +698,7 @@ export const shouldAutoStart = (room: Room) =>
 /** Find a room: public rooms, newest first. 18+ rooms (an 18+ community deck) only when the player turned 18+ on. */
 export function publicRooms({ mature }: { mature: boolean }) {
   return [...rooms.values()]
-    .filter((r) => r.listing?.public && r.setup && r.seats.some((s) => !s.left) && (mature || !r.setup.custom?.mature))
+    .filter((r) => r.listing?.public && r.setup && !r.setup.custom?.unpublished && r.seats.some((s) => !s.left) && (mature || !r.setup.custom?.mature))
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, 100)
     .map((r) => {

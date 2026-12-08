@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./judge.service", () => ({ judge: vi.fn(() => new Promise(() => {})) }));
 
-import { createRoom, joinRoom, playedRecord, sanitizeSetup, setGame, snapshot, startRoom, startTournament } from "./playRooms";
+import { createRoom, joinRoom, playedRecord, sanitizeSetup, setGame, setListing, snapshot, startRoom, startTournament } from "./playRooms";
 import { isCustomDeckPool, loadCustomDeck } from "./customDeck";
 import type { CustomStore, Row } from "./customGames.service";
 import type { SetupCustom } from "../shared/topicDraft/custom";
@@ -40,6 +40,26 @@ describe("community decks in rooms", () => {
     expect(await loadCustomDeck(storeWith(row({ status: "draft" })), "dodge", POOL)).toEqual({ ok: false, error: "That community deck isn't published" });
     expect(await loadCustomDeck(storeWith(null), "dodge", POOL)).toEqual({ ok: false, error: "That community deck isn't published" });
     expect(await loadCustomDeck(storeWith(row({ kind: "vote" })), "dodge", POOL)).toEqual({ ok: false, error: "That community deck is for a different game" });
+  });
+
+  it("lets the author play their own unpublished deck, and nobody else", async () => {
+    const draft = row({ status: "draft", publishedAt: null });
+    expect(await loadCustomDeck(storeWith(draft), "dodge", POOL, "u1")).toMatchObject({ ok: true, custom: { title: "Office lists", unpublished: true } });
+    expect(await loadCustomDeck(storeWith(draft), "dodge", POOL, "u2")).toEqual({ ok: false, error: "That community deck isn't published" });
+    expect(await loadCustomDeck(storeWith(draft), "dodge", POOL)).toEqual({ ok: false, error: "That community deck isn't published" });
+    expect(await loadCustomDeck(storeWith(row({ status: "hidden" })), "dodge", POOL, "u1")).toEqual({ ok: false, error: "That community deck isn't published" });
+    expect(await loadCustomDeck(storeWith(row({})), "dodge", POOL, "u1")).toMatchObject({ ok: true, custom: { title: "Office lists" } });
+    expect((await loadCustomDeck(storeWith(row({})), "dodge", POOL, "u1") as { custom: SetupCustom }).custom.unpublished).toBeUndefined();
+  });
+
+  it("keeps unpublished decks out of public rooms", () => {
+    const setup = { format: "dodge", pool: POOL };
+    const mine = { ...dodgeDeck, unpublished: true as const };
+    expect(createRoom(setup, "Ann", undefined, mine, {}, { isPublic: true })).toEqual({ error: "A deck you haven't published can only be played in a private room." });
+    const made = createRoom(setup, "Ann", undefined, mine) as Made;
+    expect(setListing(made.room, made.seat.token, { public: true })).toEqual({ error: "A deck you haven't published can only be played in a private room." });
+    const open = createRoom({ format: "dodge", pool: POOL }, "Bo", undefined, dodgeDeck, {}, { isPublic: true }) as Made;
+    expect(setGame(open.room, open.seat.token, setup, undefined, mine)).toEqual({ error: "A deck you haven't published can only be played in a private room." });
   });
 
   it("names a community deck in the room's history of games", () => {

@@ -21,15 +21,24 @@ import { capMessage, consume, subjectOf } from "../services/usage.service";
 import { prismaUsageStore, tierForUser } from "../services/usage.store";
 import type { TriviaCategory } from "../shared/topicDraft/trivia/types";
 
-/** Load the community deck a setup names, if it names one. A deck that can't be played comes back as an error. */
-async function customFor(setup: unknown): Promise<{ custom?: SetupCustom } | { error: string }> {
+/**
+ * Load the community deck a setup names, if it names one. A deck that can't be played comes back as an error.
+ * `owner` is the signed-in host: their own unpublished deck plays too, once its words pass the same check publishing runs.
+ */
+async function customFor(setup: unknown, owner?: string): Promise<{ custom?: SetupCustom } | { error: string }> {
   const s = sanitizeSetup(setup);
   if (!s || !isCustomDeckPool(s.format, s.pool)) return {};
   // The store loads Prisma, so it is only imported when a community deck is asked for.
   const { prismaCustomStore } = await import("../services/customGames.store");
-  const r = await loadCustomDeck(prismaCustomStore, s.format, s.pool);
-  return "error" in r ? { error: r.error } : { custom: r.custom };
+  const r = await loadCustomDeck(prismaCustomStore, s.format, s.pool, owner);
+  if (r.ok === false) return { error: r.error };
+  if (r.text) {
+    const mod = await moderate(r.text);
+    if (!mod.ok) return { error: mod.reason ?? "That deck has words we can't allow." };
+  }
+  return { custom: r.custom };
 }
+
 /** Count a play on a community deck once per game started; a failed count never stops the game. */
 function countPlay(pool: string | undefined) {
   const slug = pool ? customSlugOf(pool) : null;
@@ -68,9 +77,9 @@ async function takenByAccount(name: unknown, who: Joiner) {
 
 /** Start the game the host set up: the Start button, and rooms that start themselves when they fill. */
 async function begin(room: NonNullable<ReturnType<typeof getRoom>>, token: unknown) {
-  const quiz = needsQuiz(room) && isHost(room, token) ? await quizFor(room.setup, seenIn(room)) : undefined;
+  const quiz = needsQuiz(room) && isHost(room, token) ? await quizFor(room.setup, seenIn(room), undefined, room.deckOwner) : undefined;
   const r = startRoom(room, token, quiz);
-  if (!("error" in r) && room.setup?.custom) countPlay(room.setup.pool);
+  if (!("error" in r) && room.setup?.custom && !room.setup.custom.unpublished) countPlay(room.setup.pool);
   return r;
 }
 const autoStart = (room: NonNullable<ReturnType<typeof getRoom>>) => {
@@ -96,12 +105,12 @@ const partyQuestions = (setup: any) => [10, 15, 20].reduce((a, b) => (Math.abs(b
 const split = (total: number, n: number) => Array.from({ length: n }, (_, i) => Math.floor(total / n) + (i < total % n ? 1 : 0));
 
 /** Jeopardy, Feud, party trivia and Top Rung rooms get their questions from the server's trivia bank so every seat sees the same board. */
-export async function quizFor(setup: any, seen: string[] = [], seed: number = newSeed()) {
+export async function quizFor(setup: any, seen: string[] = [], seed: number = newSeed(), owner?: string) {
   const fmt = setup?.format, pool = setup?.pool;
   // A community Summit board: its own categories, loaded again for each game so a rematch has them too.
   if ((fmt === "partytrivia" || fmt === "toprung") && isCustomDeckPool(fmt, pool)) {
     const { prismaCustomStore } = await import("../services/customGames.store");
-    const r = await loadCustomDeck(prismaCustomStore, fmt, pool).catch(() => null);
+    const r = await loadCustomDeck(prismaCustomStore, fmt, pool, owner).catch(() => null);
     const cats: TriviaCategory[] | undefined = r && r.ok ? r.quiz?.categories : undefined;
     return cats ? { categories: shuffle(cats, seed)[0] } : undefined;
   }
@@ -155,13 +164,14 @@ router.post("/", async (req: AuthedRequest, res) => {
   if (block) return res.status(402).json({ error: block, pro: true });
   const mod = await moderate([...(req.body?.setup ? userText(req.body.setup) : []), req.body?.name]);
   if (!mod.ok) return res.status(400).json({ error: mod.reason });
-  const quiz = await quizFor(cleanSetup(req.body?.setup));
-  const deck = await customFor(req.body?.setup);
+  const quiz = await quizFor(cleanSetup(req.body?.setup), [], undefined, req.userId);
+  const deck = await customFor(req.body?.setup, req.userId);
   if ("error" in deck) return res.status(400).json({ error: deck.error });
   const who = await joinerOf(req);
   if (await takenByAccount(req.body?.name, who)) return res.status(400).json({ error: "That's another player's username. Sign in, or pick another name." });
   const r = createRoom(req.body?.setup ?? null, req.body?.name, quiz, deck.custom, who, { isPublic: !!req.body?.public, subject: subjectOf(req.userId, req.headers["x-guest-id"], req.ip), tier });
   if ("error" in r) return res.status(400).json({ error: r.error });
+  if (deck.custom?.unpublished) r.room.deckOwner = req.userId;
   res.json({ code: r.room.code, token: r.seat.token, snapshot: snapshot(r.room, r.seat.token) });
 });
 
@@ -321,11 +331,14 @@ router.post("/:code/game", async (req, res) => {
   if (block) return res.status(402).json({ error: block, pro: true });
   const mod = await moderate(userText(req.body?.setup));
   if (!mod.ok) return res.status(400).json({ error: mod.reason });
-  const quiz = await quizFor(cleanSetup(req.body?.setup), seenIn(room));
-  const deck = await customFor(req.body?.setup);
+  // Only the host's own account unlocks their unpublished deck.
+  const owner = isHost(room, req.body?.token) ? (req as AuthedRequest).userId : undefined;
+  const quiz = await quizFor(cleanSetup(req.body?.setup), seenIn(room), undefined, owner);
+  const deck = await customFor(req.body?.setup, owner);
   if ("error" in deck) return res.status(400).json({ error: deck.error });
   const r = setGame(room, req.body?.token, req.body?.setup, quiz, deck.custom);
   if ("error" in r) return res.status(400).json({ error: r.error });
+  room.deckOwner = deck.custom?.unpublished ? owner : undefined;
   res.json(snapshot(room, req.body?.token));
 });
 
