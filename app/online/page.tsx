@@ -187,6 +187,10 @@ function OnlinePageInner() {
 
       <PartyLaunch />
 
+      <Panel title="Your squads" hint="The friends you play with: start a room for all of them, or plan a game night that repeats every week.">
+        <Link href="/squads" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white/10 px-6 font-semibold">Squads and game nights</Link>
+      </Panel>
+
       <Panel title="Play with new people" hint="Public rooms are open to anyone. Find one to join, or set your own room to Public in its lobby.">
         <Link href="/online/rooms" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-6 font-semibold">Find a room</Link>
       </Panel>
