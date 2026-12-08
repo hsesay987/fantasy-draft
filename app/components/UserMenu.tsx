@@ -59,6 +59,17 @@ export default function UserMenu() {
             </p>
           </div>
 
+          {user.username && (
+            <button
+              onClick={() => {
+                router.push(`/u/${user.username}`);
+                setOpen(false);
+              }}
+              className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-white/10"
+            >
+              My profile
+            </button>
+          )}
           <button
             onClick={() => {
               router.push("/account");

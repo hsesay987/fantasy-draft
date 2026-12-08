@@ -24,7 +24,7 @@ async function call<T>(path: string, init: RequestInit & { token?: string | null
 }
 const body = (b: unknown) => JSON.stringify(b);
 
-export type GameCard = { id?: string; slug: string; kind: CustomKind; title: string; description: string; author: string; summary: string; plays: number; likes: number; dislikes: number; status: string; visibility: string; updatedAt: string; mature?: boolean; featured?: boolean };
+export type GameCard = { id?: string; slug: string; kind: CustomKind; title: string; description: string; author: string; authorUsername?: string | null; summary: string; plays: number; likes: number; dislikes: number; status: string; visibility: string; updatedAt: string; mature?: boolean; featured?: boolean };
 export type GameFull = GameCard & { content: unknown; mine: boolean; matureSource?: string | null };
 export type ReviewFilter = "unreviewed" | "mature" | "reported" | "hidden" | "all";
 export type ReviewAction = "approve" | "mature" | "notmature" | "hide" | "remove";

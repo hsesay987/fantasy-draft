@@ -4,7 +4,7 @@ import type { CustomStore, Row } from "./customGames.service";
 import { REVIEW_PRISMA as REVIEW } from "./review";
 
 const withAuthor = { author: { select: { name: true, username: true } } } as const;
-const row = (g: any): Row => ({ ...g, authorName: g.author?.username ?? g.author?.name ?? null });
+const row = (g: any): Row => ({ ...g, authorName: g.author?.username ?? g.author?.name ?? null, authorUsername: g.author?.username ?? null });
 
 export const prismaCustomStore: CustomStore = {
   create: async (data) => row(await prisma.customGame.create({ data: { ...data, content: data.content as object }, include: withAuthor })),
