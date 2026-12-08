@@ -31,7 +31,7 @@ import { NPAT_QUESTIONS, QUESTIONS_POOL } from "../topicDraft/npat/questions";
 import { DrinkingToggle, ShowVotesToggle } from "./views/partyBits";
 
 /** The host's setup for a party game: a topic or deck, how long, and how it ends or who plays with whom. Saves to the room. `seats` is the room's current players. */
-export function PartySetup({ format, room, seats = [] }: { format: "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink"; room: { code: string; token: string; pool?: string; pools?: string[]; slotPools?: string[] | null; inTournament?: boolean; /** The room's last NPAT setup, if the last game picked was NPAT. */ npat?: Pick<GameSetup, "opts" | "pool" | "pools"> | null; /** The room's last game picked, so Dodge reopens on its laps. */ last?: Pick<GameSetup, "format" | "opts"> | null; onDone: () => void; onCancel: () => void }; seats?: string[] }) {
+export function PartySetup({ format, room, seats = [], onSetup }: { format: "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink"; room: { code: string; token: string; pool?: string; pools?: string[]; slotPools?: string[] | null; inTournament?: boolean; /** The room's last NPAT setup, if the last game picked was NPAT. */ npat?: Pick<GameSetup, "opts" | "pool" | "pools"> | null; /** The room's last game picked, so Dodge reopens on its laps. */ last?: Pick<GameSetup, "format" | "opts"> | null; onDone: () => void; onCancel: () => void }; seats?: string[]; /** Online matchmaking: hand the setup over instead of saving it to a room. */ onSetup?: (setup: GameSetup) => void }) {
   const meta = formatMeta(format)!;
   const decks = format === "insync" ? INSYNC_DECKS : DECKS;
   const options = topicOptions(format);
@@ -114,6 +114,10 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
       id: "", format, pool: chosen[0]!, pools: chosen, players: [], aiPlayers: [], mission: { id: "party", title: meta.title, blurb: "", weights: { fun: 1 } },
       mystery: false, loadout: null, roles: [], opts: { ...DEFAULT_OPTS, ...(format === "sayless" ? {} : { teamSize: length }), ending, ...(format === "imposter" ? { imposterGets } : {}), drinking, ...(ELIMINATION_FORMATS.has(format) && elimination ? { elimination: true } : {}), showVotes, vowelMode, vowelAnswer, answer: buzzable ? answer : "phones", ...(format === "pecking" ? { peckMode } : {}), ...(format === "sayless" ? { saylessRounds, saylessWords, saylessSlack, saylessGuard } : {}), ...(format === "npat" ? { npatRounds: asking ? questionRounds : npatRounds, npatSeconds, npatHard, npatStop, npatStyle } : {}), ...(format === "dodge" ? { dodgeLaps } : {}), ...(format === "mindlink" ? { mlMode: mlPlays, mlWords, mlStart } : {}), ...teamOpts }, seed: 0,
     };
+    if (onSetup) {
+      setBusy(false);
+      return onSetup(setup);
+    }
     const r = await setRoomGame(room.code, room.token, setup);
     setBusy(false);
     if (!r.ok) return setError(r.data.error ?? "Couldn't save the game");
@@ -406,7 +410,7 @@ export function PartySetup({ format, room, seats = [] }: { format: "imposter" | 
 
       {error && <p role="alert" className="text-sm text-accent">{error}</p>}
       <div className="flex gap-3">
-        <Button variant="accent" className="flex-1" disabled={busy || (!!custom && !custom.ok)} onClick={save}>{busy ? "Saving…" : "Use this game"}</Button>
+        <Button variant="accent" className="flex-1" disabled={busy || (!!custom && !custom.ok)} onClick={save}>{busy ? "Saving…" : onSetup ? "Find a player" : "Use this game"}</Button>
         <Button variant="ghost" onClick={room.onCancel}>Back</Button>
       </div>
     </PageShell>

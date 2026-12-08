@@ -24,11 +24,13 @@ import { customApi } from "../lib/communityApi";
 import { missionsWith } from "./communityMissions";
 import { pickMissions, pickSlugOf } from "./communityPicks";
 import { useCommunityPicks } from "./useCommunityPicks";
+import { MatchFinder } from "./views/MatchFinder";
+import { useAuth } from "../hooks/useAuth";
 import { BossPicker, Collapse, CustomItems, Field, LoadoutEditor, RolesEditor, Stepper, inputCls } from "./setupParts";
 import { limitFrom, takeUse } from "../lib/plan";
-import { useAuth } from "../hooks/useAuth";
 
-type Mode = "solo" | "ai" | "local" | "online";
+/** `online`: a room with a code for friends. `match`: Online, which finds strangers to play. */
+type Mode = "solo" | "ai" | "local" | "online" | "match";
 const ROLL_COPY: Record<FormatId, string> = {
   snake: "see a few random options each pick, not the whole pool",
   spin: "",
@@ -107,7 +109,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
   const [cTitle, setCTitle] = useState("");
   const [cBlurb, setCBlurb] = useState("");
   const [mystery, setMystery] = useState(false);
-  const [mode, setMode] = useState<Mode>(room || search.get("online") === "1" ? "online" : format === "blind" ? "solo" : "ai");
+  const [mode, setMode] = useState<Mode>(room || search.get("online") === "1" ? "online" : search.get("match") === "1" ? "match" : format === "blind" ? "solo" : "ai");
   const [name, setName] = useState("You");
   const { user: signedIn } = useAuth();
   const [listPublic, setListPublic] = useState(false);
@@ -120,6 +122,9 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
   const [resume, setResume] = useState<GameSetup | null>(null);
   const [netError, setNetError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [matching, setMatching] = useState<GameSetup | null>(null);
+  const remote = mode === "online" || mode === "match";
+  const username = signedIn?.username ?? null; // Online seats signed-in players under their username
 
   useEffect(() => {
     track("game_setup_started", { format, pool: initialPool });
@@ -167,7 +172,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
   const set = <K extends keyof Opts>(k: K, v: Opts[K]) => setOpts((o) => ({ ...o, [k]: v }));
 
   const players =
-    mode === "solo" || mode === "online" ? [name.trim() || "You"]
+    mode === "solo" || remote ? [name.trim() || "You"]
     : mode === "ai" ? [name.trim() || "You", ...Array.from({ length: rivals }, (_, i) => (rivals === 1 ? "Rival AI" : `Rival AI ${i + 1}`))]
     : localNames.map((n) => n.trim());
   const uniquePlayers = new Set(players).size === players.length && players.every(Boolean);
@@ -220,6 +225,10 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
       room.onDone();
       return;
     }
+    if (mode === "match") {
+      setMatching(setup);
+      return;
+    }
     if (mode === "online") {
       setCreating(true);
       setNetError(null);
@@ -250,6 +259,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
 
   return (
     <PageShell stickyBar>
+      {matching && <MatchFinder setup={matching} name={name.trim() || "Player"} onClose={() => setMatching(null)} />}
       <PageHeader
         title={meta.title}
         subtitle={meta.tagline}
@@ -279,7 +289,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
             </button>
           ))}
         </div>
-        {(format === "snake" || format === "spin" || format === "auction" || format === "position") && (players.length > 1 || mode === "online") && (
+        {(format === "snake" || format === "spin" || format === "auction" || format === "position") && (players.length > 1 || remote) && (
           <Chip selected={opts.battle} onClick={() => set("battle", !opts.battle)}>⚔️ Vs mission — every pick duels the other team&apos;s on the mission</Chip>
         )}
         {ROLL_COPY[format] && format !== "spin" && !(format === "auction" && opts.blind) && (
@@ -288,7 +298,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
         {format === "auction" && (
           <Chip selected={opts.blind} onClick={() => setOpts((o) => ({ ...o, blind: !o.blind, roll: o.blind ? o.roll : false }))}>🕵️ Blind lots — bid on clues, see who it is when it sells</Chip>
         )}
-        {VETO_FORMATS.has(format) && (players.length > 1 || mode === "online") && (
+        {VETO_FORMATS.has(format) && (players.length > 1 || remote) && (
           <>
             <Chip selected={(opts.veto ?? 0) > 0} onClick={() => set("veto", (opts.veto ?? 0) > 0 ? 0 : 1)}>✋ Veto — {format === "auction" ? "cancel someone's win within 8 seconds: refunded, character gone" : format === "keep" ? "cancel someone's keep within 8 seconds: it counts as a delete" : "cancel someone's pick within 8 seconds: character gone, they pick again"}</Chip>
             {(opts.veto ?? 0) > 0 && (
@@ -342,13 +352,16 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
           {soloOk && <Chip selected={mode === "solo"} onClick={() => setMode("solo")}>Just me</Chip>}
           <Chip selected={mode === "ai"} onClick={() => setMode("ai")}>Vs AI</Chip>
           <Chip selected={mode === "local"} onClick={() => setMode("local")}>Pass &amp; play</Chip>
-          <Chip selected={mode === "online"} onClick={() => setMode("online")}>Online</Chip>
+          <Chip selected={mode === "online"} onClick={() => setMode("online")}>Room with friends</Chip>
+          <Chip selected={mode === "match"} onClick={() => setMode("match")}>Online</Chip>
         </div>
         {mode === "online" && <p className="text-sm text-muted-foreground">You&apos;ll get a room code to share. Friends join from any device — 2 to 6 players.</p>}
         {mode === "online" && !room && <div className="flex flex-wrap gap-2"><Chip selected={!listPublic} onClick={() => setListPublic(false)}>Private (code only)</Chip><Chip selected={listPublic} onClick={() => setListPublic(true)}>Public: list it for anyone</Chip></div>}
+        {mode === "match" && <p className="text-sm text-muted-foreground">Play this game with someone new. Online is new, so few people may be searching: it can take a while or find no one.</p>}
         {mode !== "local" ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Your name"><input className={inputCls} maxLength={20} value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" /></Field>
+            {mode === "match" && username ? <Field label="Your name"><p className="py-2 text-sm text-muted-foreground">You play as <span className="font-semibold text-foreground">{username}</span>.</p></Field>
+              : <Field label="Your name"><input className={inputCls} maxLength={20} value={name} onChange={(e) => setName(e.target.value)} aria-label="Your name" /></Field>}
             {mode === "ai" && <Field label="AI rivals"><Stepper value={rivals} min={1} max={3} onChange={setRivals} label="AI rivals" /></Field>}
           </div>
         ) : (
@@ -375,7 +388,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
               <Field label="Bench size (extra cards in hand)"><Stepper value={opts.handExtra} min={0} max={4} onChange={(n) => set("handExtra", n)} label="Bench" /></Field>
               <Field label={opts.roll ? "Respins per player" : "Hand rerolls"}><Stepper value={opts.rerolls} min={0} max={4} onChange={(n) => set("rerolls", n)} label="Respins" /></Field>
               {opts.roll && <Field label="Options per roll"><Stepper value={opts.options} min={2} max={5} onChange={(n) => set("options", n)} label="Options" /></Field>}
-              {mode === "online" && <Field label="Time per role" hint={opts.timerSeconds ? `One clock for the round: ${opts.timerSeconds * Math.max(1, roles.length)}s. At zero, open roles get the best fit.` : "No clock."}><div className="flex flex-wrap gap-2">{[10, 20, 30, 60, null].map((t) => <Chip key={String(t)} selected={opts.timerSeconds === t} onClick={() => set("timerSeconds", t)}>{t ? `${t}s` : "Off"}</Chip>)}</div></Field>}
+              {remote && <Field label="Time per role" hint={opts.timerSeconds ? `One clock for the round: ${opts.timerSeconds * Math.max(1, roles.length)}s. At zero, open roles get the best fit.` : "No clock."}><div className="flex flex-wrap gap-2">{[10, 20, 30, 60, null].map((t) => <Chip key={String(t)} selected={opts.timerSeconds === t} onClick={() => set("timerSeconds", t)}>{t ? `${t}s` : "Off"}</Chip>)}</div></Field>}
             </div>
           </>
         )}
@@ -383,7 +396,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
           <Field label={format === "keep" ? "Roster size (keeps)" : "Rounds"}><Stepper value={opts.teamSize} min={format === "keep" ? 2 : 3} max={format === "keep" ? 9 : format === "feud" ? 5 : 8} onChange={(n) => set("teamSize", n)} label={format === "keep" ? "Keeps" : "Rounds"} /></Field>
         )}
         {format === "blind" && <Field label="Ranks"><Stepper value={opts.rankSize} min={4} max={10} onChange={(n) => set("rankSize", n)} label="Ranks" /></Field>}
-        {format === "blind" && mode === "online" && <Field label="Pick timer" hint={opts.timerSeconds ? "At zero, the item goes in your first free rank." : "No clock."}><div className="flex flex-wrap gap-2">{[10, 20, 30, 60, null].map((t) => <Chip key={String(t)} selected={opts.timerSeconds === t} onClick={() => set("timerSeconds", t)}>{t ? `${t}s` : "Off"}</Chip>)}</div></Field>}
+        {format === "blind" && remote && <Field label="Pick timer" hint={opts.timerSeconds ? "At zero, the item goes in your first free rank." : "No clock."}><div className="flex flex-wrap gap-2">{[10, 20, 30, 60, null].map((t) => <Chip key={String(t)} selected={opts.timerSeconds === t} onClick={() => set("timerSeconds", t)}>{t ? `${t}s` : "Off"}</Chip>)}</div></Field>}
         {(format === "snake" || format === "spin" || format === "auction") && (
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Team size"><Stepper value={opts.teamSize} min={2} max={9} onChange={(n) => set("teamSize", n)} label="Team size" /></Field>
@@ -452,9 +465,9 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
         <div className="mx-auto flex max-w-4xl items-center gap-3 px-1 md:px-3">
           <div className="min-w-0 flex-1 text-sm">
             <div className="truncate font-semibold">{meta.title} · {format === "loadout" ? loadout.title : catMeta?.title}</div>
-            <div className={`truncate ${problem || netError ? "text-accent" : "text-muted-foreground"}`}>{problem ?? netError ?? `${mode === "online" ? "Online" : players.length === 1 ? "Solo" : `${players.length} players`}${mystery ? " · mystery" : ""}${opts.roll || format === "spin" ? " · random roll" : ""}`}</div>
+            <div className={`truncate ${problem || netError ? "text-accent" : "text-muted-foreground"}`}>{problem ?? netError ?? `${mode === "online" ? "Room with friends" : mode === "match" ? "Online" : players.length === 1 ? "Solo" : `${players.length} players`}${mystery ? " · mystery" : ""}${opts.roll || format === "spin" ? " · random roll" : ""}`}</div>
           </div>
-          <Button variant="accent" className="px-8 text-lg" disabled={!!problem || creating} onClick={start}><Play className="h-5 w-5" aria-hidden /> {room ? (creating ? "Saving…" : "Use this game") : mode === "online" ? (creating ? "Creating…" : "Create room") : creating ? "Building your board…" : "Start"}</Button>
+          <Button variant="accent" className="px-8 text-lg" disabled={!!problem || creating} onClick={start}><Play className="h-5 w-5" aria-hidden /> {room ? (creating ? "Saving…" : "Use this game") : mode === "online" ? (creating ? "Creating…" : "Create room") : mode === "match" ? "Find a player" : creating ? "Building your board…" : "Start"}</Button>
         </div>
       </div>
     </PageShell>

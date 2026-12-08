@@ -7,6 +7,7 @@ import { normalizeClue } from "../shared/topicDraft/party/clueText";
 import { BANK_CATEGORIES } from "../shared/topicDraft/formats/toprung";
 import { sanitizeSetup, act, backToLobby, createRoom, getRoom, isHost, joinRoom, leaveRoom, needsQuiz, seatFor, seenIn, seenSeat, setGame, setScreen, setStatLink, snapshot, startRoom, startTournament, endTournament, hostToken, kickSeat, publicRooms, seatInfo, setListing, shouldAutoStart, roomHostInfo, type Joiner } from "../services/playRooms";
 import crypto from "crypto";
+import * as Match from "../services/matchmaking";
 import prisma from "../lib/prisma";
 import type { Request } from "express";
 
@@ -172,6 +173,70 @@ router.post("/:code/join", joins, async (req, res) => {
   autoStart(r.room);
   res.json({ code: r.room.code, token: r.seat.token, snapshot: snapshot(r.room, r.seat.token) });
 });
+
+// Online matchmaking: wait for strangers who want the same game; the server opens a room with them and starts it.
+const matches = rateLimit({ max: 30 });
+router.post("/match", matches, async (req, res) => {
+  const raw = req.body?.setup;
+  const clean = raw ? sanitizeSetup(raw) : null;
+  if (!clean) return res.status(400).json({ error: "Pick a game first." });
+  const who = await joinerOf(req);
+  const name = (who.username ?? String(req.body?.name ?? "")).trim().slice(0, 20);
+  if (!name) return res.status(400).json({ error: "Type a name to play as." });
+  const mod = await moderate([...userText(raw), name]);
+  if (!mod.ok) return res.status(400).json({ error: mod.reason });
+  if (await takenByAccount(name, who)) return res.status(400).json({ error: "That's another player's username. Sign in, or pick another name." });
+  const deck = await customFor(raw);
+  if ("error" in deck) return res.status(400).json({ error: deck.error });
+  const t = Match.enqueue(clean, raw, name, who, Date.now());
+  await tryMatch(t.key);
+  res.json({ ticket: t.id, ...Match.poll(t.id, Date.now()) });
+});
+router.get("/match/:id", async (req, res) => {
+  const r = Match.poll(req.params.id, Date.now());
+  if (r.status === "waiting") {
+    const t = Match._queue.get(req.params.id);
+    if (t) await tryMatch(t.key);
+    return res.json(Match.poll(req.params.id, Date.now()));
+  }
+  res.json(r);
+});
+router.post("/match/:id/cancel", (req, res) => {
+  Match.cancel(req.params.id);
+  res.json({ ok: true });
+});
+
+/** When enough players wait for a game, open an unlisted room with them, seat everyone and start it. */
+async function tryMatch(key: string) {
+  const group = Match.takeGroup(key, Date.now());
+  if (!group) return;
+  try {
+    const first = group[0]!;
+    const quiz = await quizFor(cleanSetup(first.raw));
+    const deck = await customFor(first.raw);
+    const made = createRoom(first.raw, first.name, quiz, "error" in deck ? undefined : deck.custom, first.who);
+    if ("error" in made) {
+      captureError(new Error(made.error), { where: "match_create" });
+      for (const t of group) Match._queue.delete(t.id); // the clients see "gone" and can search again
+      return;
+    }
+    const tokens: (string | undefined)[] = [made.seat.token];
+    for (const t of group.slice(1)) {
+      let seat: string | undefined;
+      // Two guests may pick the same name: the later one gets a number.
+      for (let n = 1; n <= 5 && !seat; n++) {
+        const r = joinRoom(made.room.code, n === 1 ? t.name : `${t.name.slice(0, 17)} ${n}`, t.who);
+        if (!("error" in r)) seat = r.seat.token;
+      }
+      tokens.push(seat);
+    }
+    await begin(made.room, made.seat.token).catch((e) => captureError(e, { where: "match_start" }));
+    Match.settle(group, made.room.code, tokens);
+  } catch (e) {
+    captureError(e, { where: "match" });
+    Match.settle(group, null, []);
+  }
+}
 
 /** Find a room: public rooms anyone can see. 18+ rooms only with `mature=1`. */
 router.get("/public", rateLimit({ max: 120 }), (req, res) => res.json({ rooms: publicRooms({ mature: req.query.mature === "1" }) }));
