@@ -19,6 +19,7 @@ export default function SiteFooter() {
           <Link href="/community" className="hover:text-white">Community</Link>
           {PRO_LAUNCHED && <Link href="/account/subscription" className="hover:text-white">Plans</Link>}
           <Link href="/ads/submit" className="hover:text-white">Advertise</Link>
+          <Link href="/settings" className="hover:text-white">Settings</Link>
         </nav>
         <p>
           Stats and trivia are built from{" "}

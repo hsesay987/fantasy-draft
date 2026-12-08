@@ -652,6 +652,32 @@ export function kickSeat(room: Room, token: unknown, name: unknown): { ok: true 
   return { ok: true };
 }
 
+/**
+ * The host hands the crown to another player. The host is the first awake seat, so the new host moves to the front and
+ * counts as awake now. The game itself (its players and their order) is untouched. A room a screen hosts stays as it is.
+ */
+export function handHost(room: Room, token: unknown, name: unknown): { ok: true } | { error: string } {
+  if (!isHost(room, token)) return { error: "Only the host can do that" };
+  const me = seatFor(room, token)!;
+  if (me.screen) return { error: "A screen hosts this room. Turn the screen off first." };
+  const seat = room.seats.find((s) => !s.left && !s.screen && s.name === String(name ?? ""));
+  if (!seat) return { error: "That player isn't in the room" };
+  if (seat === me) return { error: "You're already the host" };
+  seat.lastSeen = Date.now();
+  room.seats = [seat, ...room.seats.filter((s) => s !== seat)];
+  bump(room);
+  return { ok: true };
+}
+
+/** The host stops the game early, without a result, and everyone goes back to the room. */
+export function endGame(room: Room, token: unknown): { ok: true } | { error: string } {
+  if (!isHost(room, token)) return { error: "Only the host can do that" };
+  if (room.status !== "playing") return { error: "No game is running" };
+  resetToLobby(room);
+  bump(room);
+  return { ok: true };
+}
+
 /** The token of whoever hosts now, for starts the server makes itself (auto-start, matchmaking). */
 export const hostToken = (room: Room) => hostSeat(room)?.token;
 /** What a report needs to know about a seat: its account if it has one. */

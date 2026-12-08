@@ -12,6 +12,14 @@ import { recordLocalGame } from "../lib/stats";
 export type MoveResult = { ok: boolean; error?: string; suggest?: string };
 
 /** One interface for local and online play: views read `state` and send `dispatch(action)`. */
+export type HostTools = {
+  /** Everyone in the room who hasn't left, the host first. */
+  seats: { name: string; host: boolean; screen: boolean }[];
+  kick: (name: string) => Promise<string | null>;
+  makeHost: (name: string) => Promise<string | null>;
+  endGame: () => Promise<string | null>;
+};
+
 export type GameCtl = {
   state: GameState;
   /** Online, the promise says whether the server took the move (and why not), for the few moves that can be refused and shown so, like a wrong typed guess. */
@@ -43,6 +51,8 @@ export type GameCtl = {
   paused?: boolean;
   /** Online party games, host only: pause (true) or resume (false) the game. */
   setPaused?: (on: boolean) => void;
+  /** Online rooms, host only: the pause menu's tools. Each resolves to an error message, or null when it worked. */
+  hostTools?: HostTools;
 };
 
 export function useLocalGame(setup: GameSetup): GameCtl {

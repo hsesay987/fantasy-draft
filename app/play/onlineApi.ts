@@ -101,6 +101,8 @@ export const leaveRoom = (code: string, token: string) => call<{ ok: boolean }>(
 
 /** The host changes the room's settings. Send only what changed. */
 export const setListing = (code: string, token: string, patch: Partial<RoomListing>) => call<RoomSnapshot>(`/${code.toUpperCase()}/listing`, { method: "POST", body: JSON.stringify({ token, ...patch }) });
+export const handHost = (code: string, token: string, name: string) => call<RoomSnapshot>(`/${code.toUpperCase()}/host`, { method: "POST", body: JSON.stringify({ token, name }) });
+export const endGame = (code: string, token: string) => call<RoomSnapshot>(`/${code.toUpperCase()}/end`, { method: "POST", body: JSON.stringify({ token }) });
 export const kickPlayer = (code: string, token: string, name: string) => call<RoomSnapshot>(`/${code.toUpperCase()}/kick`, { method: "POST", body: JSON.stringify({ token, name }) });
 /** Report a player, or the room itself when `target` is left out. */
 export const reportRoom = (code: string, token: string, reason: string, target?: string) => call<{ ok: boolean }>(`/${code.toUpperCase()}/report`, { method: "POST", body: JSON.stringify({ token, reason, target }) });
