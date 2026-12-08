@@ -2,6 +2,8 @@
 // for whole categories, single clues and Family Feud surveys. Enough bad votes retire an item so it stops being served;
 // an admin can bring it back. Votes are anonymous (a random id kept in the player's browser), one per voter and target.
 
+import { LABEL_MAX, reviewWhere, type Classify } from "./questionLabels";
+
 export type Kind = "category" | "clue" | "survey";
 export const KINDS: Kind[] = ["category", "clue", "survey"];
 
@@ -107,6 +109,8 @@ export const prismaRatingStore: RatingStore = {
 export type Mine = { quality: number | null; difficulty: number | null; wrong: boolean } | null;
 export type ReviewItem = {
   kind: "category" | "survey"; id: string; pool: string; title: string; source: string; uses: number; retired: boolean; flagged: boolean;
+  /** Admin classification: 1 Easy, 2 Medium, 3 Hard, or null; and QuestionLabel ids. */
+  level: number | null; labels: string[];
   summary: Summary; mine: Mine; clues?: { index: number; q: string; right: string; wrong: string[]; summary: Summary; mine: Mine }[]; answers?: string[];
 };
 
@@ -116,6 +120,8 @@ export type ReviewOpts = {
   status: "active" | "retired" | "flagged" | "all";
   /** Include items nobody has rated yet, so an admin can rate them directly. */
   unrated: boolean; search?: string; limit: number; adminId: string;
+  /** Admin classification filters: a level (or "none" for unsorted) and a label id. */
+  level?: number | "none"; label?: string;
 };
 
 const mineOf = (rows: { voter: string; quality: number | null; difficulty: number | null; wrong: boolean }[], adminId: string): Mine => {
@@ -125,10 +131,7 @@ const mineOf = (rows: { voter: string; quality: number | null; difficulty: numbe
 
 /** Everything an admin needs to decide what to keep: each item with the players' votes and the admin's own, worst first by default. */
 export async function reviewItems(opts: ReviewOpts): Promise<ReviewItem[]> {
-  const where = {
-    ...(opts.pool ? { pool: opts.pool } : {}),
-    ...(opts.status === "retired" ? { retired: true } : opts.status === "active" ? { retired: false } : opts.status === "flagged" ? { flagged: true } : {}),
-  };
+  const where = reviewWhere(opts);
   const items: ReviewItem[] = [];
   const players = (rows: RatingRowWithVoter[]) => rows.filter((r) => !isAdminVoter(r.voter));
   if (opts.kind === "category") {
@@ -141,25 +144,58 @@ export async function reviewItems(opts: ReviewOpts): Promise<ReviewItem[]> {
         return { index, q: k.q, right: k.right, wrong: k.wrong ?? [], summary: summarize(players(rows)), mine: mineOf(rows, opts.adminId) };
       });
       const own = mine.filter((r) => r.kind === "category");
-      items.push({ kind: "category", id: c.id, pool: c.pool, title: c.name, source: c.source, uses: c.uses, retired: c.retired, flagged: c.flagged, summary: summarize(players(own)), mine: mineOf(own, opts.adminId), clues });
+      items.push({ kind: "category", id: c.id, pool: c.pool, title: c.name, source: c.source, uses: c.uses, retired: c.retired, flagged: c.flagged, level: c.level, labels: c.labels, summary: summarize(players(own)), mine: mineOf(own, opts.adminId), clues });
     }
   } else {
     const svs = await db().triviaSurvey.findMany({ where });
     const ratings = await db().triviaRating.findMany({ where: { kind: "survey", targetId: { in: svs.map((s) => s.id) } } });
     for (const sv of svs) {
       const rows = ratings.filter((r) => r.targetId === sv.id);
-      items.push({ kind: "survey", id: sv.id, pool: sv.pool, title: sv.q, source: sv.source, uses: sv.uses, retired: sv.retired, flagged: sv.flagged, summary: summarize(players(rows)), mine: mineOf(rows, opts.adminId), answers: sv.answers });
+      items.push({ kind: "survey", id: sv.id, pool: sv.pool, title: sv.q, source: sv.source, uses: sv.uses, retired: sv.retired, flagged: sv.flagged, level: sv.level, labels: sv.labels, summary: summarize(players(rows)), mine: mineOf(rows, opts.adminId), answers: sv.answers });
     }
   }
   const q = opts.search?.trim().toLowerCase();
   let list = items.filter((i) => !q || i.title.toLowerCase().includes(q) || i.clues?.some((c) => c.q.toLowerCase().includes(q) || c.right.toLowerCase().includes(q)) || i.answers?.some((a) => a.toLowerCase().includes(q)));
-  if (!opts.unrated) list = list.filter((i) => i.summary.votes > 0 || i.mine || i.flagged || i.clues?.some((c) => c.summary.votes > 0 || c.mine));
+  // Filtering by level or label is a request for those items, rated or not.
+  const sorting = opts.level != null || !!opts.label;
+  if (!opts.unrated && !sorting) list = list.filter((i) => i.level != null || i.labels.length > 0 || i.summary.votes > 0 || i.mine || i.flagged || i.clues?.some((c) => c.summary.votes > 0 || c.mine));
   const score = (i: ReviewItem) => i.summary.quality ?? 99;
   list.sort((a, b) => (opts.sort === "votes" ? b.summary.votes - a.summary.votes : opts.sort === "best" ? score(b) - score(a) : score(a) - score(b)));
   return list.slice(0, opts.limit);
 }
 
 type RatingRowWithVoter = { voter: string; quality: number | null; difficulty: number | null; wrong: boolean };
+
+/** Set an item's level and/or labels. */
+export async function classifyById(c: Classify) {
+  const data = { ...("level" in c ? { level: c.level } : {}), ...(c.labels ? { labels: c.labels } : {}) };
+  if (c.kind === "survey") await db().triviaSurvey.update({ where: { id: c.id }, data });
+  else await db().triviaCategory.update({ where: { id: c.id }, data });
+}
+
+export const listLabels = () => db().questionLabel.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
+
+/** Make a label. Null when the name is taken or the admins already have the most labels allowed. */
+export async function createLabel(name: string): Promise<{ id: string; name: string } | null> {
+  if ((await db().questionLabel.count()) >= LABEL_MAX) return null;
+  if (await db().questionLabel.findFirst({ where: { name: { equals: name, mode: "insensitive" } } })) return null;
+  return db().questionLabel.create({ data: { name }, select: { id: true, name: true } });
+}
+
+export async function renameLabel(id: string, name: string): Promise<boolean> {
+  const clash = await db().questionLabel.findFirst({ where: { name: { equals: name, mode: "insensitive" }, NOT: { id } } });
+  if (clash) return false;
+  await db().questionLabel.update({ where: { id }, data: { name } });
+  return true;
+}
+
+/** Delete a label and take it off every question that had it. */
+export async function deleteLabel(id: string) {
+  for (const table of ["TriviaCategory", "TriviaSurvey"] as const) {
+    await db().$executeRawUnsafe(`UPDATE "${table}" SET "labels" = array_remove("labels", $1) WHERE $1 = ANY("labels")`, id);
+  }
+  await db().questionLabel.delete({ where: { id } });
+}
 
 export const setRetiredById = (kind: "category" | "survey", id: string, retired: boolean) => prismaRatingStore.setRetired(kind, id, retired);
 export async function setFlaggedById(kind: "category" | "survey", id: string, flagged: boolean) {
