@@ -38,7 +38,7 @@ export function TopRungRoomView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
     seen.current = { phase: s.phase, rung: s.rung };
     if (asking && (was.phase !== "ask" || was.rung !== s.rung)) play("pick");
     if (!asking && was.phase !== "reveal") {
-      if (outcome && seated && outcome.fell.includes(me)) play("fall");
+      if (outcome && seated && (outcome.fell.includes(me) || outcome.missed.includes(me))) play("fall");
       else if (outcome && seated && outcome.climbed.includes(me)) play(mine?.status === "top" ? "lamp" : LEDGES.includes(outcome.rung) ? "ledge" : "rung");
       else play("reveal");
     }
@@ -57,7 +57,7 @@ export function TopRungRoomView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
             <p className="eyebrow">Top Rung · {s.topic}</p>
             <h1>{asking ? `Rung ${s.rung} of ${s.total}` : `Rung ${s.rung} · Reveal`}</h1>
           </div>
-          {seated && <p className="tr-score m-0"><b>{pts(own(s.points, me) ?? 0)}</b><span>points</span></p>}
+          {seated && <p className="tr-score m-0"><b>{pts(own(s.points, me) ?? 0)}</b><span>points{mine?.status === "climbing" && mine.lives !== undefined && <> · {livesLine(mine.lives)}</>}</span></p>}
           <PartyClock deadline={deadline} offset={ctl.offset} total={phaseMs} />
         </header>
 
@@ -75,7 +75,7 @@ export function TopRungRoomView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
           <>
             <TrQuestion q={s.question} pick={mine?.pick ?? null} hidden={mine?.hidden} poll={mine?.poll} disabled big={tv} />
             {seated && mine && (mineThisRung(outcome, me)
-              ? <MyReveal c={mine} fell={!!outcome?.fell.includes(me)} points={own(s.points, me) ?? 0} />
+              ? <MyReveal c={mine} fell={!!outcome?.fell.includes(me)} missed={!!outcome?.missed.includes(me)} points={own(s.points, me) ?? 0} />
               : mine.status !== "climbing" && <OutCard c={mine} points={own(s.points, me) ?? 0} />)}
             {outcome && <TrOutcome o={outcome} />}
             {mine?.swapped && <p className="party-status">You swapped, so this was your own question.</p>}
@@ -205,15 +205,19 @@ function OutCard({ c, points }: { c: Climber; points: number }) {
 }
 
 /** This player's line on the reveal. */
-function MyReveal({ c, fell, points }: { c: Climber; fell: boolean; points: number }) {
-  const line = fell ? (points ? `You fell to the ledge with ${pts(points)}.` : "You fell. No ledge under you yet, so 0 points.")
+function MyReveal({ c, fell, missed, points }: { c: Climber; fell: boolean; missed: boolean; points: number }) {
+  const line = missed ? `Wrong. You lost a life: ${livesLine(c.lives ?? 1)}. You keep climbing on ${pts(points)}.`
+    : fell ? (points ? `You fell to the ledge with ${pts(points)}.` : "You fell. No ledge under you yet, so 0 points.")
     : c.status === "top" ? `You reached the top with ${pts(points)}!`
     : c.status === "climbing" ? `Right! ${pts(points)} points.`
     : c.status === "walked" ? `You walked with ${pts(points)}.`
     : `You fell with ${pts(points)}.`;
-  const tone = fell || c.status === "fell" ? "bad" : c.status === "walked" ? "" : "good";
+  const tone = fell || missed || c.status === "fell" ? "bad" : c.status === "walked" ? "" : "good";
   return <p className={`trr-mine ${tone}`} role="status">{line}</p>;
 }
+
+/** "2 lives left", "1 life left". */
+const livesLine = (n: number) => `${n} ${n === 1 ? "life" : "lives"} left`;
 
 /** Game over: the winner, then everyone by points. */
 export function TopRungRoomResults({ ctl, onAgain, onRematch }: { setup: GameSetup; ctl: GameCtl; onAgain?: () => void; onRematch?: () => void }) {

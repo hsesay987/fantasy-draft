@@ -18,7 +18,7 @@ import { setRoomGame } from "./onlineApi";
 import { NPAT_CAT, NPAT_CLASSIC_IDS, NPAT_MAX_CATS, NPAT_MIN_CATS, npatCustomCheck, npatDigCheck, npatQuestionRounds, npatSheetPools, npatStyleFor, type NpatCustomCheck, type NpatStyle } from "./npatSetup";
 import { PoolPicker } from "./PoolPicker";
 import { startLaps } from "./dodgeSetup";
-import { ANSWER_MS } from "../topicDraft/formats/toprung";
+import { ANSWER_MS, LIVES } from "../topicDraft/formats/toprung";
 import { LEDGES, RUNGS } from "../topicDraft/toprung/ladder";
 import { MAX_ROUNDS as ML_MAX_ROUNDS, WORD_COUNTS as ML_WORD_COUNTS } from "../topicDraft/mindlink/rules";
 import { Stepper } from "./setupParts";
@@ -53,6 +53,8 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
   const [saylessSlack, setSaylessSlack] = useState(5);
   const [saylessGuard, setSaylessGuard] = useState(false);
   const [dodgeLaps, setDodgeLaps] = useState(() => startLaps(room.last));
+  const [dodgeSeconds, setDodgeSeconds] = useState(() => (room.last?.format === "dodge" && room.last.opts.dodgeSeconds === 120 ? 120 : 20));
+  const [trLives, setTrLives] = useState(() => (room.last?.format === "toprung" ? room.last.opts.trLives ?? 3 : 3));
   /** Mind Link: one team or points (a tournament slot always plays points), how many words go up, and where the first words come from. Reopens on the room's last Mind Link setup. */
   const mlLast = room.last?.format === "mindlink" ? room.last.opts : null;
   const [mlMode, setMlMode] = useState<"team" | "points">(mlLast?.mlMode ?? "team");
@@ -112,7 +114,7 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
     const teamOpts = teamsOpen && teams ? compactTeams(seats, teams, teamMap) : { teams: 0, teamMap: {} };
     const setup: GameSetup = {
       id: "", format, pool: chosen[0]!, pools: chosen, players: [], aiPlayers: [], mission: { id: "party", title: meta.title, blurb: "", weights: { fun: 1 } },
-      mystery: false, loadout: null, roles: [], opts: { ...DEFAULT_OPTS, ...(format === "sayless" ? {} : { teamSize: length }), ending, ...(format === "imposter" ? { imposterGets } : {}), drinking, ...(ELIMINATION_FORMATS.has(format) && elimination ? { elimination: true } : {}), showVotes, vowelMode, vowelAnswer, answer: buzzable ? answer : "phones", ...(format === "pecking" ? { peckMode } : {}), ...(format === "sayless" ? { saylessRounds, saylessWords, saylessSlack, saylessGuard } : {}), ...(format === "npat" ? { npatRounds: asking ? questionRounds : npatRounds, npatSeconds, npatHard, npatStop, npatStyle } : {}), ...(format === "dodge" ? { dodgeLaps } : {}), ...(format === "mindlink" ? { mlMode: mlPlays, mlWords, mlStart } : {}), ...teamOpts }, seed: 0,
+      mystery: false, loadout: null, roles: [], opts: { ...DEFAULT_OPTS, ...(format === "sayless" ? {} : { teamSize: length }), ending, ...(format === "imposter" ? { imposterGets } : {}), drinking, ...(ELIMINATION_FORMATS.has(format) && elimination ? { elimination: true } : {}), showVotes, vowelMode, vowelAnswer, answer: buzzable ? answer : "phones", ...(format === "pecking" ? { peckMode } : {}), ...(format === "sayless" ? { saylessRounds, saylessWords, saylessSlack, saylessGuard } : {}), ...(format === "npat" ? { npatRounds: asking ? questionRounds : npatRounds, npatSeconds, npatHard, npatStop, npatStyle } : {}), ...(format === "dodge" ? { dodgeLaps, dodgeSeconds } : {}), ...(format === "toprung" ? { trLives } : {}), ...(format === "mindlink" ? { mlMode: mlPlays, mlWords, mlStart } : {}), ...teamOpts }, seed: 0,
     };
     if (onSetup) {
       setBusy(false);
@@ -333,10 +335,19 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
           <div className="flex flex-wrap gap-2">
             {[1, 2, 3].map((n) => <Chip key={n} selected={dodgeLaps === n} onClick={() => setDodgeLaps(n)}>{n === 1 ? "1 lap" : `${n} laps`}</Chip>)}
           </div>
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Time to answer">
+            <Chip selected={dodgeSeconds === 20} onClick={() => setDodgeSeconds(20)}>20 seconds</Chip>
+            <Chip selected={dodgeSeconds === 120} onClick={() => setDodgeSeconds(120)}>2 minutes</Chip>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">{dodgeSeconds === 120 ? "Two minutes a round: time to talk it over or bluff before you answer." : "20 seconds a round: go with your gut."}</p>
         </Panel>
       ) : format === "toprung" ? (
         <Panel title="Ladder">
           <p className="text-sm text-muted-foreground">{RUNGS} rungs, {ANSWER_MS / 1000} seconds each. Safe ledges at rungs {LEDGES.join(" and ")}.</p>
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Lives">
+            {LIVES.map((n) => <Chip key={n} selected={trLives === n} onClick={() => setTrLives(n)}>{n === 1 ? "1 life" : `${n} lives`}</Chip>)}
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">{trLives === 1 ? "One wrong answer and you fall to your last ledge." : `A wrong answer costs a life and you keep climbing. Lose all ${trLives} and you fall to your last ledge.`}</p>
         </Panel>
       ) : format === "insync" ? (
         <Panel title="Rounds">

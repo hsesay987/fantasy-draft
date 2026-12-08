@@ -8,7 +8,8 @@ import { bundledCategories } from "../shared/topicDraft/trivia";
 import type { QuizData } from "../shared/topicDraft/trivia/types";
 
 const POOL = "superheroes";
-const climb = (opts: any = {}, top: any = {}) => ({ format: "toprung", pool: POOL, opts, ...top });
+// One life unless a test says otherwise, so a wrong answer ends a climb as the older tests expect.
+const climb = (opts: any = {}, top: any = {}) => ({ format: "toprung", pool: POOL, opts: { trLives: 1, ...opts }, ...top });
 
 function seated(names: string[], setup: any = climb(), quiz?: QuizData) {
   const made = createRoom(setup, names[0]!, quiz) as any;
@@ -41,6 +42,12 @@ describe("Top Rung setup", () => {
 
   it("refuses a topic with no trivia", () => {
     expect(sanitizeSetup({ format: "toprung", pool: "gadgets" })).toBeNull();
+  });
+
+  it("keeps lives between 1 and 5, 3 when unset", () => {
+    expect(sanitizeSetup({ format: "toprung", pool: POOL, opts: {} })!.opts.trLives).toBe(3);
+    expect(sanitizeSetup({ format: "toprung", pool: POOL, opts: { trLives: 9 } })!.opts.trLives).toBe(5);
+    expect(sanitizeSetup({ format: "toprung", pool: POOL, opts: { trLives: 1 } })!.opts.trLives).toBe(1);
   });
 });
 
