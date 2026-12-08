@@ -1,6 +1,6 @@
 // Top Rung for a room: everyone climbs the same twelve-rung ladder at once, one shared question per rung, each on their
-// own phone. A right answer moves you up a rung, a wrong one (or no answer in time) drops you to your last ledge and you
-// watch the rest; walking away banks what you have. Three lifelines each, once each: Cut Two, Crowd Poll (the room's
+// own phone. A right answer moves you up a rung. A wrong one (or no answer in time) costs a life: with lives left you
+// keep climbing on the points you had, and on your last life it drops you to your last ledge and you watch the rest; walking away banks what you have. Three lifelines each, once each: Cut Two, Crowd Poll (the room's
 // real picks once enough have answered) and Swap (a spare question of the same tier, for you alone). Picks and the
 // answer stay hidden until everyone still climbing has picked or the timer runs out.
 import { own } from "../party/own";
@@ -20,6 +20,8 @@ export type Climber = {
   swapped: boolean;
   /** This rung. */
   pick: string | null;
+  /** Misses left before a fall. Missing on older games, which means one. */
+  lives?: number;
 };
 export type TRState = {
   players: string[];
@@ -37,7 +39,7 @@ export type TRState = {
   startedAt: number;
   done: boolean;
   seed: number;
-  history: { rung: number; answer: string; spareAnswer?: string; picks: Record<string, string | null>; fell: string[]; walked: string[] }[];
+  history: { rung: number; answer: string; spareAnswer?: string; picks: Record<string, string | null>; fell: string[]; walked: string[]; /** Missed with a life to spare. */ missed?: string[] }[];
 };
 export type TRView = Omit<TRState, "questions" | "spares"> & {
   /** `me`'s question on this rung (answer "" while asking). */
@@ -49,7 +51,11 @@ export type TRView = Omit<TRState, "questions" | "spares"> & {
 };
 
 const LIFELINES: Lifeline[] = ["cut", "poll", "swap"];
-const fresh = (): Climber => ({ status: "climbing", used: [], hidden: [], poll: null, swapped: false, pick: null });
+/** The lives a host can pick, and the most a climb allows. */
+export const LIVES = [1, 3, 5] as const;
+export const MAX_LIVES = 5;
+export const livesOf = (n: unknown): number => { const v = Math.floor(Number(n)); return Number.isFinite(v) ? Math.max(1, Math.min(MAX_LIVES, v)) : 1; };
+const fresh = (lives: number): Climber => ({ status: "climbing", used: [], hidden: [], poll: null, swapped: false, pick: null, lives });
 
 /**
  * Questions drawn like the solo climb: tier pools, de-duplicated by text, four distinct options. Each tier gives three
@@ -58,7 +64,7 @@ const fresh = (): Climber => ({ status: "climbing", used: [], hidden: [], poll: 
  * out of a tier while it still has three others; a tier without three goes back to its whole pool, fresh ones first, so
  * a game always starts.
  */
-export function init(o: { players: string[]; topic: string; categories: TriviaCategory[]; seed: number; now: number; avoid?: string[] }): TRState {
+export function init(o: { players: string[]; topic: string; categories: TriviaCategory[]; seed: number; now: number; avoid?: string[]; lives?: number }): TRState {
   const seed = Number.isFinite(o.seed) ? o.seed | 0 : 0;
   const seen = new Set<string>();
   const avoid = new Set(o.avoid ?? []);
@@ -79,7 +85,7 @@ export function init(o: { players: string[]; topic: string; categories: TriviaCa
   });
   return {
     players: o.players, topic: o.topic, rung: 1, questions, spares,
-    climbers: Object.fromEntries(o.players.map((p) => [p, fresh()])),
+    climbers: Object.fromEntries(o.players.map((p) => [p, fresh(livesOf(o.lives ?? 1))])),
     points: Object.fromEntries(o.players.map((p) => [p, 0])),
     phase: "ask", phaseAt: o.now, startedAt: o.now, done: questions.length === 0, seed, history: [],
   };
@@ -157,15 +163,19 @@ function close(s: TRState, now: number): TRState {
   const points = { ...s.points };
   const picks: Record<string, string | null> = {};
   const fell: string[] = [];
+  const missed: string[] = [];
   for (const p of climbing(s)) {
     const c = s.climbers[p]!;
     picks[p] = c.pick;
     if (c.pick !== null && c.pick === questionOf(s, c).answer) {
       points[p] = pointsAt(s.rung);
       if (s.rung === s.questions.length) climbers[p] = { ...c, status: "top" };
+    } else if ((c.lives ?? 1) > 1) {
+      climbers[p] = { ...c, lives: (c.lives ?? 1) - 1 };
+      missed.push(p);
     } else {
       points[p] = ledgePoints(s.rung - 1);
-      climbers[p] = { ...c, status: "fell" };
+      climbers[p] = { ...c, status: "fell", lives: 0 };
       fell.push(p);
     }
   }
@@ -173,7 +183,7 @@ function close(s: TRState, now: number): TRState {
   const walked = s.players.filter((p) => own(s.climbers, p)?.status === "walked" && !before.has(p));
   const spare = s.spares[s.rung - 1];
   const swapped = spare && s.players.some((p) => own(s.climbers, p)?.swapped);
-  const entry = { rung: s.rung, answer: s.questions[s.rung - 1]!.answer, ...(swapped ? { spareAnswer: spare.answer } : {}), picks, fell, walked };
+  const entry = { rung: s.rung, answer: s.questions[s.rung - 1]!.answer, ...(swapped ? { spareAnswer: spare.answer } : {}), picks, fell, walked, ...(missed.length ? { missed } : {}) };
   return { ...s, climbers, points, phase: "reveal", phaseAt: now, history: [...s.history, entry] };
 }
 

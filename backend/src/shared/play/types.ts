@@ -75,6 +75,10 @@ export type Opts = {
   npatStyle?: "dig" | "sheet" | "question";
   /** Dodge: how many times each player is chosen (1 to 3, default 1). */
   dodgeLaps?: number;
+  /** Dodge: seconds to answer each round, 20 (default) or 120. */
+  dodgeSeconds?: number;
+  /** Top Rung: misses each climber can take before falling (1 to 5, default 3). */
+  trLives?: number;
   /** Mind Link: one team links together, or each player scores points; words in play (2 to 5, default 2); start words dealt or typed. */
   mlMode?: "team" | "points";
   mlWords?: number;

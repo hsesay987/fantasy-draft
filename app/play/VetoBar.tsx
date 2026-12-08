@@ -14,10 +14,13 @@ export function VetoBar({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
   const v = vetoOf(ctl.state);
   const open = v?.open;
   const [now, setNow] = useState(() => Date.now() + ctl.offset);
+  // The clock only runs while a window is open, so a new window starts from a fresh reading, not the last window's.
   useEffect(() => {
     if (!open) return;
-    const t = setInterval(() => setNow(Date.now() + ctl.offset), 250);
-    return () => clearInterval(t);
+    const read = () => setNow(Date.now() + ctl.offset);
+    const first = setTimeout(read, 0);
+    const t = setInterval(read, 250);
+    return () => { clearTimeout(first); clearInterval(t); };
   }, [open, ctl.offset]);
   useEffect(() => {
     if (open && !ctl.online && now >= open.until) ctl.dispatch({ type: "tick" });
@@ -29,7 +32,8 @@ export function VetoBar({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
   if (!open || now >= open.until) {
     return mine != null ? <p className="mt-3 text-center text-sm text-muted-foreground">Vetoes left: {mine}</p> : null;
   }
-  const secs = Math.max(0, Math.ceil((open.until - now) / 1000));
+  // Never more than the window itself, even for the one frame before the clock catches up.
+  const secs = Math.max(0, Math.min(VETO_MS / 1000, Math.ceil((open.until - now) / 1000)));
   const name = ctl.byId(open.itemId)?.name ?? open.itemId;
   // Online: only your own seat. Local: every human at the table who still has a veto.
   const who = ctl.online ? (ctl.me && canVeto(ctl.state, ctl.me, now) ? [ctl.me] : []) : setup.players.filter((p) => ctl.controls(p) && canVeto(ctl.state, p, now));

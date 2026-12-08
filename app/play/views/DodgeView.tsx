@@ -7,8 +7,8 @@ import { useEffect, useRef, useState } from "react";
 import { PixelButton, PixelShell } from "../../components/pixel/PixelUI";
 import { Sprite } from "../../components/pixel/Sprite";
 import { useSound } from "../../components/SoundProvider";
-import { chosen as chosenOf, type DodgeRound, type DodgeView as DView } from "../../topicDraft/formats/dodge";
-import { ANSWER_MAX, ANSWER_MS } from "../../topicDraft/dodge/rules";
+import { answerMsOf, chosen as chosenOf, type DodgeRound, type DodgeView as DView } from "../../topicDraft/formats/dodge";
+import { ANSWER_MAX } from "../../topicDraft/dodge/rules";
 import { own } from "../../topicDraft/party/own";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
@@ -58,7 +58,7 @@ export function DodgeView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
             <p className="eyebrow">Miss Me With That… · Round {s.number} of {s.total}</p>
             <h1>{category}</h1>
           </div>
-          {s.phase === "answer" && <PartyClock deadline={s.phaseAt + ANSWER_MS} offset={ctl.offset} total={ANSWER_MS} />}
+          {s.phase === "answer" && <PartyClock deadline={s.phaseAt + answerMsOf(s)} offset={ctl.offset} total={answerMsOf(s)} />}
         </header>
 
         <section className={`px-box dg-chosen ${isChosen ? "me" : ""}`} aria-live="polite">
@@ -126,7 +126,7 @@ function AnswerDesk({ s, here, me, isChosen, offset, dispatch, play }: { s: DVie
   const [error, setError] = useState<string | null>(null);
   const [locking, setLocking] = useState(false);
   const locked = s.locked.includes(me);
-  const deadline = s.phaseAt + ANSWER_MS;
+  const deadline = s.phaseAt + answerMsOf(s);
   const [now, setNow] = useState(() => Date.now() + offset);
   const expired = now >= deadline;
   const input = useRef<HTMLInputElement>(null);
