@@ -1,0 +1,612 @@
+{
+ "pool": "desserts",
+ "source": "Wikidata",
+ "columns": [
+  {
+   "key": "country",
+   "label": "From",
+   "kind": "cat"
+  },
+  {
+   "key": "continent",
+   "label": "Continent",
+   "kind": "cat"
+  },
+  {
+   "key": "type",
+   "label": "Type",
+   "kind": "set"
+  },
+  {
+   "key": "ingredients",
+   "label": "Made with",
+   "kind": "set"
+  }
+ ],
+ "facts": {
+  "dessert-tiramisu": {
+   "country": "Italy",
+   "continent": "Europe",
+   "type": [
+    "dessert with spoon"
+   ],
+   "ingredients": [
+    "cocoa powder",
+    "chicken egg",
+    "mascarpone",
+    "Savoiarde PAT",
+    "coffee"
+   ]
+  },
+  "dessert-cheesecake": {
+   "country": "Netherlands",
+   "continent": "Europe",
+   "type": [
+    "flan",
+    "tart"
+   ],
+   "ingredients": [
+    "flour",
+    "sugar",
+    "fresh cheese",
+    "pie crust",
+    "custard"
+   ]
+  },
+  "dessert-alfajores": {
+   "country": "al-Andalus",
+   "continent": "Europe",
+   "type": [
+    "confectionery"
+   ],
+   "ingredients": [
+    "dulce de leche",
+    "flour"
+   ]
+  },
+  "dessert-creme-brulee": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "custard pudding"
+   ],
+   "ingredients": [
+    "custard",
+    "caramel",
+    "egg as food"
+   ]
+  },
+  "dessert-chocolate-brownie": {
+   "country": "United Kingdom",
+   "continent": "Europe",
+   "type": [
+    "dessert bar",
+    "confectionery"
+   ],
+   "ingredients": [
+    "cocoa bean",
+    "egg as food",
+    "sugar",
+    "butter",
+    "flour"
+   ]
+  },
+  "dessert-chocolate-chip-cookie": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "cookie"
+   ],
+   "ingredients": [
+    "flour",
+    "chocolate chip"
+   ]
+  },
+  "dessert-ice-cream-sundae": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "frozen dessert",
+    "Ice cream cup"
+   ],
+   "ingredients": [
+    "ice cream"
+   ]
+  },
+  "dessert-banana-split": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "ice cream-based dessert",
+    "banana dish"
+   ],
+   "ingredients": [
+    "maraschino cherry",
+    "vanilla ice cream",
+    "strawberry ice cream",
+    "chocolate ice cream",
+    "whipped cream"
+   ]
+  },
+  "dessert-gelato": {
+   "country": "Italy",
+   "continent": "Europe",
+   "type": [
+    "ice cream",
+    "frozen dessert"
+   ],
+   "ingredients": [
+    "sugar",
+    "cream",
+    "milk"
+   ]
+  },
+  "dessert-sorbet": {
+   "country": "Persian Empire",
+   "continent": "Asia",
+   "type": [
+    "frozen dessert",
+    "dessert with spoon"
+   ],
+   "ingredients": [
+    "fruit juice",
+    "sugar",
+    "water"
+   ]
+  },
+  "dessert-panna-cotta": {
+   "country": "Italy",
+   "continent": "Europe",
+   "type": [
+    "budino"
+   ],
+   "ingredients": [
+    "cream",
+    "sugar",
+    "gelatin"
+   ]
+  },
+  "dessert-cannoli": {
+   "country": "Italy",
+   "continent": "Europe",
+   "type": [
+    "pastry"
+   ],
+   "ingredients": [
+    "dough",
+    "ricotta"
+   ]
+  },
+  "dessert-baklava": {
+   "country": "Ottoman Empire",
+   "continent": "Asia",
+   "type": [
+    "dessert",
+    "pastry"
+   ],
+   "ingredients": [
+    "almond",
+    "phyllo",
+    "walnut",
+    "syrup",
+    "sugar"
+   ]
+  },
+  "dessert-churros": {
+   "country": "Spain",
+   "continent": "Europe",
+   "type": [
+    "fritter",
+    "confectionery"
+   ],
+   "ingredients": [
+    "flour"
+   ]
+  },
+  "dessert-macaron": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "sandwich cookie"
+   ],
+   "ingredients": [
+    "meringue",
+    "table salt",
+    "almond meal"
+   ]
+  },
+  "dessert-eclair": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "pastry"
+   ],
+   "ingredients": [
+    "choux pastry",
+    "egg as food",
+    "icing"
+   ]
+  },
+  "dessert-profiteroles": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "dessert",
+    "pastry"
+   ],
+   "ingredients": [
+    "ganache",
+    "choux pastry",
+    "vanilla ice cream",
+    "chouquette"
+   ]
+  },
+  "dessert-mille-feuille": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "cake"
+   ],
+   "ingredients": [
+    "powdered sugar",
+    "fondant",
+    "pastry cream",
+    "puff pastry"
+   ]
+  },
+  "dessert-chocolate-mousse": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "culinary foam",
+    "food"
+   ],
+   "ingredients": [
+    "beaten egg whites",
+    "egg as food"
+   ]
+  },
+  "dessert-souffle": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "dish"
+   ],
+   "ingredients": [
+    "egg yolk",
+    "custard",
+    "sauce",
+    "béchamel",
+    "purée"
+   ]
+  },
+  "dessert-tarte-tatin": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "upside-down cake",
+    "sweet pie"
+   ],
+   "ingredients": [
+    "apple",
+    "sugar",
+    "puff pastry",
+    "butter"
+   ]
+  },
+  "dessert-crepes": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "pancake"
+   ],
+   "ingredients": [
+    "cow's milk",
+    "wheat flour",
+    "egg as food",
+    "butter"
+   ]
+  },
+  "dessert-madeleine": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "sponge cake",
+    "small pastry"
+   ],
+   "ingredients": [
+    "flour"
+   ]
+  },
+  "dessert-mochi": {
+   "country": "Southeast Asia",
+   "continent": "Asia",
+   "type": [
+    "glutinous rice cake",
+    "Japanese rice dish"
+   ],
+   "ingredients": [
+    "glutinous rice"
+   ]
+  },
+  "dessert-gulab-jamun": {
+   "country": "Pakistan",
+   "continent": "Asia",
+   "type": [
+    "mithai"
+   ],
+   "ingredients": [
+    "cardamom",
+    "khoa",
+    "saffron"
+   ]
+  },
+  "dessert-kulfi": {
+   "country": "Mughal Empire",
+   "continent": "Asia",
+   "type": [
+    "ice cream"
+   ],
+   "ingredients": [
+    "milk",
+    "sugar"
+   ]
+  },
+  "dessert-pavlova": {
+   "country": "New Zealand",
+   "continent": "Oceania",
+   "type": [
+    "dessert"
+   ],
+   "ingredients": [
+    "egg white",
+    "sugar"
+   ]
+  },
+  "dessert-lamington": {
+   "country": "Australia",
+   "continent": "Oceania",
+   "type": [
+    "sponge cake"
+   ],
+   "ingredients": [
+    "icing"
+   ]
+  },
+  "dessert-black-forest-gateau": {
+   "country": "Germany",
+   "continent": "Europe",
+   "type": [
+    "chocolate cake",
+    "torte"
+   ],
+   "ingredients": [
+    "cherry",
+    "whipped cream",
+    "chocolate cake",
+    "kirsch"
+   ]
+  },
+  "dessert-apple-strudel": {
+   "country": "Austria",
+   "continent": "Europe",
+   "type": [
+    "strudel",
+    "sweet dish"
+   ],
+   "ingredients": [
+    "apple",
+    "powdered sugar",
+    "bread crumbs",
+    "sugar",
+    "cinnamon"
+   ]
+  },
+  "dessert-sachertorte": {
+   "country": "Austria",
+   "continent": "Europe",
+   "type": [
+    "chocolate cake",
+    "torte"
+   ],
+   "ingredients": [
+    "sponge cake",
+    "apricot",
+    "jam",
+    "chocolate",
+    "icing"
+   ]
+  },
+  "dessert-carrot-cake": {
+   "country": "Switzerland",
+   "continent": "Europe",
+   "type": [
+    "cake"
+   ],
+   "ingredients": [
+    "carrot",
+    "marzipan",
+    "egg yolk",
+    "apricot marmalade",
+    "lemon zest"
+   ]
+  },
+  "dessert-red-velvet-cake": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "layer cake"
+   ],
+   "ingredients": [
+    "flour"
+   ]
+  },
+  "dessert-sticky-toffee-pudding": {
+   "country": "United Kingdom",
+   "continent": "Europe",
+   "type": [
+    "pudding"
+   ],
+   "ingredients": [
+    "sponge cake",
+    "date"
+   ]
+  },
+  "dessert-bread-and-butter-pudding": {
+   "country": "United Kingdom",
+   "continent": "Europe",
+   "type": [
+    "pudding"
+   ],
+   "ingredients": [
+    "egg as food"
+   ]
+  },
+  "dessert-trifle": {
+   "country": "England",
+   "continent": "Europe",
+   "type": [
+    "dessert with spoon"
+   ],
+   "ingredients": [
+    "pastry cream"
+   ]
+  },
+  "dessert-banoffee-pie": {
+   "country": "United Kingdom",
+   "continent": "Europe",
+   "type": [
+    "pie"
+   ],
+   "ingredients": [
+    "banana",
+    "toffee",
+    "cream"
+   ]
+  },
+  "dessert-key-lime-pie": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "sweet pie"
+   ],
+   "ingredients": [
+    "Citrus × aurantiifolia",
+    "shortcrust pastry"
+   ]
+  },
+  "dessert-pecan-pie": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "sweet pie"
+   ],
+   "ingredients": [
+    "Carya illinoinensis"
+   ]
+  },
+  "dessert-peach-cobbler": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "dessert"
+   ],
+   "ingredients": [
+    "batter",
+    "fruit"
+   ]
+  },
+  "dessert-cinnamon-roll": {
+   "country": "Sweden",
+   "continent": "Europe",
+   "type": [
+    "sweet roll",
+    "food"
+   ],
+   "ingredients": [
+    "wheat flour",
+    "yeast",
+    "cinnamon",
+    "sugar"
+   ]
+  },
+  "dessert-cupcake": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "cake"
+   ],
+   "ingredients": [
+    "raising agent",
+    "egg as food",
+    "sugar",
+    "butter",
+    "flour"
+   ]
+  },
+  "dessert-brigadeiro": {
+   "country": "Brazil",
+   "continent": "South America",
+   "type": [
+    "confectionery"
+   ],
+   "ingredients": [
+    "hagelslag",
+    "condensed milk",
+    "sweetened cocoa powder",
+    "butter"
+   ]
+  },
+  "dessert-pastel-de-nata": {
+   "country": "Portugal",
+   "continent": "Europe",
+   "type": [
+    "egg dish",
+    "flan"
+   ],
+   "ingredients": [
+    "egg as food",
+    "flour",
+    "milk",
+    "sugar",
+    "puff pastry"
+   ]
+  },
+  "dessert-knafeh": {
+   "country": "Middle East",
+   "continent": "Afro-Eurasia",
+   "type": [
+    "dessert",
+    "pastry"
+   ],
+   "ingredients": [
+    "cheese",
+    "sugar"
+   ]
+  },
+  "dessert-baked-alaska": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "ice cream-based dessert"
+   ],
+   "ingredients": [
+    "ice cream",
+    "meringue",
+    "sponge cake"
+   ]
+  },
+  "dessert-fudge": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "confectionery"
+   ],
+   "ingredients": [
+    "sugar",
+    "butter",
+    "milk"
+   ]
+  }
+ }
+}

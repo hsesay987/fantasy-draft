@@ -14,6 +14,7 @@ import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 import { teamsFor } from "../teamStandings";
 import { TeamBoard } from "./TeamBoard";
+import { PoolOptions, SEARCH_MIN, hostPoolDefault, usePoolPrefs } from "../../topicDraft/components/PoolOptions";
 
 const SCENE = "A moonlit ballroom with a candle chandelier and masked couples waltzing";
 
@@ -46,7 +47,7 @@ function MaskedPlayer({ seat, size = 24 }: { seat: number; size?: number }) {
  * Imposter on a phone, at a masked ball. Your secret card is a sealed invitation so nobody can read it over your
  * shoulder. Clues build up on the dance card, then everyone votes. The imposter gets a "name the secret" button.
  */
-export function ImposterView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
+export function ImposterView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
   const { play } = useSound();
   const s = ctl.state as IM.ImposterState;
   const me = ctl.me ?? "";
@@ -96,7 +97,13 @@ export function ImposterView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
     setGuessError(null);
     ctl.dispatch({ type: "guess", by: me, name });
   };
-  const suggestions = IM.suggest(s, guessText);
+  // Search only (the default here, so the list never hands over the answer): names show after a couple of letters.
+  // Browse lists every name in the topic.
+  const [poolPrefs, setPoolPrefs] = usePoolPrefs({ mode: "search", ...hostPoolDefault(setup.opts) });
+  const typed = guessText.trim();
+  const suggestions = poolPrefs.mode === "browse"
+    ? (typed ? IM.suggest(s, guessText, s.options.length) : s.options)
+    : typed.length >= SEARCH_MIN ? IM.suggest(s, guessText) : [];
   const decoyGame = s.gets === "decoy";
 
   const round = Math.min(s.rounds, Math.floor(s.clues.length / s.order.length) + 1);
@@ -223,9 +230,10 @@ export function ImposterView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
                 </div>
                 <PixelButton variant="gold" onClick={() => sendGuess()} disabled={!guessText.trim()} aria-label="Send guess">Guess</PixelButton>
               </div>
-              {/* Names only show up once you start typing, so the list never hands you the answer. */}
+              <div className="mx-1 mt-2"><PoolOptions prefs={poolPrefs} onChange={setPoolPrefs} stats={false} /></div>
+              {/* In search-only mode names show up once you start typing, so the list never hands you the answer. */}
               {suggestions.length > 0 && (
-                <ul className="ball-suggest" aria-label="Did you mean">
+                <ul className={`ball-suggest ${poolPrefs.mode === "browse" ? "max-h-72 overflow-y-auto" : ""}`} aria-label={poolPrefs.mode === "browse" ? "Every name" : "Did you mean"}>
                   {suggestions.map((o) => (
                     <li key={o}><button type="button" onClick={() => { setGuessText(o); sendGuess(o); }}>{o}</button></li>
                   ))}

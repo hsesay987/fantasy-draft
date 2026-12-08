@@ -26,7 +26,10 @@ const CATALOGS = path.join(ROOT, "app/topicDraft/catalogs");
 const slug = (n: string) => n.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const log = (m: string) => console.log(m);
 /** Newer catalogs prefix their ids so they never clash with a character of the same name in another catalog. */
-const ID_PREFIX: Record<string, string> = { mythology: "myth-", animals: "animal-", celebrities: "celeb-" };
+const ID_PREFIX: Record<string, string> = {
+  mythology: "myth-", animals: "animal-", celebrities: "celeb-", nfl: "nfl-", cartoons: "toon-", "nba-teams": "nbateam-", "nfl-teams": "nflteam-",
+  "football-clubs": "club-", "cartoon-shows": "toonshow-", "anime-series": "animeseries-", desserts: "dessert-",
+};
 
 (async () => {
   const args = process.argv.slice(2);

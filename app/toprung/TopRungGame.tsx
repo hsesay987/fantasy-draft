@@ -7,10 +7,11 @@ import { Sprite } from "../components/pixel/Sprite";
 import { WorldScene } from "../components/pixel/WorldScene";
 import { strikeX } from "../components/pixel/sprites";
 import { useSound } from "../components/SoundProvider";
+import { SecondChance } from "../components/SecondChance";
 import type { TriviaCategory } from "../topicDraft/trivia/types";
 import { LIFELINES, TICK } from "./lifelines";
 import { endOf, lifelineState, pollShare, safePoints, startClimb } from "./climb";
-import { answer, crowdPoll, cutTwo, LADDER, LEDGES, RUNGS, saveClimb, scoreFraction, swap, walk, type Lifeline, type RungQuestion, type RungState } from "./engine";
+import { answer, crowdPoll, cutTwo, LADDER, LEDGES, retry, RUNGS, saveClimb, scoreFraction, swap, walk, type Lifeline, type RungQuestion, type RungState } from "./engine";
 
 const SCENE = "A ladder bolted up a tall lighthouse at dusk, with the sea far below and the lamp at the very top";
 const stillMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -193,7 +194,8 @@ export function TopRungGame({ categories, saveKey, onDone, seed, eyebrow = "Free
       </div>
 
       {end && !holding && (
-        <EndPanel s={s} end={end} panelRef={endRef} onAgain={onAgain} onContinue={onContinue} continueLabel={continueLabel} backHref={backHref} backLabel={backLabel} />
+        <EndPanel s={s} end={end} panelRef={endRef} onAgain={onAgain} onContinue={onContinue} continueLabel={continueLabel} backHref={backHref} backLabel={backLabel}
+          onRetry={onAgain && !onContinue ? () => { const next = retry(s); saveClimb(saveKey, next); sent.current = false; setBeat(null); setS(next); } : undefined} />
       )}
 
       {(live || holding) && (
@@ -274,9 +276,11 @@ export function TopRungGame({ categories, saveKey, onDone, seed, eyebrow = "Free
   );
 }
 
-function EndPanel({ s, end, panelRef, onAgain, onContinue, continueLabel, backHref, backLabel }: {
+function EndPanel({ s, end, panelRef, onAgain, onContinue, continueLabel, backHref, backLabel, onRetry }: {
   s: RungState; end: "lamp" | "short" | "fell" | "walked"; panelRef: React.RefObject<HTMLElement | null>;
   onAgain?: () => void; onContinue?: () => void; continueLabel?: string; backHref: string; backLabel: string;
+  /** Free play only: a second chance on the rung that was missed. */
+  onRetry?: () => void;
 }) {
   const points = s.points.toLocaleString("en-US");
   const unit = s.points === 1 ? "point" : "points";
@@ -293,6 +297,7 @@ function EndPanel({ s, end, panelRef, onAgain, onContinue, continueLabel, backHr
       <p className="m-0" role="status">{line}</p>
       <div className="tr-actions">
         {onContinue && <PixelButton variant="gold" onClick={onContinue}>{continueLabel ?? "Continue"}</PixelButton>}
+        {onRetry && end === "fell" && !s.retried && <SecondChance onRetry={onRetry} />}
         {onAgain && <PixelButton variant="gold" onClick={onAgain}>Climb again</PixelButton>}
         <Link href={backHref} className="px-btn alt no-underline">{backLabel}</Link>
       </div>

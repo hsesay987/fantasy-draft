@@ -1,0 +1,564 @@
+{
+ "pool": "football-clubs",
+ "source": "Wikidata",
+ "columns": [
+  {
+   "key": "country",
+   "label": "Country",
+   "kind": "cat"
+  },
+  {
+   "key": "league",
+   "label": "League",
+   "kind": "cat"
+  },
+  {
+   "key": "founded",
+   "label": "Founded",
+   "kind": "num",
+   "close": 10,
+   "fmt": "year"
+  },
+  {
+   "key": "colours",
+   "label": "Colours",
+   "kind": "set"
+  },
+  {
+   "key": "ground",
+   "label": "Ground",
+   "kind": "cat"
+  }
+ ],
+ "facts": {
+  "club-real-madrid": {
+   "country": "Spain",
+   "league": "La Liga",
+   "founded": 1902,
+   "colours": [
+    "White",
+    "Purple"
+   ],
+   "ground": "Bernabéu"
+  },
+  "club-fc-barcelona": {
+   "country": "Spain",
+   "league": "La Liga",
+   "founded": 1899,
+   "colours": [
+    "Blue",
+    "Red"
+   ],
+   "ground": "Camp Nou"
+  },
+  "club-atletico-madrid": {
+   "country": "Spain",
+   "league": "La Liga",
+   "founded": 1903,
+   "colours": [
+    "Red",
+    "White",
+    "Blue"
+   ],
+   "ground": "Metropolitano Stadium"
+  },
+  "club-sevilla": {
+   "country": "Spain",
+   "league": "La Liga",
+   "founded": 1890,
+   "colours": [
+    "Red",
+    "White"
+   ],
+   "ground": "Ramón Sánchez Pizjuán Stadium"
+  },
+  "club-valencia": {
+   "country": "Spain",
+   "league": "La Liga",
+   "founded": 1919,
+   "colours": [
+    "White",
+    "Black",
+    "Orange"
+   ],
+   "ground": "Mestalla Stadium"
+  },
+  "club-athletic-bilbao": {
+   "country": "Spain",
+   "league": "La Liga",
+   "founded": 1898,
+   "colours": [
+    "Red",
+    "White"
+   ],
+   "ground": "San Mamés Stadium"
+  },
+  "club-manchester-united": {
+   "country": "England",
+   "league": "Premier League",
+   "founded": 1878,
+   "colours": [
+    "Red",
+    "White",
+    "Black"
+   ],
+   "ground": "Old Trafford"
+  },
+  "club-liverpool": {
+   "country": "England",
+   "league": "Premier League",
+   "founded": 1892,
+   "colours": [
+    "Red",
+    "White"
+   ],
+   "ground": "Anfield"
+  },
+  "club-manchester-city": {
+   "country": "England",
+   "league": "Premier League",
+   "founded": 1894,
+   "colours": [
+    "Blue",
+    "White"
+   ],
+   "ground": "Etihad Stadium"
+  },
+  "club-chelsea": {
+   "country": "England",
+   "league": "Premier League",
+   "founded": 1905,
+   "colours": [
+    "Blue"
+   ],
+   "ground": "Stamford Bridge"
+  },
+  "club-arsenal": {
+   "country": "England",
+   "league": "Premier League",
+   "founded": 1886,
+   "colours": [
+    "Red",
+    "White"
+   ],
+   "ground": "Emirates Stadium"
+  },
+  "club-tottenham-hotspur": {
+   "country": "England",
+   "league": "Premier League",
+   "founded": 1882,
+   "colours": [
+    "White",
+    "Blue"
+   ],
+   "ground": "Tottenham Hotspur Stadium"
+  },
+  "club-newcastle-united": {
+   "country": "England",
+   "league": "Premier League",
+   "founded": 1892,
+   "colours": [
+    "White",
+    "Black"
+   ],
+   "ground": "St James’ Park"
+  },
+  "club-aston-villa": {
+   "country": "England",
+   "league": "Premier League",
+   "founded": 1874,
+   "colours": [
+    "Bordeaux",
+    "Blue"
+   ],
+   "ground": "Villa Park"
+  },
+  "club-everton": {
+   "country": "England",
+   "league": "Premier League",
+   "founded": 1878,
+   "colours": [
+    "Blue"
+   ],
+   "ground": "Hill Dickinson Stadium"
+  },
+  "club-west-ham-united": {
+   "country": "England",
+   "league": "Premier League",
+   "founded": 1895,
+   "colours": [
+    "Bordeaux"
+   ],
+   "ground": "London Stadium"
+  },
+  "club-nottingham-forest": {
+   "country": "England",
+   "league": "Premier League",
+   "founded": 1865,
+   "colours": [
+    "Red",
+    "White"
+   ],
+   "ground": "City Ground"
+  },
+  "club-leeds-united": {
+   "country": "England",
+   "league": "Premier League",
+   "founded": 1919,
+   "colours": [
+    "White",
+    "Yellow",
+    "Blue"
+   ],
+   "ground": "Elland Road"
+  },
+  "club-bayern-munich": {
+   "country": "Germany",
+   "league": "Bundesliga",
+   "founded": 1900,
+   "ground": "Allianz Arena"
+  },
+  "club-borussia-dortmund": {
+   "country": "Germany",
+   "league": "Bundesliga",
+   "founded": 1909,
+   "colours": [
+    "Yellow"
+   ],
+   "ground": "Westfalenstadion"
+  },
+  "club-bayer-leverkusen": {
+   "country": "Germany",
+   "league": "Bundesliga",
+   "founded": 1904,
+   "ground": "BayArena"
+  },
+  "club-schalke-04": {
+   "country": "Germany",
+   "league": "2. Bundesliga",
+   "founded": 1904,
+   "colours": [
+    "Blue",
+    "White"
+   ],
+   "ground": "Arena AufSchalke"
+  },
+  "club-ac-milan": {
+   "country": "Italy",
+   "league": "Serie A",
+   "founded": 1899,
+   "colours": [
+    "Red",
+    "Black",
+    "White"
+   ],
+   "ground": "Giuseppe Meazza Stadium"
+  },
+  "club-inter-milan": {
+   "country": "Italy",
+   "league": "Serie A",
+   "founded": 1908,
+   "colours": [
+    "Blue",
+    "Black"
+   ],
+   "ground": "Giuseppe Meazza Stadium"
+  },
+  "club-juventus": {
+   "country": "Italy",
+   "league": "Serie A",
+   "founded": 1897,
+   "colours": [
+    "White",
+    "Black",
+    "Pink"
+   ],
+   "ground": "Juventus Stadium"
+  },
+  "club-napoli": {
+   "country": "Italy",
+   "league": "Serie A",
+   "founded": 1926,
+   "colours": [
+    "Blue",
+    "White"
+   ],
+   "ground": "Stadio Diego Armando Maradona"
+  },
+  "club-as-roma": {
+   "country": "Italy",
+   "league": "Serie A",
+   "founded": 1927,
+   "colours": [
+    "Yellow",
+    "Red"
+   ],
+   "ground": "Stadio Olimpico"
+  },
+  "club-lazio": {
+   "country": "Italy",
+   "league": "Serie A",
+   "founded": 1900,
+   "colours": [
+    "Blue",
+    "White"
+   ],
+   "ground": "Stadio Olimpico"
+  },
+  "club-fiorentina": {
+   "country": "Italy",
+   "league": "Serie A",
+   "founded": 1926,
+   "colours": [
+    "Purple",
+    "White"
+   ],
+   "ground": "Stadio Artemio Franchi"
+  },
+  "club-paris-saint-germain": {
+   "country": "France",
+   "league": "Ligue 1",
+   "founded": 1970,
+   "colours": [
+    "Blue",
+    "Red",
+    "White"
+   ],
+   "ground": "Parc des Princes"
+  },
+  "club-marseille": {
+   "country": "France",
+   "league": "Ligue 1",
+   "founded": 1899,
+   "colours": [
+    "White",
+    "Blue"
+   ],
+   "ground": "Stade Vélodrome"
+  },
+  "club-lyon": {
+   "country": "France",
+   "league": "Ligue 1",
+   "founded": 1950,
+   "colours": [
+    "White",
+    "Blue",
+    "Red"
+   ],
+   "ground": "Parc Olympique Lyonnais"
+  },
+  "club-monaco": {
+   "country": "France",
+   "league": "Ligue 1",
+   "founded": 1924,
+   "colours": [
+    "Red",
+    "White"
+   ],
+   "ground": "Stade Louis II"
+  },
+  "club-ajax": {
+   "country": "Netherlands",
+   "league": "Eredivisie",
+   "founded": 1900,
+   "ground": "Johan Cruyff Arena"
+  },
+  "club-psv-eindhoven": {
+   "country": "Netherlands",
+   "league": "Eredivisie",
+   "founded": 1913,
+   "ground": "Philips Stadion"
+  },
+  "club-feyenoord": {
+   "country": "Netherlands",
+   "league": "Eredivisie",
+   "founded": 1908,
+   "colours": [
+    "Red",
+    "White",
+    "Black"
+   ],
+   "ground": "De Kuip"
+  },
+  "club-benfica": {
+   "country": "Portugal",
+   "league": "Primeira Liga",
+   "founded": 1904,
+   "colours": [
+    "Red",
+    "White"
+   ],
+   "ground": "Estádio da Luz"
+  },
+  "club-porto": {
+   "country": "Portugal",
+   "league": "Primeira Liga",
+   "founded": 1893,
+   "colours": [
+    "Blue",
+    "White"
+   ],
+   "ground": "Estádio do Dragão"
+  },
+  "club-sporting-cp": {
+   "country": "Portugal",
+   "league": "Primeira Liga",
+   "founded": 1906,
+   "colours": [
+    "Green",
+    "White"
+   ],
+   "ground": "Estádio José Alvalade"
+  },
+  "club-celtic": {
+   "country": "Scotland",
+   "league": "Scottish Premiership",
+   "founded": 1887,
+   "colours": [
+    "Green"
+   ],
+   "ground": "Celtic Park"
+  },
+  "club-rangers": {
+   "country": "Scotland",
+   "league": "Scottish Premiership",
+   "founded": 1872,
+   "ground": "Ibrox Stadium"
+  },
+  "club-galatasaray": {
+   "country": "Turkey",
+   "league": "Süper Lig",
+   "founded": 1905,
+   "colours": [
+    "Yellow",
+    "Red"
+   ],
+   "ground": "Rams Park"
+  },
+  "club-fenerbahce": {
+   "country": "Turkey",
+   "league": "Süper Lig",
+   "founded": 1907,
+   "colours": [
+    "Yellow",
+    "Blue"
+   ],
+   "ground": "Şükrü Saracoğlu Stadium"
+  },
+  "club-besiktas": {
+   "country": "Turkey",
+   "league": "Süper Lig",
+   "founded": 1903,
+   "colours": [
+    "White",
+    "Black"
+   ],
+   "ground": "Beşiktaş Stadium"
+  },
+  "club-olympiacos": {
+   "country": "Greece",
+   "league": "Super League Greece",
+   "founded": 1925,
+   "colours": [
+    "Red",
+    "White"
+   ],
+   "ground": "Karaiskakis Stadium"
+  },
+  "club-red-star-belgrade": {
+   "country": "Serbia",
+   "league": "Serbian SuperLiga",
+   "founded": 1945,
+   "ground": "Rajko Mitić Stadium"
+  },
+  "club-shakhtar-donetsk": {
+   "country": "Ukraine",
+   "league": "Ukrainian Premier League",
+   "founded": 1936,
+   "ground": "Donbass Arena"
+  },
+  "club-boca-juniors": {
+   "country": "Argentina",
+   "league": "Argentine Primera División",
+   "founded": 1905,
+   "ground": "La Bombonera"
+  },
+  "club-river-plate": {
+   "country": "Argentina",
+   "league": "Argentine Primera División",
+   "founded": 1901,
+   "ground": "Monumental Stadium, Buenos Aires"
+  },
+  "club-flamengo": {
+   "country": "Brazil",
+   "league": "Campeonato Brasileiro Série A",
+   "founded": 1895,
+   "ground": "Maracanã Stadium"
+  },
+  "club-santos": {
+   "country": "Brazil",
+   "league": "Campeonato Brasileiro Série A",
+   "founded": 1912,
+   "ground": "Estádio Urbano Caldeira"
+  },
+  "club-palmeiras": {
+   "country": "Brazil",
+   "league": "Campeonato Brasileiro Série A",
+   "founded": 1914,
+   "ground": "Allianz Parque"
+  },
+  "club-corinthians": {
+   "country": "Brazil",
+   "league": "Campeonato Brasileiro Série A",
+   "founded": 1910,
+   "ground": "Neo Química Arena"
+  },
+  "club-club-america": {
+   "country": "Mexico",
+   "league": "Liga MX",
+   "founded": 1916,
+   "ground": "Estadio Azteca"
+  },
+  "club-al-ahly": {
+   "country": "Egypt",
+   "league": "Egyptian Premier League",
+   "founded": 1907,
+   "colours": [
+    "Red",
+    "White"
+   ],
+   "ground": "Al Salam Stadium"
+  },
+  "club-al-hilal": {
+   "country": "Saudi Arabia",
+   "league": "Saudi Pro League",
+   "founded": 1957,
+   "colours": [
+    "Blue",
+    "White"
+   ],
+   "ground": "King Fahd Sports City"
+  },
+  "club-al-nassr": {
+   "country": "Saudi Arabia",
+   "league": "Saudi Pro League",
+   "founded": 1955,
+   "ground": "KSU Stadium"
+  },
+  "club-inter-miami": {
+   "country": "United States",
+   "league": "Major League Soccer",
+   "founded": 2018,
+   "colours": [
+    "Pink"
+   ],
+   "ground": "Inter Miami CF Stadium"
+  },
+  "club-la-galaxy": {
+   "country": "United States",
+   "league": "Major League Soccer",
+   "founded": 1995,
+   "ground": "Dignity Health Sports Park"
+  }
+ }
+}

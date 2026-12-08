@@ -16,6 +16,8 @@ type User = {
   isFounder?: boolean;
   subscriptionTier?: string | null;
   subscriptionEnds?: string | null;
+  /** Account icon ({ glyph, bg, fg }); see topicDraft/avatar.ts. */
+  avatar?: unknown;
 };
 
 type AuthContextValue = {

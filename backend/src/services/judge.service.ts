@@ -18,6 +18,8 @@ export type JudgeReq = {
   game?: string;
   scenario: { title: string; blurb?: string; weights?: Record<string, number>; custom?: boolean };
   teams: JudgeTeam[];
+  /** A player asked for the written showdown: call the AI even for plain numbers, and keep the decision scores. */
+  narrative?: boolean;
 };
 export type TeamVerdict = { player: string; score: number; highlights: string[]; roast: string; strengths?: string[]; weaknesses?: string[] };
 export type Verdict = {
@@ -128,6 +130,12 @@ Respond with ONLY a JSON object, no prose, in this exact shape:
 Include every player exactly once. Keep each highlight under 100 chars, roast under 120 chars. "summary" is a vivid 2-3 sentence verdict naming the winner and the decisive reason. "analysis" is exactly 3 short paragraphs (each under 300 chars): why the winner won with specific picks and numbers, the runner-up's best and worst decision, and one piece of concrete advice for next time. Ground every claim in the DATA; never invent picks. Be witty, fair, and family-friendly.
 Use the provided baseline scores as a guide; adjust up to 15 points for synergy, role fit and scenario fit.`;
 
+/** The on-demand showdown write-up: the scores are already shown, so the AI only tells the story of them. */
+export const NARRATIVE_SYSTEM = SYSTEM.replace(
+  "Use the provided baseline scores as a guide; adjust up to 15 points for synergy, role fit and scenario fit.",
+  "The baseline scores are FINAL: give every team exactly its baseline score and name the team with the highest baseline as the winner. Write the summary and analysis as a vivid showdown between the teams that explains that result."
+);
+
 export function extractJson(text: string): any | null {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
@@ -165,6 +173,13 @@ export function validateAi(raw: any, req: JudgeReq): Verdict | null {
     statsTable: facts.statsTable,
     source: "ai",
   };
+}
+
+/** The showdown never changes the result: put back the decision scores and winner under the AI's words. */
+function keepScores(v: Verdict, req: JudgeReq): Verdict {
+  const weights = req.scenario.weights ?? {};
+  const teams = v.teams.map((t) => ({ ...t, score: baseline(req.teams.find((x) => x.player === t.player)!, weights) }));
+  return { ...v, teams, winner: pickWinner(teams) };
 }
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
@@ -335,14 +350,16 @@ export function needsAi(req: JudgeReq): { needed: boolean; reason: string } {
 export async function judge(input: JudgeReq, client: LLM | null = defaultClient()): Promise<Verdict> {
   const req = sanitize(input);
   if (!req.teams.length) return fallbackVerdict(req);
-  const gate = needsAi(req);
+  // A player pressed "Write the showdown": skip the gate (the route's rate limit still applies). JUDGE_MODE=off still wins.
+  const narrative = input.narrative === true && (process.env.JUDGE_MODE || "").toLowerCase() !== "off";
+  const gate = narrative ? { needed: true, reason: "narrative" } : needsAi(req);
   if (!gate.needed) {
     trackServer("judge_call", { game: req.game, source: "decision", reason: gate.reason, teams: req.teams.length });
     return fallbackVerdict(req, "decision");
   }
   if (!client) {
     trackServer("judge_call", { game: req.game, source: "fallback_no_key", reason: gate.reason, teams: req.teams.length });
-    return fallbackVerdict(req, "decision");
+    return fallbackVerdict(req, narrative ? "fallback" : "decision");
   }
 
   const weights = req.scenario.weights ?? {};
@@ -357,8 +374,9 @@ export async function judge(input: JudgeReq, client: LLM | null = defaultClient(
   const t0 = Date.now();
   let usage: { model: string; tokensIn: number; tokensOut: number } | null = null;
   try {
-    const text = await withTimeout(client.complete(SYSTEM, user, (u) => (usage = u)), TIMEOUT_MS);
-    const v = validateAi(extractJson(text), req);
+    const text = await withTimeout(client.complete(narrative ? NARRATIVE_SYSTEM : SYSTEM, user, (u) => (usage = u)), TIMEOUT_MS);
+    const raw = validateAi(extractJson(text), req);
+    const v = raw && narrative ? keepScores(raw, req) : raw;
     // Cost per game: tokens in/out and latency, plus whether the answer was usable.
     trackServer("judge_call", { game: req.game, source: v ? "ai" : "fallback_invalid", ms: Date.now() - t0, teams: req.teams.length, ...(usage ?? {}) });
     return v ?? fallbackVerdict(req);

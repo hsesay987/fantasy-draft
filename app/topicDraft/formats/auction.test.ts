@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { init, open, placeBid, settle, pass, validateBid, maxBid, aiAct, currentItem, slotsLeft, opener, nominate, nominator, aiNominate } from "./auction";
+import { init, open, placeBid, settle, pass, validateBid, maxBid, aiAct, currentItem, slotsLeft, opener, nominate, nominator, aiNominate, lotOver } from "./auction";
 
 const ids = Array.from({ length: 30 }, (_, i) => `i${i}`);
 const mk = (players = ["A", "B"]) => init({ players, budget: 20, teamSize: 3, poolIds: ids, seed: 7 });
@@ -125,6 +125,67 @@ describe("auction", () => {
       expect(s.budgets[p]!).toBeGreaterThanOrEqual(0);
       expect(slotsLeft(s, p)).toBe(0);
     }
+  });
+
+  describe("lot closes when nobody else can bid", () => {
+    it("a bid nobody else can afford to beat sells at once, without waiting for the timer", () => {
+      let s = open(mk(), 0);
+      s = { ...s, budgets: { A: 20, B: 4 } }; // B's max bid: 4 - (3 - 1) = 2
+      expect(maxBid(s, "B")).toBe(2);
+      s = placeBid(s, "A", 2, 10);
+      expect(s.rosters.A).toEqual([{ itemId: expect.any(String), price: 2 }]);
+      expect(s.lastSold).toMatchObject({ by: "A", price: 2 });
+      expect(s.index).toBe(1);
+    });
+
+    it("stays open while someone can still afford one more dollar", () => {
+      let s = open(mk(), 0);
+      s = { ...s, budgets: { A: 20, B: 5 } }; // B max 3
+      s = placeBid(s, "A", 2, 10);
+      expect(lotOver(s)).toBe(false);
+      expect(s.bid).toEqual({ amount: 2, by: "A" });
+      s = placeBid(s, "B", 3, 11); // A can beat $3, so it stays open
+      expect(s.bid.by).toBe("B");
+      expect(lotOver(s)).toBe(false);
+    });
+
+    it("the last possible bidder taking the bid closes the lot when the rest passed or are broke", () => {
+      let s = open(mk(["A", "B", "C"]), 0);
+      s = { ...s, budgets: { A: 20, B: 21, C: 3 } }; // A max $18, B max $19, C max $1
+      s = placeBid(s, "A", 1, 1);
+      s = pass(s, "C", 2); // C out; B could still raise
+      expect(s.index).toBe(0);
+      s = placeBid(s, "B", 19, 3); // A (max 18) can't beat it, C passed
+      expect(s.lastSold).toMatchObject({ by: "B", price: 19 });
+    });
+
+    it("pass closes the lot once the remaining others cannot afford to raise", () => {
+      let s = open(mk(["A", "B", "C"]), 0);
+      s = { ...s, budgets: { A: 20, B: 20, C: 20 } };
+      s = placeBid(s, "A", 1, 1);
+      s = placeBid(s, "B", 10, 2);
+      s = { ...s, budgets: { ...s.budgets, C: 12 } }; // C max 10: can't beat $10
+      expect(lotOver(s)).toBe(false); // A can still raise
+      s = pass(s, "A", 3);
+      expect(s.lastSold).toMatchObject({ by: "B", price: 10 });
+    });
+
+    it("settle closes an over lot before the deadline; no lot is over before a bid or while nominating", () => {
+      const s0 = open(mk(), 0);
+      expect(lotOver(s0)).toBe(false);
+      const over = { ...s0, bid: { amount: 5, by: "A" }, budgets: { A: 20, B: 4 } };
+      expect(lotOver(over)).toBe(true);
+      expect(settle(over, 1).lastSold).toMatchObject({ by: "A", price: 5 });
+      const nom = open(init({ players: ["A", "B"], budget: 20, teamSize: 3, poolIds: ids, seed: 7, nominate: { n: 3 } }), 0);
+      expect(lotOver(nom)).toBe(false);
+    });
+
+    it("a lone player with an open slot wins the lot on their opening bid", () => {
+      let s = open(mk(), 0);
+      s = { ...s, rosters: { A: [], B: [{ itemId: "x1", price: 1 }, { itemId: "x2", price: 1 }, { itemId: "x3", price: 1 }] } };
+      s = placeBid(s, "A", 1, 5);
+      expect(s.rosters.A!.length).toBe(1);
+    });
   });
 
   describe("nominate (random roll) mode", () => {

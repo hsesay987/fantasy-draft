@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { LogIn, LogOut, User } from "lucide-react";
 import { useAuth } from "@/app/hooks/useAuth";
 import { useEffect, useRef, useState } from "react";
+import { UserAvatar } from "./UserAvatar";
+import { isPro, PRO_LAUNCHED } from "../topicDraft/plans";
 
 export default function UserMenu() {
   const { user, setAuth } = useAuth();
@@ -42,7 +44,7 @@ export default function UserMenu() {
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-2 text-sm text-muted-foreground hover:text-white"
       >
-        <User className="w-4 h-4" />
+        <UserAvatar avatar={user.avatar} size={24} />
         <span className="max-w-[140px] truncate">
           {user.username || user.name || user.email}
         </span>
@@ -77,13 +79,24 @@ export default function UserMenu() {
           </button>
           <button
             onClick={() => {
-              router.push("/account/subscription");
+              router.push("/account/stats");
               setOpen(false);
             }}
             className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-white/10"
           >
-            Subscription
+            My stats
           </button>
+          {(PRO_LAUNCHED || isPro(user)) && (
+            <button
+              onClick={() => {
+                router.push("/account/subscription");
+                setOpen(false);
+              }}
+              className="block w-full px-4 py-2 text-left text-sm text-foreground hover:bg-white/10"
+            >
+              Subscription
+            </button>
+          )}
 
           {user.isAdmin && (
             <button

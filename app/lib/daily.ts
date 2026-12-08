@@ -1,5 +1,6 @@
 import { API_URL } from "../play/onlineApi";
 import { voterId } from "./triviaRate";
+import { identityHeaders } from "./plan";
 
 export type DailyGame = "summit" | "hotair" | "costimation" | "toprung" | "pecking" | "npat";
 export const DAILY_GAMES: DailyGame[] = ["summit", "hotair", "costimation", "toprung", "pecking", "npat"];
@@ -73,10 +74,24 @@ export function myStats(g: DailyGame, today: string) {
   return { played: all.length, streak, bestStreak: best, best: scores.length ? Math.max(...scores) : 0, average: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0 };
 }
 
-export async function fetchPuzzle(g: DailyGame): Promise<Puzzle> {
-  const res = await fetch(`${API_URL}/daily/${g}`);
+/** Today's puzzle, or a past day's from the archive (the API checks the player's plan for how far back they can go). */
+export async function fetchPuzzle(g: DailyGame, day?: string): Promise<Puzzle> {
+  const res = await fetch(`${API_URL}/daily/${g}${day ? `?day=${day}` : ""}`, { headers: identityHeaders() });
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Today's puzzle is not available right now.");
   return res.json();
+}
+
+/** The first day the archive reaches back to; move it when the launch version resets the dailies (matches the API). */
+export const ARCHIVE_EPOCH = "2026-10-31";
+/** Days before `today`, newest first, back to the archive's start (at most `max`). */
+export function archiveDays(today: string, max = 60): string[] {
+  const out: string[] = [];
+  for (let t = Date.parse(`${today}T00:00:00Z`) - 86_400_000; out.length < max; t -= 86_400_000) {
+    const d = new Date(t).toISOString().slice(0, 10);
+    if (d < ARCHIVE_EPOCH) break;
+    out.push(d);
+  }
+  return out;
 }
 
 /** `answers` is NPAT's typed answers, `{ category, text }` each, for the server to re-check and count. */

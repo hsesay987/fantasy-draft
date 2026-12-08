@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Crown, Loader2, Rocket, ShieldCheck, Trophy } from "lucide-react";
 import { useAuth } from "@/app/hooks/useAuth";
+import { PRO_PERKS } from "../../topicDraft/plans";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
@@ -155,16 +156,16 @@ export default function SubscriptionPage() {
 
         <div className="grid gap-4 md:grid-cols-3">
           <PlanCard
-            label="Monthly"
-            price="$3.99"
+            label="Pro monthly"
+            price="$5"
             subtext="per month"
             cta="Start monthly"
             onClick={() => startCheckout("monthly")}
             disabled={loading || isFounder || isActive}
           />
           <PlanCard
-            label="Yearly"
-            price="$30"
+            label="Pro yearly"
+            price="$50"
             subtext="per year"
             highlight
             cta="Start yearly"
@@ -222,10 +223,8 @@ export default function SubscriptionPage() {
               <Rocket className="h-5 w-5 text-secondary" /> Perks
             </h2>
             <ul className="text-sm text-muted-foreground space-y-2">
-              <li>🛡️ No ads across the experience</li>
-              <li>🚀 Priority access to new draft and quiz modes</li>
-              <li>🎟️ Unlimited game creation + early beta invites</li>
-              <li>🌟 Founders get a lifetime badge and perks</li>
+              {PRO_PERKS.map((p) => <li key={p}>{p}</li>)}
+              <li>Founders keep Pro for life</li>
             </ul>
           </div>
         </div>

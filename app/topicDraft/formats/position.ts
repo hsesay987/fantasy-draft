@@ -83,6 +83,20 @@ export const POOL_ROLES: Record<string, Role[]> = {
     R("cb", "Centre-Back", { defending: 3, physical: 2, pace: 0.8 }),
     R("gk", "Goalkeeper", { defending: 2.5, physical: 2, passing: 1 }),
   ],
+  nfl: [
+    R("qb", "Quarterback", { passing: 3, impact: 1, athleticism: 0.5 }),
+    R("rb", "Running Back", { rushing: 3, athleticism: 1.5, receiving: 0.5 }),
+    R("wr", "Wide Receiver", { receiving: 3, athleticism: 1.5 }),
+    R("te", "Tight End", { receiving: 2.5, athleticism: 1, impact: 1 }),
+    R("def", "Defender", { defense: 3, athleticism: 1 }),
+  ],
+  desserts: [
+    R("showstopper", "Showstopper", { presentation: 3, taste: 1 }),
+    R("crowd", "Crowd-Pleaser", { taste: 3, comfort: 1 }),
+    R("cosy", "Comfort Pick", { comfort: 3, sweetness: 1 }),
+    R("treat", "Indulgence", { richness: 3, sweetness: 1.5 }),
+    R("light", "Light Finish", { lightness: 3, taste: 1 }),
+  ],
   films: [
     R("opener", "Opening Night", { visuals: 2.5, audience: 2, impact: 1 }),
     R("crowd", "Crowd-Pleaser", { audience: 3, rewatch: 2 }),
@@ -126,6 +140,17 @@ export const POOL_ROLES: Record<string, Role[]> = {
     R("scout", "Scout", { speed: 3, intellect: 1.5 }),
   ],
 };
+
+// Teams share one set of roles; cartoon and anime series judge like TV shows.
+const TEAM_ROLES: Role[] = [
+  R("dynasty", "Dynasty", { titles: 3, legacy: 1 }),
+  R("contender", "Contender", { recent: 3, titles: 0.5 }),
+  R("fanfave", "Fan Favourite", { fans: 3, legacy: 1 }),
+  R("fortress", "Fortress", { home: 3, fans: 1 }),
+  R("bestdressed", "Best Dressed", { look: 3, fans: 0.5 }),
+];
+for (const id of ["nba-teams", "nfl-teams", "football-clubs"]) POOL_ROLES[id] = TEAM_ROLES;
+for (const id of ["cartoon-shows", "anime-series"]) POOL_ROLES[id] = POOL_ROLES.shows!;
 
 export const rolesFor = (poolId: string): Role[] => {
   if (POOL_ROLES[poolId]) return POOL_ROLES[poolId]!;

@@ -24,6 +24,11 @@ const LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
   superheroes: () => import("./data/superheroes.json"),
   videogames: () => import("./data/videogames.json"),
   villains: () => import("./data/villains.json"),
+  nfl: () => import("./data/nfl.json"),
+  "football-clubs": () => import("./data/football-clubs.json"),
+  "cartoon-shows": () => import("./data/cartoon-shows.json"),
+  "anime-series": () => import("./data/anime-series.json"),
+  desserts: () => import("./data/desserts.json"),
 };
 
 /** The same topics as Pinpoint, in the same order. A test holds the two lists together. */
@@ -44,6 +49,7 @@ const IMAGE_KIND: Record<string, string> = {
   superheroes: "herowiki", villains: "herowiki", anime: "anilist", pokemon: "poke", flags: "flag",
   history: "wiki", football: "wiki", films: "wiki", shows: "wiki", nba: "wiki", food: "wiki", geography: "wiki", books: "wiki", music: "wiki",
   disney: "wiki", movies: "wiki", videogames: "wiki",
+  nfl: "wiki", "football-clubs": "wiki", "cartoon-shows": "wiki", "anime-series": "wiki", desserts: "wiki",
 };
 
 export const clueImage = (pool: string, clue: ThreadClue) => `${IMAGE_KIND[pool] ?? "wiki"}:${clue.q ?? clue.name}`;

@@ -22,7 +22,7 @@ export type Landing = {
 export const LANDINGS: Landing[] = [
   {
     slug: "classic-draft", ids: ["snake"], seoTitle: "Classic Draft: Snake Draft Game for Any Topic",
-    description: "Take turns drafting superheroes, anime, NBA legends or movie icons in snake order, with roles and bans. An AI judge scores every team. Free to play.",
+    description: "Take turns drafting superheroes, anime, NBA and NFL legends or movie icons in snake order, with roles and bans. An AI judge scores every team. Free to play.",
     about: ["Classic Draft is the snake draft you know from fantasy sports, for anything. Pick a topic, take turns choosing from the pool, and watch the order flip every round so nobody keeps the first pick.", "Add roles and bans to make every pick count. When the rosters are full, the AI judge reads each team against the mission and explains who drafted best."],
     aka: ["snake draft game", "fantasy draft with friends"],
   },
@@ -88,7 +88,7 @@ export const LANDINGS: Landing[] = [
   {
     slug: "vowel-play", ids: ["vowelplay"], seoTitle: "Vowel Play: Missing Vowels Quiz Game",
     description: "The vowels are gone. Name the character, country or player from the letters that are left. A fast missing-vowels quiz, solo or head to head.",
-    about: ["Vowel Play shows a name with every vowel removed. SPDRMN, anyone? Work out what's left and say it before the time runs down.", "Play solo against the clock or head to head against a friend, with topics from superheroes to capital cities."],
+    about: ["Vowel Play shows a name with every vowel removed. SPDRMN, anyone? Work out what's left and say it before the time runs down.", "Play solo against the clock or head to head against a friend, with topics from superheroes and NFL stars to cartoons, desserts and capital cities."],
     aka: ["missing vowels game", "no vowels quiz"],
   },
   {

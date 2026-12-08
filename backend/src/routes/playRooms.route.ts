@@ -5,17 +5,20 @@ import { newSeed, shuffle } from "../shared/topicDraft/rng";
 import { poolsOf } from "../shared/play/types";
 import { normalizeClue } from "../shared/topicDraft/party/clueText";
 import { BANK_CATEGORIES } from "../shared/topicDraft/formats/toprung";
-import { sanitizeSetup, act, backToLobby, createRoom, getRoom, isHost, joinRoom, leaveRoom, needsQuiz, seatFor, seenIn, seenSeat, setGame, setScreen, setStatLink, snapshot, startRoom, startTournament, endTournament, hostToken, kickSeat, publicRooms, seatInfo, setListing, shouldAutoStart, type Joiner } from "../services/playRooms";
+import { sanitizeSetup, act, backToLobby, createRoom, getRoom, isHost, joinRoom, leaveRoom, needsQuiz, seatFor, seenIn, seenSeat, setGame, setScreen, setStatLink, snapshot, startRoom, startTournament, endTournament, hostToken, kickSeat, publicRooms, seatInfo, setListing, shouldAutoStart, roomHostInfo, type Joiner } from "../services/playRooms";
 import crypto from "crypto";
 import * as Match from "../services/matchmaking";
 import prisma from "../lib/prisma";
-import type { AuthedRequest } from "../middleware/auth";
 import type { Request } from "express";
 
 import { rateLimit } from "../lib/rateLimit";
 import { customSlugOf, isCustomDeckPool, loadCustomDeck } from "../services/customDeck";
 import { captureError } from "../lib/monitoring";
 import type { SetupCustom } from "../shared/topicDraft/custom";
+import type { AuthedRequest } from "../middleware/auth";
+import { limitsFor, proOnlySetup, type Tier } from "../shared/topicDraft/plans";
+import { capMessage, consume, subjectOf } from "../services/usage.service";
+import { prismaUsageStore, tierForUser } from "../services/usage.store";
 import type { TriviaCategory } from "../shared/topicDraft/trivia/types";
 
 /** Load the community deck a setup names, if it names one. A deck that can't be played comes back as an error. */
@@ -134,9 +137,17 @@ const cleanSetup = (raw: any) => {
   return { ...clean, opts: { ...clean.opts, avoid } };
 };
 
+/** A setup only a Pro host may run, as a 402 reason, or null. Rooms made before this was known count as Pro (never locked mid-party). */
+const proBlock = (setup: unknown, tier: string | undefined) => (tier && !limitsFor(tier as Tier).partyControls ? proOnlySetup(sanitizeSetup(setup) as any) : null);
+
+
 // Create a room, with a game already picked (`setup`) or empty for the host to pick one in the lobby.
-router.post("/", async (req, res) => {
+// Anyone can host a room, private (shared by code) or public (on Find a room); Pro unlocks every setting.
+router.post("/", async (req: AuthedRequest, res) => {
   if (limited(req.ip ?? "anon")) return res.status(429).json({ error: "Slow down — try again in a minute" });
+  const tier: "guest" | "free" | "pro" = await tierForUser(req.userId).catch(() => (req.userId ? "free" : "guest"));
+  const block = proBlock(req.body?.setup, tier);
+  if (block) return res.status(402).json({ error: block, pro: true });
   const mod = await moderate([...(req.body?.setup ? userText(req.body.setup) : []), req.body?.name]);
   if (!mod.ok) return res.status(400).json({ error: mod.reason });
   const quiz = await quizFor(cleanSetup(req.body?.setup));
@@ -144,7 +155,7 @@ router.post("/", async (req, res) => {
   if ("error" in deck) return res.status(400).json({ error: deck.error });
   const who = await joinerOf(req);
   if (await takenByAccount(req.body?.name, who)) return res.status(400).json({ error: "That's another player's username. Sign in, or pick another name." });
-  const r = createRoom(req.body?.setup ?? null, req.body?.name, quiz, deck.custom, who);
+  const r = createRoom(req.body?.setup ?? null, req.body?.name, quiz, deck.custom, who, { isPublic: !!req.body?.public, subject: subjectOf(req.userId, req.headers["x-guest-id"], req.ip), tier });
   if ("error" in r) return res.status(400).json({ error: r.error });
   res.json({ code: r.room.code, token: r.seat.token, snapshot: snapshot(r.room, r.seat.token) });
 });
@@ -283,6 +294,8 @@ router.post("/:code/game", async (req, res) => {
   const room = getRoom(req.params.code);
   if (!room) return res.status(404).json({ error: "Room not found" });
   if (!seatFor(room, req.body?.token)) return res.status(403).json({ error: "Not in this room" });
+  const block = proBlock(req.body?.setup, roomHostInfo(room.code)?.tier);
+  if (block) return res.status(402).json({ error: block, pro: true });
   const mod = await moderate(userText(req.body?.setup));
   if (!mod.ok) return res.status(400).json({ error: mod.reason });
   const quiz = await quizFor(cleanSetup(req.body?.setup), seenIn(room));
@@ -339,6 +352,12 @@ router.post("/:code/tournament/end", (req, res) => {
 router.post("/:code/start", async (req, res) => {
   const room = getRoom(req.params.code);
   if (!room) return res.status(404).json({ error: "Room not found" });
+  // Each game the room starts counts once against the creator's daily cap; a counting failure never stops the party.
+  const info = roomHostInfo(room.code);
+  if (info?.subject && info.tier && isHost(room, req.body?.token) && room.status !== "playing") {
+    const v = await consume(prismaUsageStore, info.subject, info.tier, "game").catch(() => null);
+    if (v && !v.ok) return res.status(402).json({ error: capMessage(v), pro: true });
+  }
   const r = await begin(room, req.body?.token);
   if ("error" in r) return res.status(400).json({ error: r.error });
   res.json(snapshot(room, req.body?.token));

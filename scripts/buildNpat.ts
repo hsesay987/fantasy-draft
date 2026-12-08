@@ -598,6 +598,22 @@ const SPECS: Record<string, Spec> = {
       return byYear(await scoreByViews(cands.map((c) => ({ ...c, also: cleanAliases([surname(c.name), ...(c.also ?? [])].filter(Boolean) as string[], c.name) })), false), 2000);
     },
   },
+  nbaplayer: {
+    title: "NBA player", blurb: "A basketball player who played in the NBA, past or present; surnames count", top: 1200,
+    source: "Wikidata (basketball players who played for an NBA team, with articles in 12+ Wikipedias); familiarity from Wikipedia page views",
+    build: async () => {
+      const cands = await wikidata(`?i wdt:P106 wd:Q3665646; wdt:P54 ?t; wikibase:sitelinks ?s . ?t wdt:P118 wd:Q155223 . FILTER(?s >= 12)`);
+      return byYear(await scoreByViews(cands.map((c) => ({ ...c, also: cleanAliases([surname(c.name), ...(c.also ?? [])].filter(Boolean) as string[], c.name) })), false), 1600);
+    },
+  },
+  nflplayer: {
+    title: "NFL player", blurb: "An American football player who played in the NFL, past or present; surnames count", top: 1200,
+    source: "Wikidata (American football players who played for an NFL team, with articles in 5+ Wikipedias); familiarity from Wikipedia page views",
+    build: async () => {
+      const cands = await wikidata(`?i wdt:P106 wd:Q19204627; wdt:P54 ?t; wikibase:sitelinks ?s . ?t wdt:P118 wd:Q1215884 . FILTER(?s >= 5)`);
+      return byYear(await scoreByViews(cands.map((c) => ({ ...c, also: cleanAliases([surname(c.name), ...(c.also ?? [])].filter(Boolean) as string[], c.name) })), false), 1600);
+    },
+  },
   film: {
     title: "Film", blurb: "A film title", top: 1500,
     source: "Wikidata (films with articles in 35+ Wikipedias); familiarity from Wikipedia page views",
@@ -769,7 +785,7 @@ const topicPartners = (): string[] => ["name", "animal", "thing"];
 // - everything else: a one-word alias among the COMMON_WORDS most said words (FrequencyWords) that shares no word with
 //   the name is dropped ("Painter", "Killer"), and so is a short one (5 letters or fewer) that is no English word on
 //   that list at all, which catches cooking French ("Porc", "Ail").
-const PEOPLE = new Set(["musician", "footballer", "superhero", "name"]);
+const PEOPLE = new Set(["musician", "footballer", "nbaplayer", "nflplayer", "superhero", "name"]);
 const TITLES = new Set(["film", "tv"]);
 const PLACES = new Set(["place", "country"]);
 const COMMON_WORDS = 20_000;

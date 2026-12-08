@@ -78,6 +78,9 @@ model User {
   subscriptionEnds DateTime?
   isFounder        Boolean   @default(false)
 
+  // Account icon: a glyph and colours chosen in the account editor ({ glyph, bg, fg }).
+  avatar           Json?
+
   // relationships
   drafts              Draft[]
   rooms               Room[]               @relation("RoomHost")
@@ -623,10 +626,13 @@ model DailyResult {
   player    String // anonymous id kept in the player's browser
   score     Float // 0 to 1: how far along the journey they got
   detail    Json?
+  /// The account that played, when signed in (results still count once per browser).
+  userId    String?
   createdAt DateTime @default(now())
 
   @@unique([game, day, player])
   @@index([game, day])
+  @@index([userId])
 }
 
 // ───────────────────────────── Content ─────────────────────────────
@@ -993,4 +999,32 @@ model RoomReport {
   resolvedAt     DateTime?
 
   @@index([resolvedAt, createdAt])
+}
+
+/// How many times a player used something that has a cap (games, AI prompts, retries, creations) in one period.
+/// `subject` is "u:<userId>" for an account or "g:<guestId>" for a browser; `period` is a UTC day or month.
+model UsageCounter {
+  id        String   @id @default(cuid())
+  subject   String
+  kind      String
+  period    String
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([subject, kind, period])
+  @@index([period])
+}
+
+/// One finished game for a signed-in player: solo, vs AI, a room or a daily. Feeds the stats page.
+model GameStat {
+  id        String   @id @default(cuid())
+  userId    String
+  game      String // a format id ("snake", "toprung") or a daily ("daily:summit", "pinpoint:films")
+  pool      String?
+  result    String // "win" | "loss" | "done"
+  score     Float? // 0 to 1 where the game has one
+  createdAt DateTime @default(now())
+
+  @@index([userId, game])
+  @@index([userId, createdAt])
 }

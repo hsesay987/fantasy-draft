@@ -27,6 +27,7 @@ import { useCommunityPicks } from "./useCommunityPicks";
 import { MatchFinder } from "./views/MatchFinder";
 import { useAuth } from "../hooks/useAuth";
 import { BossPicker, Collapse, CustomItems, Field, LoadoutEditor, RolesEditor, Stepper, inputCls } from "./setupParts";
+import { limitFrom, takeUse } from "../lib/plan";
 
 /** `online`: a room with a code for friends. `match`: Online, which finds strangers to play. */
 type Mode = "solo" | "ai" | "local" | "online" | "match";
@@ -110,6 +111,8 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
   const [mystery, setMystery] = useState(false);
   const [mode, setMode] = useState<Mode>(room || search.get("online") === "1" ? "online" : search.get("match") === "1" ? "match" : format === "blind" ? "solo" : "ai");
   const [name, setName] = useState("You");
+  const { user: signedIn } = useAuth();
+  const [listPublic, setListPublic] = useState(false);
   const [rivals, setRivals] = useState(1);
   const [localNames, setLocalNames] = useState(["Player 1", "Player 2"]);
   const [opts, setOpts] = useState<Opts>(() => baseOpts(initialPool, format).opts);
@@ -121,7 +124,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
   const [creating, setCreating] = useState(false);
   const [matching, setMatching] = useState<GameSetup | null>(null);
   const remote = mode === "online" || mode === "match";
-  const username = useAuth().user?.username ?? null; // Online seats signed-in players under their username
+  const username = signedIn?.username ?? null; // Online seats signed-in players under their username
 
   useEffect(() => {
     track("game_setup_started", { format, pool: initialPool });
@@ -217,6 +220,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
       setNetError(null);
       const r = await setRoomGame(room.code, room.token, setup);
       setCreating(false);
+      if (limitFrom(r.status, r.data)) return;
       if (!r.ok) return setNetError(r.data.error ?? "Couldn't set the game");
       room.onDone();
       return;
@@ -228,8 +232,9 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
     if (mode === "online") {
       setCreating(true);
       setNetError(null);
-      const r = await createRoom(setup, name.trim() || "Host");
+      const r = await createRoom(setup, name.trim() || "Host", listPublic);
       setCreating(false);
+      if (limitFrom(r.status, r.data)) return;
       if (!r.ok) return setNetError(r.data.error ?? "Couldn't create the room");
       saveToken(r.data.code, r.data.token);
       track("room_created", { format, pool: setup.pool, seats_max: 6 });
@@ -241,6 +246,11 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
       setup.quiz = (await fetchQuiz(format, pool, setup.opts.avoid, opts.teamSize)) ?? undefined;
       setCreating(false);
     }
+    // A new solo game counts once against today's cap (guests and free accounts); resuming one does not.
+    setCreating(true);
+    const allowed = await takeUse("game");
+    setCreating(false);
+    if (!allowed) return;
     saveSetup(setup);
     router.push(`/play/${format}/game`);
   }
@@ -346,6 +356,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
           <Chip selected={mode === "match"} onClick={() => setMode("match")}>Online</Chip>
         </div>
         {mode === "online" && <p className="text-sm text-muted-foreground">You&apos;ll get a room code to share. Friends join from any device — 2 to 6 players.</p>}
+        {mode === "online" && !room && <div className="flex flex-wrap gap-2"><Chip selected={!listPublic} onClick={() => setListPublic(false)}>Private (code only)</Chip><Chip selected={listPublic} onClick={() => setListPublic(true)}>Public: list it for anyone</Chip></div>}
         {mode === "match" && <p className="text-sm text-muted-foreground">Play this game with someone new. Online is new, so few people may be searching: it can take a while or find no one.</p>}
         {mode !== "local" ? (
           <div className="grid gap-4 sm:grid-cols-2">
@@ -438,6 +449,15 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
             </Field>
             <Field label="Add your own character"><CustomItems pool={pool} items={opts.customItems} onChange={(i) => set("customItems", i)} /></Field>
           </>
+        )}
+        {(meta.usesPool || format === "imposter") && (
+          <Field label="Pool view" hint="The default for everyone. Each player can still change theirs during the game.">
+            <div className="flex flex-wrap gap-2">
+              {format !== "imposter" && <Chip selected={opts.poolStats !== false} onClick={() => set("poolStats", opts.poolStats === false)}>Show stats</Chip>}
+              <Chip selected={(opts.poolView ?? (format === "imposter" ? "search" : "browse")) === "browse"} onClick={() => set("poolView", "browse")}>Browse whole pool</Chip>
+              <Chip selected={(opts.poolView ?? (format === "imposter" ? "search" : "browse")) === "search"} onClick={() => set("poolView", "search")}>Search only</Chip>
+            </div>
+          </Field>
         )}
       </Collapse>
 

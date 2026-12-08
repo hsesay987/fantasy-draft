@@ -539,7 +539,7 @@
     "chili pepper",
     "nam phrik phao",
     "stock",
-    "Kaffir Lime Leaf",
+    "kaffir lime leaf",
     "galangal"
    ]
   },
@@ -597,8 +597,8 @@
    ]
   },
   "mac-and-cheese": {
-   "country": "United Kingdom",
-   "continent": "Europe",
+   "country": "United States",
+   "continent": "North America",
    "type": [
     "pasta dish"
    ],
@@ -650,6 +650,1395 @@
     "Lentinula edodes",
     "Napa cabbage",
     "Auricularia heimuer"
+   ]
+  },
+  "gnocchi": {
+   "country": "Italy",
+   "continent": "Europe",
+   "type": [
+    "pasta",
+    "dumpling"
+   ],
+   "ingredients": [
+    "wheat flour",
+    "egg as food",
+    "potato"
+   ]
+  },
+  "minestrone": {
+   "country": "Ancient Rome",
+   "continent": "Afro-Eurasia",
+   "type": [
+    "vegetable soup"
+   ],
+   "ingredients": [
+    "Broad Bean",
+    "leek",
+    "Allium sativum",
+    "Daucus carota subsp. sativus",
+    "broccoli"
+   ]
+  },
+  "quiche-lorraine": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "tart",
+    "meat pastry"
+   ],
+   "ingredients": [
+    "egg as food",
+    "shortcrust pastry",
+    "migaine"
+   ]
+  },
+  "tortilla-espanola": {
+   "country": "Spain",
+   "continent": "Europe",
+   "type": [
+    "appetizer",
+    "potato dish"
+   ],
+   "ingredients": [
+    "chicken egg",
+    "potato",
+    "onion",
+    "olive oil",
+    "table salt"
+   ]
+  },
+  "chicken-tikka-masala": {
+   "country": "India",
+   "continent": "Asia",
+   "type": [
+    "dish",
+    "Indian curry"
+   ],
+   "ingredients": [
+    "ginger",
+    "chili pepper",
+    "tomato",
+    "garlic",
+    "coconut"
+   ]
+  },
+  "clam-chowder": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "fish soup",
+    "chowder"
+   ],
+   "ingredients": [
+    "clam",
+    "broth"
+   ]
+  },
+  "poke": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "salad",
+    "raw fish dish"
+   ],
+   "ingredients": [
+    "yellowfin tuna",
+    "sashimi",
+    "rice"
+   ]
+  },
+  "sweet-and-sour-pork": {
+   "country": "People's Republic of China",
+   "continent": "Asia",
+   "type": [
+    "sweet and sour pork",
+    "food"
+   ]
+  },
+  "jiaozi": {
+   "country": "People's Republic of China",
+   "continent": "Asia",
+   "type": [
+    "stuffed pasta",
+    "dumpling"
+   ],
+   "ingredients": [
+    "flour",
+    "meat"
+   ]
+  },
+  "gyoza": {
+   "country": "People's Republic of China",
+   "continent": "Asia",
+   "type": [
+    "stuffed pasta",
+    "dumpling"
+   ],
+   "ingredients": [
+    "flour",
+    "meat"
+   ]
+  },
+  "spaghetti-bolognese": {
+   "country": "Italy",
+   "continent": "Europe",
+   "type": [
+    "ragù",
+    "sauce"
+   ],
+   "ingredients": [
+    "carrot",
+    "minced meat",
+    "tomato",
+    "celery",
+    "onion"
+   ]
+  },
+  "arancini": {
+   "country": "Italy",
+   "continent": "Europe",
+   "type": [
+    "rice ball",
+    "rice dish"
+   ],
+   "ingredients": [
+    "rice",
+    "bread crumbs"
+   ]
+  },
+  "bruschetta": {
+   "country": "Italy",
+   "continent": "Europe",
+   "type": [
+    "tomato dish",
+    "bread dish"
+   ],
+   "ingredients": [
+    "tomato",
+    "garlic",
+    "condiment",
+    "bread"
+   ]
+  },
+  "coq-au-vin": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "braising",
+    "chicken dish"
+   ],
+   "ingredients": [
+    "chicken as food",
+    "wine",
+    "garlic",
+    "lardon",
+    "edible mushroom"
+   ]
+  },
+  "steak-frites": {
+   "country": "Belgium",
+   "continent": "Europe",
+   "type": [
+    "meat",
+    "beef dish"
+   ],
+   "ingredients": [
+    "fries",
+    "steak"
+   ]
+  },
+  "bangers-and-mash": {
+   "country": "United Kingdom",
+   "continent": "Europe",
+   "type": [
+    "potato dish"
+   ],
+   "ingredients": [
+    "mashed potato",
+    "sausage"
+   ]
+  },
+  "chow-mein": {
+   "country": "People's Republic of China",
+   "continent": "Asia",
+   "type": [
+    "noodle dish"
+   ],
+   "ingredients": [
+    "noodle",
+    "chicken as food",
+    "onion",
+    "celery"
+   ]
+  },
+  "katsu-curry": {
+   "country": "Japan",
+   "continent": "Asia",
+   "type": [
+    "curry"
+   ]
+  },
+  "okonomiyaki": {
+   "country": "Japan",
+   "continent": "Asia",
+   "type": [
+    "teppanyaki",
+    "pancake"
+   ],
+   "ingredients": [
+    "Brassica oleracea var. capitata",
+    "egg",
+    "wheat flour",
+    "sauce"
+   ]
+  },
+  "tteokbokki": {
+   "country": "Korea",
+   "continent": "Asia",
+   "type": [
+    "bokkeum",
+    "bunsik"
+   ],
+   "ingredients": [
+    "tteokmyeon"
+   ]
+  },
+  "spanakopita": {
+   "country": "Greece",
+   "continent": "Europe",
+   "type": [
+    "pie",
+    "pastry"
+   ],
+   "ingredients": [
+    "phyllo",
+    "spinach"
+   ]
+  },
+  "wiener-schnitzel": {
+   "country": "Austria",
+   "continent": "Europe",
+   "type": [
+    "schnitzel"
+   ],
+   "ingredients": [
+    "veal",
+    "egg as food",
+    "bread crumbs"
+   ]
+  },
+  "osso-buco": {
+   "country": "Italy",
+   "continent": "Europe",
+   "type": [
+    "casserole",
+    "dish"
+   ],
+   "ingredients": [
+    "veal"
+   ]
+  },
+  "calzone": {
+   "country": "Italy",
+   "continent": "Europe",
+   "type": [
+    "turnover",
+    "pizza"
+   ],
+   "ingredients": [
+    "ricotta"
+   ]
+  },
+  "beef-bourguignon": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "beef dish"
+   ],
+   "ingredients": [
+    "beef",
+    "broth",
+    "red wine"
+   ]
+  },
+  "bouillabaisse": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "ragout",
+    "fish soup"
+   ],
+   "ingredients": [
+    "fish",
+    "tomato",
+    "olive oil",
+    "white wine",
+    "crouton"
+   ]
+  },
+  "french-onion-soup": {
+   "country": "France",
+   "continent": "Europe",
+   "type": [
+    "onion soup"
+   ],
+   "ingredients": [
+    "onion",
+    "bouillon",
+    "cheese",
+    "bread"
+   ]
+  },
+  "escargots": {
+   "country": "Morocco",
+   "continent": "Africa",
+   "type": [
+    "land snail",
+    "food"
+   ],
+   "ingredients": [
+    "Helix pomatia"
+   ]
+  },
+  "gazpacho": {
+   "country": "Spain",
+   "continent": "Europe",
+   "type": [
+    "cold sweet soup",
+    "tomato dish"
+   ],
+   "ingredients": [
+    "olive oil",
+    "vinegar",
+    "table salt",
+    "bread",
+    "tomato"
+   ]
+  },
+  "patatas-bravas": {
+   "country": "Spain",
+   "continent": "Europe",
+   "type": [
+    "potato dish"
+   ],
+   "ingredients": [
+    "potato",
+    "Salsa brava"
+   ]
+  },
+  "shepherd-s-pie": {
+   "country": "United Kingdom",
+   "continent": "Europe",
+   "type": [
+    "meat pie",
+    "potato dish"
+   ],
+   "ingredients": [
+    "meat",
+    "potato",
+    "mashed potato"
+   ]
+  },
+  "sunday-roast": {
+   "country": "England",
+   "continent": "Europe",
+   "type": [
+    "potato dish"
+   ],
+   "ingredients": [
+    "potato",
+    "stuffing",
+    "roast beef",
+    "gravy",
+    "Yorkshire pudding"
+   ]
+  },
+  "beef-wellington": {
+   "country": "England",
+   "continent": "Europe",
+   "type": [
+    "beef dish"
+   ],
+   "ingredients": [
+    "puff pastry",
+    "beef tenderloin"
+   ]
+  },
+  "cornish-pasty": {
+   "country": "United Kingdom",
+   "continent": "Europe",
+   "type": [
+    "pastry",
+    "cuisine"
+   ]
+  },
+  "haggis": {
+   "country": "Scotland",
+   "continent": "Europe",
+   "type": [
+    "savory pudding",
+    "meat dish"
+   ]
+  },
+  "hot-dog": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "dish",
+    "meat pastry"
+   ],
+   "ingredients": [
+    "baked good",
+    "hot dog bun",
+    "sauce",
+    "Vienna sausage"
+   ]
+  },
+  "buffalo-wings": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "chicken dish"
+   ],
+   "ingredients": [
+    "chicken wing",
+    "butter"
+   ]
+  },
+  "philly-cheesesteak": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "sandwich"
+   ],
+   "ingredients": [
+    "beefsteak",
+    "processed cheese",
+    "hoagie roll"
+   ]
+  },
+  "chili-con-carne": {
+   "country": "Mexico",
+   "continent": "North America",
+   "type": [
+    "stew"
+   ],
+   "ingredients": [
+    "minced meat",
+    "chili pepper"
+   ]
+  },
+  "caesar-salad": {
+   "country": "Italy",
+   "continent": "Europe",
+   "type": [
+    "salad"
+   ],
+   "ingredients": [
+    "Romaine lettuce",
+    "Parmesan",
+    "crouton",
+    "lemon juice",
+    "olive oil"
+   ]
+  },
+  "gumbo": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "stew",
+    "food"
+   ],
+   "ingredients": [
+    "tomato",
+    "Capsicum annuum",
+    "okra",
+    "bell pepper",
+    "celery"
+   ]
+  },
+  "jambalaya": {
+   "country": "Louisiana",
+   "continent": "North America",
+   "type": [
+    "stew"
+   ],
+   "ingredients": [
+    "ham",
+    "tomato",
+    "shrimp and prawn as food",
+    "chicken as food",
+    "Capsicum annuum"
+   ]
+  },
+  "lobster-roll": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "sandwich"
+   ],
+   "ingredients": [
+    "hot dog bun",
+    "lobster"
+   ]
+  },
+  "pulled-pork": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "pork dish"
+   ],
+   "ingredients": [
+    "pork"
+   ]
+  },
+  "bagel-and-lox": {
+   "country": "United States",
+   "continent": "North America",
+   "type": [
+    "salmon dish"
+   ],
+   "ingredients": [
+    "salmon",
+    "cured salmon"
+   ]
+  },
+  "burrito": {
+   "country": "Mexico",
+   "continent": "North America",
+   "type": [
+    "wrap",
+    "roll"
+   ],
+   "ingredients": [
+    "wheat tortilla",
+    "stuffing"
+   ]
+  },
+  "quesadilla": {
+   "country": "Mexico",
+   "continent": "North America",
+   "type": [
+    "dish",
+    "stuffed flatbread"
+   ],
+   "ingredients": [
+    "wheat tortilla",
+    "cheese",
+    "tortilla"
+   ]
+  },
+  "tamales": {
+   "country": "Mesoamerica",
+   "type": [
+    "dish"
+   ],
+   "ingredients": [
+    "cornmeal",
+    "banana leaf",
+    "beef",
+    "chicken as food",
+    "corn husk"
+   ]
+  },
+  "mole-poblano": {
+   "country": "Mexico",
+   "continent": "North America",
+   "type": [
+    "sauce"
+   ],
+   "ingredients": [
+    "Capsicum"
+   ]
+  },
+  "pozole": {
+   "country": "Mexico",
+   "continent": "North America",
+   "type": [
+    "soup",
+    "food"
+   ],
+   "ingredients": [
+    "hominy"
+   ]
+  },
+  "nachos": {
+   "country": "Mexico",
+   "continent": "North America",
+   "type": [
+    "dish"
+   ],
+   "ingredients": [
+    "tortilla chip",
+    "cheese sauce"
+   ]
+  },
+  "kung-pao-chicken": {
+   "country": "People's Republic of China",
+   "continent": "Asia",
+   "type": [
+    "chicken dish"
+   ],
+   "ingredients": [
+    "Shaoxing wine",
+    "Sichuan pepper",
+    "chicken as food",
+    "peanut"
+   ]
+  },
+  "fried-rice": {
+   "country": "People's Republic of China",
+   "continent": "Asia",
+   "type": [
+    "rice dish"
+   ],
+   "ingredients": [
+    "fish",
+    "onion",
+    "vegetable oil",
+    "cooked rice",
+    "egg as food"
+   ]
+  },
+  "hot-pot": {
+   "country": "China",
+   "continent": "Asia",
+   "type": [
+    "dish",
+    "soup"
+   ]
+  },
+  "char-siu": {
+   "country": "People's Republic of China",
+   "continent": "Asia",
+   "type": [
+    "pork dish"
+   ],
+   "ingredients": [
+    "five-spice powder",
+    "rice wine",
+    "pork",
+    "fermented bean curd",
+    "honey"
+   ]
+  },
+  "spring-rolls": {
+   "country": "People's Republic of China",
+   "continent": "Asia",
+   "type": [
+    "dim sum"
+   ]
+  },
+  "takoyaki": {
+   "country": "Japan",
+   "continent": "Asia",
+   "type": [
+    "octopus dish",
+    "yakimono"
+   ],
+   "ingredients": [
+    "wheat flour",
+    "octopus as food",
+    "beni shōga",
+    "green laver",
+    "katsuobushi"
+   ]
+  },
+  "udon": {
+   "country": "Japan",
+   "continent": "Asia",
+   "type": [
+    "Japanese noodles"
+   ],
+   "ingredients": [
+    "wheat flour"
+   ]
+  },
+  "yakitori": {
+   "country": "Japan",
+   "continent": "Asia",
+   "type": [
+    "dish",
+    "yakimono"
+   ],
+   "ingredients": [
+    "chicken as food"
+   ]
+  },
+  "miso-soup": {
+   "country": "Japan",
+   "continent": "Asia",
+   "type": [
+    "soup",
+    "shirumono"
+   ],
+   "ingredients": [
+    "miso",
+    "dashi"
+   ]
+  },
+  "bulgogi": {
+   "country": "Korea",
+   "continent": "Asia",
+   "type": [
+    "beef dish"
+   ],
+   "ingredients": [
+    "beef"
+   ]
+  },
+  "japchae": {
+   "country": "Korea",
+   "continent": "Asia",
+   "type": [
+    "Korean noodles",
+    "pasta dish"
+   ],
+   "ingredients": [
+    "cellophane noodles"
+   ]
+  },
+  "kimchi": {
+   "country": "Korea",
+   "continent": "Asia",
+   "type": [
+    "fermented food",
+    "pickle"
+   ],
+   "ingredients": [
+    "Napa cabbage",
+    "white radish",
+    "ginger",
+    "garlic",
+    "chili powder"
+   ]
+  },
+  "masala-dosa": {
+   "country": "India",
+   "continent": "Asia",
+   "type": [
+    "dosa"
+   ],
+   "ingredients": [
+    "rice",
+    "lentil"
+   ]
+  },
+  "chana-masala": {
+   "country": "India",
+   "continent": "Asia",
+   "type": [
+    "salan"
+   ],
+   "ingredients": [
+    "chickpea",
+    "masala",
+    "sauce"
+   ]
+  },
+  "samosa": {
+   "country": "Middle East",
+   "continent": "Afro-Eurasia",
+   "type": [
+    "dish",
+    "pastry"
+   ],
+   "ingredients": [
+    "wheat flour",
+    "potato",
+    "Pisum sativum",
+    "meat",
+    "carrot"
+   ]
+  },
+  "tandoori-chicken": {
+   "country": "India",
+   "continent": "Asia",
+   "type": [
+    "chicken dish"
+   ],
+   "ingredients": [
+    "chicken as food",
+    "yogurt"
+   ]
+  },
+  "rogan-josh": {
+   "country": "Iran",
+   "continent": "Asia",
+   "type": [
+    "mutton curry",
+    "lamb dish"
+   ],
+   "ingredients": [
+    "lamb meat"
+   ]
+  },
+  "dal-makhani": {
+   "country": "India",
+   "continent": "Asia",
+   "type": [
+    "dish",
+    "Indian curry"
+   ],
+   "ingredients": [
+    "Vigna mungo"
+   ]
+  },
+  "vindaloo": {
+   "country": "India",
+   "continent": "Asia",
+   "type": [
+    "Indian curry"
+   ],
+   "ingredients": [
+    "ginger",
+    "chili pepper",
+    "pork",
+    "sugar",
+    "vinegar"
+   ]
+  },
+  "massaman-curry": {
+   "country": "Thailand",
+   "continent": "Asia",
+   "type": [
+    "Thai curry"
+   ],
+   "ingredients": [
+    "meat"
+   ]
+  },
+  "som-tam": {
+   "country": "Southeast Asia",
+   "continent": "Asia",
+   "type": [
+    "fruit salad"
+   ],
+   "ingredients": [
+    "shrimp paste",
+    "papaya",
+    "salted crab",
+    "nam pu",
+    "garlic"
+   ]
+  },
+  "banh-mi": {
+   "country": "South Vietnam",
+   "continent": "Asia",
+   "type": [
+    "submarine sandwich"
+   ],
+   "ingredients": [
+    "rousong",
+    "pâté",
+    "vegetable"
+   ]
+  },
+  "bun-cha": {
+   "country": "Vietnam",
+   "continent": "Asia",
+   "type": [
+    "noodle"
+   ],
+   "ingredients": [
+    "rice vermicelli",
+    "pork",
+    "vegetable",
+    "fish sauce",
+    "nước chấm"
+   ]
+  },
+  "laksa": {
+   "country": "Iran",
+   "continent": "Asia",
+   "type": [
+    "noodle soup"
+   ],
+   "ingredients": [
+    "chicken as food",
+    "rice vermicelli",
+    "chicken egg",
+    "seedling",
+    "holy basil"
+   ]
+  },
+  "satay": {
+   "country": "Indonesia",
+   "continent": "Asia",
+   "type": [
+    "skewer"
+   ],
+   "ingredients": [
+    "meat",
+    "offal",
+    "chicken as food",
+    "fish",
+    "seafood"
+   ]
+  },
+  "chicken-adobo": {
+   "country": "Philippines",
+   "continent": "Asia",
+   "type": [
+    "dish"
+   ],
+   "ingredients": [
+    "pork",
+    "vinegar",
+    "soy sauce",
+    "bay leaf",
+    "meat"
+   ]
+  },
+  "doner-kebab": {
+   "country": "Ottoman Empire",
+   "continent": "Asia",
+   "type": [
+    "lamb dish",
+    "fast food"
+   ],
+   "ingredients": [
+    "flatbread",
+    "meat",
+    "vegetable"
+   ]
+  },
+  "shakshuka": {
+   "country": "Egypt",
+   "continent": "Africa",
+   "type": [
+    "egg dish"
+   ],
+   "ingredients": [
+    "egg as food",
+    "tomato",
+    "onion",
+    "chili pepper"
+   ]
+  },
+  "tabbouleh": {
+   "country": "Syria",
+   "continent": "Asia",
+   "type": [
+    "salad",
+    "vegetable dish"
+   ],
+   "ingredients": [
+    "parsley",
+    "bulgur",
+    "lemon juice",
+    "olive oil"
+   ]
+  },
+  "baba-ghanoush": {
+   "country": "Egypt",
+   "continent": "Africa",
+   "type": [
+    "salad",
+    "meze"
+   ],
+   "ingredients": [
+    "eggplant",
+    "tehina"
+   ]
+  },
+  "kibbeh": {
+   "country": "Iraq",
+   "continent": "Asia",
+   "type": [
+    "food",
+    "dish"
+   ],
+   "ingredients": [
+    "bulgur",
+    "minced meat",
+    "onion"
+   ]
+  },
+  "souvlaki": {
+   "country": "Greece",
+   "continent": "Europe",
+   "type": [
+    "dish"
+   ]
+  },
+  "couscous": {
+   "country": "Maghreb",
+   "continent": "Africa",
+   "type": [
+    "convenience food",
+    "flour-based food"
+   ],
+   "ingredients": [
+    "wheat",
+    "vegetable",
+    "meat"
+   ]
+  },
+  "bobotie": {
+   "country": "South Africa",
+   "continent": "Africa",
+   "type": [
+    "dish"
+   ],
+   "ingredients": [
+    "minced meat",
+    "dried fruit",
+    "egg as food"
+   ]
+  },
+  "suya": {
+   "country": "Nigeria",
+   "continent": "Africa",
+   "type": [
+    "meat dish"
+   ],
+   "ingredients": [
+    "beef",
+    "goat meat",
+    "Skewered Goose Liver",
+    "ram",
+    "tripe"
+   ]
+  },
+  "asado": {
+   "country": "Argentina",
+   "continent": "South America",
+   "type": [
+    "meat dish"
+   ],
+   "ingredients": [
+    "beef",
+    "pork",
+    "lamb meat",
+    "llama",
+    "chorizo"
+   ]
+  },
+  "arepas": {
+   "country": "Colombia",
+   "continent": "South America",
+   "type": [
+    "flatbread dish"
+   ],
+   "ingredients": [
+    "maize flour"
+   ]
+  },
+  "lomo-saltado": {
+   "country": "Peru",
+   "continent": "South America",
+   "type": [
+    "dish",
+    "beef dish"
+   ],
+   "ingredients": [
+    "meat",
+    "aji amarillo",
+    "vinegar",
+    "soy sauce"
+   ]
+  },
+  "pupusas": {
+   "country": "El Salvador",
+   "continent": "North America",
+   "type": [
+    "tortilla"
+   ],
+   "ingredients": [
+    "cornmeal",
+    "rice flour"
+   ]
+  },
+  "ackee-and-saltfish": {
+   "country": "Jamaica",
+   "continent": "North America",
+   "type": [
+    "fish dish"
+   ],
+   "ingredients": [
+    "Blighia sapida",
+    "dried and salted cod"
+   ]
+  },
+  "currywurst": {
+   "country": "Germany",
+   "continent": "Europe",
+   "type": [
+    "dish",
+    "fast food"
+   ],
+   "ingredients": [
+    "curry powder",
+    "sausage",
+    "curry ketchup"
+   ]
+  },
+  "bratwurst": {
+   "country": "Germany",
+   "continent": "Europe",
+   "type": [
+    "sausage",
+    "veal dish"
+   ],
+   "ingredients": [
+    "pork",
+    "beef",
+    "veal"
+   ]
+  },
+  "pretzel": {
+   "country": "Germany",
+   "continent": "Europe",
+   "type": [
+    "kringle",
+    "lye roll"
+   ],
+   "ingredients": [
+    "caraway seeds",
+    "table salt",
+    "flour"
+   ]
+  },
+  "borscht": {
+   "country": "Kievan Rus'",
+   "continent": "Europe",
+   "type": [
+    "beetroot soup"
+   ],
+   "ingredients": [
+    "white cabbage",
+    "Beta vulgaris",
+    "potato",
+    "carrot",
+    "onion"
+   ]
+  },
+  "beef-stroganoff": {
+   "country": "Russia",
+   "continent": "Europe",
+   "type": [
+    "Beef Stroganoff",
+    "beef dish"
+   ],
+   "ingredients": [
+    "beef",
+    "smetana",
+    "tomato paste"
+   ]
+  },
+  "cheese-fondue": {
+   "country": "Switzerland",
+   "continent": "Europe",
+   "type": [
+    "food"
+   ],
+   "ingredients": [
+    "cheese",
+    "meat"
+   ]
+  },
+  "fufu": {
+   "country": "Ghana",
+   "continent": "Africa",
+   "type": [
+    "dish",
+    "swallow"
+   ],
+   "ingredients": [
+    "cassava root",
+    "water"
+   ]
+  },
+  "injera": {
+   "country": "Ethiopia",
+   "continent": "Africa",
+   "type": [
+    "flatbread",
+    "sourdough bread"
+   ],
+   "ingredients": [
+    "teff flour",
+    "water"
+   ]
+  },
+  "thieboudienne": {
+   "country": "Senegal",
+   "continent": "Africa",
+   "type": [
+    "fish dish"
+   ],
+   "ingredients": [
+    "Oryza sativa",
+    "fish",
+    "tomato sauce",
+    "vegetable",
+    "rice"
+   ]
+  },
+  "nyama-choma": {
+   "country": "Kenya",
+   "continent": "Africa",
+   "type": [
+    "dish"
+   ],
+   "ingredients": [
+    "mutton"
+   ]
+  },
+  "ugali": {
+   "country": "Kenya",
+   "continent": "Africa",
+   "type": [
+    "swallow"
+   ],
+   "ingredients": [
+    "cornmeal",
+    "Mielie-meal"
+   ]
+  },
+  "chakalaka": {
+   "country": "South Africa",
+   "continent": "Africa",
+   "type": [
+    "side dish"
+   ],
+   "ingredients": [
+    "vegetable",
+    "tomato",
+    "bean",
+    "onion"
+   ]
+  },
+  "akara": {
+   "country": "Ghana",
+   "continent": "Africa",
+   "type": [
+    "food",
+    "dish"
+   ],
+   "ingredients": [
+    "Capsicum",
+    "palm oil",
+    "black-eyed pea",
+    "onion",
+    "table salt"
+   ]
+  },
+  "pap-and-vleis": {
+   "country": "Kenya",
+   "continent": "Africa",
+   "type": [
+    "swallow"
+   ],
+   "ingredients": [
+    "cornmeal",
+    "Mielie-meal"
+   ]
+  },
+  "koshari": {
+   "country": "Egypt",
+   "continent": "Africa",
+   "type": [
+    "dish"
+   ],
+   "ingredients": [
+    "rice",
+    "macaroni",
+    "lentil",
+    "tomato sauce",
+    "chickpea"
+   ]
+  },
+  "mafe": {
+   "country": "Senegal",
+   "continent": "Africa",
+   "type": [
+    "peanut sauces"
+   ],
+   "ingredients": [
+    "chicken",
+    "Allium",
+    "Allium sativum",
+    "cabbage",
+    "leaf"
+   ]
+  },
+  "chivito": {
+   "country": "Uruguay",
+   "continent": "South America",
+   "type": [
+    "sandwich"
+   ]
+  },
+  "saltena": {
+   "country": "Bolivia",
+   "continent": "South America",
+   "type": [
+    "empanada"
+   ],
+   "ingredients": [
+    "meat",
+    "gelatin",
+    "dough",
+    "beef"
+   ]
+  },
+  "ajiaco": {
+   "country": "Colombia",
+   "continent": "South America",
+   "type": [
+    "guiso",
+    "potato dish"
+   ],
+   "ingredients": [
+    "potato"
+   ]
+  },
+  "pabellon-criollo": {
+   "country": "Venezuela",
+   "continent": "South America",
+   "type": [
+    "rice dish",
+    "platter"
+   ],
+   "ingredients": [
+    "white rice",
+    "ropa vieja",
+    "frijoles negros",
+    "tajada"
+   ]
+  },
+  "moqueca": {
+   "country": "Brazil",
+   "continent": "South America",
+   "type": [
+    "fish dish"
+   ],
+   "ingredients": [
+    "seafood"
+   ]
+  },
+  "choripan": {
+   "country": "Argentina",
+   "continent": "South America",
+   "type": [
+    "sandwich"
+   ],
+   "ingredients": [
+    "chorizo"
+   ]
+  },
+  "anticuchos": {
+   "country": "Peru",
+   "continent": "South America",
+   "type": [
+    "dish"
+   ],
+   "ingredients": [
+    "meat",
+    "offal",
+    "Capsicum chinense"
    ]
   }
  }

@@ -623,6 +623,769 @@
    "count": 2,
    "adopted": 1500,
    "population": 5404700
+  },
+  "spain": {
+   "continent": "Europe",
+   "colours": [
+    "Red",
+    "Yellow"
+   ],
+   "count": 2,
+   "adopted": 1785,
+   "population": 48592909
+  },
+  "egypt": {
+   "continent": "Africa",
+   "colours": [
+    "Red",
+    "White",
+    "Black",
+    "Yellow"
+   ],
+   "count": 4,
+   "adopted": 1984,
+   "population": 114535772
+  },
+  "thailand": {
+   "continent": "Asia",
+   "colours": [
+    "Red",
+    "White",
+    "Blue"
+   ],
+   "count": 3,
+   "adopted": 1917,
+   "population": 66188503
+  },
+  "peru": {
+   "continent": "South America",
+   "colours": [
+    "Red",
+    "White"
+   ],
+   "count": 2,
+   "adopted": 1825,
+   "population": 34157732
+  },
+  "united-arab-emirates": {
+   "continent": "Asia",
+   "colours": [
+    "Green",
+    "White",
+    "Black",
+    "Red"
+   ],
+   "count": 4,
+   "adopted": 1971,
+   "population": 9890400
+  },
+  "singapore": {
+   "continent": "Asia",
+   "colours": [
+    "Red",
+    "White"
+   ],
+   "count": 2,
+   "adopted": 1959,
+   "population": 5866139
+  },
+  "portugal": {
+   "continent": "Europe",
+   "colours": [
+    "Green",
+    "Red",
+    "Yellow"
+   ],
+   "count": 3,
+   "adopted": 1912,
+   "population": 10347892
+  },
+  "iran": {
+   "continent": "Asia",
+   "colours": [
+    "Green",
+    "White",
+    "Red",
+    "Yellow"
+   ],
+   "count": 4,
+   "adopted": 1980,
+   "population": 92417700
+  },
+  "cuba": {
+   "continent": "North America",
+   "colours": [
+    "Blue",
+    "White",
+    "Red"
+   ],
+   "count": 3,
+   "adopted": 1849,
+   "population": 10985974
+  },
+  "chile": {
+   "continent": "South America",
+   "colours": [
+    "Red",
+    "White",
+    "Blue"
+   ],
+   "count": 3,
+   "adopted": 1817,
+   "population": 19458000
+  },
+  "colombia": {
+   "continent": "South America",
+   "colours": [
+    "Yellow",
+    "Blue",
+    "Red"
+   ],
+   "count": 3,
+   "adopted": 1861,
+   "population": 52321152
+  },
+  "maldives": {
+   "continent": "Asia",
+   "colours": [
+    "Red",
+    "Green",
+    "White"
+   ],
+   "count": 3,
+   "adopted": 1965,
+   "population": 436330
+  },
+  "bolivia": {
+   "continent": "South America",
+   "colours": [
+    "Red",
+    "Yellow",
+    "Green"
+   ],
+   "count": 3,
+   "adopted": 1851,
+   "population": 12244159
+  },
+  "ecuador": {
+   "continent": "South America",
+   "colours": [
+    "Yellow",
+    "Blue",
+    "Red",
+    "Green",
+    "White",
+    "Brown"
+   ],
+   "count": 6,
+   "adopted": 1830,
+   "population": 16938986
+  },
+  "paraguay": {
+   "continent": "South America",
+   "colours": [
+    "Red",
+    "White",
+    "Blue"
+   ],
+   "count": 3,
+   "adopted": 2013,
+   "population": 6811297
+  },
+  "uruguay": {
+   "continent": "South America",
+   "colours": [
+    "White",
+    "Blue",
+    "Yellow"
+   ],
+   "count": 3,
+   "adopted": 1830,
+   "population": 3444263
+  },
+  "venezuela": {
+   "continent": "South America",
+   "colours": [
+    "Yellow",
+    "Blue",
+    "Red",
+    "White"
+   ],
+   "count": 4,
+   "adopted": 2007,
+   "population": 31250306
+  },
+  "costa-rica": {
+   "continent": "North America",
+   "colours": [
+    "Blue",
+    "White",
+    "Red"
+   ],
+   "count": 3,
+   "adopted": 1848,
+   "population": 5265575
+  },
+  "panama": {
+   "continent": "North America",
+   "colours": [
+    "White",
+    "Blue",
+    "Red"
+   ],
+   "count": 3,
+   "adopted": 1925,
+   "population": 4570133
+  },
+  "guatemala": {
+   "continent": "North America",
+   "colours": [
+    "Blue",
+    "White"
+   ],
+   "count": 2,
+   "adopted": 1871,
+   "population": 17263239
+  },
+  "dominican-republic": {
+   "continent": "North America",
+   "colours": [
+    "White",
+    "Blue",
+    "Red"
+   ],
+   "count": 3,
+   "adopted": 1862,
+   "population": 10760028
+  },
+  "bahamas": {
+   "continent": "North America",
+   "colours": [
+    "Aquamarine",
+    "Yellow",
+    "Black"
+   ],
+   "count": 3,
+   "population": 399440
+  },
+  "trinidad-and-tobago": {
+   "continent": "North America",
+   "colours": [
+    "Red",
+    "Black",
+    "White"
+   ],
+   "count": 3,
+   "adopted": 1962,
+   "population": 1369125
+  },
+  "senegal": {
+   "continent": "Africa",
+   "colours": [
+    "Green",
+    "Yellow",
+    "Red"
+   ],
+   "count": 3,
+   "adopted": 1960,
+   "population": 16876720
+  },
+  "tanzania": {
+   "continent": "Africa",
+   "colours": [
+    "Green",
+    "Black",
+    "Blue",
+    "Yellow"
+   ],
+   "count": 4,
+   "adopted": 1964,
+   "population": 57310019
+  },
+  "uganda": {
+   "continent": "Africa",
+   "colours": [
+    "Black",
+    "Yellow",
+    "Red",
+    "White"
+   ],
+   "count": 4,
+   "adopted": 1962,
+   "population": 47123531
+  },
+  "rwanda": {
+   "continent": "Africa",
+   "colours": [
+    "Blue",
+    "Yellow",
+    "Green"
+   ],
+   "count": 3,
+   "adopted": 2001,
+   "population": 14569341
+  },
+  "cameroon": {
+   "continent": "Africa",
+   "colours": [
+    "Green",
+    "Red",
+    "Yellow"
+   ],
+   "count": 3,
+   "adopted": 1975,
+   "population": 28372687
+  },
+  "ivory-coast": {
+   "continent": "Africa",
+   "colours": [
+    "Orange",
+    "White",
+    "Green"
+   ],
+   "count": 3,
+   "adopted": 1959,
+   "population": 31165654
+  },
+  "algeria": {
+   "continent": "Africa",
+   "colours": [
+    "Red",
+    "White",
+    "Green"
+   ],
+   "count": 3,
+   "adopted": 1962,
+   "population": 46164219
+  },
+  "tunisia": {
+   "continent": "Africa",
+   "colours": [
+    "Red",
+    "White"
+   ],
+   "count": 2,
+   "adopted": 1831,
+   "population": 11565204
+  },
+  "zimbabwe": {
+   "continent": "Africa",
+   "colours": [
+    "Green",
+    "Yellow",
+    "Black",
+    "Red"
+   ],
+   "count": 4,
+   "adopted": 1980,
+   "population": 15178979
+  },
+  "zambia": {
+   "continent": "Africa",
+   "colours": [
+    "Green",
+    "Orange",
+    "Red",
+    "Black"
+   ],
+   "count": 4,
+   "adopted": 1964,
+   "population": 19610769
+  },
+  "angola": {
+   "continent": "Africa",
+   "colours": [
+    "Red",
+    "Black",
+    "Yellow"
+   ],
+   "count": 3,
+   "adopted": 1975,
+   "population": 36749906
+  },
+  "sierra-leone": {
+   "continent": "Africa",
+   "colours": [
+    "Green",
+    "White",
+    "Blue"
+   ],
+   "count": 3,
+   "adopted": 1961,
+   "population": 7557212
+  },
+  "dr-congo": {
+   "continent": "Africa",
+   "colours": [
+    "Blue",
+    "Yellow",
+    "Red"
+   ],
+   "count": 3,
+   "adopted": 2006,
+   "population": 105789731
+  },
+  "madagascar": {
+   "continent": "Africa",
+   "colours": [
+    "Red",
+    "Green",
+    "White"
+   ],
+   "count": 3,
+   "adopted": 1958,
+   "population": 31964956
+  },
+  "botswana": {
+   "continent": "Africa",
+   "colours": [
+    "Blue",
+    "Black",
+    "White"
+   ],
+   "count": 3,
+   "adopted": 1966,
+   "population": 2480244
+  },
+  "namibia": {
+   "continent": "Africa",
+   "colours": [
+    "Blue",
+    "Red",
+    "Green",
+    "White",
+    "Yellow"
+   ],
+   "count": 5,
+   "adopted": 1990,
+   "population": 2533794
+  },
+  "sudan": {
+   "continent": "Africa",
+   "colours": [
+    "Red",
+    "White",
+    "Black",
+    "Green"
+   ],
+   "count": 4,
+   "adopted": 1970,
+   "population": 40533330
+  },
+  "mali": {
+   "continent": "Africa",
+   "colours": [
+    "Green",
+    "Yellow",
+    "Red"
+   ],
+   "count": 3,
+   "adopted": 1961,
+   "population": 22395489
+  },
+  "libya": {
+   "continent": "Africa",
+   "colours": [
+    "Green",
+    "Red",
+    "Black",
+    "White"
+   ],
+   "count": 4,
+   "adopted": 1951,
+   "population": 7381023
+  },
+  "mauritius": {
+   "continent": "Africa",
+   "colours": [
+    "Red",
+    "Blue",
+    "Yellow",
+    "Green"
+   ],
+   "count": 4,
+   "adopted": 1968,
+   "population": 1264613
+  },
+  "austria": {
+   "continent": "Europe",
+   "colours": [
+    "Red",
+    "White"
+   ],
+   "count": 2,
+   "adopted": 1918,
+   "population": 8979894
+  },
+  "czech-republic": {
+   "continent": "Europe",
+   "colours": [
+    "White",
+    "Red",
+    "Blue"
+   ],
+   "count": 3,
+   "adopted": 1993,
+   "population": 10909500
+  },
+  "hungary": {
+   "continent": "Europe",
+   "colours": [
+    "Red",
+    "White",
+    "Green"
+   ],
+   "count": 3,
+   "adopted": 1957,
+   "population": 9603634
+  },
+  "romania": {
+   "continent": "Europe",
+   "colours": [
+    "Blue",
+    "Yellow",
+    "Red"
+   ],
+   "count": 3,
+   "adopted": 1848,
+   "population": 19053815
+  },
+  "croatia": {
+   "continent": "Europe",
+   "colours": [
+    "Red",
+    "White",
+    "Blue",
+    "Cyan",
+    "Yellow",
+    "Black"
+   ],
+   "count": 6,
+   "adopted": 1990,
+   "population": 3871833
+  },
+  "serbia": {
+   "continent": "Europe",
+   "colours": [
+    "Red",
+    "Blue",
+    "White"
+   ],
+   "count": 3,
+   "adopted": 1882,
+   "population": 6605168
+  },
+  "bulgaria": {
+   "continent": "Europe",
+   "colours": [
+    "White",
+    "Green",
+    "Red"
+   ],
+   "count": 3,
+   "adopted": 1879,
+   "population": 6423207
+  },
+  "estonia": {
+   "continent": "Europe",
+   "colours": [
+    "Blue",
+    "Black",
+    "White"
+   ],
+   "count": 3,
+   "adopted": 1918,
+   "population": 1369995
+  },
+  "latvia": {
+   "continent": "Europe",
+   "colours": [
+    "Carmine",
+    "White"
+   ],
+   "count": 2,
+   "adopted": 1923,
+   "population": 1845096
+  },
+  "lithuania": {
+   "continent": "Europe",
+   "colours": [
+    "Yellow",
+    "Green",
+    "Red"
+   ],
+   "count": 3,
+   "adopted": 1820,
+   "population": 2860002
+  },
+  "malta": {
+   "continent": "Europe",
+   "colours": [
+    "White",
+    "Red"
+   ],
+   "count": 2,
+   "adopted": 1964,
+   "population": 553214
+  },
+  "georgia": {
+   "continent": "Europe",
+   "colours": [
+    "White",
+    "Red"
+   ],
+   "count": 2,
+   "adopted": 2004,
+   "population": 3929581
+  },
+  "philippines": {
+   "continent": "Asia",
+   "colours": [
+    "Red",
+    "White",
+    "Yellow",
+    "Blue"
+   ],
+   "count": 4,
+   "adopted": 1898,
+   "population": 112729484
+  },
+  "malaysia": {
+   "continent": "Asia",
+   "colours": [
+    "Red",
+    "White",
+    "Blue",
+    "Yellow"
+   ],
+   "count": 4,
+   "adopted": 1963,
+   "population": 34231700
+  },
+  "kuwait": {
+   "continent": "Asia",
+   "colours": [
+    "Green",
+    "White",
+    "Red",
+    "Black"
+   ],
+   "count": 4,
+   "adopted": 1961,
+   "population": 4464000
+  },
+  "oman": {
+   "continent": "Asia",
+   "colours": [
+    "White",
+    "Red",
+    "Green"
+   ],
+   "count": 3,
+   "adopted": 1995,
+   "population": 4829480
+  },
+  "jordan": {
+   "continent": "Asia",
+   "colours": [
+    "Black",
+    "White",
+    "Green",
+    "Red"
+   ],
+   "count": 4,
+   "adopted": 1928,
+   "population": 10428241
+  },
+  "kazakhstan": {
+   "continent": "Europe",
+   "colours": [
+    "Blue",
+    "Yellow"
+   ],
+   "count": 2,
+   "adopted": 1992,
+   "population": 20139914
+  },
+  "uzbekistan": {
+   "continent": "Asia",
+   "colours": [
+    "Blue",
+    "White",
+    "Green",
+    "Red"
+   ],
+   "count": 4,
+   "adopted": 1991,
+   "population": 34915100
+  },
+  "mongolia": {
+   "continent": "Asia",
+   "colours": [
+    "Red",
+    "Blue",
+    "Yellow"
+   ],
+   "count": 3,
+   "adopted": 1992,
+   "population": 3409939
+  },
+  "cambodia": {
+   "continent": "Asia",
+   "colours": [
+    "Blue",
+    "Red",
+    "White"
+   ],
+   "count": 3,
+   "adopted": 1948,
+   "population": 17423880
+  },
+  "myanmar": {
+   "continent": "Asia",
+   "colours": [
+    "Yellow",
+    "Green",
+    "Red",
+    "White"
+   ],
+   "count": 4,
+   "adopted": 2010,
+   "population": 53370609
+  },
+  "north-korea": {
+   "continent": "Asia",
+   "colours": [
+    "Red",
+    "White",
+    "Blue"
+   ],
+   "count": 3,
+   "adopted": 1948,
+   "population": 26418204
+  },
+  "fiji": {
+   "continent": "Oceania",
+   "colours": [
+    "Blue",
+    "White",
+    "Red"
+   ],
+   "count": 3,
+   "adopted": 1970,
+   "population": 926276
+  },
+  "papua-new-guinea": {
+   "continent": "Oceania",
+   "colours": [
+    "Black",
+    "Red",
+    "White",
+    "Yellow"
+   ],
+   "count": 4,
+   "adopted": 1971,
+   "population": 8935000
   }
  }
 }
