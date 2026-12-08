@@ -44,11 +44,16 @@ const router = Router();
  * Who is taking a seat. Signed-in players with a username sit under it, linked to their account (banned accounts are
  * already signed out by the auth check). Everyone also carries a hashed network address, so a kicked guest stays out.
  */
+/** A name lookup that gives up after a moment, so a slow or missing database never holds up a room. */
+const LOOKUP_MS = 1500;
+const quick = <T,>(p: Promise<T>): Promise<T | null> =>
+  Promise.race([p.catch(() => null), new Promise<null>((res) => setTimeout(() => res(null), LOOKUP_MS).unref?.())]);
+
 async function joinerOf(req: Request): Promise<Joiner> {
   const addr = crypto.createHash("sha256").update(`room:${req.ip ?? ""}`).digest("hex").slice(0, 24);
   const userId = (req as AuthedRequest).userId;
   if (!userId) return { addr };
-  const u = await prisma.user.findUnique({ where: { id: userId }, select: { username: true } }).catch(() => null);
+  const u = await quick(prisma.user.findUnique({ where: { id: userId }, select: { username: true } }));
   return u?.username ? { userId, username: u.username, addr } : { addr };
 }
 
@@ -57,7 +62,7 @@ async function takenByAccount(name: unknown, who: Joiner) {
   if (who.userId) return false;
   const key = String(name ?? "").trim().toLowerCase();
   if (!key) return false;
-  return !!(await prisma.user.findUnique({ where: { usernameKey: key }, select: { id: true } }).catch(() => null));
+  return !!(await quick(prisma.user.findUnique({ where: { usernameKey: key }, select: { id: true } })));
 }
 
 /** Start the game the host set up: the Start button, and rooms that start themselves when they fill. */
