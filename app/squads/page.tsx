@@ -10,7 +10,7 @@ import { useAuth } from "../hooks/useAuth";
 import { groupsApi, type SquadCard } from "../lib/groupsApi";
 
 export default function SquadsPage() {
-  const { token } = useAuth();
+  const { token, ready } = useAuth();
   const router = useRouter();
   const [squads, setSquads] = useState<SquadCard[] | null>(null);
   const [name, setName] = useState("");
@@ -34,6 +34,13 @@ export default function SquadsPage() {
     router.push(`/squads/${r.data.group.id}`);
   }
 
+  if (!ready)
+    return (
+      <PageShell width="sm">
+        <PageHeader title="Squads" subtitle="The friends you play with, in one place." icon={Users} />
+        <p className="text-muted-foreground">Loading…</p>
+      </PageShell>
+    );
   if (!token)
     return (
       <PageShell width="sm">

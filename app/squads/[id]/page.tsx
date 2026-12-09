@@ -17,7 +17,7 @@ import { SquadBoard } from "../SquadBoard";
 
 export default function SquadPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { token, user } = useAuth();
+  const { token, user, ready } = useAuth();
   const router = useRouter();
   const [squad, setSquad] = useState<Squad | null | "missing">(null);
   const [editing, setEditing] = useState<string | "new" | null>(null);
@@ -39,6 +39,13 @@ export default function SquadPage({ params }: { params: Promise<{ id: string }> 
     return () => { live = false; };
   }, [token, id]);
 
+  if (!ready)
+    return (
+      <PageShell width="md">
+        <PageHeader title="Squad" icon={Users} />
+        <p className="text-muted-foreground">Loading…</p>
+      </PageShell>
+    );
   if (!token)
     return (
       <PageShell width="md">
