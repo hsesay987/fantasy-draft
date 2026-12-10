@@ -13,7 +13,7 @@ const rowCls = "flex min-h-14 flex-wrap items-center justify-between gap-2 round
 const smallBtn = "min-h-11 rounded-xl px-4 text-sm font-semibold disabled:opacity-50";
 
 export default function FriendsPage() {
-  const { token } = useAuth();
+  const { token, ready } = useAuth();
   const [data, setData] = useState<Friends | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -55,6 +55,13 @@ export default function FriendsPage() {
     reload();
   }
 
+  if (!ready)
+    return (
+      <PageShell width="sm">
+        <PageHeader title="Friends" subtitle="Add the people you play with and see who's ahead." icon={UserPlus} />
+        <p className="text-muted-foreground">Loading…</p>
+      </PageShell>
+    );
   if (!token)
     return (
       <PageShell width="sm">
