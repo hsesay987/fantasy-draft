@@ -11,6 +11,8 @@ import { customMission, metricsFor, missionsFor } from "../topicDraft/missions";
 import { CUSTOM_CHALLENGE, LOADOUT_PRESETS, type LoadoutMission } from "../topicDraft/formats/loadout";
 import { rolesFor, type Role } from "../topicDraft/formats/position";
 import { newSeed } from "../topicDraft/rng";
+import { KEY_LABEL, spinKeysFor, UNLIMITED, type SpinKey } from "../topicDraft/formats/wheel";
+import { pairFor, showLabel } from "./draftPairs";
 import { formatMeta } from "./formats";
 import { TopicIcon } from "../components/icons/TopicIcon";
 import { category, formatsFor } from "./categories";
@@ -60,6 +62,10 @@ const SCREEN_POOLS = new Set(["films", "shows", "flags", "books"]);
 const QUIZ_FORMATS = new Set<FormatId>(["keep", "feud", "jeopardy"]);
 const SOLO_FORMATS = new Set<FormatId>(["blind", "loadout", "position", "keep", "feud", "jeopardy"]);
 
+/** Stat drafts spin a slice of the pool each turn, like the old NBA, NFL and Cartoon rooms did. */
+const WHEEL_DEFAULTS: Record<string, SpinKey[]> = { nba: ["era", "team"], nfl: ["era", "team"], cartoons: ["show"], "tv-characters": ["show"] };
+const RESPIN_CHOICES = [0, 1, 2, 3, 5, UNLIMITED];
+
 /** Topic-specific starting point for a format. */
 function baseOpts(pool: string, format: FormatId): { opts: Opts; missionId: string } {
   const d = category(pool)?.defaults;
@@ -75,6 +81,7 @@ function baseOpts(pool: string, format: FormatId): { opts: Opts; missionId: stri
   if (format === "spin") {
     o.options = 3;
     o.rerolls = pool === "pokemon" ? 2 : 1;
+    if (WHEEL_DEFAULTS[pool]) o.spinOn = WHEEL_DEFAULTS[pool];
   }
   return { opts: o, missionId: d?.missionId ?? "" };
 }
@@ -145,6 +152,10 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
   }, []);
 
   const catMeta = category(pool);
+  const draftPair = pairFor(pool);
+  const wheelKeys = useMemo(() => spinKeysFor(getCatalog(pool)), [pool]);
+  const spinOn = (opts.spinOn ?? []).filter((k) => wheelKeys.includes(k));
+  const keyName = (k: SpinKey) => (k === "show" ? showLabel(pool) : KEY_LABEL[k]);
   // The topics this format lists, plus the current one when it is a hidden topic reached by link.
   const topicChips = useMemo(() => {
     const list = topicOptions(format);
@@ -330,6 +341,14 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
           <Panel title="Topic">
             <div className="flex flex-wrap gap-2">{topicChips.map((c) => <Chip key={c.id} selected={pool === c.id} onClick={() => changePool(c.id)}>{c.title}</Chip>)}</div>
             <p className="text-xs text-muted-foreground">{catalogMeta(pool)?.blurb} · {getCatalog(pool).length} to choose from</p>
+            {draftPair && formatsFor(draftPair.other).includes(format) && (
+              <Field label="Draft">
+                <div className="flex flex-wrap gap-2">
+                  <Chip selected={draftPair.side === "characters"} onClick={() => draftPair.side !== "characters" && changePool(draftPair.other)}>Characters</Chip>
+                  <Chip selected={draftPair.side === "shows"} onClick={() => draftPair.side !== "shows" && changePool(draftPair.other)}>{draftPair.pair.showsLabel}</Chip>
+                </div>
+              </Field>
+            )}
           </Panel>
           {format !== "feud" && format !== "jeopardy" && <Panel title={format === "blind" ? "Rank by" : SCREEN_POOLS.has(pool) ? "Judged on" : "Mission"} hint={format === "blind" ? "The category you rank by." : "What the AI judge scores you on."}>
             <div className="flex flex-wrap gap-2">
@@ -415,8 +434,22 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
             )}
             {(format === "spin" || (format === "snake" && opts.roll)) && (
               <>
-                <Field label="Options per pick"><Stepper value={opts.options} min={2} max={5} onChange={(n) => set("options", n)} label="Options" /></Field>
-                <Field label="Respins each"><Stepper value={opts.rerolls} min={0} max={3} onChange={(n) => set("rerolls", n)} label="Respins" /></Field>
+                {wheelKeys.length > 0 && (
+                  <Field label="Spin on" hint={spinOn.length ? `Each turn spins the ${spinOn.map((k) => keyName(k).toLowerCase()).join(" and ")}; pick from what fits.` : "Off: a few random picks each turn."}>
+                    <div className="flex flex-wrap gap-2">
+                      {wheelKeys.map((k) => <Chip key={k} selected={spinOn.includes(k)} onClick={() => set("spinOn", spinOn.includes(k) ? spinOn.filter((x) => x !== k) : [...spinOn, k])}>{keyName(k)}</Chip>)}
+                    </div>
+                  </Field>
+                )}
+                {!spinOn.length && <Field label="Options per pick"><Stepper value={opts.options} min={2} max={5} onChange={(n) => set("options", n)} label="Options" /></Field>}
+                <Field label="Respins each">
+                  <div className="flex flex-wrap gap-2">{RESPIN_CHOICES.map((n) => <Chip key={n} selected={opts.rerolls === n} onClick={() => set("rerolls", n)}>{n === UNLIMITED ? "Unlimited" : n}</Chip>)}</div>
+                </Field>
+                {spinOn.length > 1 && opts.rerolls > 0 && (
+                  <div className="flex flex-wrap gap-2 sm:col-span-2">
+                    <Chip selected={!!opts.respinKeep} onClick={() => set("respinKeep", !opts.respinKeep)}>Respins can keep part of the spin (new team, same era)</Chip>
+                  </div>
+                )}
               </>
             )}
             {format !== "auction" && (

@@ -84,6 +84,32 @@ describe("sanitizeSetup", () => {
     expect(s.opts.budget).toBe(10);
     expect(s.opts.lotSeconds).toBe(30);
   });
+  it("keeps only the wheel keys a topic can spin on, and unlimited respins", () => {
+    const nba = (opts: any) => sanitizeSetup({ ...base("spin", { opts }), pool: "nba", mission: { id: "m", title: "x", blurb: "", weights: { scoring: 1 } } })!;
+    const s = nba({ spinOn: ["era", "team", "era", "bogus", "show"], respinKeep: true, rerolls: 99 });
+    expect(s.opts.spinOn).toEqual(["era", "team"]);
+    expect(s.opts.respinKeep).toBe(true);
+    expect(s.opts.rerolls).toBe(99);
+    const plain = nba({ spinOn: ["bogus"], respinKeep: true, rerolls: 50 });
+    expect(plain.opts.spinOn).toBeUndefined();
+    expect(plain.opts.respinKeep).toBeUndefined();
+    expect(plain.opts.rerolls).toBe(5);
+  });
+  it("a respin in a room keeps the era only when the host allowed it", () => {
+    const mk = (respinKeep: boolean) => {
+      const { r, tokens } = room("spin", ["Ann", "Bob"], { top: { pool: "nba", mission: { id: "m", title: "x", blurb: "", weights: { scoring: 1 } } }, opts: { spinOn: ["era", "team"], respinKeep, rerolls: 2 } });
+      expect(startRoom(r, tokens.Ann)).toEqual({ ok: true });
+      const before = (r.state as any).spin.landing;
+      const who = currentTurn(r.setup, r.state);
+      act(r, tokens[who!], { type: "reroll", by: who, keep: ["era"] });
+      return { before, after: (r.state as any).spin.landing };
+    };
+    const kept = mk(true);
+    expect(kept.after.era).toBe(kept.before.era);
+    expect(kept.after.team).not.toBe(kept.before.team);
+    const free = mk(false);
+    expect(free.after).not.toEqual(free.before);
+  });
   it("rejects unknown formats, pools and empty missions", () => {
     expect(sanitizeSetup({ ...base("snake"), format: "hack" })).toBeNull();
     expect(sanitizeSetup({ ...base("snake"), pool: "weapons" })).toBeNull();

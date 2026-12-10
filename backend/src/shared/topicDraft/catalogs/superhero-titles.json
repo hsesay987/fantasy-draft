@@ -1,0 +1,747 @@
+[
+ {
+  "id": "supertitle-avengers-endgame",
+  "name": "Avengers: Endgame",
+  "universe": "Marvel",
+  "archetype": "Film",
+  "stats": {
+   "critics": 82,
+   "audience": 93,
+   "longevity": 80,
+   "impact": 97,
+   "visuals": 95,
+   "rewatch": 88
+  },
+  "tags": [
+   "film",
+   "marvel"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-the-avengers",
+  "name": "The Avengers",
+  "universe": "Marvel",
+  "archetype": "Film",
+  "stats": {
+   "critics": 82,
+   "audience": 88,
+   "longevity": 75,
+   "impact": 95,
+   "visuals": 85,
+   "rewatch": 88
+  },
+  "tags": [
+   "film",
+   "marvel"
+  ],
+  "ratedBy": "editor",
+  "q": "The Avengers (2012 film)"
+ },
+ {
+  "id": "supertitle-avengers-infinity-war",
+  "name": "Avengers: Infinity War",
+  "universe": "Marvel",
+  "archetype": "Film",
+  "stats": {
+   "critics": 80,
+   "audience": 93,
+   "longevity": 75,
+   "impact": 93,
+   "visuals": 93,
+   "rewatch": 90
+  },
+  "tags": [
+   "film",
+   "marvel"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-spider-man-into-the-spider-verse",
+  "name": "Spider-Man: Into the Spider-Verse",
+  "universe": "Marvel",
+  "archetype": "Film",
+  "stats": {
+   "critics": 97,
+   "audience": 93,
+   "longevity": 70,
+   "impact": 90,
+   "visuals": 99,
+   "rewatch": 92
+  },
+  "tags": [
+   "film",
+   "marvel"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-spider-man-no-way-home",
+  "name": "Spider-Man: No Way Home",
+  "universe": "Marvel",
+  "archetype": "Film",
+  "stats": {
+   "critics": 85,
+   "audience": 94,
+   "longevity": 65,
+   "impact": 90,
+   "visuals": 85,
+   "rewatch": 88
+  },
+  "tags": [
+   "film",
+   "marvel"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-black-panther",
+  "name": "Black Panther",
+  "universe": "Marvel",
+  "archetype": "Film",
+  "stats": {
+   "critics": 88,
+   "audience": 80,
+   "longevity": 60,
+   "impact": 92,
+   "visuals": 85,
+   "rewatch": 75
+  },
+  "tags": [
+   "film",
+   "marvel"
+  ],
+  "ratedBy": "editor",
+  "q": "Black Panther (film)"
+ },
+ {
+  "id": "supertitle-iron-man",
+  "name": "Iron Man",
+  "universe": "Marvel",
+  "archetype": "Film",
+  "stats": {
+   "critics": 88,
+   "audience": 88,
+   "longevity": 75,
+   "impact": 92,
+   "visuals": 80,
+   "rewatch": 90
+  },
+  "tags": [
+   "film",
+   "marvel"
+  ],
+  "ratedBy": "editor",
+  "q": "Iron Man (2008 film)"
+ },
+ {
+  "id": "supertitle-guardians-of-the-galaxy",
+  "name": "Guardians of the Galaxy",
+  "universe": "Marvel",
+  "archetype": "Film",
+  "stats": {
+   "critics": 88,
+   "audience": 90,
+   "longevity": 70,
+   "impact": 88,
+   "visuals": 88,
+   "rewatch": 92
+  },
+  "tags": [
+   "film",
+   "marvel"
+  ],
+  "ratedBy": "editor",
+  "q": "Guardians of the Galaxy (film)"
+ },
+ {
+  "id": "supertitle-captain-america-the-winter-soldier",
+  "name": "Captain America: The Winter Soldier",
+  "universe": "Marvel",
+  "archetype": "Film",
+  "stats": {
+   "critics": 87,
+   "audience": 90,
+   "longevity": 65,
+   "impact": 80,
+   "visuals": 82,
+   "rewatch": 90
+  },
+  "tags": [
+   "film",
+   "marvel"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-logan",
+  "name": "Logan",
+  "universe": "Marvel",
+  "archetype": "Film",
+  "stats": {
+   "critics": 90,
+   "audience": 90,
+   "longevity": 50,
+   "impact": 80,
+   "visuals": 82,
+   "rewatch": 80
+  },
+  "tags": [
+   "film",
+   "marvel"
+  ],
+  "ratedBy": "editor",
+  "q": "Logan (film)"
+ },
+ {
+  "id": "supertitle-thor-ragnarok",
+  "name": "Thor: Ragnarok",
+  "universe": "Marvel",
+  "archetype": "Film",
+  "stats": {
+   "critics": 86,
+   "audience": 85,
+   "longevity": 60,
+   "impact": 80,
+   "visuals": 88,
+   "rewatch": 90
+  },
+  "tags": [
+   "film",
+   "marvel"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-deadpool",
+  "name": "Deadpool",
+  "universe": "Marvel",
+  "archetype": "Film",
+  "stats": {
+   "critics": 80,
+   "audience": 90,
+   "longevity": 60,
+   "impact": 85,
+   "visuals": 75,
+   "rewatch": 90
+  },
+  "tags": [
+   "film",
+   "marvel"
+  ],
+  "ratedBy": "editor",
+  "q": "Deadpool (film)"
+ },
+ {
+  "id": "supertitle-spider-man-2",
+  "name": "Spider-Man 2",
+  "universe": "Marvel",
+  "archetype": "Film",
+  "stats": {
+   "critics": 88,
+   "audience": 85,
+   "longevity": 60,
+   "impact": 80,
+   "visuals": 75,
+   "rewatch": 85
+  },
+  "tags": [
+   "film",
+   "marvel"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-x-men-days-of-future-past",
+  "name": "X-Men: Days of Future Past",
+  "universe": "Marvel",
+  "archetype": "Film",
+  "stats": {
+   "critics": 80,
+   "audience": 85,
+   "longevity": 55,
+   "impact": 70,
+   "visuals": 80,
+   "rewatch": 78
+  },
+  "tags": [
+   "film",
+   "marvel"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-the-dark-knight",
+  "name": "The Dark Knight",
+  "universe": "DC",
+  "archetype": "Film",
+  "stats": {
+   "critics": 96,
+   "audience": 97,
+   "longevity": 80,
+   "impact": 99,
+   "visuals": 90,
+   "rewatch": 96
+  },
+  "tags": [
+   "film",
+   "dc"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-batman-begins",
+  "name": "Batman Begins",
+  "universe": "DC",
+  "archetype": "Film",
+  "stats": {
+   "critics": 85,
+   "audience": 90,
+   "longevity": 65,
+   "impact": 85,
+   "visuals": 82,
+   "rewatch": 85
+  },
+  "tags": [
+   "film",
+   "dc"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-the-batman",
+  "name": "The Batman",
+  "universe": "DC",
+  "archetype": "Film",
+  "stats": {
+   "critics": 85,
+   "audience": 88,
+   "longevity": 50,
+   "impact": 80,
+   "visuals": 92,
+   "rewatch": 80
+  },
+  "tags": [
+   "film",
+   "dc"
+  ],
+  "ratedBy": "editor",
+  "q": "The Batman (film)"
+ },
+ {
+  "id": "supertitle-superman",
+  "name": "Superman",
+  "universe": "DC",
+  "archetype": "Film",
+  "stats": {
+   "critics": 90,
+   "audience": 80,
+   "longevity": 75,
+   "impact": 88,
+   "visuals": 70,
+   "rewatch": 78
+  },
+  "tags": [
+   "film",
+   "dc"
+  ],
+  "ratedBy": "editor",
+  "q": "Superman (1978 film)"
+ },
+ {
+  "id": "supertitle-wonder-woman",
+  "name": "Wonder Woman",
+  "universe": "DC",
+  "archetype": "Film",
+  "stats": {
+   "critics": 82,
+   "audience": 82,
+   "longevity": 55,
+   "impact": 82,
+   "visuals": 82,
+   "rewatch": 75
+  },
+  "tags": [
+   "film",
+   "dc"
+  ],
+  "ratedBy": "editor",
+  "q": "Wonder Woman (2017 film)"
+ },
+ {
+  "id": "supertitle-joker",
+  "name": "Joker",
+  "universe": "DC",
+  "archetype": "Film",
+  "stats": {
+   "critics": 70,
+   "audience": 88,
+   "longevity": 40,
+   "impact": 88,
+   "visuals": 85,
+   "rewatch": 70
+  },
+  "tags": [
+   "film",
+   "dc"
+  ],
+  "ratedBy": "editor",
+  "q": "Joker (2019 film)"
+ },
+ {
+  "id": "supertitle-man-of-steel",
+  "name": "Man of Steel",
+  "universe": "DC",
+  "archetype": "Film",
+  "stats": {
+   "critics": 62,
+   "audience": 75,
+   "longevity": 50,
+   "impact": 70,
+   "visuals": 85,
+   "rewatch": 65
+  },
+  "tags": [
+   "film",
+   "dc"
+  ],
+  "ratedBy": "editor",
+  "q": "Man of Steel (film)"
+ },
+ {
+  "id": "supertitle-the-incredibles",
+  "name": "The Incredibles",
+  "universe": "Other",
+  "archetype": "Film",
+  "stats": {
+   "critics": 92,
+   "audience": 90,
+   "longevity": 70,
+   "impact": 85,
+   "visuals": 85,
+   "rewatch": 95
+  },
+  "tags": [
+   "film",
+   "other"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-unbreakable",
+  "name": "Unbreakable",
+  "universe": "Other",
+  "archetype": "Film",
+  "stats": {
+   "critics": 80,
+   "audience": 75,
+   "longevity": 45,
+   "impact": 65,
+   "visuals": 60,
+   "rewatch": 70
+  },
+  "tags": [
+   "film",
+   "other"
+  ],
+  "ratedBy": "editor",
+  "q": "Unbreakable (film)"
+ },
+ {
+  "id": "supertitle-kick-ass",
+  "name": "Kick-Ass",
+  "universe": "Other",
+  "archetype": "Film",
+  "stats": {
+   "critics": 75,
+   "audience": 78,
+   "longevity": 45,
+   "impact": 60,
+   "visuals": 65,
+   "rewatch": 75
+  },
+  "tags": [
+   "film",
+   "other"
+  ],
+  "ratedBy": "editor",
+  "q": "Kick-Ass (film)"
+ },
+ {
+  "id": "supertitle-wandavision",
+  "name": "WandaVision",
+  "universe": "Marvel",
+  "archetype": "Series",
+  "stats": {
+   "critics": 88,
+   "audience": 80,
+   "longevity": 25,
+   "impact": 80,
+   "visuals": 82,
+   "rewatch": 70
+  },
+  "tags": [
+   "series",
+   "marvel"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-loki",
+  "name": "Loki",
+  "universe": "Marvel",
+  "archetype": "Series",
+  "stats": {
+   "critics": 85,
+   "audience": 85,
+   "longevity": 40,
+   "impact": 78,
+   "visuals": 85,
+   "rewatch": 78
+  },
+  "tags": [
+   "series",
+   "marvel"
+  ],
+  "ratedBy": "editor",
+  "q": "Loki (TV series)"
+ },
+ {
+  "id": "supertitle-daredevil",
+  "name": "Daredevil",
+  "universe": "Marvel",
+  "archetype": "Series",
+  "stats": {
+   "critics": 87,
+   "audience": 92,
+   "longevity": 60,
+   "impact": 80,
+   "visuals": 80,
+   "rewatch": 85
+  },
+  "tags": [
+   "series",
+   "marvel"
+  ],
+  "ratedBy": "editor",
+  "q": "Daredevil (TV series)"
+ },
+ {
+  "id": "supertitle-x-men-the-animated-series",
+  "name": "X-Men: The Animated Series",
+  "universe": "Marvel",
+  "archetype": "Series",
+  "stats": {
+   "critics": 85,
+   "audience": 90,
+   "longevity": 80,
+   "impact": 85,
+   "visuals": 65,
+   "rewatch": 85
+  },
+  "tags": [
+   "series",
+   "marvel"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-batman-the-animated-series",
+  "name": "Batman: The Animated Series",
+  "universe": "DC",
+  "archetype": "Series",
+  "stats": {
+   "critics": 95,
+   "audience": 95,
+   "longevity": 85,
+   "impact": 95,
+   "visuals": 80,
+   "rewatch": 95
+  },
+  "tags": [
+   "series",
+   "dc"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-smallville",
+  "name": "Smallville",
+  "universe": "DC",
+  "archetype": "Series",
+  "stats": {
+   "critics": 65,
+   "audience": 75,
+   "longevity": 95,
+   "impact": 80,
+   "visuals": 60,
+   "rewatch": 70
+  },
+  "tags": [
+   "series",
+   "dc"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "supertitle-arrow",
+  "name": "Arrow",
+  "universe": "DC",
+  "archetype": "Series",
+  "stats": {
+   "critics": 65,
+   "audience": 72,
+   "longevity": 85,
+   "impact": 70,
+   "visuals": 60,
+   "rewatch": 60
+  },
+  "tags": [
+   "series",
+   "dc"
+  ],
+  "ratedBy": "editor",
+  "q": "Arrow (TV series)"
+ },
+ {
+  "id": "supertitle-the-flash",
+  "name": "The Flash",
+  "universe": "DC",
+  "archetype": "Series",
+  "stats": {
+   "critics": 65,
+   "audience": 70,
+   "longevity": 90,
+   "impact": 70,
+   "visuals": 65,
+   "rewatch": 62
+  },
+  "tags": [
+   "series",
+   "dc"
+  ],
+  "ratedBy": "editor",
+  "q": "The Flash (2014 TV series)"
+ },
+ {
+  "id": "supertitle-peacemaker",
+  "name": "Peacemaker",
+  "universe": "DC",
+  "archetype": "Series",
+  "stats": {
+   "critics": 85,
+   "audience": 85,
+   "longevity": 30,
+   "impact": 65,
+   "visuals": 72,
+   "rewatch": 80
+  },
+  "tags": [
+   "series",
+   "dc"
+  ],
+  "ratedBy": "editor",
+  "q": "Peacemaker (TV series)"
+ },
+ {
+  "id": "supertitle-the-boys",
+  "name": "The Boys",
+  "universe": "Other",
+  "archetype": "Series",
+  "stats": {
+   "critics": 90,
+   "audience": 90,
+   "longevity": 55,
+   "impact": 90,
+   "visuals": 85,
+   "rewatch": 85
+  },
+  "tags": [
+   "series",
+   "other"
+  ],
+  "ratedBy": "editor",
+  "q": "The Boys (TV series)"
+ },
+ {
+  "id": "supertitle-invincible",
+  "name": "Invincible",
+  "universe": "Other",
+  "archetype": "Series",
+  "stats": {
+   "critics": 88,
+   "audience": 92,
+   "longevity": 50,
+   "impact": 80,
+   "visuals": 85,
+   "rewatch": 88
+  },
+  "tags": [
+   "series",
+   "other"
+  ],
+  "ratedBy": "editor",
+  "q": "Invincible (TV series)"
+ },
+ {
+  "id": "supertitle-heroes",
+  "name": "Heroes",
+  "universe": "Other",
+  "archetype": "Series",
+  "stats": {
+   "critics": 70,
+   "audience": 75,
+   "longevity": 55,
+   "impact": 70,
+   "visuals": 65,
+   "rewatch": 60
+  },
+  "tags": [
+   "series",
+   "other"
+  ],
+  "ratedBy": "editor",
+  "q": "Heroes (American TV series)"
+ },
+ {
+  "id": "supertitle-the-umbrella-academy",
+  "name": "The Umbrella Academy",
+  "universe": "Other",
+  "archetype": "Series",
+  "stats": {
+   "critics": 70,
+   "audience": 80,
+   "longevity": 50,
+   "impact": 65,
+   "visuals": 75,
+   "rewatch": 72
+  },
+  "tags": [
+   "series",
+   "other"
+  ],
+  "ratedBy": "editor",
+  "q": "The Umbrella Academy (TV series)"
+ },
+ {
+  "id": "supertitle-watchmen",
+  "name": "Watchmen",
+  "universe": "Other",
+  "archetype": "Series",
+  "stats": {
+   "critics": 90,
+   "audience": 80,
+   "longevity": 20,
+   "impact": 72,
+   "visuals": 85,
+   "rewatch": 70
+  },
+  "tags": [
+   "series",
+   "other"
+  ],
+  "ratedBy": "editor",
+  "q": "Watchmen (TV series)"
+ }
+]

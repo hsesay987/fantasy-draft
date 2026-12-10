@@ -4,6 +4,7 @@ import type { Role } from "../topicDraft/formats/position";
 import type { PeckMode } from "../topicDraft/formats/pecking";
 import type { QuizData } from "../topicDraft/trivia/types";
 import type { SetupCustom } from "../topicDraft/custom";
+import type { SpinKey } from "../topicDraft/formats/wheel";
 
 export type FormatId = "snake" | "spin" | "auction" | "loadout" | "position" | "blind" | "keep" | "feud" | "jeopardy" | "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink";
 
@@ -23,7 +24,12 @@ export type Opts = {
   // random roll (Spin Draft always rolls; Classic and Loadout can opt in)
   roll: boolean;
   options: number;
+  /** Respins per player; UNLIMITED (99, see formats/wheel.ts) never runs out. */
   rerolls: number;
+  /** Spin Draft: what the wheel spins on each turn (era, team, show, position). Missing or empty: random options. */
+  spinOn?: SpinKey[];
+  /** Spin Draft on the wheel: a respin may keep part of the landing (the era, say) and spin the rest. */
+  respinKeep?: boolean;
   // quiz formats: question texts seen recently on this device, so new games prefer fresh ones
   avoid: string[];
   // judging: also duel every pick against the other team under the mission

@@ -150,7 +150,7 @@ const TEAM_ROLES: Role[] = [
   R("bestdressed", "Best Dressed", { look: 3, fans: 0.5 }),
 ];
 for (const id of ["nba-teams", "nfl-teams", "football-clubs"]) POOL_ROLES[id] = TEAM_ROLES;
-for (const id of ["cartoon-shows", "anime-series"]) POOL_ROLES[id] = POOL_ROLES.shows!;
+for (const id of ["cartoon-shows", "anime-series", "superhero-titles"]) POOL_ROLES[id] = POOL_ROLES.shows!;
 
 export const rolesFor = (poolId: string): Role[] => {
   if (POOL_ROLES[poolId]) return POOL_ROLES[poolId]!;

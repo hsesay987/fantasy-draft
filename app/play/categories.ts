@@ -163,6 +163,16 @@ export const CATEGORIES: Category[] = [
     defaults: { teamSize: 5, missionId: "rewatch-king", rankSize: 8, timerSeconds: 25, budget: 25 },
   },
   {
+    id: "tv-characters", title: "TV Characters", blurb: "Leads, villains and fan favourites from the biggest TV series.",
+    recommended: [{ format: "spin", why: "Spin a show, draft from its cast" }, { format: "snake", why: "Draft your dream ensemble" }],
+    defaults: { teamSize: 5, missionId: "tournament", rankSize: 8, timerSeconds: 25, budget: 25 },
+  },
+  {
+    id: "superhero-titles", title: "Superhero Films & Shows", blurb: "Marvel, DC and the rest, on the big and small screen.",
+    recommended: [{ format: "blind", why: "Rank the best superhero stories" }, { format: "snake", why: "Draft your watchlist" }],
+    defaults: { teamSize: 5, missionId: "rewatch-king", rankSize: 8, timerSeconds: 25, budget: 25 },
+  },
+  {
     id: "anime-series", title: "Anime Series", blurb: "The shows themselves: shōnen hits, classics and slice of life.",
     recommended: [{ format: "blind", why: "Rank the best anime" }, { format: "position", why: "Plan the perfect anime marathon" }],
     defaults: { teamSize: 5, missionId: "crowd-favourite", rankSize: 8, timerSeconds: 25, budget: 25 },
@@ -182,22 +192,26 @@ for (const c of CATEGORIES) {
 
 export const category = (id: string) => CATEGORIES.find((c) => c.id === id);
 
-/** A classic stat draft: real career stats by era and team, played on its own pages. */
+/** A stat draft offered under its topic. The first ones play on the TopPic engine (Spin Draft on the wheel, no login);
+ * the season-by-season rooms that came first still have their own pages and need an account. */
 export type ClassicDraft = { title: string; blurb: string; href: string; premium?: boolean };
 
 /** Classic stat drafts offered under each topic. They sit beside the topic's other draft types instead of in a separate row. */
 export const CLASSIC_DRAFTS: Record<string, ClassicDraft[]> = {
   nba: [
-    { title: "NBA stat draft", blurb: "Real career stats by era and team. Solo against the AI, or in a live room with friends.", href: "/draft/new" },
-    { title: "Live NBA room", blurb: "Draft with friends on their own devices.", href: "/online?league=NBA" },
+    { title: "NBA stat draft", blurb: "Spin an era and a team, then draft from who really played there. Solo, pass the phone or a live room.", href: "/play/spin?pool=nba" },
+    { title: "Live NBA room", blurb: "Spin and draft with friends on their own devices. No login.", href: "/play/spin?pool=nba&online=1" },
+    { title: "Season-by-season NBA draft", blurb: "The first stat draft: every season's numbers. Needs a login.", href: "/draft/new" },
   ],
   nfl: [
-    { title: "NFL stat draft", blurb: "Gridiron greats by position, with real career stats.", href: "/draft/new?league=NFL" },
-    { title: "Live NFL room", blurb: "Draft with friends on their own devices.", href: "/online?league=NFL" },
+    { title: "NFL stat draft", blurb: "Spin an era and a team, then draft the gridiron greats who played there.", href: "/play/spin?pool=nfl" },
+    { title: "Live NFL room", blurb: "Spin and draft with friends on their own devices. No login.", href: "/play/spin?pool=nfl&online=1" },
+    { title: "Season-by-season NFL draft", blurb: "The first NFL stat draft. Needs a login.", href: "/draft/new?league=NFL" },
   ],
   cartoons: [
-    { title: "Cartoon stat draft", blurb: "Shows and characters from every era, scored by the community.", href: "/draft/new?league=CARTOON", premium: true },
-    { title: "Live Cartoon room", blurb: "Draft with friends on their own devices.", href: "/online?league=CARTOON", premium: true },
+    { title: "Cartoon stat draft", blurb: "Spin a show and draft from its cast, or switch to drafting the shows themselves.", href: "/play/spin?pool=cartoons" },
+    { title: "Live Cartoon room", blurb: "Spin and draft with friends on their own devices. No login.", href: "/play/spin?pool=cartoons&online=1" },
+    { title: "Community-scored Cartoon draft", blurb: "The first Cartoon draft, scored by player votes. Needs a premium plan.", href: "/draft/new?league=CARTOON", premium: true },
   ],
 };
 
@@ -212,9 +226,9 @@ export const TOPIC_ALIASES: Record<string, string> = { cartoon: "cartoons" };
 export type Topic = { id: string; title: string; blurb: string };
 /** Topics grouped under a main heading on the home page, in display order. */
 export const TOPIC_GROUPS: { id: string; title: string; blurb: string; tint: "characters" | "sports" | "screen" | "world"; ids: string[] }[] = [
-  { id: "characters", title: "Characters", blurb: "Heroes, villains and icons from every universe.", tint: "characters", ids: ["fictional", "superheroes", "villains", "heroes-villains", "anime", "pokemon", "videogames", "disney", "movies", "mythology", "cartoons"] },
+  { id: "characters", title: "Characters", blurb: "Heroes, villains and icons from every universe.", tint: "characters", ids: ["fictional", "superheroes", "villains", "heroes-villains", "anime", "pokemon", "videogames", "disney", "movies", "mythology", "cartoons", "tv-characters"] },
   { id: "sports", title: "Sports", blurb: "Real players, real stats.", tint: "sports", ids: ["nba", "nfl", "football", "nba-teams", "nfl-teams", "football-clubs"] },
-  { id: "entertainment", title: "Entertainment", blurb: "What you watch, read and listen to.", tint: "screen", ids: ["films", "shows", "cartoon-shows", "anime-series", "music", "books", "celebrities"] },
+  { id: "entertainment", title: "Entertainment", blurb: "What you watch, read and listen to.", tint: "screen", ids: ["films", "shows", "cartoon-shows", "anime-series", "superhero-titles", "music", "books", "celebrities"] },
   { id: "world", title: "The World", blurb: "Places, flags, food, animals and the people who made history.", tint: "world", ids: ["geography", "flags", "food", "desserts", "history", "animals"] },
 ];
 const HOME_ORDER = TOPIC_GROUPS.flatMap((g) => g.ids);

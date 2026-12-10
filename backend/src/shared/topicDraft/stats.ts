@@ -210,7 +210,7 @@ export const FAMILY_OF: Record<string, keyof typeof STAT_FAMILIES> = {
   fictional: "characters", superheroes: "characters", villains: "characters", "heroes-villains": "characters", anime: "characters", videogames: "characters", disney: "characters", movies: "characters",
   pokemon: "pokemon", nba: "basketball", football: "football", films: "films", shows: "shows", food: "food", geography: "countries", flags: "flags", books: "books", music: "music", history: "history",
   mythology: "mythology", animals: "animals", celebrities: "celebrities",
-  nfl: "gridiron", "nba-teams": "teams", "nfl-teams": "teams", "football-clubs": "teams", cartoons: "characters", "cartoon-shows": "shows", "anime-series": "shows", desserts: "desserts",
+  nfl: "gridiron", "nba-teams": "teams", "nfl-teams": "teams", "football-clubs": "teams", cartoons: "characters", "cartoon-shows": "shows", "anime-series": "shows", desserts: "desserts", "tv-characters": "characters", "superhero-titles": "shows",
   weapons: "gear", gadgets: "gear", allies: "gear", vehicles: "gear", traps: "gear",
 };
 

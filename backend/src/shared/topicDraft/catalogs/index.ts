@@ -34,6 +34,8 @@ import footballClubs from "./football-clubs.json";
 import cartoonShows from "./cartoon-shows.json";
 import animeSeries from "./anime-series.json";
 import desserts from "./desserts.json";
+import tvCharacters from "./tv-characters.json";
+import superheroTitles from "./superhero-titles.json";
 
 /** Stats every fictional character has. Pokémon carry four of them, straight from their base stats. */
 export const STD_KEYS = ["power", "intellect", "speed", "durability", "combat"];
@@ -58,7 +60,7 @@ const dedupe = (...lists: Item[][]): Item[] => {
 const IMAGE_KIND: Record<string, string> = {
   superheroes: "herowiki", villains: "herowiki", "heroes-villains": "herowiki", anime: "anilist", pokemon: "poke", videogames: "wiki", disney: "wiki", movies: "wiki", history: "wiki", football: "wiki", films: "wiki", shows: "wiki", nba: "wiki",
   food: "wiki", geography: "wiki", books: "wiki", music: "wiki", flags: "flag", mythology: "wiki", animals: "wiki", celebrities: "wiki",
-  nfl: "wiki", cartoons: "wiki", "nba-teams": "wiki", "nfl-teams": "wiki", "football-clubs": "wiki", "cartoon-shows": "wiki", "anime-series": "wiki", desserts: "wiki",
+  nfl: "wiki", cartoons: "wiki", "nba-teams": "wiki", "nfl-teams": "wiki", "football-clubs": "wiki", "cartoon-shows": "wiki", "anime-series": "wiki", desserts: "wiki", "tv-characters": "wiki", "superhero-titles": "wiki",
 };
 
 /** Attach an image lookup key to every item so pictures can be fetched lazily. A catalog row may carry its own `q`
@@ -102,6 +104,8 @@ const DATA: Record<string, Item[]> = {
   "cartoon-shows": withQuery(cartoonShows as Item[], "cartoon-shows"),
   "anime-series": withQuery(animeSeries as Item[], "anime-series"),
   desserts: withQuery(desserts as Item[], "desserts"),
+  "tv-characters": withQuery(tvCharacters as Item[], "tv-characters"),
+  "superhero-titles": withQuery(superheroTitles as Item[], "superhero-titles"),
   weapons: withQuery(weapons as Item[], "weapons"),
   gadgets: withQuery(gadgets as Item[], "gadgets"),
   allies: withQuery(allies as Item[], "allies"),
@@ -145,6 +149,8 @@ export const CATALOG_META: CatalogMeta[] = [
   { id: "cartoons", title: "Cartoons", blurb: "Cartoon characters old and new, from Looney Tunes to Rick and Morty.", statKeys: STD_KEYS, kind: "character" },
   { id: "cartoon-shows", title: "Cartoon Shows", blurb: "Animated series, from Saturday mornings to prime time.", statKeys: keysOf("cartoon-shows"), kind: "character" },
   { id: "anime-series", title: "Anime Series", blurb: "The shows themselves: shōnen hits, classics and slice of life.", statKeys: keysOf("anime-series"), kind: "character" },
+  { id: "tv-characters", title: "TV Characters", blurb: "Leads, villains and fan favourites from the biggest TV series.", statKeys: STD_KEYS, kind: "character" },
+  { id: "superhero-titles", title: "Superhero Films & Shows", blurb: "Marvel, DC and the rest, on the big and small screen.", statKeys: keysOf("superhero-titles"), kind: "character" },
   { id: "desserts", title: "Desserts", blurb: "Cakes, pastries, ices and sweets from around the world.", statKeys: keysOf("desserts"), kind: "character" },
   { id: "weapons", title: "Weapons", blurb: "Blades, blasters and artifacts.", statKeys: keysOf("weapons"), kind: "item" },
   { id: "gadgets", title: "Gadgets", blurb: "Tech and gear.", statKeys: keysOf("gadgets"), kind: "item" },

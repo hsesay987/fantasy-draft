@@ -10,6 +10,7 @@ import { getCatalog } from "./catalogs";
 import { autoPick, init as initSnake, pick as snakePick, turnPlayer as snakeTurn } from "./engine";
 import { scoreTeam } from "./scorer";
 import * as spin from "./formats/spin";
+import type { SpinKey } from "./formats/wheel";
 import * as A from "./formats/auction";
 import * as L from "./formats/loadout";
 import * as P from "./formats/position";
@@ -51,7 +52,7 @@ export type GameState = SnakeRun | A.AuctionState | L.LoadoutState | P.PositionS
 /** Every action says who is acting; the server checks that against the seat's token. */
 export type Action =
   | { type: "pick"; by: string; itemId?: string; name?: string; role?: string }
-  | { type: "reroll"; by: string }
+  | { type: "reroll"; by: string; keep?: string[] }
   | { type: "auto"; by: string }
   | { type: "bid"; by: string; amount: number; seed?: number }
   | { type: "pass"; by: string }
@@ -180,7 +181,7 @@ function initBase(setup: GameSetup, now: number): GameState {
     }
     default:
       return rolling(setup)
-        ? { kind: "spin", spin: spin.init(snakeConfig(setup), pool, o.options, o.rerolls, setup.seed) }
+        ? { kind: "spin", spin: spin.init(snakeConfig(setup), pool, o.options, o.rerolls, setup.seed, o.spinOn) }
         : { kind: "snake", draft: initSnake(snakeConfig(setup), pool) };
   }
 }
@@ -294,7 +295,7 @@ function applyBase(setup: GameSetup, s: GameState, a: Action, now: number): Game
       const r = s as SnakeRun;
       if (!mine(a)) return s;
       if (a.type === "pick") return r.kind === "spin" ? { kind: "spin", spin: spin.pick(r.spin, (a.itemId ?? ""), a.role) } : { kind: "snake", draft: snakePick(r.draft, (a.itemId ?? ""), a.role) };
-      if (a.type === "reroll") return r.kind === "spin" ? { kind: "spin", spin: spin.reroll(r.spin) } : r;
+      if (a.type === "reroll") return r.kind === "spin" ? { kind: "spin", spin: spin.reroll(r.spin, setup.opts.respinKeep && Array.isArray(a.keep) ? (a.keep.filter((k) => typeof k === "string") as SpinKey[]) : []) } : r;
       if (a.type === "auto") return r.kind === "spin" ? { kind: "spin", spin: spin.auto(r.spin, weights) } : { kind: "snake", draft: autoPick(r.draft, weights) };
       return s;
     }

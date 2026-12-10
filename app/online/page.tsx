@@ -10,7 +10,7 @@ import Link from "next/link";
 import { GameTile, PageShell, Panel } from "../components/ui";
 import { FORMATS, PARTY_GAMES, ROOM_GAMES } from "../play/formats";
 import { PARTY } from "../topicDraft/games";
-import { STAT_LEAGUES } from "../lib/statRooms";
+import { STAT_LEAGUES, statDraftHref } from "../lib/statRooms";
 import { PartyLaunch } from "../play/PartyLaunch";
 import { PublicRooms } from "./PublicRooms";
 
@@ -219,19 +219,22 @@ function OnlinePageInner() {
       <PublicRooms />
 
       <section className="space-y-4">
-        <div><h2 className="text-2xl">Host a room</h2><p className="text-sm text-muted-foreground">Pick a game to open a room with it, or open an empty room from the home page and switch games all night. Stat drafts need a login.</p></div>
+        <div><h2 className="text-2xl">Host a room</h2><p className="text-sm text-muted-foreground">Pick a game to open a room with it, or open an empty room from the home page and switch games all night.</p></div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FORMATS.filter((f) => f.id !== "loadout").map((f) => (
             <GameTile key={f.id} title={f.title} blurb={f.tagline} icon={f.icon} gradient={f.gradient} href={`/play/${f.id}?online=1`} />
           ))}
           {STAT_LEAGUES.map((l) => (
-            <GameTile key={l.league} title={l.title} blurb={l.blurb} topic={l.topic} tint="sports"
-              badge={loading && league === l.league ? "Opening…" : !user ? "Login" : l.premium && !isPremium ? "Premium" : undefined}
-              onClick={() => { setLeague(l.league); void handleCreateRoom(l.league); }} />
+            <GameTile key={l.league} title={l.title} blurb={l.blurb} topic={l.topic} tint="sports" href={statDraftHref(l.topic, true)} />
           ))}
           <GameTile title={PARTY.title} blurb="The party card game. Up to 20 players, AI or friends judge." icon={PARTY.icon} gradient={PARTY.gradient} href={PARTY.href} />
         </div>
-        {!user && <p className="text-xs text-muted-foreground">Not logged in. <Link href="/login" className="text-secondary underline">Log in</Link> to host or join NBA, NFL and Cartoon stat drafts.</p>}
+        <p className="text-xs text-muted-foreground">
+          Season-by-season stat rooms (login):{" "}
+          {STAT_LEAGUES.map((l, i) => (
+            <span key={l.league}>{i > 0 && " · "}<button type="button" className="text-secondary underline disabled:opacity-50" disabled={loading} onClick={() => { if (!user) return router.push("/login?next=/online"); setLeague(l.league); void handleCreateRoom(l.league); }}>{loading && league === l.league ? "Opening…" : l.league === "CARTOON" ? "Cartoon" : l.league}</button></span>
+          ))}
+        </p>
       </section>
     </PageShell>
   );
