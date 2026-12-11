@@ -13,6 +13,8 @@ export type SpinState = {
   on?: SpinKey[];
   /** Where the wheel landed this turn; null when nothing in the pool has the spun values. */
   landing?: Landing | null;
+  /** The landing the last pick came from, so a vetoed pick is re-made from the same spin. */
+  picked?: Landing | null;
 };
 
 /** Items the current player could still take. */
@@ -55,7 +57,18 @@ export function init(config: Config, pool: Item[], options: number, rerolls: num
 export function pick(s: SpinState, itemId: string, role?: string): SpinState {
   if (!s.offer.includes(itemId) || !validatePick(s.draft, itemId, role).ok) return s;
   const draft = snakePick(s.draft, itemId, role);
-  if (draft.done) return { ...s, draft, offer: [], ...(s.on?.length ? { landing: null } : {}) };
+  const was = s.on?.length ? { picked: s.landing ?? null } : {};
+  if (draft.done) return { ...s, draft, offer: [], ...(s.on?.length ? { landing: null } : {}), ...was };
+  return { ...s, draft, ...deal(draft, s.options, s.seed, s.on)!, ...was };
+}
+
+/** After a veto rewinds `draft`: the picker gets a fresh offer from the spin they picked from, when it still has items. */
+export function repick(s: SpinState, draft: State): SpinState {
+  const hasRoles = draft.config.roles.length > 0;
+  if (s.on?.length && s.picked) {
+    const [offer, seed] = offerFor(candidates(draft, hasRoles), s.picked, s.on, s.seed);
+    if (offer.length) return { ...s, draft, offer, seed, landing: s.picked };
+  }
   return { ...s, draft, ...deal(draft, s.options, s.seed, s.on)! };
 }
 

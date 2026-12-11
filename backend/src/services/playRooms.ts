@@ -253,7 +253,7 @@ export function sanitizeSetup(input: any): GameSetup | null {
     useRoles: !!o.useRoles, noDupUniverse: !!o.noDupUniverse,
     powerCap: o.powerCap == null ? null : num(o.powerCap, 100, 900, 400),
     bans: (Array.isArray(o.bans) ? o.bans : []).slice(0, 20).map((b: any) => clean(b, 60)),
-    universes: (Array.isArray(o.universes) ? o.universes : []).slice(0, 12).map((u: any) => clean(u, 24)),
+    universes: (Array.isArray(o.universes) ? o.universes : []).slice(0, 12).map((u: any) => clean(u, 40)),
     customItems: custom,
     roll: !!o.roll, battle: !!o.battle, options: num(o.options, 2, 6, 3),
     rerolls: Number(o.rerolls) >= UNLIMITED ? UNLIMITED : num(o.rerolls, 0, 5, 1),

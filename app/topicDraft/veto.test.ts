@@ -116,6 +116,22 @@ describe("veto: spin", () => {
     expect(n.spin.offer).not.toContain(item);
     expect(currentTurn(setup, n)).toBe(first);
   });
+
+  it("on the wheel, the picker picks again from the same spin", () => {
+    const setup = { ...setupFor("spin", 1, { spinOn: ["show"] }), pool: "cartoons" };
+    setup.mission = missionsFor("cartoons")[0]!;
+    const s = initGame(setup, 0) as SnakeRun & { kind: "spin" };
+    const first = currentTurn(setup, s)!;
+    const landing = s.spin.landing!;
+    expect(landing.show).toBeTruthy();
+    const item = s.spin.offer[0]!;
+    let n = applyAction(setup, s, { type: "pick", by: first, itemId: item }, 0) as typeof s;
+    n = applyAction(setup, n, { type: "veto", by: players.find((p) => p !== first)! }, 1) as typeof s;
+    expect(n.spin.landing).toEqual(landing);
+    expect(n.spin.offer).not.toContain(item);
+    const pool = new Map(n.spin.draft.pool.map((i) => [i.id, i]));
+    for (const id of n.spin.offer) expect(pool.get(id)!.universe).toBe(landing.show);
+  });
 });
 
 describe("veto: loadout", () => {

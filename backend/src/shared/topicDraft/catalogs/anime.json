@@ -747,5 +747,1147 @@
    "tech",
    "flyer"
   ]
+ },
+ {
+  "id": "usopp",
+  "name": "Usopp",
+  "universe": "One Piece",
+  "archetype": "Marksman",
+  "stats": {
+   "power": 45,
+   "intellect": 78,
+   "speed": 65,
+   "durability": 55,
+   "combat": 60
+  },
+  "tags": [
+   "hero",
+   "navigator"
+  ]
+ },
+ {
+  "id": "tony-tony-chopper",
+  "name": "Tony Tony Chopper",
+  "universe": "One Piece",
+  "archetype": "Scientist",
+  "stats": {
+   "power": 60,
+   "intellect": 85,
+   "speed": 60,
+   "durability": 70,
+   "combat": 62
+  },
+  "tags": [
+   "hero",
+   "shapeshifter"
+  ]
+ },
+ {
+  "id": "nico-robin",
+  "name": "Nico Robin",
+  "universe": "One Piece",
+  "archetype": "Strategist",
+  "stats": {
+   "power": 70,
+   "intellect": 95,
+   "speed": 65,
+   "durability": 60,
+   "combat": 75
+  },
+  "tags": [
+   "hero"
+  ]
+ },
+ {
+  "id": "franky",
+  "name": "Franky",
+  "universe": "One Piece",
+  "archetype": "Tech",
+  "stats": {
+   "power": 80,
+   "intellect": 85,
+   "speed": 55,
+   "durability": 88,
+   "combat": 78
+  },
+  "tags": [
+   "hero",
+   "tech"
+  ]
+ },
+ {
+  "id": "brook",
+  "name": "Brook",
+  "universe": "One Piece",
+  "archetype": "Swordsman",
+  "stats": {
+   "power": 72,
+   "intellect": 70,
+   "speed": 85,
+   "durability": 60,
+   "combat": 82
+  },
+  "tags": [
+   "hero",
+   "swordsman"
+  ]
+ },
+ {
+  "id": "boa-hancock",
+  "name": "Boa Hancock",
+  "universe": "One Piece",
+  "archetype": "Warrior",
+  "stats": {
+   "power": 85,
+   "intellect": 75,
+   "speed": 82,
+   "durability": 72,
+   "combat": 88
+  },
+  "tags": [
+   "antihero"
+  ]
+ },
+ {
+  "id": "shanks",
+  "name": "Shanks",
+  "universe": "One Piece",
+  "archetype": "Leader",
+  "stats": {
+   "power": 96,
+   "intellect": 88,
+   "speed": 85,
+   "durability": 88,
+   "combat": 97
+  },
+  "tags": [
+   "hero",
+   "swordsman",
+   "leader"
+  ]
+ },
+ {
+  "id": "anime-frieza",
+  "name": "Frieza",
+  "universe": "Dragon Ball",
+  "archetype": "Tyrant",
+  "stats": {
+   "power": 96,
+   "intellect": 88,
+   "speed": 90,
+   "durability": 85,
+   "combat": 92
+  },
+  "tags": [
+   "villain",
+   "alien"
+  ]
+ },
+ {
+  "id": "anime-cell",
+  "name": "Cell",
+  "universe": "Dragon Ball",
+  "archetype": "Tyrant",
+  "stats": {
+   "power": 95,
+   "intellect": 85,
+   "speed": 88,
+   "durability": 92,
+   "combat": 92
+  },
+  "tags": [
+   "villain"
+  ]
+ },
+ {
+  "id": "majin-buu",
+  "name": "Majin Buu",
+  "universe": "Dragon Ball",
+  "archetype": "Brawler",
+  "stats": {
+   "power": 94,
+   "intellect": 40,
+   "speed": 85,
+   "durability": 99,
+   "combat": 88
+  },
+  "tags": [
+   "villain"
+  ]
+ },
+ {
+  "id": "trunks",
+  "name": "Trunks",
+  "universe": "Dragon Ball",
+  "archetype": "Swordsman",
+  "stats": {
+   "power": 88,
+   "intellect": 78,
+   "speed": 88,
+   "durability": 80,
+   "combat": 90
+  },
+  "tags": [
+   "hero",
+   "swordsman"
+  ]
+ },
+ {
+  "id": "krillin",
+  "name": "Krillin",
+  "universe": "Dragon Ball",
+  "archetype": "Brawler",
+  "stats": {
+   "power": 72,
+   "intellect": 75,
+   "speed": 78,
+   "durability": 65,
+   "combat": 82
+  },
+  "tags": [
+   "hero",
+   "martial"
+  ]
+ },
+ {
+  "id": "android-18",
+  "name": "Android 18",
+  "universe": "Dragon Ball",
+  "archetype": "Brawler",
+  "stats": {
+   "power": 86,
+   "intellect": 72,
+   "speed": 86,
+   "durability": 85,
+   "combat": 88
+  },
+  "tags": [
+   "antihero"
+  ]
+ },
+ {
+  "id": "beerus",
+  "name": "Beerus",
+  "universe": "Dragon Ball",
+  "archetype": "Tyrant",
+  "stats": {
+   "power": 99,
+   "intellect": 85,
+   "speed": 96,
+   "durability": 95,
+   "combat": 98
+  },
+  "tags": [
+   "antihero"
+  ]
+ },
+ {
+  "id": "bulma",
+  "name": "Bulma",
+  "universe": "Dragon Ball",
+  "archetype": "Scientist",
+  "stats": {
+   "power": 10,
+   "intellect": 98,
+   "speed": 30,
+   "durability": 25,
+   "combat": 12
+  },
+  "tags": [
+   "hero",
+   "tech"
+  ]
+ },
+ {
+  "id": "sakura-haruno",
+  "name": "Sakura Haruno",
+  "universe": "Naruto",
+  "archetype": "Brawler",
+  "stats": {
+   "power": 82,
+   "intellect": 85,
+   "speed": 75,
+   "durability": 72,
+   "combat": 80
+  },
+  "tags": [
+   "hero",
+   "ninja"
+  ]
+ },
+ {
+  "id": "gaara",
+  "name": "Gaara",
+  "universe": "Naruto",
+  "archetype": "Elemental",
+  "stats": {
+   "power": 88,
+   "intellect": 80,
+   "speed": 75,
+   "durability": 95,
+   "combat": 85
+  },
+  "tags": [
+   "hero",
+   "ninja"
+  ]
+ },
+ {
+  "id": "rock-lee",
+  "name": "Rock Lee",
+  "universe": "Naruto",
+  "archetype": "Brawler",
+  "stats": {
+   "power": 80,
+   "intellect": 60,
+   "speed": 95,
+   "durability": 82,
+   "combat": 90
+  },
+  "tags": [
+   "hero",
+   "ninja",
+   "martial"
+  ]
+ },
+ {
+  "id": "hinata-hyuga",
+  "name": "Hinata Hyuga",
+  "q": "Hinata Hyuuga",
+  "universe": "Naruto",
+  "archetype": "Warrior",
+  "stats": {
+   "power": 72,
+   "intellect": 75,
+   "speed": 78,
+   "durability": 62,
+   "combat": 80
+  },
+  "tags": [
+   "hero",
+   "ninja"
+  ]
+ },
+ {
+  "id": "shikamaru-nara",
+  "name": "Shikamaru Nara",
+  "universe": "Naruto",
+  "archetype": "Strategist",
+  "stats": {
+   "power": 65,
+   "intellect": 98,
+   "speed": 65,
+   "durability": 60,
+   "combat": 72
+  },
+  "tags": [
+   "hero",
+   "ninja"
+  ]
+ },
+ {
+  "id": "jiraiya",
+  "name": "Jiraiya",
+  "universe": "Naruto",
+  "archetype": "Mystic",
+  "stats": {
+   "power": 88,
+   "intellect": 85,
+   "speed": 80,
+   "durability": 80,
+   "combat": 90
+  },
+  "tags": [
+   "hero",
+   "ninja"
+  ]
+ },
+ {
+  "id": "orochimaru",
+  "name": "Orochimaru",
+  "universe": "Naruto",
+  "archetype": "Mastermind",
+  "stats": {
+   "power": 88,
+   "intellect": 95,
+   "speed": 80,
+   "durability": 85,
+   "combat": 88
+  },
+  "tags": [
+   "villain",
+   "ninja"
+  ]
+ },
+ {
+  "id": "anime-madara-uchiha",
+  "name": "Madara Uchiha",
+  "universe": "Naruto",
+  "archetype": "Tyrant",
+  "stats": {
+   "power": 98,
+   "intellect": 92,
+   "speed": 90,
+   "durability": 92,
+   "combat": 98
+  },
+  "tags": [
+   "villain",
+   "ninja"
+  ]
+ },
+ {
+  "id": "ochaco-uraraka",
+  "name": "Ochaco Uraraka",
+  "universe": "My Hero Academia",
+  "archetype": "Warrior",
+  "stats": {
+   "power": 65,
+   "intellect": 72,
+   "speed": 70,
+   "durability": 62,
+   "combat": 72
+  },
+  "tags": [
+   "hero"
+  ]
+ },
+ {
+  "id": "tenya-iida",
+  "name": "Tenya Iida",
+  "universe": "My Hero Academia",
+  "archetype": "Brawler",
+  "stats": {
+   "power": 68,
+   "intellect": 82,
+   "speed": 94,
+   "durability": 72,
+   "combat": 75
+  },
+  "tags": [
+   "hero"
+  ]
+ },
+ {
+  "id": "eijiro-kirishima",
+  "name": "Eijiro Kirishima",
+  "universe": "My Hero Academia",
+  "archetype": "Tank",
+  "stats": {
+   "power": 75,
+   "intellect": 60,
+   "speed": 70,
+   "durability": 95,
+   "combat": 82
+  },
+  "tags": [
+   "hero",
+   "tank"
+  ]
+ },
+ {
+  "id": "endeavor",
+  "name": "Endeavor",
+  "universe": "My Hero Academia",
+  "archetype": "Elemental",
+  "stats": {
+   "power": 94,
+   "intellect": 80,
+   "speed": 82,
+   "durability": 85,
+   "combat": 90
+  },
+  "tags": [
+   "hero",
+   "fire"
+  ]
+ },
+ {
+  "id": "hawks",
+  "name": "Hawks",
+  "universe": "My Hero Academia",
+  "archetype": "Marksman",
+  "stats": {
+   "power": 78,
+   "intellect": 88,
+   "speed": 96,
+   "durability": 60,
+   "combat": 85
+  },
+  "tags": [
+   "hero",
+   "flyer"
+  ]
+ },
+ {
+  "id": "tomura-shigaraki",
+  "name": "Tomura Shigaraki",
+  "universe": "My Hero Academia",
+  "archetype": "Tyrant",
+  "stats": {
+   "power": 96,
+   "intellect": 82,
+   "speed": 80,
+   "durability": 88,
+   "combat": 90
+  },
+  "tags": [
+   "villain"
+  ]
+ },
+ {
+  "id": "all-for-one",
+  "name": "All For One",
+  "universe": "My Hero Academia",
+  "archetype": "Mastermind",
+  "stats": {
+   "power": 98,
+   "intellect": 95,
+   "speed": 80,
+   "durability": 90,
+   "combat": 92
+  },
+  "tags": [
+   "villain"
+  ]
+ },
+ {
+  "id": "dabi",
+  "name": "Dabi",
+  "universe": "My Hero Academia",
+  "archetype": "Elemental",
+  "stats": {
+   "power": 92,
+   "intellect": 75,
+   "speed": 78,
+   "durability": 65,
+   "combat": 85
+  },
+  "tags": [
+   "villain",
+   "fire"
+  ]
+ },
+ {
+  "id": "armin-arlert",
+  "name": "Armin Arlert",
+  "universe": "Attack on Titan",
+  "archetype": "Strategist",
+  "stats": {
+   "power": 65,
+   "intellect": 98,
+   "speed": 60,
+   "durability": 60,
+   "combat": 55
+  },
+  "tags": [
+   "hero"
+  ]
+ },
+ {
+  "id": "erwin-smith",
+  "name": "Erwin Smith",
+  "universe": "Attack on Titan",
+  "archetype": "Leader",
+  "stats": {
+   "power": 60,
+   "intellect": 96,
+   "speed": 70,
+   "durability": 70,
+   "combat": 82
+  },
+  "tags": [
+   "hero",
+   "leader"
+  ]
+ },
+ {
+  "id": "hange-zoe",
+  "name": "Hange Zoe",
+  "universe": "Attack on Titan",
+  "archetype": "Scientist",
+  "stats": {
+   "power": 60,
+   "intellect": 94,
+   "speed": 70,
+   "durability": 65,
+   "combat": 75
+  },
+  "tags": [
+   "hero"
+  ]
+ },
+ {
+  "id": "jean-kirstein",
+  "name": "Jean Kirstein",
+  "universe": "Attack on Titan",
+  "archetype": "Leader",
+  "stats": {
+   "power": 62,
+   "intellect": 80,
+   "speed": 75,
+   "durability": 68,
+   "combat": 80
+  },
+  "tags": [
+   "hero"
+  ]
+ },
+ {
+  "id": "sasha-braus",
+  "name": "Sasha Braus",
+  "universe": "Attack on Titan",
+  "archetype": "Marksman",
+  "stats": {
+   "power": 58,
+   "intellect": 60,
+   "speed": 80,
+   "durability": 62,
+   "combat": 75
+  },
+  "tags": [
+   "hero"
+  ]
+ },
+ {
+  "id": "reiner-braun",
+  "name": "Reiner Braun",
+  "universe": "Attack on Titan",
+  "archetype": "Tank",
+  "stats": {
+   "power": 90,
+   "intellect": 70,
+   "speed": 62,
+   "durability": 95,
+   "combat": 85
+  },
+  "tags": [
+   "antihero"
+  ]
+ },
+ {
+  "id": "annie-leonhart",
+  "name": "Annie Leonhart",
+  "universe": "Attack on Titan",
+  "archetype": "Warrior",
+  "stats": {
+   "power": 86,
+   "intellect": 78,
+   "speed": 82,
+   "durability": 80,
+   "combat": 92
+  },
+  "tags": [
+   "antihero"
+  ]
+ },
+ {
+  "id": "zeke-yeager",
+  "name": "Zeke Yeager",
+  "q": "Zeke Jaeger",
+  "universe": "Attack on Titan",
+  "archetype": "Mastermind",
+  "stats": {
+   "power": 92,
+   "intellect": 92,
+   "speed": 60,
+   "durability": 82,
+   "combat": 80
+  },
+  "tags": [
+   "villain"
+  ]
+ },
+ {
+  "id": "historia-reiss",
+  "name": "Historia Reiss",
+  "universe": "Attack on Titan",
+  "archetype": "Leader",
+  "stats": {
+   "power": 30,
+   "intellect": 75,
+   "speed": 60,
+   "durability": 45,
+   "combat": 55
+  },
+  "tags": [
+   "hero"
+  ]
+ },
+ {
+  "id": "nezuko-kamado",
+  "name": "Nezuko Kamado",
+  "universe": "Demon Slayer",
+  "archetype": "Brawler",
+  "stats": {
+   "power": 82,
+   "intellect": 55,
+   "speed": 85,
+   "durability": 92,
+   "combat": 85
+  },
+  "tags": [
+   "hero"
+  ]
+ },
+ {
+  "id": "inosuke-hashibira",
+  "name": "Inosuke Hashibira",
+  "universe": "Demon Slayer",
+  "archetype": "Swordsman",
+  "stats": {
+   "power": 80,
+   "intellect": 40,
+   "speed": 88,
+   "durability": 82,
+   "combat": 88
+  },
+  "tags": [
+   "hero",
+   "swordsman"
+  ]
+ },
+ {
+  "id": "kyojuro-rengoku",
+  "name": "Kyojuro Rengoku",
+  "q": "Kyoujurou Rengoku",
+  "universe": "Demon Slayer",
+  "archetype": "Swordsman",
+  "stats": {
+   "power": 90,
+   "intellect": 75,
+   "speed": 88,
+   "durability": 85,
+   "combat": 96
+  },
+  "tags": [
+   "hero",
+   "swordsman",
+   "fire"
+  ]
+ },
+ {
+  "id": "shinobu-kocho",
+  "name": "Shinobu Kocho",
+  "universe": "Demon Slayer",
+  "archetype": "Assassin",
+  "stats": {
+   "power": 60,
+   "intellect": 92,
+   "speed": 92,
+   "durability": 55,
+   "combat": 85
+  },
+  "tags": [
+   "hero"
+  ]
+ },
+ {
+  "id": "tengen-uzui",
+  "name": "Tengen Uzui",
+  "universe": "Demon Slayer",
+  "archetype": "Swordsman",
+  "stats": {
+   "power": 88,
+   "intellect": 82,
+   "speed": 90,
+   "durability": 82,
+   "combat": 92
+  },
+  "tags": [
+   "hero",
+   "swordsman"
+  ]
+ },
+ {
+  "id": "muzan-kibutsuji",
+  "name": "Muzan Kibutsuji",
+  "universe": "Demon Slayer",
+  "archetype": "Tyrant",
+  "stats": {
+   "power": 98,
+   "intellect": 92,
+   "speed": 92,
+   "durability": 99,
+   "combat": 95
+  },
+  "tags": [
+   "villain"
+  ]
+ },
+ {
+  "id": "akaza",
+  "name": "Akaza",
+  "universe": "Demon Slayer",
+  "archetype": "Brawler",
+  "stats": {
+   "power": 92,
+   "intellect": 75,
+   "speed": 92,
+   "durability": 92,
+   "combat": 96
+  },
+  "tags": [
+   "villain",
+   "martial"
+  ]
+ },
+ {
+  "id": "gyomei-himejima",
+  "name": "Gyomei Himejima",
+  "q": "Gyoumei Himejima",
+  "universe": "Demon Slayer",
+  "archetype": "Tank",
+  "stats": {
+   "power": 96,
+   "intellect": 78,
+   "speed": 82,
+   "durability": 95,
+   "combat": 98
+  },
+  "tags": [
+   "hero",
+   "tank"
+  ]
+ },
+ {
+  "id": "muichiro-tokito",
+  "name": "Muichiro Tokito",
+  "q": "Muichirou Tokitou",
+  "universe": "Demon Slayer",
+  "archetype": "Swordsman",
+  "stats": {
+   "power": 85,
+   "intellect": 82,
+   "speed": 94,
+   "durability": 70,
+   "combat": 94
+  },
+  "tags": [
+   "hero",
+   "swordsman"
+  ]
+ },
+ {
+  "id": "megumi-fushiguro",
+  "name": "Megumi Fushiguro",
+  "universe": "Jujutsu Kaisen",
+  "archetype": "Mystic",
+  "stats": {
+   "power": 82,
+   "intellect": 88,
+   "speed": 82,
+   "durability": 72,
+   "combat": 85
+  },
+  "tags": [
+   "hero",
+   "magic"
+  ]
+ },
+ {
+  "id": "nobara-kugisaki",
+  "name": "Nobara Kugisaki",
+  "universe": "Jujutsu Kaisen",
+  "archetype": "Warrior",
+  "stats": {
+   "power": 72,
+   "intellect": 75,
+   "speed": 75,
+   "durability": 68,
+   "combat": 82
+  },
+  "tags": [
+   "hero"
+  ]
+ },
+ {
+  "id": "maki-zenin",
+  "name": "Maki Zenin",
+  "universe": "Jujutsu Kaisen",
+  "archetype": "Warrior",
+  "stats": {
+   "power": 86,
+   "intellect": 75,
+   "speed": 92,
+   "durability": 85,
+   "combat": 96
+  },
+  "tags": [
+   "hero",
+   "swordsman"
+  ]
+ },
+ {
+  "id": "toge-inumaki",
+  "name": "Toge Inumaki",
+  "universe": "Jujutsu Kaisen",
+  "archetype": "Mystic",
+  "stats": {
+   "power": 78,
+   "intellect": 72,
+   "speed": 70,
+   "durability": 55,
+   "combat": 72
+  },
+  "tags": [
+   "hero",
+   "magic"
+  ]
+ },
+ {
+  "id": "kento-nanami",
+  "name": "Kento Nanami",
+  "universe": "Jujutsu Kaisen",
+  "archetype": "Warrior",
+  "stats": {
+   "power": 84,
+   "intellect": 90,
+   "speed": 80,
+   "durability": 82,
+   "combat": 90
+  },
+  "tags": [
+   "hero"
+  ]
+ },
+ {
+  "id": "aoi-todo",
+  "name": "Aoi Todo",
+  "universe": "Jujutsu Kaisen",
+  "archetype": "Brawler",
+  "stats": {
+   "power": 88,
+   "intellect": 70,
+   "speed": 85,
+   "durability": 88,
+   "combat": 94
+  },
+  "tags": [
+   "hero",
+   "martial"
+  ]
+ },
+ {
+  "id": "mahito",
+  "name": "Mahito",
+  "universe": "Jujutsu Kaisen",
+  "archetype": "Shapeshifter",
+  "stats": {
+   "power": 88,
+   "intellect": 85,
+   "speed": 85,
+   "durability": 92,
+   "combat": 85
+  },
+  "tags": [
+   "villain",
+   "shapeshifter"
+  ]
+ },
+ {
+  "id": "toji-fushiguro",
+  "name": "Toji Fushiguro",
+  "universe": "Jujutsu Kaisen",
+  "archetype": "Assassin",
+  "stats": {
+   "power": 90,
+   "intellect": 85,
+   "speed": 96,
+   "durability": 90,
+   "combat": 98
+  },
+  "tags": [
+   "villain"
+  ]
+ },
+ {
+  "id": "yuta-okkotsu",
+  "name": "Yuta Okkotsu",
+  "universe": "Jujutsu Kaisen",
+  "archetype": "Swordsman",
+  "stats": {
+   "power": 96,
+   "intellect": 85,
+   "speed": 88,
+   "durability": 85,
+   "combat": 94
+  },
+  "tags": [
+   "hero",
+   "swordsman"
+  ]
+ },
+ {
+  "id": "orihime-inoue",
+  "name": "Orihime Inoue",
+  "universe": "Bleach",
+  "archetype": "Mystic",
+  "stats": {
+   "power": 55,
+   "intellect": 70,
+   "speed": 60,
+   "durability": 60,
+   "combat": 40
+  },
+  "tags": [
+   "hero",
+   "magic"
+  ]
+ },
+ {
+  "id": "uryu-ishida",
+  "name": "Uryu Ishida",
+  "q": "Uryuu Ishida",
+  "universe": "Bleach",
+  "archetype": "Marksman",
+  "stats": {
+   "power": 78,
+   "intellect": 92,
+   "speed": 80,
+   "durability": 68,
+   "combat": 82
+  },
+  "tags": [
+   "hero"
+  ]
+ },
+ {
+  "id": "yasutora-sado",
+  "name": "Yasutora Sado",
+  "universe": "Bleach",
+  "archetype": "Tank",
+  "stats": {
+   "power": 85,
+   "intellect": 65,
+   "speed": 62,
+   "durability": 92,
+   "combat": 82
+  },
+  "tags": [
+   "hero",
+   "tank"
+  ]
+ },
+ {
+  "id": "renji-abarai",
+  "name": "Renji Abarai",
+  "universe": "Bleach",
+  "archetype": "Swordsman",
+  "stats": {
+   "power": 85,
+   "intellect": 70,
+   "speed": 80,
+   "durability": 82,
+   "combat": 88
+  },
+  "tags": [
+   "hero",
+   "swordsman"
+  ]
+ },
+ {
+  "id": "byakuya-kuchiki",
+  "name": "Byakuya Kuchiki",
+  "universe": "Bleach",
+  "archetype": "Swordsman",
+  "stats": {
+   "power": 90,
+   "intellect": 88,
+   "speed": 90,
+   "durability": 80,
+   "combat": 94
+  },
+  "tags": [
+   "hero",
+   "swordsman"
+  ]
+ },
+ {
+  "id": "kenpachi-zaraki",
+  "name": "Kenpachi Zaraki",
+  "universe": "Bleach",
+  "archetype": "Swordsman",
+  "stats": {
+   "power": 96,
+   "intellect": 45,
+   "speed": 85,
+   "durability": 96,
+   "combat": 99
+  },
+  "tags": [
+   "antihero",
+   "swordsman"
+  ]
+ },
+ {
+  "id": "toshiro-hitsugaya",
+  "name": "Toshiro Hitsugaya",
+  "q": "Toushirou Hitsugaya",
+  "universe": "Bleach",
+  "archetype": "Swordsman",
+  "stats": {
+   "power": 86,
+   "intellect": 85,
+   "speed": 88,
+   "durability": 72,
+   "combat": 88
+  },
+  "tags": [
+   "hero",
+   "swordsman",
+   "ice"
+  ]
+ },
+ {
+  "id": "sosuke-aizen",
+  "name": "Sosuke Aizen",
+  "q": "Sousuke Aizen",
+  "universe": "Bleach",
+  "archetype": "Mastermind",
+  "stats": {
+   "power": 98,
+   "intellect": 99,
+   "speed": 92,
+   "durability": 95,
+   "combat": 95
+  },
+  "tags": [
+   "villain"
+  ]
+ },
+ {
+  "id": "yoruichi-shihoin",
+  "name": "Yoruichi Shihoin",
+  "q": "Yoruichi Shihouin",
+  "universe": "Bleach",
+  "archetype": "Brawler",
+  "stats": {
+   "power": 85,
+   "intellect": 85,
+   "speed": 98,
+   "durability": 75,
+   "combat": 95
+  },
+  "tags": [
+   "hero",
+   "martial"
+  ]
+ },
+ {
+  "id": "urahara-kisuke",
+  "name": "Urahara Kisuke",
+  "universe": "Bleach",
+  "archetype": "Scientist",
+  "stats": {
+   "power": 86,
+   "intellect": 98,
+   "speed": 85,
+   "durability": 78,
+   "combat": 90
+  },
+  "tags": [
+   "hero"
+  ]
  }
 ]

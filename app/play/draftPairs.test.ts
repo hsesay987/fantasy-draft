@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DRAFT_PAIRS, pairFor, showLabel } from "./draftPairs";
+import { DEEP_SHOW, DRAFT_PAIRS, deepShows, pairFor, showLabel } from "./draftPairs";
 import { getCatalog } from "../topicDraft/catalogs";
 
 describe("characters or shows", () => {
@@ -24,5 +24,17 @@ describe("characters or shows", () => {
     expect(showLabel("cartoons")).toBe("Show");
     expect(showLabel("superheroes")).toBe("Universe");
     expect(showLabel("films")).toBe("Genre");
+  });
+
+  it("offers single-show drafts for anime and cartoons, only for shows deep enough to draft", () => {
+    for (const pool of ["anime", "cartoons"]) {
+      const shows = deepShows(pool);
+      expect(shows.length).toBeGreaterThanOrEqual(6);
+      for (const show of shows) expect(getCatalog(pool).filter((i) => i.universe === show).length).toBeGreaterThanOrEqual(DEEP_SHOW);
+    }
+    expect(deepShows("anime")).toEqual(expect.arrayContaining(["Naruto", "One Piece", "Dragon Ball", "Jujutsu Kaisen"]));
+    expect(deepShows("cartoons")).toEqual(expect.arrayContaining(["The Simpsons", "SpongeBob SquarePants", "Avatar: The Last Airbender"]));
+    expect(deepShows("nba")).toEqual([]);
+    expect(deepShows("pokemon")).toEqual([]);
   });
 });

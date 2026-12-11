@@ -8,7 +8,7 @@
 // Pure and shared with the server (synced to backend/src/shared).
 import type { State } from "./types";
 import type { SpinState } from "./formats/spin";
-import { makeOffer } from "./formats/spin";
+import { repick } from "./formats/spin";
 import type { LoadoutState } from "./formats/loadout";
 import type { AuctionState } from "./formats/auction";
 import { reopen } from "./formats/auction";
@@ -96,8 +96,7 @@ function undo(format: string, s: any, pk: VetoPick, now: number): any {
     case "spin": {
       const x = s.spin as SpinState;
       const draft = undoSnake(x.draft, pk);
-      const [offer, seed] = makeOffer(draft, x.options, x.seed, draft.config.roles.length > 0);
-      return { ...s, spin: { ...x, draft, offer, seed } };
+      return draft === x.draft ? s : { ...s, spin: repick(x, draft) };
     }
     case "loadout": {
       const x = s as LoadoutState;

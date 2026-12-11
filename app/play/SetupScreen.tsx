@@ -12,7 +12,7 @@ import { CUSTOM_CHALLENGE, LOADOUT_PRESETS, type LoadoutMission } from "../topic
 import { rolesFor, type Role } from "../topicDraft/formats/position";
 import { newSeed } from "../topicDraft/rng";
 import { KEY_LABEL, spinKeysFor, UNLIMITED, type SpinKey } from "../topicDraft/formats/wheel";
-import { pairFor, showLabel } from "./draftPairs";
+import { deepShows, pairFor, showLabel } from "./draftPairs";
 import { formatMeta } from "./formats";
 import { TopicIcon } from "../components/icons/TopicIcon";
 import { category, formatsFor } from "./categories";
@@ -153,7 +153,9 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
 
   const catMeta = category(pool);
   const draftPair = pairFor(pool);
-  const wheelKeys = useMemo(() => spinKeysFor(getCatalog(pool)), [pool]);
+  const shows = useMemo(() => deepShows(pool), [pool]);
+  const oneShow = opts.universes.length === 1 ? opts.universes[0]! : null;
+  const wheelKeys = useMemo(() => spinKeysFor(getCatalog(pool)).filter((k) => !(k === "show" && oneShow)), [pool, oneShow]);
   const spinOn = (opts.spinOn ?? []).filter((k) => wheelKeys.includes(k));
   const keyName = (k: SpinKey) => (k === "show" ? showLabel(pool) : KEY_LABEL[k]);
   // The topics this format lists, plus the current one when it is a hidden topic reached by link.
@@ -187,7 +189,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
     : mode === "ai" ? [name.trim() || "You", ...Array.from({ length: rivals }, (_, i) => (rivals === 1 ? "Rival AI" : `Rival AI ${i + 1}`))]
     : localNames.map((n) => n.trim());
   const uniquePlayers = new Set(players).size === players.length && players.every(Boolean);
-  const catalogSize = getCatalog(pool).length + opts.customItems.length;
+  const catalogSize = getCatalog(pool).filter((i) => !opts.universes.length || opts.universes.includes(i.universe)).length + opts.customItems.length;
   const perPlayer = format === "position" ? roles.length + opts.handExtra : opts.teamSize * (format === "auction" ? 2 : 1);
   const need = format === "blind" ? opts.rankSize : format === "keep" ? opts.teamSize * 2 : QUIZ_FORMATS.has(format) ? 12 : players.length * perPlayer;
   const needsBoss = format === "loadout" && loadout.id === "custom" && !loadout.boss.name.trim();
@@ -340,12 +342,20 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
         <>
           <Panel title="Topic">
             <div className="flex flex-wrap gap-2">{topicChips.map((c) => <Chip key={c.id} selected={pool === c.id} onClick={() => changePool(c.id)}>{c.title}</Chip>)}</div>
-            <p className="text-xs text-muted-foreground">{catalogMeta(pool)?.blurb} · {getCatalog(pool).length} to choose from</p>
+            <p className="text-xs text-muted-foreground">{catalogMeta(pool)?.blurb} · {catalogSize} to choose from</p>
             {draftPair && formatsFor(draftPair.other).includes(format) && (
               <Field label="Draft">
                 <div className="flex flex-wrap gap-2">
                   <Chip selected={draftPair.side === "characters"} onClick={() => draftPair.side !== "characters" && changePool(draftPair.other)}>Characters</Chip>
                   <Chip selected={draftPair.side === "shows"} onClick={() => draftPair.side !== "shows" && changePool(draftPair.other)}>{draftPair.pair.showsLabel}</Chip>
+                </div>
+              </Field>
+            )}
+            {shows.length > 0 && (
+              <Field label="Characters from" hint={oneShow ? `Only ${oneShow} characters.` : "Every show, or draft inside one."}>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Characters from">
+                  <Chip selected={!opts.universes.length} onClick={() => set("universes", [])}>All shows</Chip>
+                  {shows.map((u) => <Chip key={u} selected={oneShow === u} onClick={() => setOpts((o) => ({ ...o, universes: [u], spinOn: (o.spinOn ?? []).filter((k) => k !== "show") }))}>{u}</Chip>)}
                 </div>
               </Field>
             )}
