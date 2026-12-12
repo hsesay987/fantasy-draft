@@ -13,6 +13,8 @@ export type Facts = {
   hof?: boolean;
   allNba?: number;
   allStar?: number;
+  /** Each spell with one team, in season start years (2003 = 2003-04). NBA only, from the season tables. */
+  stints?: { team: string; from: number; to: number }[];
   /** Their best season. */
   peak?: { season: string; team: string; ppg: number; rpg: number; apg: number; spg?: number; bpg?: number; ts?: number };
   /** Career shooting percentages, 0 to 100, when known. */

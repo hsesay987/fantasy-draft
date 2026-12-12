@@ -1148,5 +1148,896 @@
    "kid"
   ],
   "ratedBy": "editor"
+ },
+ {
+  "id": "toon-maggie-simpson",
+  "name": "Maggie Simpson",
+  "universe": "The Simpsons",
+  "archetype": "Kid",
+  "stats": {
+   "power": 5,
+   "intellect": 30,
+   "speed": 10,
+   "durability": 40,
+   "combat": 15
+  },
+  "tags": [
+   "comedy",
+   "kid"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-mr-burns",
+  "name": "Mr. Burns",
+  "universe": "The Simpsons",
+  "archetype": "Boss",
+  "stats": {
+   "power": 10,
+   "intellect": 75,
+   "speed": 8,
+   "durability": 15,
+   "combat": 10
+  },
+  "tags": [
+   "comedy",
+   "villain"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-ned-flanders",
+  "name": "Ned Flanders",
+  "universe": "The Simpsons",
+  "archetype": "Grump",
+  "stats": {
+   "power": 30,
+   "intellect": 55,
+   "speed": 40,
+   "durability": 60,
+   "combat": 30
+  },
+  "tags": [
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-moe-szyslak",
+  "name": "Moe Szyslak",
+  "universe": "The Simpsons",
+  "archetype": "Grump",
+  "stats": {
+   "power": 40,
+   "intellect": 30,
+   "speed": 30,
+   "durability": 55,
+   "combat": 40
+  },
+  "tags": [
+   "comedy",
+   "adult"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-apu-nahasapeemapetilon",
+  "name": "Apu Nahasapeemapetilon",
+  "universe": "The Simpsons",
+  "archetype": "Boss",
+  "stats": {
+   "power": 25,
+   "intellect": 70,
+   "speed": 35,
+   "durability": 60,
+   "combat": 25
+  },
+  "tags": [
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-krusty-the-clown",
+  "name": "Krusty the Clown",
+  "universe": "The Simpsons",
+  "archetype": "Show-off",
+  "stats": {
+   "power": 25,
+   "intellect": 40,
+   "speed": 30,
+   "durability": 50,
+   "combat": 25
+  },
+  "tags": [
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-sideshow-bob",
+  "name": "Sideshow Bob",
+  "universe": "The Simpsons",
+  "archetype": "Villain",
+  "stats": {
+   "power": 35,
+   "intellect": 88,
+   "speed": 40,
+   "durability": 50,
+   "combat": 45
+  },
+  "tags": [
+   "comedy",
+   "villain"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-milhouse-van-houten",
+  "name": "Milhouse Van Houten",
+  "universe": "The Simpsons",
+  "archetype": "Sidekick",
+  "stats": {
+   "power": 15,
+   "intellect": 40,
+   "speed": 25,
+   "durability": 30,
+   "combat": 15
+  },
+  "tags": [
+   "comedy",
+   "kid"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-chief-wiggum",
+  "name": "Chief Wiggum",
+  "universe": "The Simpsons",
+  "archetype": "Captain",
+  "stats": {
+   "power": 35,
+   "intellect": 15,
+   "speed": 15,
+   "durability": 60,
+   "combat": 40
+  },
+  "tags": [
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-ralph-wiggum",
+  "name": "Ralph Wiggum",
+  "universe": "The Simpsons",
+  "archetype": "Kid",
+  "stats": {
+   "power": 10,
+   "intellect": 5,
+   "speed": 20,
+   "durability": 50,
+   "combat": 10
+  },
+  "tags": [
+   "comedy",
+   "kid"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-gary-the-snail",
+  "name": "Gary the Snail",
+  "universe": "SpongeBob SquarePants",
+  "archetype": "Talking animal",
+  "stats": {
+   "power": 10,
+   "intellect": 45,
+   "speed": 8,
+   "durability": 50,
+   "combat": 10
+  },
+  "tags": [
+   "comedy",
+   "sea"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-mrs-puff",
+  "name": "Mrs. Puff",
+  "universe": "SpongeBob SquarePants",
+  "archetype": "Boss",
+  "stats": {
+   "power": 25,
+   "intellect": 55,
+   "speed": 30,
+   "durability": 70,
+   "combat": 25
+  },
+  "tags": [
+   "comedy",
+   "sea"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-pearl-krabs",
+  "name": "Pearl Krabs",
+  "universe": "SpongeBob SquarePants",
+  "archetype": "Kid",
+  "stats": {
+   "power": 50,
+   "intellect": 40,
+   "speed": 30,
+   "durability": 60,
+   "combat": 30
+  },
+  "tags": [
+   "comedy",
+   "sea"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-larry-the-lobster",
+  "name": "Larry the Lobster",
+  "universe": "SpongeBob SquarePants",
+  "archetype": "Brute",
+  "stats": {
+   "power": 80,
+   "intellect": 35,
+   "speed": 60,
+   "durability": 75,
+   "combat": 70
+  },
+  "tags": [
+   "comedy",
+   "sea"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-mermaid-man",
+  "name": "Mermaid Man",
+  "universe": "SpongeBob SquarePants",
+  "archetype": "Superhero",
+  "stats": {
+   "power": 30,
+   "intellect": 40,
+   "speed": 20,
+   "durability": 35,
+   "combat": 40
+  },
+  "tags": [
+   "comedy",
+   "sea",
+   "superhero"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-barnacle-boy",
+  "name": "Barnacle Boy",
+  "universe": "SpongeBob SquarePants",
+  "archetype": "Sidekick",
+  "stats": {
+   "power": 30,
+   "intellect": 45,
+   "speed": 30,
+   "durability": 40,
+   "combat": 40
+  },
+  "tags": [
+   "comedy",
+   "sea",
+   "superhero"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-squilliam-fancyson",
+  "name": "Squilliam Fancyson",
+  "universe": "SpongeBob SquarePants",
+  "archetype": "Show-off",
+  "stats": {
+   "power": 20,
+   "intellect": 60,
+   "speed": 30,
+   "durability": 45,
+   "combat": 20
+  },
+  "tags": [
+   "comedy",
+   "sea"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-sokka",
+  "name": "Sokka",
+  "universe": "Avatar: The Last Airbender",
+  "archetype": "Warrior",
+  "stats": {
+   "power": 55,
+   "intellect": 85,
+   "speed": 65,
+   "durability": 62,
+   "combat": 75
+  },
+  "tags": [
+   "action",
+   "fantasy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-iroh",
+  "name": "Iroh",
+  "universe": "Avatar: The Last Airbender",
+  "archetype": "Firebender",
+  "stats": {
+   "power": 88,
+   "intellect": 95,
+   "speed": 55,
+   "durability": 78,
+   "combat": 92
+  },
+  "tags": [
+   "action",
+   "fantasy",
+   "bender"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-azula",
+  "name": "Azula",
+  "universe": "Avatar: The Last Airbender",
+  "archetype": "Firebender",
+  "stats": {
+   "power": 90,
+   "intellect": 92,
+   "speed": 80,
+   "durability": 72,
+   "combat": 95
+  },
+  "tags": [
+   "action",
+   "fantasy",
+   "bender",
+   "villain"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-appa",
+  "name": "Appa",
+  "universe": "Avatar: The Last Airbender",
+  "archetype": "Talking animal",
+  "stats": {
+   "power": 80,
+   "intellect": 30,
+   "speed": 70,
+   "durability": 95,
+   "combat": 60
+  },
+  "tags": [
+   "action",
+   "fantasy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-momo",
+  "name": "Momo",
+  "universe": "Avatar: The Last Airbender",
+  "archetype": "Talking animal",
+  "stats": {
+   "power": 10,
+   "intellect": 40,
+   "speed": 85,
+   "durability": 40,
+   "combat": 15
+  },
+  "tags": [
+   "action",
+   "fantasy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-suki",
+  "name": "Suki",
+  "universe": "Avatar: The Last Airbender",
+  "archetype": "Warrior",
+  "stats": {
+   "power": 55,
+   "intellect": 75,
+   "speed": 82,
+   "durability": 60,
+   "combat": 82
+  },
+  "tags": [
+   "action",
+   "fantasy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-fire-lord-ozai",
+  "name": "Fire Lord Ozai",
+  "universe": "Avatar: The Last Airbender",
+  "archetype": "Firebender",
+  "stats": {
+   "power": 95,
+   "intellect": 80,
+   "speed": 70,
+   "durability": 85,
+   "combat": 90
+  },
+  "tags": [
+   "action",
+   "fantasy",
+   "bender",
+   "villain"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-ty-lee",
+  "name": "Ty Lee",
+  "universe": "Avatar: The Last Airbender",
+  "archetype": "Warrior",
+  "stats": {
+   "power": 50,
+   "intellect": 60,
+   "speed": 92,
+   "durability": 58,
+   "combat": 80
+  },
+  "tags": [
+   "action",
+   "fantasy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-mai",
+  "name": "Mai",
+  "q": "Mai (Avatar: The Last Airbender)",
+  "universe": "Avatar: The Last Airbender",
+  "archetype": "Warrior",
+  "stats": {
+   "power": 55,
+   "intellect": 70,
+   "speed": 75,
+   "durability": 55,
+   "combat": 80
+  },
+  "tags": [
+   "action",
+   "fantasy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-lois-griffin",
+  "name": "Lois Griffin",
+  "universe": "Family Guy",
+  "archetype": "Mom",
+  "stats": {
+   "power": 45,
+   "intellect": 65,
+   "speed": 40,
+   "durability": 60,
+   "combat": 60
+  },
+  "tags": [
+   "comedy",
+   "family",
+   "adult"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-meg-griffin",
+  "name": "Meg Griffin",
+  "universe": "Family Guy",
+  "archetype": "Kid",
+  "stats": {
+   "power": 20,
+   "intellect": 55,
+   "speed": 30,
+   "durability": 70,
+   "combat": 25
+  },
+  "tags": [
+   "comedy",
+   "family",
+   "adult"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-chris-griffin",
+  "name": "Chris Griffin",
+  "universe": "Family Guy",
+  "archetype": "Kid",
+  "stats": {
+   "power": 50,
+   "intellect": 20,
+   "speed": 30,
+   "durability": 70,
+   "combat": 35
+  },
+  "tags": [
+   "comedy",
+   "family",
+   "adult"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-glenn-quagmire",
+  "name": "Glenn Quagmire",
+  "universe": "Family Guy",
+  "archetype": "Troublemaker",
+  "stats": {
+   "power": 35,
+   "intellect": 40,
+   "speed": 55,
+   "durability": 70,
+   "combat": 40
+  },
+  "tags": [
+   "comedy",
+   "adult"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-cleveland-brown",
+  "name": "Cleveland Brown",
+  "universe": "Family Guy",
+  "archetype": "Dad",
+  "stats": {
+   "power": 30,
+   "intellect": 50,
+   "speed": 25,
+   "durability": 60,
+   "combat": 25
+  },
+  "tags": [
+   "comedy",
+   "adult"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-joe-swanson",
+  "name": "Joe Swanson",
+  "universe": "Family Guy",
+  "archetype": "Captain",
+  "stats": {
+   "power": 60,
+   "intellect": 55,
+   "speed": 45,
+   "durability": 80,
+   "combat": 70
+  },
+  "tags": [
+   "comedy",
+   "adult"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-mayor-adam-west",
+  "name": "Mayor Adam West",
+  "universe": "Family Guy",
+  "archetype": "Boss",
+  "stats": {
+   "power": 25,
+   "intellect": 15,
+   "speed": 30,
+   "durability": 55,
+   "combat": 20
+  },
+  "tags": [
+   "comedy",
+   "adult"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-herbert",
+  "name": "Herbert",
+  "q": "Herbert (Family Guy)",
+  "universe": "Family Guy",
+  "archetype": "Grump",
+  "stats": {
+   "power": 10,
+   "intellect": 35,
+   "speed": 8,
+   "durability": 30,
+   "combat": 10
+  },
+  "tags": [
+   "comedy",
+   "adult"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-ernie-the-giant-chicken",
+  "name": "Ernie the Giant Chicken",
+  "universe": "Family Guy",
+  "archetype": "Brute",
+  "stats": {
+   "power": 78,
+   "intellect": 20,
+   "speed": 60,
+   "durability": 90,
+   "combat": 82
+  },
+  "tags": [
+   "comedy",
+   "adult"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-marceline",
+  "name": "Marceline",
+  "q": "Marceline the Vampire Queen",
+  "universe": "Adventure Time",
+  "archetype": "Antihero",
+  "stats": {
+   "power": 85,
+   "intellect": 70,
+   "speed": 82,
+   "durability": 85,
+   "combat": 80
+  },
+  "tags": [
+   "fantasy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-bmo",
+  "name": "BMO",
+  "universe": "Adventure Time",
+  "archetype": "Robot",
+  "stats": {
+   "power": 20,
+   "intellect": 70,
+   "speed": 40,
+   "durability": 50,
+   "combat": 20
+  },
+  "tags": [
+   "fantasy",
+   "robot"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-flame-princess",
+  "name": "Flame Princess",
+  "universe": "Adventure Time",
+  "archetype": "Sorcerer",
+  "stats": {
+   "power": 88,
+   "intellect": 55,
+   "speed": 75,
+   "durability": 70,
+   "combat": 80
+  },
+  "tags": [
+   "fantasy",
+   "royal"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-lumpy-space-princess",
+  "name": "Lumpy Space Princess",
+  "universe": "Adventure Time",
+  "archetype": "Show-off",
+  "stats": {
+   "power": 15,
+   "intellect": 30,
+   "speed": 30,
+   "durability": 60,
+   "combat": 20
+  },
+  "tags": [
+   "fantasy",
+   "royal"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-the-lich",
+  "name": "The Lich",
+  "universe": "Adventure Time",
+  "archetype": "Villain",
+  "stats": {
+   "power": 95,
+   "intellect": 90,
+   "speed": 60,
+   "durability": 95,
+   "combat": 85
+  },
+  "tags": [
+   "fantasy",
+   "villain"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-gunter",
+  "name": "Gunter",
+  "q": "Gunter (Adventure Time)",
+  "universe": "Adventure Time",
+  "archetype": "Talking animal",
+  "stats": {
+   "power": 30,
+   "intellect": 80,
+   "speed": 20,
+   "durability": 40,
+   "combat": 35
+  },
+  "tags": [
+   "fantasy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-lady-rainicorn",
+  "name": "Lady Rainicorn",
+  "universe": "Adventure Time",
+  "archetype": "Talking animal",
+  "stats": {
+   "power": 50,
+   "intellect": 55,
+   "speed": 85,
+   "durability": 65,
+   "combat": 40
+  },
+  "tags": [
+   "fantasy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-peppermint-butler",
+  "name": "Peppermint Butler",
+  "universe": "Adventure Time",
+  "archetype": "Sidekick",
+  "stats": {
+   "power": 40,
+   "intellect": 85,
+   "speed": 40,
+   "durability": 50,
+   "combat": 55
+  },
+  "tags": [
+   "fantasy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-porky-pig",
+  "name": "Porky Pig",
+  "universe": "Looney Tunes",
+  "archetype": "Kid",
+  "stats": {
+   "power": 15,
+   "intellect": 45,
+   "speed": 30,
+   "durability": 55,
+   "combat": 20
+  },
+  "tags": [
+   "classic",
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-marvin-the-martian",
+  "name": "Marvin the Martian",
+  "universe": "Looney Tunes",
+  "archetype": "Alien",
+  "stats": {
+   "power": 40,
+   "intellect": 90,
+   "speed": 40,
+   "durability": 45,
+   "combat": 50
+  },
+  "tags": [
+   "classic",
+   "comedy",
+   "alien",
+   "sci-fi"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-speedy-gonzales",
+  "name": "Speedy Gonzales",
+  "universe": "Looney Tunes",
+  "archetype": "Speedster",
+  "stats": {
+   "power": 20,
+   "intellect": 60,
+   "speed": 98,
+   "durability": 55,
+   "combat": 40
+  },
+  "tags": [
+   "classic",
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-foghorn-leghorn",
+  "name": "Foghorn Leghorn",
+  "universe": "Looney Tunes",
+  "archetype": "Hothead",
+  "stats": {
+   "power": 45,
+   "intellect": 40,
+   "speed": 40,
+   "durability": 75,
+   "combat": 50
+  },
+  "tags": [
+   "classic",
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-pepe-le-pew",
+  "name": "Pepé Le Pew",
+  "universe": "Looney Tunes",
+  "archetype": "Trickster",
+  "stats": {
+   "power": 20,
+   "intellect": 45,
+   "speed": 50,
+   "durability": 65,
+   "combat": 25
+  },
+  "tags": [
+   "classic",
+   "comedy"
+  ],
+  "ratedBy": "editor"
+ },
+ {
+  "id": "toon-taz",
+  "name": "Taz",
+  "q": "Tasmanian Devil (Looney Tunes)",
+  "universe": "Looney Tunes",
+  "archetype": "Brute",
+  "stats": {
+   "power": 85,
+   "intellect": 10,
+   "speed": 92,
+   "durability": 90,
+   "combat": 80
+  },
+  "tags": [
+   "classic",
+   "comedy"
+  ],
+  "ratedBy": "editor"
  }
 ]

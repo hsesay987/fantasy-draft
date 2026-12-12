@@ -16,6 +16,7 @@ import * as A from "../shared/topicDraft/formats/auction";
 import * as B from "../shared/topicDraft/formats/blind";
 import * as P from "../shared/topicDraft/formats/position";
 import { vetoCount, vetoOn } from "../shared/topicDraft/veto";
+import { spinKeysFor, UNLIMITED, type SpinKey } from "../shared/topicDraft/formats/wheel";
 import { writeStory, type Story } from "./story.service";
 import { cutAfter, eliminationOn, outSip, pickOut, roundOf, ELIMINATION_FORMATS } from "../shared/topicDraft/party/elimination";
 import { addCalls, type DrinkState } from "../shared/topicDraft/party/drinks";
@@ -252,9 +253,11 @@ export function sanitizeSetup(input: any): GameSetup | null {
     useRoles: !!o.useRoles, noDupUniverse: !!o.noDupUniverse,
     powerCap: o.powerCap == null ? null : num(o.powerCap, 100, 900, 400),
     bans: (Array.isArray(o.bans) ? o.bans : []).slice(0, 20).map((b: any) => clean(b, 60)),
-    universes: (Array.isArray(o.universes) ? o.universes : []).slice(0, 12).map((u: any) => clean(u, 24)),
+    universes: (Array.isArray(o.universes) ? o.universes : []).slice(0, 12).map((u: any) => clean(u, 40)),
     customItems: custom,
-    roll: !!o.roll, battle: !!o.battle, options: num(o.options, 2, 6, 3), rerolls: num(o.rerolls, 0, 4, 1),
+    roll: !!o.roll, battle: !!o.battle, options: num(o.options, 2, 6, 3),
+    rerolls: Number(o.rerolls) >= UNLIMITED ? UNLIMITED : num(o.rerolls, 0, 5, 1),
+    ...spinOpts(pool, o),
     budget: num(o.budget, 10, 100, 20), lotSeconds: num(o.lotSeconds, 5, 30, 15),
     handExtra: num(o.handExtra, 0, 4, 2), rankSize: num(o.rankSize, 4, 10, 6),
     ...(vetoOn(format, o.veto) ? { veto: vetoCount(o.veto) } : {}),
@@ -273,6 +276,13 @@ function partyPools(format: FormatId, asked: unknown[]): string[] | null {
   if (!asked.length || asked.length > Math.max(1, valid.length)) return null;
   const pools = [...new Set(asked.map((p) => clean(p, 30)))];
   return pools.every((p) => valid.includes(p)) ? pools : null;
+}
+
+/** Spin Draft's wheel: only keys this topic can really spin on, each once. */
+function spinOpts(pool: string, o: any): { spinOn?: SpinKey[]; respinKeep?: boolean } {
+  const can = spinKeysFor(getCatalog(pool));
+  const on = [...new Set((Array.isArray(o.spinOn) ? o.spinOn : []).filter((k: unknown) => can.includes(k as SpinKey)))] as SpinKey[];
+  return on.length ? { spinOn: on, ...(o.respinKeep ? { respinKeep: true } : {}) } : {};
 }
 
 /** A draft's topic, checked the way its setup checks it: a character catalog with enough to draft from. */

@@ -1,0 +1,720 @@
+[
+ {
+  "id": "tv-walter-white",
+  "name": "Walter White",
+  "universe": "Breaking Bad",
+  "archetype": "Mastermind",
+  "stats": {
+   "power": 30,
+   "intellect": 98,
+   "speed": 40,
+   "durability": 45,
+   "combat": 35
+  },
+  "tags": [
+   "villain",
+   "human"
+  ],
+  "q": "Walter White (Breaking Bad)"
+ },
+ {
+  "id": "tv-jesse-pinkman",
+  "name": "Jesse Pinkman",
+  "universe": "Breaking Bad",
+  "archetype": "Survivor",
+  "stats": {
+   "power": 30,
+   "intellect": 55,
+   "speed": 55,
+   "durability": 60,
+   "combat": 40
+  },
+  "tags": [
+   "human"
+  ]
+ },
+ {
+  "id": "tv-saul-goodman",
+  "name": "Saul Goodman",
+  "universe": "Breaking Bad",
+  "archetype": "Trickster",
+  "stats": {
+   "power": 15,
+   "intellect": 85,
+   "speed": 50,
+   "durability": 40,
+   "combat": 15
+  },
+  "tags": [
+   "human"
+  ]
+ },
+ {
+  "id": "tv-gus-fring",
+  "name": "Gus Fring",
+  "universe": "Breaking Bad",
+  "archetype": "Villain",
+  "stats": {
+   "power": 35,
+   "intellect": 95,
+   "speed": 45,
+   "durability": 55,
+   "combat": 55
+  },
+  "tags": [
+   "villain",
+   "human"
+  ],
+  "q": "Gus Fring"
+ },
+ {
+  "id": "tv-mike-ehrmantraut",
+  "name": "Mike Ehrmantraut",
+  "universe": "Breaking Bad",
+  "archetype": "Enforcer",
+  "stats": {
+   "power": 55,
+   "intellect": 80,
+   "speed": 45,
+   "durability": 70,
+   "combat": 85
+  },
+  "tags": [
+   "human"
+  ]
+ },
+ {
+  "id": "tv-jon-snow",
+  "name": "Jon Snow",
+  "universe": "Game of Thrones",
+  "archetype": "Leader",
+  "stats": {
+   "power": 70,
+   "intellect": 60,
+   "speed": 65,
+   "durability": 80,
+   "combat": 92
+  },
+  "tags": [
+   "human",
+   "leader"
+  ],
+  "q": "Jon Snow (character)"
+ },
+ {
+  "id": "tv-daenerys-targaryen",
+  "name": "Daenerys Targaryen",
+  "universe": "Game of Thrones",
+  "archetype": "Leader",
+  "stats": {
+   "power": 95,
+   "intellect": 70,
+   "speed": 50,
+   "durability": 55,
+   "combat": 40
+  },
+  "tags": [
+   "human",
+   "leader"
+  ]
+ },
+ {
+  "id": "tv-tyrion-lannister",
+  "name": "Tyrion Lannister",
+  "universe": "Game of Thrones",
+  "archetype": "Strategist",
+  "stats": {
+   "power": 15,
+   "intellect": 97,
+   "speed": 30,
+   "durability": 45,
+   "combat": 20
+  },
+  "tags": [
+   "human"
+  ]
+ },
+ {
+  "id": "tv-arya-stark",
+  "name": "Arya Stark",
+  "universe": "Game of Thrones",
+  "archetype": "Assassin",
+  "stats": {
+   "power": 45,
+   "intellect": 70,
+   "speed": 85,
+   "durability": 60,
+   "combat": 90
+  },
+  "tags": [
+   "human"
+  ]
+ },
+ {
+  "id": "tv-the-hound",
+  "name": "The Hound",
+  "universe": "Game of Thrones",
+  "archetype": "Tank",
+  "stats": {
+   "power": 85,
+   "intellect": 45,
+   "speed": 45,
+   "durability": 90,
+   "combat": 92
+  },
+  "tags": [
+   "human"
+  ],
+  "q": "Sandor Clegane"
+ },
+ {
+  "id": "tv-cersei-lannister",
+  "name": "Cersei Lannister",
+  "universe": "Game of Thrones",
+  "archetype": "Villain",
+  "stats": {
+   "power": 40,
+   "intellect": 82,
+   "speed": 30,
+   "durability": 40,
+   "combat": 20
+  },
+  "tags": [
+   "villain",
+   "human"
+  ]
+ },
+ {
+  "id": "tv-eleven",
+  "name": "Eleven",
+  "universe": "Stranger Things",
+  "archetype": "Psychic",
+  "stats": {
+   "power": 96,
+   "intellect": 55,
+   "speed": 55,
+   "durability": 50,
+   "combat": 70
+  },
+  "tags": [
+   "psychic"
+  ],
+  "q": "Eleven (Stranger Things)"
+ },
+ {
+  "id": "tv-jim-hopper",
+  "name": "Jim Hopper",
+  "universe": "Stranger Things",
+  "archetype": "Tank",
+  "stats": {
+   "power": 70,
+   "intellect": 60,
+   "speed": 45,
+   "durability": 85,
+   "combat": 75
+  },
+  "tags": [
+   "human"
+  ]
+ },
+ {
+  "id": "tv-steve-harrington",
+  "name": "Steve Harrington",
+  "universe": "Stranger Things",
+  "archetype": "Support",
+  "stats": {
+   "power": 45,
+   "intellect": 40,
+   "speed": 55,
+   "durability": 75,
+   "combat": 65
+  },
+  "tags": [
+   "human"
+  ]
+ },
+ {
+  "id": "tv-dustin-henderson",
+  "name": "Dustin Henderson",
+  "universe": "Stranger Things",
+  "archetype": "Brain",
+  "stats": {
+   "power": 15,
+   "intellect": 85,
+   "speed": 40,
+   "durability": 35,
+   "combat": 15
+  },
+  "tags": [
+   "human"
+  ]
+ },
+ {
+  "id": "tv-rick-grimes",
+  "name": "Rick Grimes",
+  "universe": "The Walking Dead",
+  "archetype": "Leader",
+  "stats": {
+   "power": 60,
+   "intellect": 70,
+   "speed": 55,
+   "durability": 80,
+   "combat": 85
+  },
+  "tags": [
+   "human",
+   "leader"
+  ]
+ },
+ {
+  "id": "tv-daryl-dixon",
+  "name": "Daryl Dixon",
+  "universe": "The Walking Dead",
+  "archetype": "Survivor",
+  "stats": {
+   "power": 60,
+   "intellect": 65,
+   "speed": 65,
+   "durability": 80,
+   "combat": 88
+  },
+  "tags": [
+   "human"
+  ]
+ },
+ {
+  "id": "tv-michonne",
+  "name": "Michonne",
+  "universe": "The Walking Dead",
+  "archetype": "Fighter",
+  "stats": {
+   "power": 60,
+   "intellect": 65,
+   "speed": 75,
+   "durability": 75,
+   "combat": 92
+  },
+  "tags": [
+   "human"
+  ]
+ },
+ {
+  "id": "tv-negan",
+  "name": "Negan",
+  "universe": "The Walking Dead",
+  "archetype": "Villain",
+  "stats": {
+   "power": 70,
+   "intellect": 75,
+   "speed": 50,
+   "durability": 75,
+   "combat": 80
+  },
+  "tags": [
+   "villain",
+   "human"
+  ],
+  "q": "Negan (The Walking Dead)"
+ },
+ {
+  "id": "tv-tony-soprano",
+  "name": "Tony Soprano",
+  "universe": "The Sopranos",
+  "archetype": "Boss",
+  "stats": {
+   "power": 65,
+   "intellect": 75,
+   "speed": 35,
+   "durability": 70,
+   "combat": 70
+  },
+  "tags": [
+   "human",
+   "leader"
+  ]
+ },
+ {
+  "id": "tv-michael-scott",
+  "name": "Michael Scott",
+  "universe": "The Office",
+  "archetype": "Heart",
+  "stats": {
+   "power": 20,
+   "intellect": 35,
+   "speed": 40,
+   "durability": 50,
+   "combat": 10
+  },
+  "tags": [
+   "human",
+   "comedy"
+  ]
+ },
+ {
+  "id": "tv-dwight-schrute",
+  "name": "Dwight Schrute",
+  "universe": "The Office",
+  "archetype": "Wildcard",
+  "stats": {
+   "power": 50,
+   "intellect": 60,
+   "speed": 55,
+   "durability": 70,
+   "combat": 60
+  },
+  "tags": [
+   "human",
+   "comedy"
+  ]
+ },
+ {
+  "id": "tv-jim-halpert",
+  "name": "Jim Halpert",
+  "universe": "The Office",
+  "archetype": "Trickster",
+  "stats": {
+   "power": 30,
+   "intellect": 70,
+   "speed": 50,
+   "durability": 45,
+   "combat": 25
+  },
+  "tags": [
+   "human",
+   "comedy"
+  ]
+ },
+ {
+  "id": "tv-joey-tribbiani",
+  "name": "Joey Tribbiani",
+  "universe": "Friends",
+  "archetype": "Heart",
+  "stats": {
+   "power": 45,
+   "intellect": 30,
+   "speed": 40,
+   "durability": 55,
+   "combat": 35
+  },
+  "tags": [
+   "human",
+   "comedy"
+  ]
+ },
+ {
+  "id": "tv-chandler-bing",
+  "name": "Chandler Bing",
+  "universe": "Friends",
+  "archetype": "Trickster",
+  "stats": {
+   "power": 20,
+   "intellect": 65,
+   "speed": 35,
+   "durability": 40,
+   "combat": 15
+  },
+  "tags": [
+   "human",
+   "comedy"
+  ]
+ },
+ {
+  "id": "tv-homelander",
+  "name": "Homelander",
+  "universe": "The Boys",
+  "archetype": "Villain",
+  "stats": {
+   "power": 99,
+   "intellect": 65,
+   "speed": 92,
+   "durability": 97,
+   "combat": 80
+  },
+  "tags": [
+   "villain",
+   "super"
+  ]
+ },
+ {
+  "id": "tv-billy-butcher",
+  "name": "Billy Butcher",
+  "universe": "The Boys",
+  "archetype": "Antihero",
+  "stats": {
+   "power": 55,
+   "intellect": 75,
+   "speed": 50,
+   "durability": 70,
+   "combat": 85
+  },
+  "tags": [
+   "human"
+  ],
+  "q": "Billy Butcher"
+ },
+ {
+  "id": "tv-starlight",
+  "name": "Starlight",
+  "universe": "The Boys",
+  "archetype": "Hero",
+  "stats": {
+   "power": 80,
+   "intellect": 60,
+   "speed": 65,
+   "durability": 70,
+   "combat": 65
+  },
+  "tags": [
+   "super"
+  ],
+  "q": "Starlight (character)"
+ },
+ {
+  "id": "tv-din-djarin",
+  "name": "Din Djarin",
+  "universe": "The Mandalorian",
+  "archetype": "Bounty hunter",
+  "stats": {
+   "power": 65,
+   "intellect": 65,
+   "speed": 60,
+   "durability": 85,
+   "combat": 92
+  },
+  "tags": [
+   "human"
+  ],
+  "q": "The Mandalorian (character)"
+ },
+ {
+  "id": "tv-grogu",
+  "name": "Grogu",
+  "universe": "The Mandalorian",
+  "archetype": "Mystic",
+  "stats": {
+   "power": 80,
+   "intellect": 50,
+   "speed": 30,
+   "durability": 30,
+   "combat": 30
+  },
+  "tags": [
+   "force"
+  ]
+ },
+ {
+  "id": "tv-sherlock-holmes",
+  "name": "Sherlock Holmes",
+  "universe": "Sherlock",
+  "archetype": "Detective",
+  "stats": {
+   "power": 35,
+   "intellect": 100,
+   "speed": 60,
+   "durability": 50,
+   "combat": 65
+  },
+  "tags": [
+   "human"
+  ],
+  "q": "Sherlock (TV series)"
+ },
+ {
+  "id": "tv-the-doctor",
+  "name": "The Doctor",
+  "universe": "Doctor Who",
+  "archetype": "Time traveller",
+  "stats": {
+   "power": 55,
+   "intellect": 100,
+   "speed": 60,
+   "durability": 85,
+   "combat": 40
+  },
+  "tags": [
+   "alien"
+  ],
+  "q": "The Doctor (Doctor Who)"
+ },
+ {
+  "id": "tv-seong-gi-hun",
+  "name": "Seong Gi-hun",
+  "universe": "Squid Game",
+  "archetype": "Survivor",
+  "stats": {
+   "power": 35,
+   "intellect": 50,
+   "speed": 50,
+   "durability": 65,
+   "combat": 40
+  },
+  "tags": [
+   "human"
+  ]
+ },
+ {
+  "id": "tv-geralt-of-rivia",
+  "name": "Geralt of Rivia",
+  "universe": "The Witcher",
+  "archetype": "Monster hunter",
+  "stats": {
+   "power": 80,
+   "intellect": 70,
+   "speed": 82,
+   "durability": 88,
+   "combat": 97
+  },
+  "tags": [
+   "mutant"
+  ]
+ },
+ {
+  "id": "tv-yennefer",
+  "name": "Yennefer",
+  "universe": "The Witcher",
+  "archetype": "Sorceress",
+  "stats": {
+   "power": 88,
+   "intellect": 85,
+   "speed": 55,
+   "durability": 55,
+   "combat": 60
+  },
+  "tags": [
+   "magic"
+  ],
+  "q": "Yennefer of Vengerberg"
+ },
+ {
+  "id": "tv-thomas-shelby",
+  "name": "Thomas Shelby",
+  "universe": "Peaky Blinders",
+  "archetype": "Boss",
+  "stats": {
+   "power": 55,
+   "intellect": 90,
+   "speed": 50,
+   "durability": 70,
+   "combat": 80
+  },
+  "tags": [
+   "human",
+   "leader"
+  ]
+ },
+ {
+  "id": "tv-dean-winchester",
+  "name": "Dean Winchester",
+  "universe": "Supernatural",
+  "archetype": "Hunter",
+  "stats": {
+   "power": 60,
+   "intellect": 60,
+   "speed": 55,
+   "durability": 80,
+   "combat": 85
+  },
+  "tags": [
+   "human"
+  ]
+ },
+ {
+  "id": "tv-sam-winchester",
+  "name": "Sam Winchester",
+  "universe": "Supernatural",
+  "archetype": "Hunter",
+  "stats": {
+   "power": 60,
+   "intellect": 75,
+   "speed": 55,
+   "durability": 78,
+   "combat": 80
+  },
+  "tags": [
+   "human"
+  ]
+ },
+ {
+  "id": "tv-buffy-summers",
+  "name": "Buffy Summers",
+  "universe": "Buffy the Vampire Slayer",
+  "archetype": "Slayer",
+  "stats": {
+   "power": 80,
+   "intellect": 60,
+   "speed": 80,
+   "durability": 85,
+   "combat": 92
+  },
+  "tags": [
+   "super"
+  ]
+ },
+ {
+  "id": "tv-wednesday-addams",
+  "name": "Wednesday Addams",
+  "universe": "Wednesday",
+  "archetype": "Outsider",
+  "stats": {
+   "power": 45,
+   "intellect": 90,
+   "speed": 55,
+   "durability": 60,
+   "combat": 70
+  },
+  "tags": [
+   "psychic"
+  ]
+ },
+ {
+  "id": "tv-joel-miller",
+  "name": "Joel Miller",
+  "universe": "The Last of Us",
+  "archetype": "Survivor",
+  "stats": {
+   "power": 60,
+   "intellect": 65,
+   "speed": 50,
+   "durability": 80,
+   "combat": 85
+  },
+  "tags": [
+   "human"
+  ],
+  "q": "Joel Miller (The Last of Us)"
+ },
+ {
+  "id": "tv-ellie-williams",
+  "name": "Ellie Williams",
+  "universe": "The Last of Us",
+  "archetype": "Survivor",
+  "stats": {
+   "power": 40,
+   "intellect": 65,
+   "speed": 60,
+   "durability": 70,
+   "combat": 70
+  },
+  "tags": [
+   "human"
+  ],
+  "q": "Ellie (The Last of Us)"
+ },
+ {
+  "id": "tv-dexter-morgan",
+  "name": "Dexter Morgan",
+  "universe": "Dexter",
+  "archetype": "Stalker",
+  "stats": {
+   "power": 55,
+   "intellect": 88,
+   "speed": 55,
+   "durability": 60,
+   "combat": 80
+  },
+  "tags": [
+   "human",
+   "villain"
+  ]
+ }
+]

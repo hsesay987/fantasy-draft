@@ -43,7 +43,7 @@ const standalone: LibraryGame[] = [
   { id: "pecking-solo", kind: "quiz", title: "Pecking Order", tagline: "Guess where things rank on real top lists. Closer scores more.", icon: formatMeta("pecking")!.icon, href: "/pecking", daily: "pecking", players: "Solo" },
   { id: "commonthread", kind: "quiz", title: "Common Thread", tagline: "Six clues share one hidden fact. The fewer you need, the more you score.", icon: Link2, href: "/commonthread", topicHref: (p) => `/commonthread/${p}`, players: "Solo" },
   { id: "costimation", kind: "quiz", title: "Costimation", tagline: "Guess what real products cost. Close guesses fly your ship further.", icon: Tag, href: "/costimation", daily: "costimation", players: "Solo" },
-  { id: "statdraft", kind: "draft", title: "Stat Draft", tagline: "NBA, NFL and cartoon drafts scored on full career stats, by era and team.", icon: BarChart3, href: "/draft", players: "Solo or a live room" },
+  { id: "statdraft", kind: "draft", title: "Stat Draft", tagline: "Spin an era and a team, then draft who played there. NBA, NFL and Cartoons.", icon: BarChart3, href: "/play/spin?pool=nba", players: "Solo or a live room" },
 ];
 
 const party: LibraryGame[] = [

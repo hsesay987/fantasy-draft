@@ -18,14 +18,14 @@ import { RUNGS } from "../../topicDraft/toprung/ladder";
 import { category } from "../../play/categories";
 import { vowelTopicTitle } from "../../topicDraft/party/vowelTopics";
 import { HostRoomSettings, ReportButton } from "../../play/views/RoomSettings";
-import { clearToken, endTournament, joinRoom, kickPlayer, leaveRoom, loadToken, roomToLobby, saveToken, setScreen, setStatLink, startRoom, startTournament, type RoomSnapshot } from "../../play/onlineApi";
+import { clearToken, endTournament, joinRoom, kickPlayer, leaveRoom, loadToken, roomToLobby, saveToken, setScreen, startRoom, startTournament, type RoomSnapshot } from "../../play/onlineApi";
 import { addToPlan, fitsTable, PLAN_MAX, planEntries, planReady, resultsActions, seatsNeeded, slotsOf, type PlanSlot } from "../../play/tournamentPlan";
 import { startPools, usesPartySetup } from "../../play/topicOptions";
 import { ChampionScreen, LineupPanel, TournamentBoard, TournamentCard, type LiveTournament } from "../../play/views/TournamentSetup";
 import { useRemoteCtl, useRemoteRoom } from "../../play/useRemoteGame";
 import { loadPrefs, savePrefs } from "../../play/storage";
 import { useAuth } from "../../hooks/useAuth";
-import { openStatRoom, STAT_LEAGUES, statRoomHref, type League } from "../../lib/statRooms";
+import { STAT_LEAGUES, statRoomHref } from "../../lib/statRooms";
 import { track } from "../../lib/analytics";
 import { PARTY_FORMATS, type FormatId, type GameSetup } from "../../play/types";
 import { npatSummary } from "../../play/npatSetup";
@@ -176,7 +176,6 @@ function PlayingRoom({ code, token, refresh, snap, offset, dispatch, onNew, onRe
 const tournamentKey = (t: LiveTournament) => `${t.plan.join(",")}|${t.games.length}|${JSON.stringify(t.totals)}`;
 
 function Lobby({ code, token, snap, isHost, onLeave, refresh, closedChampion, onCloseChampion }: { code: string; token: string; snap: RoomSnapshot; isHost: boolean; onLeave: () => void; refresh: () => Promise<void>; closedChampion: string | null; onCloseChampion: (key: string) => void }) {
-  const { user, token: authToken } = useAuth();
   const [choice, setPicking] = useState<FormatId | "menu" | null>(null);
   const tour = snap.tournament as LiveTournament | undefined;
   const running = !!tour && !tour.done;
@@ -196,7 +195,8 @@ function Lobby({ code, token, snap, isHost, onLeave, refresh, closedChampion, on
   const [tourError, setTourError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [opening, setOpening] = useState<League | null>(null);
+  /** A stat draft tile picks Spin Draft with its topic, on the wheel. */
+  const [statPool, setStatPool] = useState<string | null>(null);
   const setup = snap.setup;
   const meta = setup ? formatMeta(setup.format) : null;
   const party = !!setup && PARTY_FORMATS.has(setup.format);
@@ -241,8 +241,8 @@ function Lobby({ code, token, snap, isHost, onLeave, refresh, closedChampion, on
   }
 
   // Leaving a setup screen: in a tournament it counts as this game's pick, so the lobby shows instead of reopening it.
-  const donePicking = () => { if (running) setPickedFor(tour!.index); setPicking(null); void refresh(); };
-  const cancelPicking = () => { if (running && picking === planned) { setPickedFor(tour!.index); setPicking(null); } else setPicking("menu"); };
+  const donePicking = () => { if (running) setPickedFor(tour!.index); setStatPool(null); setPicking(null); void refresh(); };
+  const cancelPicking = () => { setStatPool(null); if (running && picking === planned) { setPickedFor(tour!.index); setPicking(null); } else setPicking("menu"); };
 
   // The planned game's topics: what the host already saved for it in this visit, else the topics picked in the lineup.
   const ownSetup = running && pickedFor === tour!.index && setup?.format === planned;
@@ -254,7 +254,7 @@ function Lobby({ code, token, snap, isHost, onLeave, refresh, closedChampion, on
   }
   if (isHost && picking && picking !== "menu") {
     // Drafts play from one topic: the slot's first, or in a tournament the format's own default rather than the last game's.
-    const pool = running ? startPools(picking, slotPools, [], true)[0] : setup?.pool;
+    const pool = statPool && picking === "spin" ? statPool : running ? startPools(picking, slotPools, [], true)[0] : setup?.pool;
     return <SetupScreen format={picking} room={{ code, token, pool, onDone: donePicking, onCancel: cancelPicking }} />;
   }
 
@@ -282,16 +282,6 @@ function Lobby({ code, token, snap, isHost, onLeave, refresh, closedChampion, on
     const r = await startRoom(code, token);
     if (!r.ok) setError(r.data.error ?? "Couldn't start");
     else await refresh();
-  };
-  /** Stat drafts run in their own account-based rooms: open one and point everyone here at it. */
-  const openStat = async (league: League) => {
-    if (!authToken) return setError("Log in to host an NBA, NFL or Cartoon stat draft.");
-    setOpening(league);
-    const r = await openStatRoom(league, authToken);
-    setOpening(null);
-    if ("error" in r) return setError(r.error);
-    await setStatLink(code, token, { code: r.code, league });
-    window.location.assign(statRoomHref(r.code, league));
   };
   // The lineup can be built before friends join: a game is plannable if it fits this table once it has enough players.
   // Surprise me plans for the table as it is, or for 4 players while the host is still waiting on friends.
@@ -451,7 +441,7 @@ function Lobby({ code, token, snap, isHost, onLeave, refresh, closedChampion, on
               <GameTile key={f.id} title={f.title} blurb={f.tagline} icon={f.icon} gradient={f.gradient} onClick={() => setPicking(f.id as FormatId)} />
             ))}
             {STAT_LEAGUES.map((l) => (
-              <GameTile key={l.league} title={l.title} blurb={l.blurb} topic={l.topic} tint="sports" badge={opening === l.league ? "Opening…" : user ? undefined : "Login"} gradient="from-emerald-700/40 to-primary/20" onClick={() => void openStat(l.league)} />
+              <GameTile key={l.league} title={l.title} blurb={l.blurb} topic={l.topic} tint="sports" gradient="from-emerald-700/40 to-primary/20" onClick={() => { setStatPool(l.topic); setPicking("spin"); }} />
             ))}
           </div>
         </section>
