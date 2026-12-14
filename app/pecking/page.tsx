@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { PixelBox, PixelShell } from "../components/pixel/PixelUI";
 import { PECKING_META } from "../topicDraft/pecking/meta";
+import { peckSource } from "../play/views/peckBoard";
 
 /** Pecking Order's front door: pick a ranked list to play six questions on. */
 export default function PeckingHub() {
@@ -22,7 +23,7 @@ export default function PeckingHub() {
                 <PixelBox className="grid gap-1">
                   <h2 className="m-0">{m.title}</h2>
                   <p className="m-0">{m.stat} · {m.size.toLocaleString("en-US")} ranked</p>
-                  <p className="px-note m-0">{m.source} · as of {m.asOf}</p>
+                  <p className="px-note m-0">{peckSource(m)}</p>
                 </PixelBox>
               </Link>
             </li>

@@ -9,19 +9,11 @@ import { normName } from "../../topicDraft/pecking/normName";
 import { has } from "../../topicDraft/party/own";
 import { Sprite } from "../../components/pixel/Sprite";
 import { playerSprite } from "./partyBits";
-import { spriteLanes } from "./peckBoard";
+import { peckSource, peckValue, spriteLanes } from "./peckBoard";
 
 export type PeckQ = PeckView["questions"][number];
 
 export const peckMeta = (list: string): PeckMeta | undefined => PECKING_META.find((m) => m.id === list);
-
-/** A list value as text: the plain number, with the list's unit (money units go in front). */
-export function formatValue(value: number, meta?: Pick<PeckMeta, "unit">): string {
-  const n = value.toLocaleString("en-US", { maximumFractionDigits: 1 });
-  const unit = meta?.unit;
-  if (!unit) return n;
-  return /\$/.test(unit) ? `${unit}${n}` : `${n} ${unit}`;
-}
 
 /** "#4" or a tie's "#4-6". */
 export const spanText = (span: [number, number]) => (span[0] === span[1] ? `#${span[0]}` : `#${span[0]}-${span[1]}`);
@@ -180,7 +172,7 @@ export function PeckReveal({ q, scores, players, me }: { q: PeckQ; scores: Recor
       <p className="pk-truth" role="status">
         {q.kind === "rank" ? <><b>{q.item}</b> is <em>{spanText(a.span)}</em></> : <><em>#{q.at}</em> is <b>{a.names.join(" / ")}</b></>}
       </p>
-      <p className="pk-value">{q.stat}: {formatValue(a.value, meta)}</p>
+      <p className="pk-value">{q.stat}: {peckValue(a.value, meta ?? {})}</p>
       <ol className="pk-guesses" aria-label="Guesses">
         {rows.map(({ p, seat, sc }) => (
           <li key={p} className={p === me ? "me" : ""}>
@@ -192,7 +184,7 @@ export function PeckReveal({ q, scores, players, me }: { q: PeckQ; scores: Recor
           </li>
         ))}
       </ol>
-      {meta && <p className="pk-source">{meta.source} · as of {meta.asOf}</p>}
+      {meta && <p className="pk-source">{peckSource(meta)}</p>}
     </section>
   );
 }
