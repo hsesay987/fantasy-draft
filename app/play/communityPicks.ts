@@ -51,3 +51,9 @@ export function slugFromInput(text: string): string | null {
 
 /** A community deck a host found in the lobby, as a deck-list option. */
 export const deckOption = (d: { slug: string; title: string; author: string }): TopicOption => ({ id: `${PICK_PREFIX}${d.slug}`, title: d.title, blurb: `Community deck · by ${d.author}` });
+
+/** Pre-approved community decks a tournament lineup can plan for this game, as deck options. */
+export function lineupOptions(decks: Pick[], format: FormatId): TopicOption[] {
+  const kind = DECK_KIND[format];
+  return kind ? decks.filter((d) => d.kind === kind).map((d) => ({ id: `${PICK_PREFIX}${d.slug}`, title: d.title, blurb: `Pre-approved community deck · by ${d.author}` })) : [];
+}

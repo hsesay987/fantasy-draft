@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ShieldOff } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { customApi, rankApi, type AdminGame, type AiFlag, type AdminList, type GameAction, type GameFilter } from "../../lib/communityApi";
-import { CUSTOM_KINDS, IN_GAME_KINDS, customKind, type CustomKind } from "../../topicDraft/custom";
+import { CUSTOM_KINDS, IN_GAME_KINDS, ROOM_DECK_KINDS, customKind, type CustomKind } from "../../topicDraft/custom";
 import { fromContent } from "../../create/lines";
 import { RankingsDataTab, StatTuningTab } from "./RankingsTabs";
 
@@ -18,9 +18,9 @@ const FILTERS: [GameFilter, string][] = [["unreviewed", "Not reviewed yet"], ["r
 const PROBLEM: Record<AiFlag["problem"], string> = { wrong: "Wrong answer", unclear: "Unclear", unfit: "Doesn't fit" };
 const SOURCE: Record<string, string> = { author: "by its author", filter: "by the filter", admin: "by an admin" };
 
-type Item = { id: string; slug: string; title: string; what: string; author: string; detail: string; status: string; mature: boolean; matureSource: string | null; reports: number; reviewedAt: string | null; href: string; game?: boolean; kind?: string; featured?: boolean; aiFlags?: AiFlag[] | null; source?: string };
+type Item = { id: string; slug: string; title: string; what: string; author: string; detail: string; status: string; mature: boolean; matureSource: string | null; reports: number; reviewedAt: string | null; href: string; game?: boolean; kind?: string; featured?: boolean; aiFlags?: AiFlag[] | null; source?: string; preApproved?: boolean };
 
-const fromGame = (g: AdminGame): Item => ({ id: g.id, slug: g.slug, title: g.title, what: customKind(g.kind)?.title ?? g.kind, author: g.author, detail: `${g.summary} · ${g.plays} plays · ${g.likes} likes, ${g.dislikes} dislikes`, status: g.status, mature: !!g.mature, matureSource: g.matureSource, reports: g.reports, reviewedAt: g.reviewedAt, href: `/community/${g.slug}`, game: true, kind: g.kind, featured: !!g.featuredAt, aiFlags: g.aiFlags, source: g.source });
+const fromGame = (g: AdminGame): Item => ({ id: g.id, slug: g.slug, title: g.title, what: customKind(g.kind)?.title ?? g.kind, author: g.author, detail: `${g.summary} · ${g.plays} plays · ${g.likes} likes, ${g.dislikes} dislikes`, status: g.status, mature: !!g.mature, matureSource: g.matureSource, reports: g.reports, reviewedAt: g.reviewedAt, href: `/community/${g.slug}`, game: true, kind: g.kind, featured: !!g.featuredAt, aiFlags: g.aiFlags, source: g.source, preApproved: !!g.preApproved });
 const fromList = (l: AdminList): Item => ({ id: l.id, slug: l.slug, title: l.title, what: "Ranked list", author: l.author, detail: `${l.entries} entries · ${l.votes} votes`, status: l.status, mature: !!l.mature, matureSource: l.matureSource, reports: l.reports, reviewedAt: l.reviewedAt, href: `/rankings/${l.slug}` });
 
 /**
@@ -68,7 +68,7 @@ export default function CommunityReviewPage() {
 
   async function decide(it: Item, action: GameAction) {
     if (!token) return;
-    const r = it.game ? await customApi.decide(token, it.id, action) : await rankApi.decide(token, it.id, action as Exclude<GameAction, "feature" | "unfeature" | "official" | "community">);
+    const r = it.game ? await customApi.decide(token, it.id, action) : await rankApi.decide(token, it.id, action as Exclude<GameAction, "feature" | "unfeature" | "official" | "community" | "preapprove" | "unpreapprove">);
     if (!r.ok) return setError(r.error);
     const next = "game" in r.data ? fromGame(r.data.game) : fromList(r.data.list);
     setItems((xs) => xs?.map((x) => (x.id === it.id ? next : x)) ?? null);
@@ -110,6 +110,7 @@ export default function CommunityReviewPage() {
 }
 
 /** A published, non-18+ deck of a kind the game has a list for. */
+const canPreApprove = (it: Item) => !!it.game && ROOM_DECK_KINDS.includes(it.kind as CustomKind) && it.status === "published" && !it.mature;
 const canAdd = (it: Item) => !!it.game && IN_GAME_KINDS.includes(it.kind as CustomKind) && it.status === "published" && !it.mature;
 
 function Row({ it, token, onDecide }: { it: Item; token: string; onDecide: (a: GameAction) => void }) {
@@ -138,6 +139,7 @@ function Row({ it, token, onDecide }: { it: Item; token: string; onDecide: (a: G
             {it.status !== "published" && <span className="rounded bg-accent/20 px-2 py-0.5 text-accent">{it.status === "hidden" ? "Hidden" : it.status}</span>}
             {it.mature && <span className="rounded bg-white/10 px-2 py-0.5 font-bold text-secondary">18+ {it.matureSource ? SOURCE[it.matureSource] : ""}</span>}
             {it.featured && <span className="rounded bg-primary/30 px-2 py-0.5 font-semibold text-secondary">In the game</span>}
+            {it.preApproved && <span className="rounded bg-secondary/20 px-2 py-0.5 font-semibold text-secondary">Pre-approved</span>}
             {it.source === "official" && <span className="rounded bg-white/10 px-2 py-0.5 font-semibold">Official</span>}
             {!!it.aiFlags?.length && <span className="rounded bg-amber-400/20 px-2 py-0.5 text-amber-300">AI check: {it.aiFlags.length} question{it.aiFlags.length === 1 ? "" : "s"}</span>}
             {it.reports > 0 && <span className="rounded bg-amber-400/20 px-2 py-0.5 text-amber-300">{it.reports} report{it.reports === 1 ? "" : "s"}</span>}
@@ -149,6 +151,8 @@ function Row({ it, token, onDecide }: { it: Item; token: string; onDecide: (a: G
           <button type="button" onClick={() => onDecide(it.mature ? "notmature" : "mature")} className={`${btn} bg-white/10`}>{it.mature ? "Not 18+" : "Mark 18+"}</button>
           {it.featured ? <button type="button" onClick={() => onDecide("unfeature")} className={`${btn} bg-white/10`}>Take out of the game</button>
             : canAdd(it) && <button type="button" onClick={() => onDecide("feature")} className={`${btn} bg-secondary/20 text-secondary`}>Add to the game</button>}
+          {it.preApproved ? <button type="button" onClick={() => onDecide("unpreapprove")} className={`${btn} bg-white/10`}>Withdraw pre-approval</button>
+            : canPreApprove(it) && <button type="button" onClick={() => onDecide("preapprove")} className={`${btn} bg-secondary/20 text-secondary`} title="Hosts can plan it into a tournament lineup">Pre-approve for lineups</button>}
           {it.game && <button type="button" onClick={() => onDecide(it.source === "official" ? "community" : "official")} className={`${btn} bg-white/10`} title="Official creations lose the Community badge">{it.source === "official" ? "Tag as community" : "Mark official"}</button>}
           {it.status !== "hidden" && <button type="button" onClick={() => onDecide("hide")} className={`${btn} bg-amber-400/20 text-amber-200`}>Hide</button>}
           {confirm ? (

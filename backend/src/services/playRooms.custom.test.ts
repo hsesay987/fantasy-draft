@@ -96,9 +96,12 @@ describe("community decks in rooms", () => {
     }
   });
 
-  it("keeps custom decks out of tournament plans", () => {
+  it("lets a planned tournament game play one community deck, alone and only in a game that takes decks", () => {
     const { r, ann } = seated(null);
-    expect(startTournament(r, ann, [{ format: "dodge", pools: [POOL] }])).toMatchObject({ error: expect.any(String) });
+    expect(startTournament(r, ann, [{ format: "dodge", pools: [POOL] }, "insync"])).toEqual({ ok: true });
+    expect(r.tournament?.topics).toEqual([[POOL], null]);
+    expect(startTournament(r, ann, [{ format: "dodge", pools: [POOL, "food"] }, "insync"])).toMatchObject({ error: expect.stringContaining("alone") });
+    expect(startTournament(r, ann, [{ format: "imposter", pools: [POOL] }, "insync"])).toMatchObject({ error: expect.any(String) });
   });
 });
 

@@ -127,3 +127,9 @@ describe("question style setup", () => {
     expect(npatQuestionRounds(null)).toBe(8);
   });
 });
+
+describe("npatStyleFor with a community deck", () => {
+  it("opens in question style, where a deck asks its own questions", () => {
+    expect(npatStyleFor({ pools: ["custom:abcd2345"] })).toBe("question");
+  });
+});

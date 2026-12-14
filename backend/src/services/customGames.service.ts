@@ -3,7 +3,7 @@
 // file adds ownership, publishing, listing and the counters. All storage goes through `CustomStore`, so the
 // logic is tested without a database.
 import crypto from "crypto";
-import { checkCustom, customSummary, customText, type CustomGameData, type CustomKind, CUSTOM_KINDS, IN_GAME_KINDS } from "../shared/topicDraft/custom";
+import { checkCustom, customSummary, customText, type CustomGameData, type CustomKind, CUSTOM_KINDS, IN_GAME_KINDS, ROOM_DECK_KINDS } from "../shared/topicDraft/custom";
 import type { Moderation } from "../lib/moderation";
 import type { AiFlag } from "./questionCheck";
 import { HIDDEN, isReviewAction, matureFrom, reviewFilter, reviewPatch, type ReviewFilter } from "./review";
@@ -18,6 +18,8 @@ export type Row = {
   aiFlags: AiFlag[] | null; aiFlagCount: number; aiCheckedAt: Date | null;
   /** The internal tag: "community" for a player's creation (shows the Community badge), "official" once an admin says so. */
   source: string;
+  /** When an admin pre-approved it for tournament lineups; any change to it, an 18+ label, hiding or unpublishing clears it. */
+  preApprovedAt: Date | null;
 };
 export type Sort = "popular" | "new" | "top";
 export type ListQuery = { kind?: CustomKind; sort: Sort; q?: string; skip: number; take: number; mature: boolean };
@@ -26,7 +28,7 @@ export { REVIEW_WHERE } from "./review";
 
 export interface CustomStore {
   create(row: Pick<Row, "slug" | "authorId" | "kind" | "title" | "description" | "content">): Promise<Row>;
-  update(id: string, patch: Partial<Pick<Row, "kind" | "title" | "description" | "content" | "status" | "visibility" | "publishedAt" | "mature" | "matureSource" | "reviewedAt" | "reports" | "featuredAt" | "aiFlags" | "aiFlagCount" | "aiCheckedAt" | "source">>): Promise<Row>;
+  update(id: string, patch: Partial<Pick<Row, "kind" | "title" | "description" | "content" | "status" | "visibility" | "publishedAt" | "mature" | "matureSource" | "reviewedAt" | "reports" | "featuredAt" | "aiFlags" | "aiFlagCount" | "aiCheckedAt" | "source" | "preApprovedAt">>): Promise<Row>;
   byId(id: string): Promise<Row | null>;
   bySlug(slug: string): Promise<Row | null>;
   byAuthor(authorId: string): Promise<Row[]>;
@@ -44,6 +46,7 @@ export interface CustomStore {
   flagged(): Promise<Row[]>;
   /** Published, non-mature games an admin added to the game, newest pick first. */
   featured(): Promise<Row[]>;
+  lineup(): Promise<Row[]>;
 }
 
 export const MAX_PER_AUTHOR = 40;
@@ -59,7 +62,7 @@ export function card(r: Row) {
   return {
     slug: r.slug, kind: r.kind, title: r.title, description: r.description, author: r.authorName ?? "A player", authorUsername: r.authorUsername ?? null,
     summary: customSummary({ kind: r.kind as CustomKind, content: r.content as never }),
-    plays: r.plays, likes: r.likes, dislikes: r.dislikes, status: r.status, visibility: r.visibility, mature: r.mature, featured: !!r.featuredAt, source: r.source,
+    plays: r.plays, likes: r.likes, dislikes: r.dislikes, status: r.status, visibility: r.visibility, mature: r.mature, featured: !!r.featuredAt, source: r.source, preApproved: !!r.preApprovedAt,
     updatedAt: r.updatedAt.toISOString(), publishedAt: r.publishedAt?.toISOString() ?? null,
   };
 }
@@ -116,7 +119,7 @@ export async function save(store: CustomStore, authorId: string, input: any, id?
       filter = !!mod.mature;
     }
     // A change to live work goes back on the admin's review list, and out of the game until an admin adds it again.
-    row = await store.update(id, { kind: data.kind, title: data.title, description: data.description, content: data.content, ...matureFrom(existing, input?.mature, filter), ...(live ? { reviewedAt: null, featuredAt: null, aiFlags: null, aiFlagCount: 0, aiCheckedAt: null } : {}) });
+    row = await store.update(id, { kind: data.kind, title: data.title, description: data.description, content: data.content, ...matureFrom(existing, input?.mature, filter), ...(live ? { reviewedAt: null, featuredAt: null, preApprovedAt: null, aiFlags: null, aiFlagCount: 0, aiCheckedAt: null } : {}) });
     if (live && check) aiReview(store, row.id, row.kind, row.content, check);
   } else {
     if ((await store.countByAuthor(authorId)) >= MAX_PER_AUTHOR) return fail(400, `You can keep up to ${MAX_PER_AUTHOR} custom games. Delete one to make another.`);
@@ -146,14 +149,14 @@ export async function unpublish(store: CustomStore, authorId: string, id: string
   const row = await store.byId(id);
   if (!row || row.authorId !== authorId || row.status === "removed") return fail(404, "Game not found.");
   if (row.status === "hidden") return fail(403, HIDDEN);
-  return { ok: true, game: card(await store.update(id, { status: "draft", featuredAt: null })) };
+  return { ok: true, game: card(await store.update(id, { status: "draft", featuredAt: null, preApprovedAt: null })) };
 }
 
 /** The author deletes their game. The row is kept as "removed" so its reports and link history are not lost. */
 export async function remove(store: CustomStore, authorId: string, id: string, admin = false): Promise<{ ok: true } | Fail> {
   const row = await store.byId(id);
   if (!row || (!admin && row.authorId !== authorId)) return fail(404, "Game not found.");
-  await store.update(id, { status: "removed", featuredAt: null });
+  await store.update(id, { status: "removed", featuredAt: null, preApprovedAt: null });
   return { ok: true };
 }
 
@@ -232,7 +235,8 @@ export async function adminOpen(store: CustomStore, slug: string): Promise<{ ok:
 export async function review(store: CustomStore, id: string, action: unknown): Promise<{ ok: true; game: AdminCard } | Fail> {
   const inGame = action === "feature" || action === "unfeature";
   const tag = action === "official" || action === "community";
-  if (!inGame && !tag && !isReviewAction(action)) return fail(400, "Unknown action.");
+  const lineup = action === "preapprove" || action === "unpreapprove";
+  if (!inGame && !tag && !lineup && !isReviewAction(action)) return fail(400, "Unknown action.");
   const row = await store.byId(String(id));
   if (!row || row.status === "removed") return fail(404, "Game not found.");
   if (action === "feature") {
@@ -240,12 +244,23 @@ export async function review(store: CustomStore, id: string, action: unknown): P
     if (row.status !== "published" || row.mature) return fail(400, "Only a published deck that isn't 18+ can go in the game.");
     return { ok: true, game: adminCard(await store.update(row.id, { featuredAt: new Date(), reviewedAt: new Date() })) };
   }
+  if (action === "preapprove") {
+    if (!ROOM_DECK_KINDS.includes(row.kind as CustomKind)) return fail(400, "Only decks a party room plays can go in a lineup.");
+    if (row.status !== "published" || row.mature) return fail(400, "Only a published deck that isn't 18+ can be pre-approved.");
+    return { ok: true, game: adminCard(await store.update(row.id, { preApprovedAt: new Date(), reviewedAt: new Date() })) };
+  }
+  if (action === "unpreapprove") return { ok: true, game: adminCard(await store.update(row.id, { preApprovedAt: null })) };
   if (tag) return { ok: true, game: adminCard(await store.update(row.id, { source: action })) };
   if (action === "unfeature") return { ok: true, game: adminCard(await store.update(row.id, { featuredAt: null, reviewedAt: new Date() })) };
   const patch = reviewPatch(action, row.status);
   // The game shows its picks to everyone, so an 18+ label, hiding or removing takes a deck out of it.
-  const out = action === "mature" || action === "hide" || action === "remove" ? { ...patch, featuredAt: null } : patch;
+  const out = action === "mature" || action === "hide" || action === "remove" ? { ...patch, featuredAt: null, preApprovedAt: null } : patch;
   return { ok: true, game: adminCard(await store.update(row.id, out)) };
+}
+
+/** Decks a host can put in a tournament lineup: pre-approved ones and those already in the game, published and not 18+. */
+export async function lineup(store: CustomStore) {
+  return { games: (await store.lineup()).filter((r) => ROOM_DECK_KINDS.includes(r.kind as CustomKind)).map(card) };
 }
 
 /**

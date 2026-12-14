@@ -10,6 +10,7 @@ import { QUESTIONS_POOL } from "../topicDraft/npat/questions";
 import { PECKING_META } from "../topicDraft/pecking/meta";
 import { DODGE_DECKS } from "../topicDraft/dodge/decks";
 import { mixTitle } from "../topicDraft/party/mixTitle";
+import { deckKindFor, isPick } from "./communityPicks";
 import { MINDLINK_POOL, poolTitleFor } from "../topicDraft/party/pools";
 import { VOWEL_TOPICS } from "../topicDraft/party/vowelTopics";
 import { hasTrivia } from "../topicDraft/trivia";
@@ -76,6 +77,9 @@ export function startPools(format: FormatId, slotPools: string[] | null | undefi
   const ids = topicOptions(format).map((o) => o.id);
   if (!ids.length) return []; // nothing to pick from (Loadout): its setup chooses for itself
   const fit = (pools: string[] | null | undefined) => [...new Set(pools ?? [])].filter((p) => ids.includes(p));
+  // A community deck planned for this game plays alone, in a game that takes decks.
+  const deck = (slotPools ?? []).find(isPick);
+  if (deck && deckKindFor(format)) return [deck];
   const slot = fit(slotPools);
   if (slot.length) return singleTopic(format) ? slot.slice(0, 1) : slot;
   if (!inTournament) {
@@ -87,10 +91,10 @@ export function startPools(format: FormatId, slotPools: string[] | null | undefi
 }
 
 /** A slot's topics as one short line ("Villains", "Superheroes and Villains"), or null when unset. */
-export function topicTitle(format: FormatId, pools: string[] | null | undefined): string | null {
+export function topicTitle(format: FormatId, pools: string[] | null | undefined, decks: { id: string; title: string }[] = []): string | null {
   if (!pools?.length) return null;
-  const opts = topicOptions(format);
-  return mixTitle(pools.map((p) => opts.find((o) => o.id === p)?.title ?? p));
+  const opts = [...topicOptions(format), ...decks];
+  return mixTitle(pools.map((p) => opts.find((o) => o.id === p)?.title ?? (isPick(p) ? "Community deck" : p)));
 }
 
 /** Party games the host sets up on PartySetup (every party format); drafts use SetupScreen. */

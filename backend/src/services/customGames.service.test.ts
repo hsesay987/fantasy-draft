@@ -10,7 +10,7 @@ function memory(): CustomStore & { rows: Row[] } {
   const find = (id: string) => rows.find((r) => r.id === id)!;
   return {
     rows,
-    create: async (d) => { const r: Row = { ...d, id: `g${++n}`, authorName: "Ann", status: "draft", visibility: "public", plays: 0, likes: 0, dislikes: 0, reports: 0, mature: false, matureSource: null, reviewedAt: null, featuredAt: null, aiFlags: null, aiFlagCount: 0, aiCheckedAt: null, source: "community", updatedAt: new Date(n), publishedAt: null }; rows.push(r); return r; },
+    create: async (d) => { const r: Row = { ...d, id: `g${++n}`, authorName: "Ann", status: "draft", visibility: "public", plays: 0, likes: 0, dislikes: 0, reports: 0, mature: false, matureSource: null, reviewedAt: null, featuredAt: null, aiFlags: null, aiFlagCount: 0, aiCheckedAt: null, source: "community", preApprovedAt: null, updatedAt: new Date(n), publishedAt: null }; rows.push(r); return r; },
     update: async (id, patch) => Object.assign(find(id), patch, { updatedAt: new Date(++n) }),
     byId: async (id) => rows.find((r) => r.id === id) ?? null,
     bySlug: async (slug) => rows.find((r) => r.slug === slug) ?? null,
@@ -30,6 +30,7 @@ function memory(): CustomStore & { rows: Row[] } {
     review: async ({ filter, kind }) => rows.filter((r) => (!kind || r.kind === kind) && C.REVIEW_WHERE[filter](r)),
     flagged: async () => rows.filter((r) => (r.status === "published" || r.status === "hidden") && r.aiFlagCount > 0 && !r.reviewedAt),
     featured: async () => rows.filter((r) => r.status === "published" && !r.mature && r.featuredAt).sort((a, b) => b.featuredAt!.getTime() - a.featuredAt!.getTime()),
+    lineup: async () => rows.filter((r) => r.status === "published" && !r.mature && (r.preApprovedAt || r.featuredAt)),
   };
 }
 
@@ -300,6 +301,32 @@ describe("adding a deck to the game", () => {
     must(await C.save(store, "u1", vote("Pizza votes, again"), g.id, clean));
     expect((await C.browse(store, {})).games[0]).toMatchObject({ source: "official" });
     expect(must(await C.review(store, g.id, "community")).game).toMatchObject({ source: "community" });
+  });
+
+  it("pre-approves a deck for tournament lineups until it changes or leaves", async () => {
+    const store = memory();
+    const g = await deck(store);
+    const lineup = async () => (await C.lineup(store)).games.map((x) => x.slug);
+    expect(await lineup()).toEqual([]);
+    expect(must(await C.review(store, g.id, "preapprove")).game).toMatchObject({ preApproved: true });
+    expect(await lineup()).toEqual([g.slug]);
+    expect((await C.browse(store, {})).games[0]).toMatchObject({ preApproved: true });
+    must(await C.save(store, "u1", vote("Pizza votes, changed"), g.id, clean));
+    expect(await lineup()).toEqual([]);
+    must(await C.review(store, g.id, "preapprove"));
+    must(await C.review(store, g.id, "mature"));
+    expect(await lineup()).toEqual([]);
+    must(await C.review(store, g.id, "notmature"));
+    must(await C.review(store, g.id, "preapprove"));
+    must(await C.review(store, g.id, "unpreapprove"));
+    expect(await lineup()).toEqual([]);
+  });
+
+  it("pre-approves only a published, non-18+ deck a room game can play", async () => {
+    const store = memory();
+    expect(await C.review(store, (await published(store)).id, "preapprove")).toMatchObject({ ok: false, status: 400 });
+    const draft = must(await C.save(store, "u1", vote("Draft votes"))).game;
+    expect(await C.review(store, draft.id, "preapprove")).toMatchObject({ ok: false, status: 400 });
   });
 
   it("only a published, non-18+ deck of a kind the game can deal goes in", async () => {

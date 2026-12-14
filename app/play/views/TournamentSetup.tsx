@@ -8,6 +8,8 @@ import { Sprite } from "../../components/pixel/Sprite";
 import { formatMeta } from "../formats";
 import { Chip } from "../../components/ui";
 import { PoolPicker } from "../PoolPicker";
+import { isPick, lineupOptions } from "../communityPicks";
+import { useLineupDecks } from "../useCommunityPicks";
 import { fixedTopic, singleTopic, topicOptions, topicTitle } from "../topicOptions";
 import { championTitle, dropFromPlan, moveInPlan, PLAN_MAX, planReady, setSlotPools, standingRows, surpriseLineup, type PlanSlot, type Standing } from "../tournamentPlan";
 import type { Tournament } from "../../topicDraft/party/tournament";
@@ -27,6 +29,7 @@ export function LineupPanel({ options, plan, onPlan, onStart, busy, error, cut, 
   // The slot whose topic picker is open.
   const [open, setOpen] = useState<number | null>(null);
   const edit = (next: PlanSlot[], keepOpen: number | null = null) => { setOpen(keepOpen); onPlan(next); };
+  const approved = useLineupDecks();
   return (
     <section className="pixel tn-wrap" aria-label="Tournament lineup">
       <div className="px-box px-pad tn">
@@ -38,7 +41,8 @@ export function LineupPanel({ options, plan, onPlan, onStart, busy, error, cut, 
           {plan.map((s, i) => {
             const fixed = fixedTopic(s.format); // one option (Mind Link): used as is, nothing to choose
             const topics = fixed ? [] : topicOptions(s.format);
-            const line = fixed ? fixed.title : topicTitle(s.format, s.pools);
+            const decks = fixed ? [] : lineupOptions(approved, s.format);
+            const line = fixed ? fixed.title : topicTitle(s.format, s.pools, decks);
             return (
               <li key={`${s.format}-${i}`} className="tn-row">
                 <div className="tn-row-head">
@@ -62,7 +66,13 @@ export function LineupPanel({ options, plan, onPlan, onStart, busy, error, cut, 
                     {singleTopic(s.format) ? (
                       <div className="flex flex-wrap gap-2">{topics.map((o) => <Chip key={o.id} selected={s.pools?.[0] === o.id} onClick={() => edit(setSlotPools(plan, i, [o.id]), i)}>{o.title}</Chip>)}</div>
                     ) : (
-                      <PoolPicker options={topics} value={s.pools ?? []} onChange={(ids) => edit(setSlotPools(plan, i, ids.length ? ids : null), i)} />
+                      <PoolPicker options={topics} value={(s.pools ?? []).filter((p) => !isPick(p))} onChange={(ids) => edit(setSlotPools(plan, i, ids.length ? ids : null), i)} />
+                    )}
+                    {decks.length > 0 && (
+                      <div className="space-y-1">
+                        <p className="px-note">Community decks, pre-approved · play on their own</p>
+                        <div className="flex flex-wrap gap-2">{decks.map((o) => <Chip key={o.id} selected={s.pools?.[0] === o.id} onClick={() => edit(setSlotPools(plan, i, [o.id]), i)}>{o.title}</Chip>)}</div>
+                      </div>
                     )}
                   </div>
                 )}
@@ -87,21 +97,22 @@ export function LineupPanel({ options, plan, onPlan, onStart, busy, error, cut, 
 }
 
 /** " · Villains" for a slot with topics, " · Topic: host picks" for one without, nothing for a game that has no topics. */
-const slotTopic = (t: Tournament, i: number): string => {
+const slotTopic = (t: Tournament, i: number, approved: { slug: string; kind: string; title: string; author: string }[] = []): string => {
   const f = t.plan[i]!;
   const fixed = fixedTopic(f);
   if (fixed) return ` · ${fixed.title}`;
   if (!topicOptions(f).length) return "";
-  return ` · ${topicTitle(f, t.topics?.[i]) ?? "Topic: host picks"}`;
+  return ` · ${topicTitle(f, t.topics?.[i], lineupOptions(approved, f)) ?? "Topic: host picks"}`;
 };
 
 /** The plan as a strip: games played, the one up next, and the rest. */
 function PlanStrip({ t }: { t: Tournament }) {
+  const approved = useLineupDecks();
   return (
     <ol className="tn-plan static" aria-label="Plan">
       {t.plan.map((f, i) => (
         <li key={`${f}-${i}`} className={i < t.index ? "done" : i === t.index && !t.done ? "now" : ""} aria-current={i === t.index && !t.done ? "step" : undefined}>
-          <span className="tn-slot"><span className="n">{i + 1}</span><span className="t">{t.games[i]?.format && t.games[i]!.format !== f ? titleOf(t.games[i]!.format) : <>{titleOf(f)}{slotTopic(t, i)}</>}</span></span>
+          <span className="tn-slot"><span className="n">{i + 1}</span><span className="t">{t.games[i]?.format && t.games[i]!.format !== f ? titleOf(t.games[i]!.format) : <>{titleOf(f)}{slotTopic(t, i, approved)}</>}</span></span>
         </li>
       ))}
     </ol>

@@ -39,5 +39,6 @@ export const prismaCustomStore: CustomStore = {
   reported: async (min) => (await prisma.customGame.findMany({ where: { reports: { gte: min }, status: { not: "removed" } }, orderBy: { reports: "desc" }, take: 100, include: withAuthor })).map(row),
   review: async ({ filter, kind, take }) => (await prisma.customGame.findMany({ where: { ...REVIEW[filter], ...(kind ? { kind } : {}) }, orderBy: { updatedAt: "desc" }, take, include: withAuthor })).map(row),
   flagged: async () => (await prisma.customGame.findMany({ where: { status: { in: ["published", "hidden"] }, aiFlagCount: { gt: 0 }, reviewedAt: null }, orderBy: { updatedAt: "desc" }, take: 100, include: withAuthor })).map(row),
+  lineup: async () => (await prisma.customGame.findMany({ where: { status: "published", mature: false, OR: [{ preApprovedAt: { not: null } }, { featuredAt: { not: null } }] }, orderBy: [{ plays: "desc" }], take: 300, include: withAuthor })).map(row),
   featured: async () => (await prisma.customGame.findMany({ where: { status: "published", mature: false, featuredAt: { not: null } }, orderBy: { featuredAt: "desc" }, take: 200, include: withAuthor })).map(row),
 };

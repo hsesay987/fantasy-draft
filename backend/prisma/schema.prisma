@@ -807,6 +807,8 @@ model CustomGame {
   aiCheckedAt  DateTime?
   /// The internal tag: "community" for a player's creation (shows the Community badge), "official" once an admin says so.
   source       String    @default("community")
+  /// When an admin pre-approved it for tournament lineups. Any change, an 18+ label, hiding or unpublishing clears it.
+  preApprovedAt DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   publishedAt  DateTime?

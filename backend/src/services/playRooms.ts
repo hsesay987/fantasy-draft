@@ -521,7 +521,8 @@ function planSlot(entry: unknown): { format: FormatId; pools: string[] | null } 
   if (f === "mafia" || f === "loadout") return { error: "has no topics to pick" };
   if (PARTY_FORMATS.has(f)) {
     const ok = partyPools(f, pools);
-    if (ok?.some((p) => isCustomDeckPool(f, p))) return { error: "can't use a community deck yet" };
+    // A community deck plays alone; the room loads it when the host sets that game up.
+    if (pools.some((p) => isCustomDeckPool(f, p)) && pools.length > 1) return { error: "has a community deck, which plays alone" };
     return ok ? { format: f, pools: ok } : { error: "has a topic that game doesn't have" };
   }
   const ids = [...new Set(pools.map((p) => clean(p, 30)))];

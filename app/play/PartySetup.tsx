@@ -1,9 +1,9 @@
 "use client";
 
-import { pickOptions } from "./communityPicks";
+import { isPick, lineupOptions, pickOptions } from "./communityPicks";
 import { FindDeck } from "./FindDeck";
 import type { TopicOption } from "./topicOptions";
-import { useCommunityPicks } from "./useCommunityPicks";
+import { useCommunityPicks, useLineupDecks } from "./useCommunityPicks";
 import { ELIMINATION_FORMATS } from "../topicDraft/party/elimination";
 import { useState } from "react";
 import { Button, Chip, PageHeader, PageShell, Panel } from "../components/ui";
@@ -38,12 +38,15 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
   const decks = format === "insync" ? INSYNC_DECKS : DECKS;
   const options = topicOptions(format);
   const featured = useCommunityPicks();
+  const approved = useLineupDecks();
   /** Community decks the host found in the lobby: they join the deck list next to the game's own picks. */
   const [found, setFound] = useState<TopicOption[]>([]);
-  const picks = [...pickOptions(featured, format), ...found.filter((o) => !pickOptions(featured, format).some((p) => p.id === o.id))];
+  // The game's Community picks, the pre-approved deck this tournament game was planned on (if any), then decks found here.
+  const planned = lineupOptions(approved, format).filter((o) => room.slotPools?.includes(o.id));
+  const picks = [...pickOptions(featured, format), ...planned, ...found].filter((o, i, all) => all.findIndex((x) => x.id === o.id) === i);
   const addFound = (o: TopicOption) => setFound((xs) => (xs.some((x) => x.id === o.id) ? xs : [...xs, o]));
   /** NPAT question style: a community NPAT deck asks its own questions instead of TopPic's. */
-  const [npatDeck, setNpatDeck] = useState<string | null>(null);
+  const [npatDeck, setNpatDeck] = useState<string | null>(() => (format === "npat" ? room.slotPools?.find(isPick) ?? null : null));
   // A planned tournament game opens on its slot's topics, else its own default; otherwise the room's last mix when it fits.
   const [pools, setPools] = useState<string[]>(() => {
     const start = startPools(format, room.slotPools, room.pools?.length ? room.pools : room.pool ? [room.pool] : [], !!room.inTournament);

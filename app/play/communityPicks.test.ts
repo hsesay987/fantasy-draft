@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { choosePool, deckKindFor, deckOption, pickMissions, pickOptions, slugFromInput, type Pick } from "./communityPicks";
+import { choosePool, lineupOptions, deckKindFor, deckOption, pickMissions, pickOptions, slugFromInput, type Pick } from "./communityPicks";
 
 const pick = (slug: string, kind: string, extra: Partial<Pick> = {}): Pick => ({ slug, kind, title: `Deck ${slug}`, author: "Ann", ...extra });
 const picks: Pick[] = [
@@ -58,5 +58,13 @@ describe("finding any community deck from the lobby", () => {
 
   it("makes a found deck into a deck-list option", () => {
     expect(deckOption({ slug: "gd8thjua", title: "Pizza court", author: "Tess" })).toEqual({ id: "custom:gd8thjua", title: "Pizza court", blurb: "Community deck · by Tess" });
+  });
+});
+
+describe("lineupOptions", () => {
+  it("lists the pre-approved decks a game plays, as deck options", () => {
+    const decks: Pick[] = [{ slug: "abcd2345", kind: "summit", title: "Space board", author: "sam" }, { slug: "efgh2345", kind: "vote", title: "Pizza votes", author: "jo" }];
+    expect(lineupOptions(decks, "toprung")).toEqual([{ id: "custom:abcd2345", title: "Space board", blurb: "Pre-approved community deck · by sam" }]);
+    expect(lineupOptions(decks, "imposter")).toEqual([]);
   });
 });
