@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { captureError, trackServer } from "../lib/monitoring";
-import { extractJson } from "./judge.service";
+import { extraBody, extractJson } from "./judge.service";
 import { ANSWER_MAX, matchKey } from "../shared/topicDraft/dodge/rules";
 
 // The Dodge judge: decides whether two close answers to a category mean the same thing ("peperoni" and "pepperoni",
@@ -191,12 +191,12 @@ export const GATEWAY_PROMPT = [
 
 /** OpenAI-compatible chat endpoints, configured with the same env as the NPAT judge (JUDGE_BASE_URL / _2 / _3 and friends). */
 export function gatewaySameLlm(env: Record<string, string | undefined> = process.env, doFetch: typeof fetch = fetch): SameLlm | null {
-  const gates: { n: string; base: string; key: string; model: string }[] = [];
+  const gates: { n: string; base: string; key: string; model: string; extra: Record<string, unknown> }[] = [];
   for (const n of ["", "_2", "_3"]) {
     const base = env[`JUDGE_BASE_URL${n}`];
     if (!base) continue;
     const model = env[`NPAT_JUDGE_MODEL${n}`] || env[`JUDGE_GATEWAY_MODEL${n}`] || (n === "" ? env.JUDGE_MODEL : "") || "auto";
-    gates.push({ n, base: base.replace(/\/+$/, ""), key: env[`JUDGE_API_KEY${n}`] || "", model });
+    gates.push({ n, base: base.replace(/\/+$/, ""), key: env[`JUDGE_API_KEY${n}`] || "", model, extra: extraBody(env, n) });
   }
   if (!gates.length) return null;
   return {
@@ -208,7 +208,7 @@ export function gatewaySameLlm(env: Record<string, string | undefined> = process
           const res = await doFetch(`${g.base}/chat/completions`, {
             method: "POST",
             headers: { "content-type": "application/json", ...(g.key ? { authorization: `Bearer ${g.key}` } : {}) },
-            body: JSON.stringify({ model: g.model, max_tokens: 600, temperature: 0, messages: [{ role: "system", content: GATEWAY_PROMPT }, { role: "user", content: JSON.stringify(input) }] }),
+            body: JSON.stringify({ ...g.extra, model: g.model, max_tokens: 600, temperature: 0, messages: [{ role: "system", content: GATEWAY_PROMPT }, { role: "user", content: JSON.stringify(input) }] }),
             signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(CALL_TIMEOUT_MS)]) : AbortSignal.timeout(CALL_TIMEOUT_MS),
           });
           if (!res.ok) throw new Error(`dodge gateway${g.n} ${res.status}`); // status only: the request holds the key

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PEEP_LANES, peckWinner, spriteLanes } from "./peckBoard";
+import { PEEP_LANES, peckWinner, spriteLanes, peckValue, peckSource } from "./peckBoard";
 
 describe("ladder sprite lanes", () => {
   it("puts close guesses side by side and reuses lanes for far ones", () => {
@@ -35,5 +35,27 @@ describe("Pecking Order winner", () => {
   it("calls level teams a tie, and nobody when nobody scored", () => {
     expect(peckWinner(players, { Ann: 100, Bob: 50, Cy: 0, Di: 50 }, [["Ann", "Cy"], ["Bob", "Di"]]).kind).toBe("tie");
     expect(peckWinner(players, {}, null)).toEqual({ kind: "none" });
+  });
+});
+
+describe("peckValue", () => {
+  it("shortens big counts and money: 1.43B, US$2.92B, 37.2M", () => {
+    expect(peckValue(1_425_775_850, { fmt: "big" })).toBe("1.43B");
+    expect(peckValue(2_923_706_026, { fmt: "big", unit: "US$" })).toBe("US$2.92B");
+    expect(peckValue(37_194_000, { fmt: "big" })).toBe("37.19M");
+    expect(peckValue(950_000, { fmt: "big" })).toBe("950K");
+  });
+  it("keeps whole numbers whole and decimals to one place, with the unit after", () => {
+    expect(peckValue(17_098_246, { fmt: "int", unit: "km²" })).toBe("17,098,246 km²");
+    expect(peckValue(828.04, { fmt: "dec", unit: "m" })).toBe("828 m");
+    expect(peckValue(541.3, { fmt: "dec", unit: "m" })).toBe("541.3 m");
+    expect(peckValue(720, {})).toBe("720");
+  });
+});
+
+describe("peckSource", () => {
+  it("adds the licence to lists taken from Wikipedia", () => {
+    expect(peckSource({ source: "Wikipedia: List of tallest buildings", asOf: "2026-11-13" })).toBe("Wikipedia: List of tallest buildings (CC BY-SA 4.0) · as of 2026-11-13");
+    expect(peckSource({ source: "PokéAPI", asOf: "2026-11-13" })).toBe("PokéAPI · as of 2026-11-13");
   });
 });

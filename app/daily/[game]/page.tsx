@@ -79,7 +79,7 @@ function DailyGamePage() {
   const finish = async (score: number, history: number[], grid: string, detail: unknown) => setPlayed(await record(score, history, grid, detail));
 
   if (game === "pecking") {
-    return <PeckingSolo daily questions={puzzle.content.questions ?? []} backHref="/trivia" backLabel="All trivia" onFinish={(s) => finishPecking(s, puzzle.day, finish)} />;
+    return <PeckingDaily puzzle={puzzle} onFinish={record} onStats={setPlayed} />;
   }
   if (game === "npat") return <NpatDaily puzzle={puzzle} onFinish={record} onStats={setPlayed} />;
   if (game === "toprung") {
@@ -98,15 +98,28 @@ function DailyGamePage() {
   return <DailyQuiz game={game} puzzle={puzzle} onFinish={finish} />;
 }
 
-/** Today's five questions are worth 100 points each: the score is the share of the 500, the grid one square a question. */
-function finishPecking(s: PeckState, day: string, finish: (score: number, history: number[], grid: string, detail: unknown) => void) {
-  if (playedOn("pecking", day)) return;
-  const max = DAILY_COUNT * 100;
-  const points = s.history.map((h) => h.scores[SOLO_PLAYER]?.points ?? 0);
-  const total = points.reduce((a, b) => a + b, 0);
-  track("pecking_finished", { daily: true, points: total });
-  let run = 0;
-  finish(total / max, points.map((p) => (run += p) / max), points.map(peckingSquare).join(""), { points });
+/**
+ * Today's Pecking Order. The result goes in the moment the last question is scored; the stats wait until the player has
+ * gone over the answers. Five questions worth 100 points each: the score is the share of the 500, the grid one square a question.
+ */
+function PeckingDaily({ puzzle, onFinish, onStats }: { puzzle: Puzzle; onFinish: (score: number, history: number[], grid: string, detail: unknown) => Promise<Played>; onStats: (p: Played) => void }) {
+  const recorded = useRef<Promise<Played> | null>(null);
+  const done = (s: PeckState) => {
+    if (playedOn("pecking", puzzle.day)) return;
+    const max = DAILY_COUNT * 100;
+    const points = s.history.map((h) => h.scores[SOLO_PLAYER]?.points ?? 0);
+    const total = points.reduce((a, b) => a + b, 0);
+    track("pecking_finished", { daily: true, points: total });
+    let run = 0;
+    recorded.current = onFinish(total / max, points.map((p) => (run += p) / max), points.map(peckingSquare).join(""), { points });
+  };
+  return (
+    <PeckingSolo daily questions={puzzle.content.questions ?? []} backHref="/trivia" backLabel="All trivia" onFinish={done}
+      onContinue={async () => {
+        const p = (await recorded.current) ?? playedOn("pecking", puzzle.day);
+        if (p) onStats(p);
+      }} />
+  );
 }
 
 /** Today's NPAT page. The result goes in the moment the round is scored; the stats wait until the player has seen the reveal. */

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./judge.service", () => ({ judge: vi.fn(() => new Promise(() => {})) }));
 
-import { _rooms, act, createRoom, joinRoom, leaveRoom, sanitizeSetup, setGame, setNpatHistory, setNpatJudge, setScreen, snapshot, startRoom, startTournament, tickRooms, type NpatRoomJudge } from "./playRooms";
+import { _rooms, act, createRoom, endGame, joinRoom, leaveRoom, sanitizeSetup, setGame, setNpatHistory, setNpatJudge, setScreen, snapshot, startRoom, startTournament, tickRooms, type NpatRoomJudge } from "./playRooms";
 import type { DigState, DigView } from "../shared/topicDraft/formats/npatDig";
 import type { NPState } from "../shared/topicDraft/formats/npat";
 import { entriesOf } from "../shared/topicDraft/npat/source";
@@ -212,6 +212,40 @@ describe("NPAT dig judge", () => {
     await flush();
     expect(state(r)).toMatchObject({ phase: "verdict", cat: 1 });
     expect(state(r).results.Bob![1]).toMatchObject({ status: "ai-no", points: 0 });
+  });
+
+  it("drops a verdict that arrives after the room reset and started a new game", async () => {
+    const { j, calls } = fakeJudge();
+    setNpatJudge(j);
+    const { r, toks } = running(["Ann", "Bob"]);
+    askRound(r, toks, { Ann: unknown(r) });
+    expect(calls).toHaveLength(1);
+    expect(endGame(r, toks.Ann!)).toEqual({ ok: true }); // host ends it mid-judge: back to the lobby
+    expect(r.status).toBe("lobby");
+    expect(startRoom(r, toks.Ann!)).toEqual({ ok: true }); // a new game of the same setup
+    askRound(r, toks, { Ann: unknown(r) }); // Ann again, so the old verdict would fit her new answer
+    expect(state(r)).toMatchObject({ phase: "judge", cat: 0 });
+    expect(calls).toHaveLength(2); // the new game asks again: the old ask doesn't block it
+    const before = JSON.stringify(state(r));
+    calls[0]!.resolve([{ ok: true, niche: 90, source: "ai" }]); // the old game's verdict, landing mid-judge in the new one
+    await flush();
+    expect(JSON.stringify(state(r))).toBe(before);
+    calls[1]!.resolve([{ ok: false, niche: 0, reason: "not a word", source: "ai" }]);
+    await flush();
+    expect(state(r).results.Ann![0]).toMatchObject({ status: "ai-no", points: 0 });
+  });
+
+  it("drops a verdict that lands while the room is back in the lobby", async () => {
+    const { j, calls } = fakeJudge();
+    setNpatJudge(j);
+    const { r, toks } = running(["Ann", "Bob"]);
+    askRound(r, toks, { Ann: unknown(r) });
+    endGame(r, toks.Ann!);
+    const version = r.version;
+    calls[0]!.resolve([{ ok: true, niche: 90, source: "ai" }]);
+    await flush();
+    expect(r.state).toBeNull();
+    expect(r.version).toBe(version);
   });
 
   it("a hung judge is ended by the tick at JUDGE_MS", () => {

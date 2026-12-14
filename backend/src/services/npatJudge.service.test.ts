@@ -220,6 +220,15 @@ describe("gatewayVerdictLlm", () => {
     expect(JSON.parse(body.messages[1].content)).toEqual(input);
   });
 
+  it("merges each gateway's JUDGE_EXTRA_BODY into its request, like the draft judge", async () => {
+    const f = vi.fn().mockResolvedValueOnce(new Response("down", { status: 500 })).mockResolvedValueOnce(ok(JSON.stringify(reply)));
+    await gatewayVerdictLlm({ JUDGE_BASE_URL: "https://a", JUDGE_EXTRA_BODY: '{"provider":{"order":["Groq"]},"model":"ignored"}', JUDGE_BASE_URL_2: "https://b", JUDGE_EXTRA_BODY_2: "not json" }, f as any)!.verdict(input);
+    const first = JSON.parse((f.mock.calls[0] as any)[1].body), second = JSON.parse((f.mock.calls[1] as any)[1].body);
+    expect(first.provider).toEqual({ order: ["Groq"] });
+    expect(first.model).toBe("auto"); // the extra body never overrides the request's own fields
+    expect(second.provider).toBeUndefined();
+  });
+
   it("NPAT_JUDGE_MODEL overrides the gateway model", async () => {
     const f = vi.fn(async () => ok(JSON.stringify(reply)));
     await gatewayVerdictLlm({ JUDGE_BASE_URL: "https://x", JUDGE_GATEWAY_MODEL: "big", NPAT_JUDGE_MODEL: "fast" }, f as any)!.verdict(input);

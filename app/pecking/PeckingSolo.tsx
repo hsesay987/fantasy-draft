@@ -22,6 +22,8 @@ export type PeckingSoloProps = {
   daily?: boolean;
   backHref?: string;
   backLabel?: string;
+  /** A daily: the answers stay up until the player moves on to the day's stats with this. */
+  onContinue?: () => void;
 };
 
 /** The deal is random and reads the clock, so nothing is built until the browser has taken over from the server render. */
@@ -38,7 +40,7 @@ type Typed = { round: number; t: string } | null;
 type Hint = { round: number; name: string } | null;
 
 function Game(props: PeckingSoloProps) {
-  const { daily, onFinish, backHref = "/pecking", backLabel = "All lists" } = props;
+  const { daily, onFinish, onContinue, backHref = "/pecking", backLabel = "All lists" } = props;
   // The game, the typed name and the spelling hint live together, so a pick's suggestion comes from the same state it
   // was judged on, even when a clock tick lands in between.
   const [g, setG] = useState<{ s: PK.PeckState; typed: Typed; hint: Hint }>(() => ({ s: deal(props), typed: null, hint: null }));
@@ -105,6 +107,7 @@ function Game(props: PeckingSoloProps) {
           </section>
           <div className="party-actions">
             {!daily && <PixelButton variant="gold" onClick={again}>Play again</PixelButton>}
+            {onContinue && <PixelButton variant="gold" onClick={onContinue}>See today&apos;s results</PixelButton>}
             <Link href={backHref} className="px-btn alt no-underline">{backLabel}</Link>
           </div>
         </div>
