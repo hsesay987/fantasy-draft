@@ -18,6 +18,7 @@ import { setRoomGame } from "./onlineApi";
 import { NPAT_CAT, NPAT_CLASSIC_IDS, NPAT_MAX_CATS, NPAT_MIN_CATS, npatCustomCheck, npatDigCheck, npatQuestionRounds, npatSheetPools, npatStyleFor, type NpatCustomCheck, type NpatStyle } from "./npatSetup";
 import { PoolPicker } from "./PoolPicker";
 import { startLaps } from "./dodgeSetup";
+import { BUZZ_FORMATS, carryOver, defaultLength, lengthChoices, TEAM_FORMATS } from "./partyCarry";
 import { ANSWER_MS, LIVES } from "../topicDraft/formats/toprung";
 import { LEDGES, RUNGS } from "../topicDraft/toprung/ladder";
 import { MAX_ROUNDS as ML_MAX_ROUNDS, WORD_COUNTS as ML_WORD_COUNTS } from "../topicDraft/mindlink/rules";
@@ -48,11 +49,13 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
     const start = startPools(format, room.slotPools, room.pools?.length ? room.pools : room.pool ? [room.pool] : [], !!room.inTournament);
     return format === "npat" ? npatSheetPools(start) : start; // question style keeps its own pool; the sheet shows a set
   });
-  const [length, setLength] = useState(format === "imposter" ? 2 : format === "partytrivia" ? 10 : format === "vowelplay" ? 15 : format === "vowelparty" ? 10 : format === "pecking" ? 6 : 8);
-  const [saylessRounds, setSaylessRounds] = useState(2);
-  const [saylessWords, setSaylessWords] = useState(3);
-  const [saylessSlack, setSaylessSlack] = useState(5);
-  const [saylessGuard, setSaylessGuard] = useState(false);
+  // The room's last game's settings, so drinking, teams and buzzers survive from one game of the night to the next.
+  const [carry] = useState(() => carryOver(format, room.last, seats));
+  const [length, setLength] = useState(carry.length ?? defaultLength(format));
+  const [saylessRounds, setSaylessRounds] = useState(carry.saylessRounds ?? 2);
+  const [saylessWords, setSaylessWords] = useState(carry.saylessWords ?? 3);
+  const [saylessSlack, setSaylessSlack] = useState(carry.saylessSlack ?? 5);
+  const [saylessGuard, setSaylessGuard] = useState(carry.saylessGuard ?? false);
   const [dodgeLaps, setDodgeLaps] = useState(() => startLaps(room.last));
   const [dodgeSeconds, setDodgeSeconds] = useState(() => (room.last?.format === "dodge" && room.last.opts.dodgeSeconds === 120 ? 120 : 20));
   const [trLives, setTrLives] = useState(() => (room.last?.format === "toprung" ? room.last.opts.trLives ?? 3 : 3));
@@ -67,10 +70,10 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
   const [mlWords, setMlWords] = useState(mlLast?.mlWords ?? 2);
   const [mlStart, setMlStart] = useState<"random" | "typed">(mlLast?.mlStart ?? "random");
   const mlPlays = room.inTournament ? "points" : mlMode;
-  const [npatRounds, setNpatRounds] = useState(3);
-  const [npatSeconds, setNpatSeconds] = useState(60);
-  const [npatHard, setNpatHard] = useState(false);
-  const [npatStop, setNpatStop] = useState(false);
+  const [npatRounds, setNpatRounds] = useState(carry.npatRounds ?? 3);
+  const [npatSeconds, setNpatSeconds] = useState(carry.npatSeconds ?? 60);
+  const [npatHard, setNpatHard] = useState(carry.npatHard ?? false);
+  const [npatStop, setNpatStop] = useState(carry.npatStop ?? false);
   /** NPAT's Custom option: the host's own 4 to 6 categories instead of a set. */
   const [npatCustom, setNpatCustom] = useState(false);
   const [npatCats, setNpatCats] = useState<string[]>(NPAT_CLASSIC_IDS);
@@ -87,24 +90,24 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
   const [questionRounds, setQuestionRounds] = useState(() => npatQuestionRounds(room.npat));
   const digCheck = digging ? npatDigCheck(digCats) : null;
   const custom = format === "npat" && !digging && !asking && npatCustom ? npatCustomCheck(npatCats, npatHard, npatRounds) : null;
-  const [vowelMode, setVowelMode] = useState<"first" | "duel">("first");
-  const [vowelAnswer, setVowelAnswer] = useState<"voice" | "type">("voice");
+  const [vowelMode, setVowelMode] = useState<"first" | "duel">(carry.vowelMode ?? "first");
+  const [vowelAnswer, setVowelAnswer] = useState<"voice" | "type">(carry.vowelAnswer ?? "voice");
   const vowel = format === "vowelplay" || format === "vowelparty";
   /** Party Trivia and Vowel Party: everyone answers on their phone, or buzz in at the table. */
-  const [answer, setAnswer] = useState<"phones" | "buzz">("phones");
-  const buzzable = format === "partytrivia" || format === "vowelparty" || format === "sayless";
-  const [peckMode, setPeckMode] = useState<"rank" | "name" | "mixed">("mixed");
-  const [teams, setTeams] = useState(0);
-  const [teamMap, setTeamMap] = useState<TeamMap>({});
-  const [ending, setEnding] = useState<"guess" | "vote">("guess");
-  const [imposterGets, setImposterGets] = useState<"hint" | "decoy">("hint");
-  const [drinking, setDrinking] = useState(false);
-  const [elimination, setElimination] = useState(false);
-  const [showVotes, setShowVotes] = useState(true);
+  const [answer, setAnswer] = useState<"phones" | "buzz">(carry.answer);
+  const buzzable = BUZZ_FORMATS.has(format);
+  const [peckMode, setPeckMode] = useState<"rank" | "name" | "mixed">(carry.peckMode ?? "mixed");
+  const [teams, setTeams] = useState(carry.teams);
+  const [teamMap, setTeamMap] = useState<TeamMap>(carry.teamMap);
+  const [ending, setEnding] = useState<"guess" | "vote">(carry.ending ?? "guess");
+  const [imposterGets, setImposterGets] = useState<"hint" | "decoy">(carry.imposterGets ?? "hint");
+  const [drinking, setDrinking] = useState(carry.drinking);
+  const [elimination, setElimination] = useState(carry.elimination);
+  const [showVotes, setShowVotes] = useState(carry.showVotes);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const teamFormat = format === "partytrivia" || format === "vote" || format === "imposter" || format === "vowelparty" || format === "pecking" || format === "sayless" || format === "npat";
+  const teamFormat = TEAM_FORMATS.has(format);
   const teamsOpen = teamFormat && seats.length >= TEAM_MIN_PLAYERS;
   const pickTeams = (n: number) => {
     setTeams(n);
@@ -264,7 +267,7 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
           {vowelMode === "first" && (
             <Panel title="Words">
               <div className="flex flex-wrap gap-2">
-                {[10, 15, 20].map((n) => <Chip key={n} selected={length === n} onClick={() => setLength(n)}>{n}</Chip>)}
+                {lengthChoices(format).map((n) => <Chip key={n} selected={length === n} onClick={() => setLength(n)}>{n}</Chip>)}
               </div>
             </Panel>
           )}
@@ -375,7 +378,7 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
       ) : (
         <Panel title={askMode ? "Questions" : format === "imposter" ? "Clue rounds" : format === "partytrivia" || format === "pecking" ? "Questions" : "Cards"}>
           <div className="flex flex-wrap gap-2">
-            {(format === "imposter" ? [1, 2, 3] : format === "partytrivia" ? [10, 15, 20] : format === "pecking" ? [4, 6, 8, 10] : [5, 8, 12]).map((n) => <Chip key={n} selected={length === n} onClick={() => setLength(n)}>{n}</Chip>)}
+            {lengthChoices(format).map((n) => <Chip key={n} selected={length === n} onClick={() => setLength(n)}>{n}</Chip>)}
           </div>
         </Panel>
       )}
