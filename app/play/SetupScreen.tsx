@@ -30,6 +30,8 @@ import { MatchFinder } from "./views/MatchFinder";
 import { useAuth } from "../hooks/useAuth";
 import { BossPicker, Collapse, CustomItems, Field, LoadoutEditor, RolesEditor, Stepper, inputCls } from "./setupParts";
 import { limitFrom, takeUse } from "../lib/plan";
+import { CommunitySearch } from "./CommunitySearch";
+import { customKind } from "../topicDraft/custom";
 
 /** `online`: a room with a code for friends. `match`: Online, which finds strangers to play. */
 type Mode = "solo" | "ai" | "local" | "online" | "match";
@@ -109,6 +111,8 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
     return q && category(q) && formatsFor(q).includes(format) ? q : defaultTopic(format) ?? "superheroes";
   })();
   const [pool, setPool] = useState(initialPool);
+  /** The Community topic: a search over community draft pools; each opens on its own page. */
+  const [community, setCommunity] = useState(false);
   const [missionId, setMissionId] = useState(() => search.get("mission") ?? baseOpts(initialPool, format).missionId);
   // A community mission set reached from its page (`?missions=<slug>`): its missions join the topic's own.
   const missionSet = search.get("missions");
@@ -193,7 +197,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
   const perPlayer = format === "position" ? roles.length + opts.handExtra : opts.teamSize * (format === "auction" ? 2 : 1);
   const need = format === "blind" ? opts.rankSize : format === "keep" ? opts.teamSize * 2 : QUIZ_FORMATS.has(format) ? 12 : players.length * perPlayer;
   const needsBoss = format === "loadout" && loadout.id === "custom" && !loadout.boss.name.trim();
-  const problem = needsBoss ? "Name your opponent to start." : !uniquePlayers ? "Every player needs a unique name." : meta?.usesPool && catalogSize - opts.bans.length < need ? `Pool too small (${catalogSize - opts.bans.length}) — need ${need}.` : null;
+  const problem = community ? "Pick a community draft above: it opens with its own setup." : needsBoss ? "Name your opponent to start." : !uniquePlayers ? "Every player needs a unique name." : meta?.usesPool && catalogSize - opts.bans.length < need ? `Pool too small (${catalogSize - opts.bans.length}) — need ${need}.` : null;
 
   const applyPreset = (id: string) => {
     const p = PRESETS.find((x) => x.id === id)!;
@@ -341,9 +345,12 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
       ) : (
         <>
           <Panel title="Topic">
-            <div className="flex flex-wrap gap-2">{topicChips.map((c) => <Chip key={c.id} selected={pool === c.id} onClick={() => changePool(c.id)}>{c.title}</Chip>)}</div>
-            <p className="text-xs text-muted-foreground">{catalogMeta(pool)?.blurb} · {catalogSize} to choose from</p>
-            {draftPair && formatsFor(draftPair.other).includes(format) && (
+            <div className="flex flex-wrap gap-2">
+              {topicChips.map((c) => <Chip key={c.id} selected={!community && pool === c.id} onClick={() => { setCommunity(false); changePool(c.id); }}>{c.title}</Chip>)}
+              {!room && customKind("draft")?.formats.includes(format) && <Chip selected={community} onClick={() => setCommunity(true)}>Community</Chip>}
+            </div>
+            {community ? <CommunitySearch /> : <p className="text-xs text-muted-foreground">{catalogMeta(pool)?.blurb} · {catalogSize} to choose from</p>}
+            {!community && draftPair && formatsFor(draftPair.other).includes(format) && (
               <Field label="Draft">
                 <div className="flex flex-wrap gap-2">
                   <Chip selected={draftPair.side === "characters"} onClick={() => draftPair.side !== "characters" && changePool(draftPair.other)}>Characters</Chip>
@@ -351,7 +358,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
                 </div>
               </Field>
             )}
-            {shows.length > 0 && (
+            {!community && shows.length > 0 && (
               <Field label="Characters from" hint={oneShow ? `Only ${oneShow} characters.` : "Every show, or draft inside one."}>
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Characters from">
                   <Chip selected={!opts.universes.length} onClick={() => set("universes", [])}>All shows</Chip>
@@ -360,7 +367,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
               </Field>
             )}
           </Panel>
-          {format !== "feud" && format !== "jeopardy" && <Panel title={format === "blind" ? "Rank by" : SCREEN_POOLS.has(pool) ? "Judged on" : "Mission"} hint={format === "blind" ? "The category you rank by." : "What the AI judge scores you on."}>
+          {!community && format !== "feud" && format !== "jeopardy" && <Panel title={format === "blind" ? "Rank by" : SCREEN_POOLS.has(pool) ? "Judged on" : "Mission"} hint={format === "blind" ? "The category you rank by." : "What the AI judge scores you on."}>
             <div className="flex flex-wrap gap-2">
               {missions.map((m) => <Chip key={m.id} selected={missionId === m.id} onClick={() => setMissionId(m.id)}>{m.title}{pickSlugOf(m.id) && <span className="ml-1.5 text-xs font-normal text-muted-foreground">Community pick</span>}</Chip>)}
               {format === "blind" && <Chip selected={missionId === "surprise"} onClick={() => setMissionId("surprise")}>🎲 Surprise me — hidden until the end</Chip>}

@@ -16,6 +16,8 @@ export type Row = {
   featuredAt: Date | null;
   /** The AI question check: its flags (null until it has run), how many, and when it ran. */
   aiFlags: AiFlag[] | null; aiFlagCount: number; aiCheckedAt: Date | null;
+  /** The internal tag: "community" for a player's creation (shows the Community badge), "official" once an admin says so. */
+  source: string;
 };
 export type Sort = "popular" | "new" | "top";
 export type ListQuery = { kind?: CustomKind; sort: Sort; q?: string; skip: number; take: number; mature: boolean };
@@ -24,7 +26,7 @@ export { REVIEW_WHERE } from "./review";
 
 export interface CustomStore {
   create(row: Pick<Row, "slug" | "authorId" | "kind" | "title" | "description" | "content">): Promise<Row>;
-  update(id: string, patch: Partial<Pick<Row, "kind" | "title" | "description" | "content" | "status" | "visibility" | "publishedAt" | "mature" | "matureSource" | "reviewedAt" | "reports" | "featuredAt" | "aiFlags" | "aiFlagCount" | "aiCheckedAt">>): Promise<Row>;
+  update(id: string, patch: Partial<Pick<Row, "kind" | "title" | "description" | "content" | "status" | "visibility" | "publishedAt" | "mature" | "matureSource" | "reviewedAt" | "reports" | "featuredAt" | "aiFlags" | "aiFlagCount" | "aiCheckedAt" | "source">>): Promise<Row>;
   byId(id: string): Promise<Row | null>;
   bySlug(slug: string): Promise<Row | null>;
   byAuthor(authorId: string): Promise<Row[]>;
@@ -57,7 +59,7 @@ export function card(r: Row) {
   return {
     slug: r.slug, kind: r.kind, title: r.title, description: r.description, author: r.authorName ?? "A player", authorUsername: r.authorUsername ?? null,
     summary: customSummary({ kind: r.kind as CustomKind, content: r.content as never }),
-    plays: r.plays, likes: r.likes, dislikes: r.dislikes, status: r.status, visibility: r.visibility, mature: r.mature, featured: !!r.featuredAt,
+    plays: r.plays, likes: r.likes, dislikes: r.dislikes, status: r.status, visibility: r.visibility, mature: r.mature, featured: !!r.featuredAt, source: r.source,
     updatedAt: r.updatedAt.toISOString(), publishedAt: r.publishedAt?.toISOString() ?? null,
   };
 }
@@ -229,7 +231,8 @@ export async function adminOpen(store: CustomStore, slug: string): Promise<{ ok:
 /** An admin's decision on one game. Every decision counts as a review. Approving a hidden game puts it back up. */
 export async function review(store: CustomStore, id: string, action: unknown): Promise<{ ok: true; game: AdminCard } | Fail> {
   const inGame = action === "feature" || action === "unfeature";
-  if (!inGame && !isReviewAction(action)) return fail(400, "Unknown action.");
+  const tag = action === "official" || action === "community";
+  if (!inGame && !tag && !isReviewAction(action)) return fail(400, "Unknown action.");
   const row = await store.byId(String(id));
   if (!row || row.status === "removed") return fail(404, "Game not found.");
   if (action === "feature") {
@@ -237,6 +240,7 @@ export async function review(store: CustomStore, id: string, action: unknown): P
     if (row.status !== "published" || row.mature) return fail(400, "Only a published deck that isn't 18+ can go in the game.");
     return { ok: true, game: adminCard(await store.update(row.id, { featuredAt: new Date(), reviewedAt: new Date() })) };
   }
+  if (tag) return { ok: true, game: adminCard(await store.update(row.id, { source: action })) };
   if (action === "unfeature") return { ok: true, game: adminCard(await store.update(row.id, { featuredAt: null, reviewedAt: new Date() })) };
   const patch = reviewPatch(action, row.status);
   // The game shows its picks to everyone, so an 18+ label, hiding or removing takes a deck out of it.

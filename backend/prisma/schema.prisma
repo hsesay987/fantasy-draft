@@ -805,6 +805,8 @@ model CustomGame {
   aiFlags      Json?
   aiFlagCount  Int       @default(0)
   aiCheckedAt  DateTime?
+  /// The internal tag: "community" for a player's creation (shows the Community badge), "official" once an admin says so.
+  source       String    @default("community")
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   publishedAt  DateTime?

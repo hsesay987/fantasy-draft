@@ -9,6 +9,7 @@ import { customApi, type GameCard } from "../lib/communityApi";
 import { customKind } from "../topicDraft/custom";
 import { useShowMature } from "../community/mature";
 import { deckKindFor, deckOption, slugFromInput } from "./communityPicks";
+import { popularity } from "../community/popularity";
 import type { TopicOption } from "./topicOptions";
 import type { FormatId } from "./types";
 
@@ -70,7 +71,7 @@ export function FindDeck({ format, onFound }: { format: FormatId; onFound: (o: T
         <div className="grid gap-2 sm:grid-cols-2">
           {popular.map((g) => (
             <button key={g.slug} type="button" onClick={() => onFound(deckOption(g))} className="min-h-11 rounded-xl border border-white/10 bg-white/5 p-3 text-left hover:bg-white/10">
-              <b className="block break-words">{g.title}</b><span className="text-sm text-muted-foreground">by {g.author} · {g.plays} plays</span>
+              <b className="block break-words">{g.title}</b><span className="text-sm text-muted-foreground">by {g.author} · {popularity(g)}</span>
             </button>
           ))}
         </div>

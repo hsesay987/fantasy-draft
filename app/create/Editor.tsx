@@ -19,6 +19,7 @@ import { EXAMPLES, LINE_HELP, blankFields, fromContent, toInput, type EditorFiel
 import { ROW_NOUN, columnsFor } from "./rows";
 import { RowEditor, SectionEditor } from "./RowEditor";
 import { MatureTick } from "../community/mature";
+import { FillDraft } from "./FillDraft";
 
 const area = `${controlCls} min-h-48 py-2 font-mono text-sm leading-6`;
 
@@ -113,6 +114,8 @@ export function Editor({ kind, slug }: { kind: CustomKind; slug?: string }) {
           {featured && <p className="rounded-lg bg-primary/20 p-3 text-sm">This deck is in the game as a Community pick. Saving a change takes it out until an admin looks at it again.</p>}
         </div>
       </Panel>
+
+      {kind === "draft" && <FillDraft f={f} setF={setF} token={token} />}
 
       <Panel title={help.label} hint={view === "text" ? help.hint : undefined}>
         <div className="space-y-3">

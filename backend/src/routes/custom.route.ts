@@ -7,6 +7,7 @@ import { adminRequired, authOptional, authRequired, type AuthedRequest } from ".
 import * as C from "../services/customGames.service";
 import { defaultClient } from "../services/judge.service";
 import { checkQuestions } from "../services/questionCheck";
+import { fillDraft, readFillRequest } from "../services/draftFill";
 import { prismaCustomStore as store } from "../services/customGames.store";
 import { uses } from "./usage.route";
 
@@ -40,6 +41,13 @@ router.post("/admin/:id/review", authRequired, adminRequired, (req, res) => send
 router.get("/featured", reads, (_req, res) => send(res, "custom_featured", () => C.featured(store)));
 // authOptional: an author opens their own unpublished draft to keep editing it.
 router.get("/:slug", reads, authOptional, (req: AuthedRequest, res) => send(res, "custom_open", () => C.open(store, req.params.slug, req.userId)));
+
+/** Fill with AI: a draft pool for the editor from a theme. Costs one AI prompt from the player's daily allowance. */
+const fills = rateLimit({ max: 10 });
+router.post("/fill", fills, authRequired, uses("prompt"), (req, res) => send(res, "custom_fill", async () => {
+  const r = readFillRequest(req.body);
+  return r.ok ? fillDraft(defaultClient(), r) : r;
+}));
 
 router.post("/", writes, authRequired, uses("creation"), (req: AuthedRequest, res) => send(res, "custom_create", () => C.save(store, req.userId!, req.body)));
 router.put("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_save", () => C.save(store, req.userId!, req.body, req.params.id, moderate, check)));
