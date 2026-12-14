@@ -1,4 +1,5 @@
 // Postgres storage for custom games (see customGames.service.ts for the rules).
+import { Prisma } from "@prisma/client";
 import prisma from "../lib/prisma";
 import type { CustomStore, Row } from "./customGames.service";
 import { REVIEW_PRISMA as REVIEW } from "./review";
@@ -8,7 +9,7 @@ const row = (g: any): Row => ({ ...g, authorName: g.author?.username ?? g.author
 
 export const prismaCustomStore: CustomStore = {
   create: async (data) => row(await prisma.customGame.create({ data: { ...data, content: data.content as object }, include: withAuthor })),
-  update: async (id, patch) => row(await prisma.customGame.update({ where: { id }, data: { ...(patch as object), ...(patch.content === undefined ? {} : { content: patch.content as object }) }, include: withAuthor })),
+  update: async (id, patch) => row(await prisma.customGame.update({ where: { id }, data: { ...(patch as object), ...(patch.content === undefined ? {} : { content: patch.content as object }), ...(patch.aiFlags === undefined ? {} : { aiFlags: patch.aiFlags === null ? Prisma.DbNull : (patch.aiFlags as object) }) }, include: withAuthor })),
   byId: async (id) => { const g = await prisma.customGame.findUnique({ where: { id }, include: withAuthor }); return g ? row(g) : null; },
   bySlug: async (slug) => { const g = await prisma.customGame.findUnique({ where: { slug }, include: withAuthor }); return g ? row(g) : null; },
   byAuthor: async (authorId) => (await prisma.customGame.findMany({ where: { authorId }, orderBy: { updatedAt: "desc" }, include: withAuthor })).map(row),
@@ -37,5 +38,6 @@ export const prismaCustomStore: CustomStore = {
     }),
   reported: async (min) => (await prisma.customGame.findMany({ where: { reports: { gte: min }, status: { not: "removed" } }, orderBy: { reports: "desc" }, take: 100, include: withAuthor })).map(row),
   review: async ({ filter, kind, take }) => (await prisma.customGame.findMany({ where: { ...REVIEW[filter], ...(kind ? { kind } : {}) }, orderBy: { updatedAt: "desc" }, take, include: withAuthor })).map(row),
+  flagged: async () => (await prisma.customGame.findMany({ where: { status: { in: ["published", "hidden"] }, aiFlagCount: { gt: 0 }, reviewedAt: null }, orderBy: { updatedAt: "desc" }, take: 100, include: withAuthor })).map(row),
   featured: async () => (await prisma.customGame.findMany({ where: { status: "published", mature: false, featuredAt: { not: null } }, orderBy: { featuredAt: "desc" }, take: 200, include: withAuthor })).map(row),
 };

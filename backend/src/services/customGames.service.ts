@@ -5,6 +5,7 @@
 import crypto from "crypto";
 import { checkCustom, customSummary, customText, type CustomGameData, type CustomKind, CUSTOM_KINDS, IN_GAME_KINDS } from "../shared/topicDraft/custom";
 import type { Moderation } from "../lib/moderation";
+import type { AiFlag } from "./questionCheck";
 import { HIDDEN, isReviewAction, matureFrom, reviewFilter, reviewPatch, type ReviewFilter } from "./review";
 
 export type Row = {
@@ -13,6 +14,8 @@ export type Row = {
   mature: boolean; matureSource: string | null; reviewedAt: Date | null;
   /** When an admin added it to the game as a "Community pick"; null when it isn't in the game. */
   featuredAt: Date | null;
+  /** The AI question check: its flags (null until it has run), how many, and when it ran. */
+  aiFlags: AiFlag[] | null; aiFlagCount: number; aiCheckedAt: Date | null;
 };
 export type Sort = "popular" | "new" | "top";
 export type ListQuery = { kind?: CustomKind; sort: Sort; q?: string; skip: number; take: number; mature: boolean };
@@ -21,7 +24,7 @@ export { REVIEW_WHERE } from "./review";
 
 export interface CustomStore {
   create(row: Pick<Row, "slug" | "authorId" | "kind" | "title" | "description" | "content">): Promise<Row>;
-  update(id: string, patch: Partial<Pick<Row, "kind" | "title" | "description" | "content" | "status" | "visibility" | "publishedAt" | "mature" | "matureSource" | "reviewedAt" | "reports" | "featuredAt">>): Promise<Row>;
+  update(id: string, patch: Partial<Pick<Row, "kind" | "title" | "description" | "content" | "status" | "visibility" | "publishedAt" | "mature" | "matureSource" | "reviewedAt" | "reports" | "featuredAt" | "aiFlags" | "aiFlagCount" | "aiCheckedAt">>): Promise<Row>;
   byId(id: string): Promise<Row | null>;
   bySlug(slug: string): Promise<Row | null>;
   byAuthor(authorId: string): Promise<Row[]>;
@@ -35,6 +38,8 @@ export interface CustomStore {
   reported(min: number): Promise<Row[]>;
   /** Work for the admin review page, newest change first, at most `take`. */
   review(q: { filter: ReviewFilter; kind?: CustomKind; take: number }): Promise<Row[]>;
+  /** Live games the AI check flagged that no admin has looked at since, newest change first. */
+  flagged(): Promise<Row[]>;
   /** Published, non-mature games an admin added to the game, newest pick first. */
   featured(): Promise<Row[]>;
 }
@@ -63,7 +68,30 @@ const VOTER = /^[A-Za-z0-9_-]{8,64}$/;
 
 
 /** Create a draft, or save changes to one. An unfinished draft may be saved; it is checked fully on publish. */
-export async function save(store: CustomStore, authorId: string, input: any, id?: string, moderate?: (t: unknown[]) => Promise<Moderation>): Promise<{ ok: true; game: Card & { id: string; content: unknown; errors?: string[] } } | Fail> {
+/** The AI question check (see questionCheck.ts): flags, [] when fine, null when it could not run. */
+export type Check = (kind: string, content: unknown) => Promise<AiFlag[] | null>;
+
+const running = new Set<Promise<void>>();
+/** Tests wait for the background checks to finish. */
+export async function settled() { while (running.size) await Promise.all([...running]); }
+
+/**
+ * Check a live game's questions in the background, so publishing never waits on a model. A result is kept only if the
+ * game still has the content that was checked; a failed check leaves no trace.
+ */
+function aiReview(store: CustomStore, id: string, kind: string, content: unknown, check: Check) {
+  const job = (async () => {
+    const flags = await check(kind, content);
+    if (!flags) return;
+    const now = await store.byId(id);
+    if (!now || JSON.stringify(now.content) !== JSON.stringify(content)) return;
+    await store.update(id, { aiFlags: flags, aiFlagCount: flags.length, aiCheckedAt: new Date() });
+  })().catch(() => {});
+  running.add(job);
+  void job.finally(() => running.delete(job));
+}
+
+export async function save(store: CustomStore, authorId: string, input: any, id?: string, moderate?: (t: unknown[]) => Promise<Moderation>, check?: Check): Promise<{ ok: true; game: Card & { id: string; content: unknown; errors?: string[] } } | Fail> {
   const checked = checkCustom(input);
   const problems = checked.ok === false ? checked.errors : null;
   // Keep an author's unfinished work: store what they sent, bounded, and report the problems alongside it.
@@ -86,7 +114,8 @@ export async function save(store: CustomStore, authorId: string, input: any, id?
       filter = !!mod.mature;
     }
     // A change to live work goes back on the admin's review list, and out of the game until an admin adds it again.
-    row = await store.update(id, { kind: data.kind, title: data.title, description: data.description, content: data.content, ...matureFrom(existing, input?.mature, filter), ...(live ? { reviewedAt: null, featuredAt: null } : {}) });
+    row = await store.update(id, { kind: data.kind, title: data.title, description: data.description, content: data.content, ...matureFrom(existing, input?.mature, filter), ...(live ? { reviewedAt: null, featuredAt: null, aiFlags: null, aiFlagCount: 0, aiCheckedAt: null } : {}) });
+    if (live && check) aiReview(store, row.id, row.kind, row.content, check);
   } else {
     if ((await store.countByAuthor(authorId)) >= MAX_PER_AUTHOR) return fail(400, `You can keep up to ${MAX_PER_AUTHOR} custom games. Delete one to make another.`);
     row = await store.create({ slug: newSlug(), authorId, kind: data.kind, title: data.title, description: data.description, content: data.content });
@@ -95,7 +124,7 @@ export async function save(store: CustomStore, authorId: string, input: any, id?
   return { ok: true, game: { ...card(row), id: row.id, content: row.content, ...(problems ? { errors: problems } : {}) } };
 }
 
-export async function publish(store: CustomStore, moderate: (t: unknown[]) => Promise<Moderation>, authorId: string, id: string, visibility: unknown): Promise<{ ok: true; game: Card } | Fail> {
+export async function publish(store: CustomStore, moderate: (t: unknown[]) => Promise<Moderation>, authorId: string, id: string, visibility: unknown, check?: Check): Promise<{ ok: true; game: Card } | Fail> {
   const row = await store.byId(id);
   if (!row || row.authorId !== authorId || row.status === "removed") return fail(404, "Game not found.");
   if (row.status === "hidden") return fail(403, HIDDEN);
@@ -107,6 +136,7 @@ export async function publish(store: CustomStore, moderate: (t: unknown[]) => Pr
     status: "published", visibility: visibility === "unlisted" ? "unlisted" : "public", publishedAt: row.publishedAt ?? new Date(), content: checked.data.content, title: checked.data.title, description: checked.data.description,
     ...matureFrom(row, undefined, !!mod.mature), reviewedAt: row.status === "published" ? row.reviewedAt : null,
   });
+  if (check) aiReview(store, id, out.kind, out.content, check);
   return { ok: true, game: card(out) };
 }
 
@@ -177,13 +207,14 @@ export async function report(store: CustomStore, slug: string, reporter: unknown
 
 /** The admin's view of one game: id, counters and labels, never the full content (that is adminOpen). */
 export function adminCard(r: Row) {
-  return { ...card(r), id: r.id, reports: r.reports, matureSource: r.matureSource, reviewedAt: r.reviewedAt?.toISOString() ?? null, featuredAt: r.featuredAt?.toISOString() ?? null };
+  return { ...card(r), id: r.id, reports: r.reports, matureSource: r.matureSource, reviewedAt: r.reviewedAt?.toISOString() ?? null, featuredAt: r.featuredAt?.toISOString() ?? null, aiFlags: r.aiFlags ?? null, aiCheckedAt: r.aiCheckedAt?.toISOString() ?? null };
 }
 export type AdminCard = ReturnType<typeof adminCard>;
 
 export async function reviewList(store: CustomStore, query: Record<string, unknown>) {
   const kind = CUSTOM_KINDS.some((k) => k.kind === String(query.kind)) ? (String(query.kind) as CustomKind) : undefined;
   // "In the game" is a games-only list; the other filters are shared with ranked lists.
+  if (query.filter === "flagged") return { games: (await store.flagged()).filter((r) => !kind || r.kind === kind).map(adminCard) };
   if (query.filter === "featured") return { games: (await store.featured()).filter((r) => !kind || r.kind === kind).map(adminCard) };
   return { games: (await store.review({ filter: reviewFilter(query.filter), kind, take: 100 })).map(adminCard) };
 }

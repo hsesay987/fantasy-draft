@@ -801,6 +801,10 @@ model CustomGame {
   reviewedAt   DateTime?
   /// When an admin added it to the game as a "Community pick". An edit, unpublish, 18+ label or hide clears it.
   featuredAt   DateTime?
+  /// The AI question check: [{n, problem, note}] per flagged question; null until it has run. Cleared by any edit.
+  aiFlags      Json?
+  aiFlagCount  Int       @default(0)
+  aiCheckedAt  DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   publishedAt  DateTime?
