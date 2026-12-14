@@ -7,6 +7,7 @@ import { GameTile, PageHeader, PageShell, Section } from "../components/ui";
 import { customApi, type GameCard } from "../lib/communityApi";
 import { CUSTOM_KINDS, customKind } from "../topicDraft/custom";
 import { MatureToggle, useShowMature } from "./mature";
+import { communityBadge, popularity } from "./popularity";
 
 const KIND_ICON = { draft: Layers, summit: Trophy, hotair: Flame, vote: Vote, insync: Waves, sayless: MessageSquareOff, dodge: Shuffle, npat: Type, criteria: Target } as const;
 
@@ -53,7 +54,7 @@ export default function CommunityPage() {
           <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {games.map((g) => (
               <GameTile key={g.slug} href={`/community/${g.slug}`} title={g.title} blurb={g.description || g.summary} icon={KIND_ICON[g.kind]} tint="custom"
-                badge={[g.mature ? "18+" : "", g.featured ? "Community pick" : "", customKind(g.kind)?.title].filter(Boolean).join(" · ")} meta={`by ${g.author} · ${g.plays} plays · ${g.likes} likes`} />
+                badge={[communityBadge(g), g.mature ? "18+" : "", g.featured ? "Community pick" : "", customKind(g.kind)?.title].filter(Boolean).join(" · ")} meta={`by ${g.author} · ${popularity(g)}`} />
             ))}
           </div>
         )}

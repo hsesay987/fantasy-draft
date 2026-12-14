@@ -24,7 +24,7 @@ async function call<T>(path: string, init: RequestInit & { token?: string | null
 }
 const body = (b: unknown) => JSON.stringify(b);
 
-export type GameCard = { id?: string; slug: string; kind: CustomKind; title: string; description: string; author: string; authorUsername?: string | null; summary: string; plays: number; likes: number; dislikes: number; status: string; visibility: string; updatedAt: string; mature?: boolean; featured?: boolean };
+export type GameCard = { id?: string; slug: string; kind: CustomKind; title: string; description: string; author: string; authorUsername?: string | null; summary: string; plays: number; likes: number; dislikes: number; status: string; visibility: string; updatedAt: string; mature?: boolean; featured?: boolean; /** The internal tag: "community" (badge) or "official". */ source?: string };
 export type GameFull = GameCard & { content: unknown; mine: boolean; matureSource?: string | null };
 export type ReviewFilter = "unreviewed" | "mature" | "reported" | "hidden" | "all";
 export type ReviewAction = "approve" | "mature" | "notmature" | "hide" | "remove";
@@ -33,16 +33,18 @@ export type AiFlag = { n: number; problem: "wrong" | "unclear" | "unfit"; note: 
 export type AdminGame = GameCard & { id: string; reports: number; matureSource: string | null; reviewedAt: string | null; featuredAt: string | null; aiFlags?: AiFlag[] | null; aiCheckedAt?: string | null };
 /** Games also have "In the game": the decks an admin added to the game as Community picks. */
 export type GameFilter = ReviewFilter | "featured" | "flagged";
-export type GameAction = ReviewAction | "feature" | "unfeature";
+export type GameAction = ReviewAction | "feature" | "unfeature" | "official" | "community";
 
 export const customApi = {
-  browse: (q: { kind?: CustomKind; sort?: "popular" | "new" | "top"; mature?: "1" } = {}) => call<{ games: GameCard[]; more: boolean }>(`/custom?${new URLSearchParams(q as Record<string, string>)}`),
+  browse: (q: { kind?: CustomKind; sort?: "popular" | "new" | "top"; mature?: "1"; q?: string } = {}) => call<{ games: GameCard[]; more: boolean }>(`/custom?${new URLSearchParams(q as Record<string, string>)}`),
   open: (slug: string, token?: string | null) => call<{ game: GameFull }>(`/custom/${encodeURIComponent(slug)}`, { token }),
   mine: (token: string) => call<{ games: GameCard[] }>("/custom/mine", { token }),
   save: (token: string, input: unknown, id?: string) => call<{ game: GameCard & { id: string; errors?: string[] } }>(id ? `/custom/${id}` : "/custom", { method: id ? "PUT" : "POST", body: body(input), token }),
   publish: (token: string, id: string) => call<{ game: GameCard }>(`/custom/${id}/publish`, { method: "POST", body: body({ visibility: "public" }), token }),
   unpublish: (token: string, id: string) => call<{ game: GameCard }>(`/custom/${id}/unpublish`, { method: "POST", body: "{}", token }),
   remove: (token: string, id: string) => call<{ ok: true }>(`/custom/${id}`, { method: "DELETE", token }),
+  /** Fill with AI: a draft pool's editor lines from a theme. Costs one AI prompt. */
+  fill: (token: string, input: { theme: string; count: number; stats: string[] }) => call<{ stats: string; body: string }>("/custom/fill", { method: "POST", body: body(input), token }),
   played: (slug: string) => call<{ ok: true }>(`/custom/${slug}/play`, { method: "POST", body: "{}" }),
   rate: (token: string, slug: string, value: 1 | -1) => call<{ likes: number; dislikes: number }>(`/custom/${slug}/rate`, { method: "POST", body: body({ value }), token }),
   report: (token: string, slug: string, reason: string) => call<{ ok: true }>(`/custom/${slug}/report`, { method: "POST", body: body({ reason }), token }),

@@ -10,7 +10,7 @@ function memory(): CustomStore & { rows: Row[] } {
   const find = (id: string) => rows.find((r) => r.id === id)!;
   return {
     rows,
-    create: async (d) => { const r: Row = { ...d, id: `g${++n}`, authorName: "Ann", status: "draft", visibility: "public", plays: 0, likes: 0, dislikes: 0, reports: 0, mature: false, matureSource: null, reviewedAt: null, featuredAt: null, aiFlags: null, aiFlagCount: 0, aiCheckedAt: null, updatedAt: new Date(n), publishedAt: null }; rows.push(r); return r; },
+    create: async (d) => { const r: Row = { ...d, id: `g${++n}`, authorName: "Ann", status: "draft", visibility: "public", plays: 0, likes: 0, dislikes: 0, reports: 0, mature: false, matureSource: null, reviewedAt: null, featuredAt: null, aiFlags: null, aiFlagCount: 0, aiCheckedAt: null, source: "community", updatedAt: new Date(n), publishedAt: null }; rows.push(r); return r; },
     update: async (id, patch) => Object.assign(find(id), patch, { updatedAt: new Date(++n) }),
     byId: async (id) => rows.find((r) => r.id === id) ?? null,
     bySlug: async (slug) => rows.find((r) => r.slug === slug) ?? null,
@@ -289,6 +289,17 @@ describe("adding a deck to the game", () => {
     expect(await picks(store)).toEqual([g.slug]);
     must(await C.review(store, g.id, "unfeature"));
     expect(await picks(store)).toEqual([]);
+  });
+
+  it("tags every creation as community until an admin marks it official, and an edit keeps the tag", async () => {
+    const store = memory();
+    const g = await deck(store);
+    expect((await C.browse(store, {})).games[0]).toMatchObject({ source: "community" });
+    expect(must(await C.review(store, g.id, "official")).game).toMatchObject({ source: "official" });
+    expect((await C.browse(store, {})).games[0]).toMatchObject({ source: "official" });
+    must(await C.save(store, "u1", vote("Pizza votes, again"), g.id, clean));
+    expect((await C.browse(store, {})).games[0]).toMatchObject({ source: "official" });
+    expect(must(await C.review(store, g.id, "community")).game).toMatchObject({ source: "community" });
   });
 
   it("only a published, non-18+ deck of a kind the game can deal goes in", async () => {
