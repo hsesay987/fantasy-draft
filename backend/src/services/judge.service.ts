@@ -202,6 +202,20 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
  * OpenAI-compatible chat endpoints (Groq, Gemini's compat layer, OpenRouter, OmniRoute, Ollama...). Up to three can be
  * configured as JUDGE_BASE_URL / _2 / _3 with matching JUDGE_API_KEY / JUDGE_GATEWAY_MODEL; they are tried in order.
  */
+/**
+ * A gateway's optional JSON merged into each request, e.g. OpenRouter routing:
+ * {"provider":{"order":["Groq"],"allow_fallbacks":true}}. `n` is "", "_2" or "_3". Bad JSON or a non-object means none.
+ * Callers spread it first, so it never replaces the request's own fields.
+ */
+export function extraBody(env: Record<string, string | undefined>, n: string): Record<string, unknown> {
+  try {
+    const v = JSON.parse(env[`JUDGE_EXTRA_BODY${n}`] || "{}");
+    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  } catch {
+    return {};
+  }
+}
+
 function gatewayClients(): LLM[] {
   const out: LLM[] = [];
   for (const n of ["", "_2", "_3"]) {
@@ -209,13 +223,7 @@ function gatewayClients(): LLM[] {
     if (!base) continue;
     const model = process.env[`JUDGE_GATEWAY_MODEL${n}`] || (n === "" ? process.env.JUDGE_MODEL : "") || "auto";
     const key = process.env[`JUDGE_API_KEY${n}`] || "";
-    // Optional JSON merged into the request, e.g. OpenRouter routing: {"provider":{"order":["Groq"],"allow_fallbacks":true}}
-    let extra: Record<string, unknown> = {};
-    try {
-      extra = JSON.parse(process.env[`JUDGE_EXTRA_BODY${n}`] || "{}");
-    } catch {
-      /* ignore bad JSON */
-    }
+    const extra = extraBody(process.env, n);
     out.push({
       async complete(system, user, onUsage) {
         const res = await fetch(`${base.replace(/\/+$/, "")}/chat/completions`, {

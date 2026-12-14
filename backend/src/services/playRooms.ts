@@ -1337,30 +1337,23 @@ function finish(room: Room) {
  * Seats have no accounts, so a player is known by room and name.
  */
 function recordNpatHistory(room: Room, s: NP.NPState) {
-  const store = npatHistory;
-  if (!store) return;
-  const day = new Date().toISOString().slice(0, 10);
-  const plays = new Map<string, { category: string; answer: string }[]>(s.players.map((p) => [p, []]));
-  for (const r of s.history) for (const p of s.players) (r.answers[p] ?? []).forEach((a, i) => {
-    if (a.status === "ok" && a.entry) plays.get(p)!.push({ category: s.categories[i]!, answer: a.entry });
-  });
-  for (const x of NP.reviewItems(s)) plays.get(x.player)?.push({ category: `review:${x.category}`, answer: x.answer });
-  for (const [p, list] of plays) {
-    if (!list.length) continue;
-    Promise.resolve().then(() => store.record(day, `guest:${room.code}:${p}`, list)).catch((e) => console.error("NPAT history record failed", e));
-  }
+  const byPlayer = (p: string) => s.history.flatMap((r) => (r.answers[p] ?? []).map((a, i) => ({ a, category: s.categories[i]! })));
+  recordAnswers(room, s.players, byPlayer, NP.reviewItems(s));
 }
 
 /** A finished dig counts its answers the way the sheet does: list answers by entry name, accepted unknowns as `review:<category>`. */
 function recordDigHistory(room: Room, s: DIG.DigState) {
+  const byPlayer = (p: string) => (s.results[p] ?? []).map((a, i) => ({ a, category: s.categories[i]! }));
+  recordAnswers(room, s.players, byPlayer, DIG.reviewItems(s));
+}
+
+/** The sheet's and the dig's shared step: one `record` per player with their list answers and their review rows. */
+function recordAnswers(room: Room, players: string[], answersOf: (p: string) => { a: { status: string; entry?: string }; category: string }[], review: { player: string; category: string; answer: string }[]) {
   const store = npatHistory;
   if (!store) return;
   const day = new Date().toISOString().slice(0, 10);
-  const plays = new Map<string, { category: string; answer: string }[]>(s.players.map((p) => [p, []]));
-  for (const p of s.players) (s.results[p] ?? []).forEach((a, i) => {
-    if (a.status === "ok" && a.entry) plays.get(p)!.push({ category: s.categories[i]!, answer: a.entry });
-  });
-  for (const x of DIG.reviewItems(s)) plays.get(x.player)?.push({ category: `review:${x.category}`, answer: x.answer });
+  const plays = new Map<string, { category: string; answer: string }[]>(players.map((p) => [p, answersOf(p).flatMap(({ a, category }) => (a.status === "ok" && a.entry ? [{ category, answer: a.entry }] : []))]));
+  for (const x of review) plays.get(x.player)?.push({ category: `review:${x.category}`, answer: x.answer });
   for (const [p, list] of plays) {
     if (!list.length) continue;
     Promise.resolve().then(() => store.record(day, `guest:${room.code}:${p}`, list)).catch((e) => console.error("NPAT history record failed", e));

@@ -106,4 +106,9 @@ describe("gatewaySameLlm", () => {
     expect(await llm.same({ items: [{ i: 0, category: "c", a: "x", b: "y" }] })).toEqual({ results: [{ i: 0, same: true }] });
     expect((doFetch as any).mock.calls[0][0]).toBe("https://gw.example/v1/chat/completions");
   });
+  it("merges JUDGE_EXTRA_BODY into the request", async () => {
+    const doFetch = vi.fn(async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: '{"results":[]}' } }] }) })) as unknown as typeof fetch;
+    await gatewaySameLlm({ JUDGE_BASE_URL: "https://gw", JUDGE_EXTRA_BODY: '{"provider":{"allow_fallbacks":true}}' }, doFetch)!.same({ items: [] });
+    expect(JSON.parse((doFetch as any).mock.calls[0][1].body).provider).toEqual({ allow_fallbacks: true });
+  });
 });

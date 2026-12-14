@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { captureError, trackServer } from "../lib/monitoring";
-import { extractJson } from "./judge.service";
+import { extraBody, extractJson } from "./judge.service";
 import { ANSWER_MAX, normAnswer, startsWith } from "../shared/topicDraft/npat/rules";
 
 // The NPAT "Dig" judge: decides answers that start with the letter but are not on the lists. Validity (a real thing
@@ -261,12 +261,12 @@ export const GATEWAY_PROMPT = [
  * order; each call has the NPAT time limit. Null when none is configured.
  */
 export function gatewayVerdictLlm(env: Record<string, string | undefined> = process.env, doFetch: typeof fetch = fetch): VerdictLlm | null {
-  const gates: { n: string; base: string; key: string; model: string }[] = [];
+  const gates: { n: string; base: string; key: string; model: string; extra: Record<string, unknown> }[] = [];
   for (const n of ["", "_2", "_3"]) {
     const base = env[`JUDGE_BASE_URL${n}`];
     if (!base) continue;
     const model = env[`NPAT_JUDGE_MODEL${n}`] || env[`JUDGE_GATEWAY_MODEL${n}`] || (n === "" ? env.JUDGE_MODEL : "") || "auto";
-    gates.push({ n, base: base.replace(/\/+$/, ""), key: env[`JUDGE_API_KEY${n}`] || "", model });
+    gates.push({ n, base: base.replace(/\/+$/, ""), key: env[`JUDGE_API_KEY${n}`] || "", model, extra: extraBody(env, n) });
   }
   if (!gates.length) return null;
   return {
@@ -277,7 +277,7 @@ export function gatewayVerdictLlm(env: Record<string, string | undefined> = proc
           const res = await doFetch(`${g.base}/chat/completions`, {
             method: "POST",
             headers: { "content-type": "application/json", ...(g.key ? { authorization: `Bearer ${g.key}` } : {}) },
-            body: JSON.stringify({
+            body: JSON.stringify({ ...g.extra,
               model: g.model,
               max_tokens: 1000,
               temperature: 0,
