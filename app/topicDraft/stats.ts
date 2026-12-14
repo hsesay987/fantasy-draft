@@ -217,8 +217,19 @@ const BY_KEY = new Map<string, StatDef>();
 for (const defs of Object.values(STAT_FAMILIES)) for (const def of defs) if (!BY_KEY.has(def.key)) BY_KEY.set(def.key, def);
 
 export const statDefs = (topic: string): StatDef[] => STAT_FAMILIES[FAMILY_OF[topic] ?? "characters"] ?? [];
+/**
+ * A community draft's stat. Its key is `c<n>-<slug of the author's name>` (see custom.ts), so the name is read back
+ * from the slug: "c0-crunch-factor" is "crunch factor", code "CRU".
+ */
+function customDef(key: string): StatDef | undefined {
+  const m = /^c\d+-(.+)$/.exec(key);
+  if (!m) return undefined;
+  const label = m[1]!.replace(/-/g, " ");
+  return d(key, label, `Most ${label}`, label.replace(/ /g, "").slice(0, 3).toUpperCase(), E, "editorial", "Set by the game's author.");
+}
+
 /** The definition of a stat, as worded for a topic when the topic is known. */
-export const statDef = (key: string, topic?: string): StatDef | undefined => (topic ? statDefs(topic).find((s) => s.key === key) : undefined) ?? BY_KEY.get(key);
+export const statDef = (key: string, topic?: string): StatDef | undefined => (topic ? statDefs(topic).find((s) => s.key === key) : undefined) ?? BY_KEY.get(key) ?? customDef(key);
 export const statLabel = (key: string, topic?: string) => statDef(key, topic)?.label ?? key;
 export const statBest = (key: string, topic?: string) => statDef(key, topic)?.best ?? key;
 export const statCode = (key: string, topic?: string) => statDef(key, topic)?.code ?? key.slice(0, 3).toUpperCase();
