@@ -124,3 +124,18 @@ describe("NPAT", () => {
     expect(topicTitle("npat", ["food"])).toBe("Food");
   });
 });
+
+describe("community decks in a lineup", () => {
+  const deck = "custom:abcd2345";
+  it("a planned game opens on its community deck, alone", () => {
+    expect(startPools("dodge", [deck], [], true)).toEqual([deck]);
+    expect(startPools("partytrivia", [deck], [], true)).toEqual([deck]);
+  });
+  it("a game that takes no decks ignores one", () => {
+    expect(startPools("imposter", [deck], [], true)).toEqual(startPools("imposter", null, [], true));
+  });
+  it("names the deck from the titles it is given, else as a community deck", () => {
+    expect(topicTitle("dodge", [deck], [{ id: deck, title: "Office lists" }])).toBe("Office lists");
+    expect(topicTitle("dodge", [deck])).toBe("Community deck");
+  });
+});

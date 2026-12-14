@@ -44,7 +44,7 @@ export function npatStyleFor(saved: { opts?: { npatStyle?: unknown }; pools?: st
   const style = saved.opts?.npatStyle;
   if (style === "dig" || style === "sheet" || style === "question") return style;
   const pools = saved.pools?.length ? saved.pools : saved.pool ? [saved.pool] : [];
-  if (pools.includes(QUESTIONS_POOL)) return "question";
+  if (pools.includes(QUESTIONS_POOL) || pools.some((p) => p.startsWith("custom:"))) return "question"; // a community deck asks its own questions
   const merged = new Set(pools.flatMap((p) => (p.startsWith(NPAT_CAT) ? [p.slice(NPAT_CAT.length)] : setOf(p)?.categories ?? [])));
   return digCountOk(merged.size) ? "dig" : "sheet";
 }

@@ -68,6 +68,8 @@ export const customKind = (kind: string) => CUSTOM_KINDS.find((k) => k.kind === 
  * surveys have no list in the game to join.
  */
 export const IN_GAME_KINDS: CustomKind[] = ["vote", "insync", "sayless", "dodge", "summit", "criteria"];
+/** Kinds a party room plays as its deck, so an admin can pre-approve them for tournament lineups. */
+export const ROOM_DECK_KINDS: CustomKind[] = ["vote", "insync", "sayless", "dodge", "summit", "npat"];
 
 export const LIMITS = {
   title: 60, description: 240, noun: 30, stat: 20, name: 50, group: 30, lensTitle: 50, lensBlurb: 120, question: 160, answer: 50, category: 40,

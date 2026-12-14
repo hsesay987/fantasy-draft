@@ -22,3 +22,21 @@ export function useCommunityPicks(): Pick[] {
   }, []);
   return picks;
 }
+
+let lineupLoading: Promise<Pick[]> | null = null;
+const loadLineup = () =>
+  (lineupLoading ??= customApi.lineup().then((r) => {
+    if (!r.ok) { lineupLoading = null; return []; }
+    return r.data.games.map((g) => ({ slug: g.slug, kind: g.kind, title: g.title, author: g.author }));
+  }));
+
+/** Community decks a tournament lineup can plan: pre-approved ones and Community picks. Empty until they arrive. */
+export function useLineupDecks(): Pick[] {
+  const [decks, setDecks] = useState<Pick[]>([]);
+  useEffect(() => {
+    let live = true;
+    loadLineup().then((d) => { if (live) setDecks(d); });
+    return () => { live = false; };
+  }, []);
+  return decks;
+}
