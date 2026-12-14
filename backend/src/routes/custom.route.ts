@@ -5,10 +5,14 @@ import { moderateCommunity as moderate } from "../lib/moderation";
 import { rateLimit } from "../lib/rateLimit";
 import { adminRequired, authOptional, authRequired, type AuthedRequest } from "../middleware/auth";
 import * as C from "../services/customGames.service";
+import { defaultClient } from "../services/judge.service";
+import { checkQuestions } from "../services/questionCheck";
 import { prismaCustomStore as store } from "../services/customGames.store";
 import { uses } from "./usage.route";
 
 const router = Router();
+/** The AI question check, on the shared daily model budget. */
+const check: C.Check = (kind, content) => checkQuestions(defaultClient(), kind, content);
 const reads = rateLimit({ max: 120 });
 const writes = rateLimit({ max: 30 });
 const votes = rateLimit({ max: 40 });
@@ -38,8 +42,8 @@ router.get("/featured", reads, (_req, res) => send(res, "custom_featured", () =>
 router.get("/:slug", reads, authOptional, (req: AuthedRequest, res) => send(res, "custom_open", () => C.open(store, req.params.slug, req.userId)));
 
 router.post("/", writes, authRequired, uses("creation"), (req: AuthedRequest, res) => send(res, "custom_create", () => C.save(store, req.userId!, req.body)));
-router.put("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_save", () => C.save(store, req.userId!, req.body, req.params.id, moderate)));
-router.post("/:id/publish", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_publish", () => C.publish(store, moderate, req.userId!, req.params.id, req.body?.visibility)));
+router.put("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_save", () => C.save(store, req.userId!, req.body, req.params.id, moderate, check)));
+router.post("/:id/publish", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_publish", () => C.publish(store, moderate, req.userId!, req.params.id, req.body?.visibility, check)));
 router.post("/:id/unpublish", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_unpublish", () => C.unpublish(store, req.userId!, req.params.id)));
 router.delete("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_delete", () => C.remove(store, req.userId!, req.params.id)));
 router.delete("/:id/admin", authRequired, adminRequired, (req: AuthedRequest, res) => send(res, "custom_admin_delete", () => C.remove(store, req.userId!, req.params.id, true)));

@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { Check, Ban } from "lucide-react";
 import type { Item } from "../types";
 import { CharacterAvatar } from "../../components/CharacterAvatar";
-import { statCode } from "../stats";
+import { statCode, statLabel } from "../stats";
 
 
 export function HeroCard({
@@ -53,7 +53,7 @@ export function HeroCard({
       {!compact && !hideStats && (
         <div className="mt-3 grid grid-cols-3 gap-x-3 gap-y-1.5">
           {Object.entries(item.stats).map(([k, v]) => (
-            <div key={k} title={`${k} ${v}`}>
+            <div key={k} title={`${statLabel(k)} ${v}`}>
               <div className="flex justify-between text-[10px] font-semibold text-muted-foreground">
                 <span>{statCode(k)}</span>
                 <span>{v}</span>

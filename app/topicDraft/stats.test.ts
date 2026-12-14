@@ -3,7 +3,7 @@ import { CATALOG_META, getCatalog } from "./catalogs";
 import { missionsFor, metricsFor } from "./missions";
 import { rolesFor } from "./formats/position";
 import { itemScore } from "./scorer";
-import { FAMILY_OF, SOURCES, STAT_FAMILIES, isMeasured, statDefs } from "./stats";
+import { FAMILY_OF, SOURCES, STAT_FAMILIES, isMeasured, statBest, statCode, statDef, statDefs, statLabel } from "./stats";
 
 describe("stat registry", () => {
   it.each(CATALOG_META.map((m) => m.id))("%s: every stat is defined, and every definition is used", (id) => {
@@ -52,5 +52,18 @@ describe("a stat an item does not have", () => {
     const item = { id: "x", name: "x", universe: "", archetype: "", tags: [], stats };
     expect(itemScore(item, { power: 1, speed: 1, intellect: 3 })).toBe(80);
     expect(itemScore(item, { intellect: 1 })).toBe(0);
+  });
+});
+
+describe("community draft stats", () => {
+  it("read the author's stat name, not the c0- key", () => {
+    expect(statLabel("c0-crunch-factor")).toBe("crunch factor");
+    expect(statBest("c1-spice")).toBe("Most spice");
+    expect(statCode("c0-crunch-factor")).toBe("CRU");
+    expect(statCode("c12-x")).toBe("X");
+  });
+  it("leave built-in keys alone", () => {
+    expect(statCode("power")).not.toMatch(/^C\d/);
+    expect(statLabel("combat")).toBe(statDef("combat")!.label);
   });
 });

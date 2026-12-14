@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ShieldOff } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
-import { customApi, rankApi, type AdminGame, type AdminList, type GameAction, type GameFilter } from "../../lib/communityApi";
+import { customApi, rankApi, type AdminGame, type AiFlag, type AdminList, type GameAction, type GameFilter } from "../../lib/communityApi";
 import { CUSTOM_KINDS, IN_GAME_KINDS, customKind, type CustomKind } from "../../topicDraft/custom";
 import { fromContent } from "../../create/lines";
 import { RankingsDataTab, StatTuningTab } from "./RankingsTabs";
@@ -14,12 +14,13 @@ type Tab = "games" | "lists" | "tuning" | "data";
 const TABS: [Tab, string][] = [["games", "Games and decks"], ["lists", "Ranked lists"], ["tuning", "Stat tuning"], ["data", "Rankings data"]];
 const tabOf = (hash: string): Tab => (TABS.find(([t]) => `#${t}` === hash)?.[0] ?? "games");
 
-const FILTERS: [GameFilter, string][] = [["unreviewed", "Not reviewed yet"], ["reported", "Reported"], ["mature", "Mature (18+)"], ["hidden", "Hidden by an admin"], ["featured", "In the game"], ["all", "Everything live"]];
+const FILTERS: [GameFilter, string][] = [["unreviewed", "Not reviewed yet"], ["reported", "Reported"], ["flagged", "Flagged by the AI check"], ["mature", "Mature (18+)"], ["hidden", "Hidden by an admin"], ["featured", "In the game"], ["all", "Everything live"]];
+const PROBLEM: Record<AiFlag["problem"], string> = { wrong: "Wrong answer", unclear: "Unclear", unfit: "Doesn't fit" };
 const SOURCE: Record<string, string> = { author: "by its author", filter: "by the filter", admin: "by an admin" };
 
-type Item = { id: string; slug: string; title: string; what: string; author: string; detail: string; status: string; mature: boolean; matureSource: string | null; reports: number; reviewedAt: string | null; href: string; game?: boolean; kind?: string; featured?: boolean };
+type Item = { id: string; slug: string; title: string; what: string; author: string; detail: string; status: string; mature: boolean; matureSource: string | null; reports: number; reviewedAt: string | null; href: string; game?: boolean; kind?: string; featured?: boolean; aiFlags?: AiFlag[] | null };
 
-const fromGame = (g: AdminGame): Item => ({ id: g.id, slug: g.slug, title: g.title, what: customKind(g.kind)?.title ?? g.kind, author: g.author, detail: `${g.summary} · ${g.plays} plays · ${g.likes} likes, ${g.dislikes} dislikes`, status: g.status, mature: !!g.mature, matureSource: g.matureSource, reports: g.reports, reviewedAt: g.reviewedAt, href: `/community/${g.slug}`, game: true, kind: g.kind, featured: !!g.featuredAt });
+const fromGame = (g: AdminGame): Item => ({ id: g.id, slug: g.slug, title: g.title, what: customKind(g.kind)?.title ?? g.kind, author: g.author, detail: `${g.summary} · ${g.plays} plays · ${g.likes} likes, ${g.dislikes} dislikes`, status: g.status, mature: !!g.mature, matureSource: g.matureSource, reports: g.reports, reviewedAt: g.reviewedAt, href: `/community/${g.slug}`, game: true, kind: g.kind, featured: !!g.featuredAt, aiFlags: g.aiFlags });
 const fromList = (l: AdminList): Item => ({ id: l.id, slug: l.slug, title: l.title, what: "Ranked list", author: l.author, detail: `${l.entries} entries · ${l.votes} votes`, status: l.status, mature: !!l.mature, matureSource: l.matureSource, reports: l.reports, reviewedAt: l.reviewedAt, href: `/rankings/${l.slug}` });
 
 /**
@@ -41,7 +42,7 @@ export default function CommunityReviewPage() {
     setError(null);
     setItems(null);
     // "In the game" is games only; ranked lists fall back to everything live.
-    const r = what === "games" ? await customApi.review(token, filter, kind || undefined) : await rankApi.review(token, filter === "featured" ? "all" : filter);
+    const r = what === "games" ? await customApi.review(token, filter, kind || undefined) : await rankApi.review(token, filter === "featured" || filter === "flagged" ? "all" : filter);
     if (!r.ok) return setError(r.error);
     setItems("games" in r.data ? r.data.games.map(fromGame) : r.data.lists.map(fromList));
   }, [token, what, filter, kind]);
@@ -51,7 +52,7 @@ export default function CommunityReviewPage() {
       const t = tabOf(window.location.hash);
       setTab(t);
       // "In the game" is games only.
-      if (t === "lists") setFilter((f) => (f === "featured" ? "all" : f));
+      if (t === "lists") setFilter((f) => (f === "featured" || f === "flagged" ? "all" : f));
     };
     const t = setTimeout(read, 0);
     window.addEventListener("hashchange", read);
@@ -93,7 +94,7 @@ export default function CommunityReviewPage() {
           <p className="max-w-[65ch] text-sm text-muted-foreground">Players&apos; games, decks and ranked lists go live as soon as they&apos;re published. Look them over here. Approve clears reports and marks it reviewed. 18+ hides it from listings unless a player turns on 18+. Hide takes it down; its author can still see and edit it, but can&apos;t put it back up. Any edit to live work puts it back under &quot;Not reviewed yet&quot;. Add to the game puts a deck into the game&apos;s own lists as a Community pick; an edit, 18+ label or hide takes it out again.</p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="text-sm">Show<br /><select className={sel} value={filter} onChange={(e) => setFilter(e.target.value as GameFilter)}>{FILTERS.filter(([v]) => what === "games" || v !== "featured").map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+          <label className="text-sm">Show<br /><select className={sel} value={filter} onChange={(e) => setFilter(e.target.value as GameFilter)}>{FILTERS.filter(([v]) => what === "games" || (v !== "featured" && v !== "flagged")).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           {what === "games" && <label className="text-sm">Kind<br /><select className={sel} value={kind} onChange={(e) => setKind(e.target.value as CustomKind | "")}><option value="">All kinds</option>{CUSTOM_KINDS.map((k) => <option key={k.kind} value={k.kind}>{k.title}</option>)}</select></label>}
         </div>
         {error && <p role="alert" className="text-accent">{error}</p>}
@@ -137,6 +138,7 @@ function Row({ it, token, onDecide }: { it: Item; token: string; onDecide: (a: G
             {it.status !== "published" && <span className="rounded bg-accent/20 px-2 py-0.5 text-accent">{it.status === "hidden" ? "Hidden" : it.status}</span>}
             {it.mature && <span className="rounded bg-white/10 px-2 py-0.5 font-bold text-secondary">18+ {it.matureSource ? SOURCE[it.matureSource] : ""}</span>}
             {it.featured && <span className="rounded bg-primary/30 px-2 py-0.5 font-semibold text-secondary">In the game</span>}
+            {!!it.aiFlags?.length && <span className="rounded bg-amber-400/20 px-2 py-0.5 text-amber-300">AI check: {it.aiFlags.length} question{it.aiFlags.length === 1 ? "" : "s"}</span>}
             {it.reports > 0 && <span className="rounded bg-amber-400/20 px-2 py-0.5 text-amber-300">{it.reports} report{it.reports === 1 ? "" : "s"}</span>}
             <span className="rounded bg-white/5 px-2 py-0.5 text-muted-foreground">{it.reviewedAt ? `Reviewed ${new Date(it.reviewedAt).toLocaleDateString()}` : "Not reviewed"}</span>
           </p>
@@ -155,6 +157,11 @@ function Row({ it, token, onDecide }: { it: Item; token: string; onDecide: (a: G
           ) : <button type="button" onClick={() => setConfirm(true)} className={`${btn} bg-accent/80`}>Remove</button>}
         </div>
       </div>
+      {!!it.aiFlags?.length && (
+        <ul className="space-y-1 rounded-lg bg-amber-400/10 p-3 text-sm" aria-label="AI check">
+          {it.aiFlags.map((f) => <li key={f.n}><span className="font-semibold text-amber-200">Question {f.n} · {PROBLEM[f.problem]}:</span> {f.note}</li>)}
+        </ul>
+      )}
       {it.game && <button type="button" onClick={view} className="text-sm text-secondary underline">{lines ? "Hide what's in it" : "See what's in it"}</button>}
       {lines && <pre className="max-h-72 overflow-auto whitespace-pre-wrap rounded-lg bg-white/5 p-3 text-xs leading-5">{lines.join("\n")}</pre>}
     </li>

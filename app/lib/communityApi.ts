@@ -28,9 +28,11 @@ export type GameCard = { id?: string; slug: string; kind: CustomKind; title: str
 export type GameFull = GameCard & { content: unknown; mine: boolean; matureSource?: string | null };
 export type ReviewFilter = "unreviewed" | "mature" | "reported" | "hidden" | "all";
 export type ReviewAction = "approve" | "mature" | "notmature" | "hide" | "remove";
-export type AdminGame = GameCard & { id: string; reports: number; matureSource: string | null; reviewedAt: string | null; featuredAt: string | null };
+/** One question the AI check flagged: its number in the game (from 1), the kind of problem, and why. */
+export type AiFlag = { n: number; problem: "wrong" | "unclear" | "unfit"; note: string };
+export type AdminGame = GameCard & { id: string; reports: number; matureSource: string | null; reviewedAt: string | null; featuredAt: string | null; aiFlags?: AiFlag[] | null; aiCheckedAt?: string | null };
 /** Games also have "In the game": the decks an admin added to the game as Community picks. */
-export type GameFilter = ReviewFilter | "featured";
+export type GameFilter = ReviewFilter | "featured" | "flagged";
 export type GameAction = ReviewAction | "feature" | "unfeature";
 
 export const customApi = {

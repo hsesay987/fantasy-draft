@@ -10,7 +10,7 @@ function memory(): CustomStore & { rows: Row[] } {
   const find = (id: string) => rows.find((r) => r.id === id)!;
   return {
     rows,
-    create: async (d) => { const r: Row = { ...d, id: `g${++n}`, authorName: "Ann", status: "draft", visibility: "public", plays: 0, likes: 0, dislikes: 0, reports: 0, mature: false, matureSource: null, reviewedAt: null, featuredAt: null, updatedAt: new Date(n), publishedAt: null }; rows.push(r); return r; },
+    create: async (d) => { const r: Row = { ...d, id: `g${++n}`, authorName: "Ann", status: "draft", visibility: "public", plays: 0, likes: 0, dislikes: 0, reports: 0, mature: false, matureSource: null, reviewedAt: null, featuredAt: null, aiFlags: null, aiFlagCount: 0, aiCheckedAt: null, updatedAt: new Date(n), publishedAt: null }; rows.push(r); return r; },
     update: async (id, patch) => Object.assign(find(id), patch, { updatedAt: new Date(++n) }),
     byId: async (id) => rows.find((r) => r.id === id) ?? null,
     bySlug: async (slug) => rows.find((r) => r.slug === slug) ?? null,
@@ -28,6 +28,7 @@ function memory(): CustomStore & { rows: Row[] } {
     report: async (id, reporter) => { const k = `${id}|${reporter}`; if (reports.has(k)) return false; reports.add(k); find(id).reports++; return true; },
     reported: async (min) => rows.filter((r) => r.reports >= min),
     review: async ({ filter, kind }) => rows.filter((r) => (!kind || r.kind === kind) && C.REVIEW_WHERE[filter](r)),
+    flagged: async () => rows.filter((r) => (r.status === "published" || r.status === "hidden") && r.aiFlagCount > 0 && !r.reviewedAt),
     featured: async () => rows.filter((r) => r.status === "published" && !r.mature && r.featuredAt).sort((a, b) => b.featuredAt!.getTime() - a.featuredAt!.getTime()),
   };
 }
@@ -330,5 +331,73 @@ describe("adding a deck to the game", () => {
     expect(JSON.stringify(out)).not.toContain("Secret word");
     expect(out.find((x) => x.slug === missions.slug)).toMatchObject({ kind: "criteria", content: { topic: "superheroes" } });
     expect(out.find((x) => x.slug === hush.slug)).not.toHaveProperty("content");
+  });
+});
+
+describe("the AI question check", () => {
+  const flag = { n: 2, problem: "wrong" as const, note: "Bravo is not a real answer." };
+  const checker = (out: unknown) => { const seen: string[] = []; return { seen, check: async (kind: string) => { seen.push(kind); return out as never; } }; };
+
+  it("checks a game when it is published and lists flagged games for admins", async () => {
+    const store = memory();
+    const g = must(await C.save(store, "u1", hotair())).game;
+    const { seen, check } = checker([flag]);
+    must(await C.publish(store, clean, "u1", g.id, "public", check));
+    await C.settled();
+    expect(seen).toEqual(["hotair"]);
+    const [row] = (await C.reviewList(store, { filter: "flagged" })).games;
+    expect(row!.id).toBe(g.id);
+    expect(row!.aiFlags).toEqual([flag]);
+  });
+
+  it("never blocks publishing, even when the check fails", async () => {
+    const store = memory();
+    const g = must(await C.save(store, "u1", hotair())).game;
+    const r = must(await C.publish(store, clean, "u1", g.id, "public", async () => { throw new Error("down"); }));
+    await C.settled();
+    expect(r.game.status).toBe("published");
+    expect(store.rows[0]!.aiCheckedAt).toBeNull();
+  });
+
+  it("keeps a clean game off the flagged list", async () => {
+    const store = memory();
+    const g = must(await C.save(store, "u1", hotair())).game;
+    must(await C.publish(store, clean, "u1", g.id, "public", checker([]).check));
+    await C.settled();
+    expect(store.rows[0]!.aiCheckedAt).toBeInstanceOf(Date);
+    expect((await C.reviewList(store, { filter: "flagged" })).games).toEqual([]);
+  });
+
+  it("drops off the list once an admin approves it", async () => {
+    const store = memory();
+    const g = must(await C.save(store, "u1", hotair())).game;
+    must(await C.publish(store, clean, "u1", g.id, "public", checker([flag]).check));
+    await C.settled();
+    must(await C.review(store, g.id, "approve"));
+    expect((await C.reviewList(store, { filter: "flagged" })).games).toEqual([]);
+  });
+
+  it("checks an edit to a live game again, and forgets the old flags", async () => {
+    const store = memory();
+    const g = must(await C.save(store, "u1", hotair())).game;
+    must(await C.publish(store, clean, "u1", g.id, "public", checker([flag]).check));
+    await C.settled();
+    const again = checker([]);
+    must(await C.save(store, "u1", hotair("Better answers"), g.id, clean, again.check));
+    await C.settled();
+    expect(again.seen).toEqual(["hotair"]);
+    expect(store.rows[0]!.aiFlagCount).toBe(0);
+  });
+
+  it("ignores a result for content that changed while it ran", async () => {
+    const store = memory();
+    const g = must(await C.save(store, "u1", hotair())).game;
+    let release!: () => void;
+    const slow = async () => { await new Promise<void>((r) => (release = r)); return [flag]; };
+    must(await C.publish(store, clean, "u1", g.id, "public", slow));
+    must(await C.save(store, "u1", { ...hotair(), content: { surveys: Array.from({ length: 5 }, (_, s) => ({ q: `Name another ${s}`, answers: ["Alpha", "Bravo", "Charlie"] })) } }, g.id, clean));
+    release();
+    await C.settled();
+    expect(store.rows[0]!.aiFlagCount).toBe(0);
   });
 });
