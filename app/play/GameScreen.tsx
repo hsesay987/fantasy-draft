@@ -1,5 +1,7 @@
 "use client";
 
+import { BlindFilmHost } from "../reels/BlindReel";
+import type { BlindState } from "../topicDraft/formats/blind";
 import { VetoBar } from "./VetoBar";
 import { fetchStory, type Story } from "./judging";
 import { EliminationBar } from "./EliminationBar";
@@ -219,7 +221,12 @@ function LocalGame({ setup }: { setup: GameSetup }) {
     saveSetup({ ...setup, id: `g${Date.now()}`, seed: newSeed() });
     window.location.assign(`/play/${setup.format}/game`);
   }, [setup]);
-  return <GameBody setup={setup} ctl={ctl} onNew={() => router.push(setup.pool === "loadout" ? "/" : `/category/${setup.pool}`)} onRematch={rematch} />;
+  return (
+    <>
+      <GameBody setup={setup} ctl={ctl} onNew={() => router.push(setup.pool === "loadout" ? "/" : `/category/${setup.pool}`)} onRematch={rematch} />
+      {setup.format === "blind" && <BlindFilmHost s={ctl.state as BlindState} byId={ctl.byId} onPlace={(rank) => ctl.dispatch({ type: "place", by: (ctl.state as BlindState).players[0]!, rank })} />}
+    </>
+  );
 }
 
 export default function GameScreen() {

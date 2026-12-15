@@ -9,6 +9,7 @@ import * as B from "../../topicDraft/formats/blind";
 import { useSound } from "../../components/SoundProvider";
 import { GameFrame } from "../GameFrame";
 import { TurnClock, pickClock } from "./TurnClock";
+import { FilmBlindButton, reelable } from "../../reels/BlindReel";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 
@@ -50,6 +51,7 @@ export function BlindView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
         <div className="grid gap-6 md:grid-cols-[320px_1fr]">
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">Next up — no take-backs</p>
+            {reelable(s, ctl.online) && <FilmBlindButton s={s} />}
             {setup.opts.roll ? <RollRow items={[item]} shuffleFrom={ctl.pool} rollKey={`${B.revealIndex(s)}`} /> : <HeroCard key={item.id} item={item} />}
           </div>
           <ol className="space-y-2" aria-label="Your ranking">
