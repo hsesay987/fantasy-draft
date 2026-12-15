@@ -52,3 +52,14 @@ describe("hotairLayout", () => {
     expect(texts(end)).toEqual(expect.arrayContaining(["250 pts", "10 of 10 answers found"]));
   });
 });
+
+describe("hotairLayout against the AI", () => {
+  it("shows both scores and whose turn it is", () => {
+    let s = FD.init({ players: ["You", "Rival AI"], surveys: [1, 2].map(survey), rounds: 2, seed: 3 });
+    expect(texts(hotairLayout({ s, seen: 0, me: "You" }))).toEqual(expect.arrayContaining(["You 0 · Rival AI 0", "Your turn"]));
+    s = FD.choose(s, "You", s.rounds[0]!.board[0]!);
+    const out = hotairLayout({ s, seen: 0, me: "You" });
+    expect(texts(out)).toEqual(expect.arrayContaining(["You 50 · Rival AI 0", "Rival AI is answering…"]));
+    expect(overFace(out)).toEqual([]);
+  });
+});

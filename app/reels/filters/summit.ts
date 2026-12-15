@@ -4,21 +4,23 @@ import * as J from "../../topicDraft/formats/jeopardy";
 import { REEL_W } from "../frame";
 import { PX, wrapText, type Shape } from "../shapes";
 
-/** `seen`: how many answered clues the player has moved on from; one more than that shows its answer. */
-export type SummitView = { s: J.JeopardyState; seen: number };
+/** `seen`: how many answered clues the player has moved on from; one more than that shows its answer. `me`: the player
+ * filming (the first player when left out); any others are AI rivals taking their turns in between. */
+export type SummitView = { s: J.JeopardyState; seen: number; me?: string };
 
 const LEFT = 24, W = REEL_W - LEFT * 2, BOTTOM_TOP = 790, BOTTOM_END = 1180;
 const money = (n: number) => `${n < 0 ? "-" : ""}${Math.abs(n).toLocaleString("en-US")}M`;
 
 /** The question box over the head: a header line and up to four lines of text. */
-function head(label: string, score: string, lines: string[], big?: string): Shape[] {
+function head(label: string, score: string, lines: string[], big?: string, scores?: string): Shape[] {
   const out: Shape[] = [
     { kind: "box", x: LEFT, y: 80, w: W, h: 350, fill: PX.ink + "cc", stroke: PX.gold, line: 6 },
     { kind: "text", x: LEFT + 24, y: 118, text: label, size: 22, color: PX.lav, maxW: W - 220 },
     { kind: "text", x: LEFT + W - 24, y: 118, text: score, size: 22, color: PX.gold, align: "right" },
   ];
   if (big) out.push({ kind: "text", x: REEL_W / 2, y: 230, text: big, size: 56, color: PX.gold, align: "center" });
-  lines.slice(0, 4).forEach((l, i) => out.push({ kind: "text", x: REEL_W / 2, y: (big ? 310 : 190) + i * 48, text: l, size: big ? 28 : 32, color: PX.fg, align: "center", maxW: W - 48, font: "body" }));
+  if (scores) out.push({ kind: "text", x: REEL_W / 2, y: 400, text: scores, size: 20, color: PX.lav, align: "center", maxW: W - 48 });
+  lines.slice(0, scores ? 3 : 4).forEach((l, i) => out.push({ kind: "text", x: REEL_W / 2, y: (big ? 310 : 190) + i * 48, text: l, size: big ? 28 : 32, color: PX.fg, align: "center", maxW: W - 48, font: "body" }));
   return out;
 }
 
@@ -55,20 +57,22 @@ function board(s: J.JeopardyState, live: boolean): Shape[] {
 
 export function summitLayout(v: SummitView): Shape[] {
   const { s } = v;
-  const me = s.players[0]!;
+  const me = v.me ?? s.players[0]!;
   const score = money(s.points[me] ?? 0);
+  const scores = s.players.length > 1 ? s.players.map((p) => `${p} ${money(s.points[p] ?? 0)}`).join(" · ") : undefined;
+  const turn = J.turnPlayer(s), mine = turn === me;
   const clueNo = `Summit · clue ${Math.min(s.resolved + 1, s.cells.length)}/${s.cells.length}`;
   if (s.done) {
     const right = s.cells.filter((c) => c.correct).length;
-    return [...head("Summit", "", [`${right} of ${s.cells.length} right`], score), ...board(s, false)];
+    return [...head("Summit", "", [`${right} of ${s.cells.length} right`], score, scores), ...board(s, false)];
   }
   if (s.active != null) {
     const c = s.cells[s.active]!;
-    return [...head(`${clueNo} · ${c.cat} · ${c.value}M`, score, wrapText(c.q, 30)), ...choices(c, true, false)];
+    return [...head(mine ? `${clueNo} · ${c.cat} · ${c.value}M` : `${turn} · ${c.cat} · ${c.value}M`, score, wrapText(c.q, 30), undefined, scores), ...choices(c, mine, false)];
   }
   if (s.last != null && s.resolved > v.seen) {
     const c = s.cells[s.last]!;
-    const out = [...head(`${c.cat} · ${c.value}M`, score, wrapText(c.q, 30)), ...choices(c, false, true)];
+    const out = [...head(c.by && c.by !== me ? `${c.by} · ${c.cat} · ${c.value}M` : `${c.cat} · ${c.value}M`, score, wrapText(c.q, 30), undefined, scores), ...choices(c, false, true)];
     const y = BOTTOM_TOP + 2 * 122;
     out.push({ kind: "box", x: LEFT, y, w: W * 0.45, h: 80, fill: PX.ink + "dd" });
     out.push({ kind: "text", x: LEFT + W * 0.225, y: y + 40, text: c.correct ? `+${c.value}M` : `-${c.value}M`, size: 30, color: c.correct ? PX.mint : PX.rose, align: "center" });
@@ -76,5 +80,5 @@ export function summitLayout(v: SummitView): Shape[] {
     out.push({ kind: "text", x: LEFT + W * 0.75, y: y + 40, text: "Continue", size: 26, color: PX.ink, align: "center" });
     return out;
   }
-  return [...head(clueNo, score, ["Pick a clue"]), ...board(s, true)];
+  return [...head(clueNo, score, [mine ? "Pick a clue" : `${turn} is picking…`], undefined, scores), ...board(s, mine)];
 }

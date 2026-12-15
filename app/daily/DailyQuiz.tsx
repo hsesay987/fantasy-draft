@@ -60,8 +60,8 @@ export function DailyQuiz({ game, puzzle, onFinish }: { game: Exclude<DailyGame,
   }, [done, filming]);
 
   const film = game === "summit"
-    ? <SummitFilmHost s={ctl.state as J.JeopardyState} onChoose={(cell) => ctl.dispatch({ type: "choose", by: "YOU", cell })} onAnswer={(choice) => ctl.dispatch({ type: "answer", by: "YOU", choice })} />
-    : <HotAirFilmHost s={ctl.state as FD.FeudState} pool={setup.pool} onAnswer={(choice) => ctl.dispatch({ type: "answer", by: "YOU", choice })} />;
+    ? <SummitFilmHost s={ctl.state as J.JeopardyState} onChoose={(cell, by) => ctl.dispatch({ type: "choose", by, cell })} onAnswer={(choice, by) => ctl.dispatch({ type: "answer", by, choice })} />
+    : <HotAirFilmHost s={ctl.state as FD.FeudState} pool={setup.pool} onAnswer={(choice, by) => ctl.dispatch({ type: "answer", by, choice })} />;
   if (done) return <>{film}<PixelShell world={DAILY_WORLD[game]}><PixelBox><h1>Tallying your run…</h1></PixelBox></PixelShell></>;
   return <>{film}{game === "summit" ? <JeopardyView setup={setup} ctl={ctl} /> : <FeudView setup={setup} ctl={ctl} />}</>;
 }

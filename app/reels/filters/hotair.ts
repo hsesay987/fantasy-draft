@@ -5,7 +5,8 @@ import { REEL_W } from "../frame";
 import { PX, wrapText, type Shape } from "../shapes";
 
 /** `seen`: how many finished rounds the player has moved on from; one more than that shows that round's full board. */
-export type HotAirView = { s: FD.FeudState; seen: number };
+/** `me`: the player filming (the first player when left out); any others are AI rivals taking turns in between. */
+export type HotAirView = { s: FD.FeudState; seen: number; me?: string };
 
 const LEFT = 24, W = REEL_W - LEFT * 2, BOARD_TOP = 790, ROW_H = 66, ROW_GAP = 10;
 
@@ -32,12 +33,15 @@ function board(r: FD.FeudRound, all: boolean): Shape[] {
   });
 }
 
-const misses = (r: FD.FeudRound): Shape[] =>
-  r.wrong.length ? [{ kind: "text", x: REEL_W / 2, y: 400, text: `Not on the board: ${r.wrong.slice(-3).join(", ")}`, size: 20, color: PX.rose, align: "center", maxW: W - 48 }] : [];
+const misses = (r: FD.FeudRound, y = 400): Shape[] =>
+  r.wrong.length ? [{ kind: "text", x: REEL_W / 2, y, text: `Not on the board: ${r.wrong.slice(-3).join(", ")}`, size: 20, color: PX.rose, align: "center", maxW: W - 48 }] : [];
 
 export function hotairLayout(v: HotAirView): Shape[] {
   const { s } = v;
-  const pts = `${s.points[s.players[0]!] ?? 0} pts`;
+  const me = v.me ?? s.players[0]!;
+  const pts = `${s.points[me] ?? 0} pts`;
+  const duel = s.players.length > 1;
+  const scores: Shape[] = duel ? [{ kind: "text", x: REEL_W / 2, y: 330, text: s.players.map((p) => `${p} ${s.points[p] ?? 0}`).join(" · "), size: 20, color: PX.lav, align: "center", maxW: W - 48 }] : [];
   const last = s.rounds[s.rounds.length - 1];
   if (s.done && last) {
     const found = s.rounds.reduce((n, r) => n + Object.keys(r.found).length, 0), total = s.rounds.reduce((n, r) => n + r.board.length, 0);
@@ -45,6 +49,7 @@ export function hotairLayout(v: HotAirView): Shape[] {
       ...head("Hot Air", "", [], [
         { kind: "text", x: REEL_W / 2, y: 230, text: pts, size: 56, color: PX.gold, align: "center" },
         { kind: "text", x: REEL_W / 2, y: 310, text: `${found} of ${total} answers found`, size: 28, color: PX.fg, align: "center", font: "body" },
+        ...(duel ? [{ ...scores[0]!, y: 380 }] : []),
       ]),
       ...board(last, true),
     ];
@@ -60,8 +65,10 @@ export function hotairLayout(v: HotAirView): Shape[] {
     ];
   }
   const r = s.rounds[s.round]!;
+  const turn = FD.turnPlayer(s);
+  const whose: Shape[] = duel ? [{ kind: "text", x: REEL_W / 2, y: 366, text: turn === me ? "Your turn" : `${turn} is answering…`, size: 22, color: turn === me ? PX.mint : PX.gold, align: "center" }] : [];
   return [
-    ...head(`Hot Air · round ${s.round + 1}/${s.rounds.length} · ${pts}`, `Strikes ${r.strikes}/${FD.MAX_STRIKES}`, wrapText(r.q, 30), misses(r)),
+    ...head(`Hot Air · round ${s.round + 1}/${s.rounds.length} · ${pts}`, `Strikes ${r.strikes}/${FD.MAX_STRIKES}`, wrapText(r.q, 30).slice(0, duel ? 2 : 3), [...scores, ...whose, ...misses(r, duel ? 404 : 400)]),
     ...board(r, false),
   ];
 }
