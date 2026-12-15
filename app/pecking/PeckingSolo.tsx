@@ -6,6 +6,7 @@ import * as PK from "../topicDraft/formats/pecking";
 import type { PeckList } from "../topicDraft/pecking/types";
 import { PixelButton, PixelShell } from "../components/pixel/PixelUI";
 import { PartyClock } from "../play/views/partyBits";
+import { FilmPecking, FilmPeckingButton } from "../reels/PeckingReel";
 import { NamePicker, PeckPrompt, PeckReveal, RankPicker, spanText, guessText } from "../play/views/peckingParts";
 
 /** The solo player's seat; scores are kept under this name. */
@@ -78,10 +79,30 @@ function Game(props: PeckingSoloProps) {
     );
   }
 
+  // The reel sits first in both the playing and the finished screen, so filming carries on into the final score.
+  const cur = s.done ? undefined : view.questions[s.round];
+  const rankNow = rank?.round === s.round ? rank.v : Math.ceil((cur?.size ?? 2) / 2);
+  const typedNow = typed?.round === s.round ? typed.t : "";
+  const pickNow = (n: string) => {
+    const t = Date.now();
+    setG((p) => {
+      const close = PK.nearMiss(p.s, ME, n, t);
+      const next = PK.pickName(p.s, ME, n, t);
+      // A near miss: the input takes the list name, and Enter sends it.
+      return close ? { s: next, typed: { round: p.s.round, t: close }, hint: { round: p.s.round, name: close } } : { ...p, s: next };
+    });
+  };
+  const film = (
+    <FilmPecking v={view} me={ME} rank={rankNow} onRank={(v) => setRank({ round: s.round, v })} onLockRank={() => setS((p) => PK.guessRank(p, ME, rankNow, Date.now()))}
+      text={typedNow} onText={(t) => setTyped({ round: s.round, t })} onPickName={pickNow} hint={hint?.round === s.round && hint.name === typedNow ? hint.name : null}
+      onNext={() => setS((p) => PK.next(p, Date.now()))} />
+  );
+
   if (s.done) {
     const total = s.points[ME] ?? 0;
     const max = s.questions.length * 100;
     return (
+      <>{film}
       <PixelShell world="ladder">
         <div className="party-page pk-page">
           <section className={`px-box pk-card pk-winner ${total >= max * 0.7 ? "px-confetti" : ""}`}>
@@ -112,6 +133,7 @@ function Game(props: PeckingSoloProps) {
           </div>
         </div>
       </PixelShell>
+      </>
     );
   }
 
@@ -122,17 +144,10 @@ function Game(props: PeckingSoloProps) {
   const text = typed?.round === s.round ? typed.t : "";
   const last = !asking ? s.history[s.history.length - 1] : undefined;
   const mine = last?.scores[ME];
-  const pickName = (n: string) => {
-    const t = Date.now();
-    setG((p) => {
-      const close = PK.nearMiss(p.s, ME, n, t);
-      const next = PK.pickName(p.s, ME, n, t);
-      // A near miss: the input takes the list name, and Enter sends it.
-      return close ? { s: next, typed: { round: p.s.round, t: close }, hint: { round: p.s.round, name: close } } : { ...p, s: next };
-    });
-  };
+  const pickName = pickNow;
 
   return (
+    <>{film}
     <PixelShell world="ladder">
       <div className="party-page pk-page">
         <Link href={backHref} className="tr-back">&lt; {backLabel}</Link>
@@ -154,8 +169,10 @@ function Game(props: PeckingSoloProps) {
           {!asking && last && <PeckReveal q={q} scores={last.scores} players={[ME]} me={ME} />}
           {mine && <p className={`pk-mine ${mine.points > 0 ? "good" : "bad"}`} role="status">{mine.guess == null && !mine.name ? "No answer this time." : mine.points === 100 ? "Spot on! +100" : mine.points > 0 ? `+${mine.points}` : q.kind === "name" && !mine.span ? `${guessText(mine)} is not on the list.` : "Way off."}</p>}
         </section>
+        <FilmPeckingButton v={view} me={ME} />
         {!asking && <PixelButton variant="gold" className="pk-go" onClick={() => setS((p) => PK.next(p, Date.now()))}>{s.round + 1 >= view.total ? "Final score >" : "Next question >"}</PixelButton>}
       </div>
     </PixelShell>
+    </>
   );
 }
