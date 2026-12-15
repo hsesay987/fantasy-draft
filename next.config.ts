@@ -19,7 +19,14 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "a.espncdn.com",
-      },
+      },      // Game reels draw these pictures onto a canvas, so they must come through the same-origin image route.
+      { protocol: "https", hostname: "thumb.wikimedia.org" },
+      { protocol: "https", hostname: "upload.wikimedia.org" },
+      { protocol: "https", hostname: "cdn.jsdelivr.net" },
+      { protocol: "https", hostname: "flagcdn.com" },
+      { protocol: "https", hostname: "s4.anilist.co" },
+      { protocol: "https", hostname: "raw.githubusercontent.com" },
+      { protocol: "https", hostname: "static.wikia.nocookie.net" },
     ],
   },
 };
