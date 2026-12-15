@@ -89,7 +89,7 @@ export function VoteView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
         {s.phase === "guess" && seated && <GuessSheet s={s} me={me} card={card} tag={deck.tag} onGuess={(target, side) => ctl.dispatch({ type: "guessVote", by: me, target, side })} />}
 
         {status && <p className="party-status">{status}</p>}
-        <FilmVoteButton s={s} me={me} />
+        {ctl.filmable && <FilmVoteButton s={s} me={me} />}
 
         <div className="hall-floor">
           {/* With Show votes off the booths stay shut for everyone: nobody can tell who did or did not vote. */}

@@ -64,7 +64,7 @@ export function GameBody({ screen, ...props }: { setup: GameSetup; ctl: GameCtl;
   const pausable = props.ctl.online && PARTY_FORMATS.has(props.setup.format) && !isDone(props.setup, props.ctl.state);
   const view = <>{<GameView {...props} />}{pausable && <PauseLayer ctl={props.ctl} />}{vetoOf(props.ctl.state) && <VetoBar setup={props.setup} ctl={props.ctl} />}{!!props.ctl.out?.length && <EliminationBar ctl={props.ctl} done={isDone(props.setup, props.ctl.state)} />}</>;
   if (screen) return <ScreenFrame setup={props.setup} ctl={props.ctl} {...screen}>{view}</ScreenFrame>;
-  return <>{view}{props.setup.format === "vote" && <VoteFilm setup={props.setup} ctl={props.ctl} />}</>;
+  return <>{view}{props.setup.format === "vote" && props.ctl.filmable && <VoteFilm setup={props.setup} ctl={props.ctl} />}</>;
 }
 
 /** The Vote reel's filming screen, above the game view so it outlives the card and the end of the game. */

@@ -86,6 +86,7 @@ export function useRemoteCtl(snap: RoomSnapshot & { setup: NonNullable<RoomSnaps
     seat: snap.me,
     out,
     online: true,
+    filmable: snap.filmable === true,
     finish: () => {},
     offset,
     turnStartedAt: snap.turnStartedAt,
