@@ -31,6 +31,7 @@ describe("toprungLayout", () => {
     const open = toprungLayout({ s: answer(s, "B1"), beat: { was: s, choice: "B1", open: true } });
     expect(texts(open)).toContain("RIGHT");
     expect(ids(open)).toEqual(["next"]);
+    expect(texts(open)).toContain("Top Rung · rung 1 · 100");
   });
 
   it("drops options Cut Two took and shows how the climb ended", () => {
@@ -40,5 +41,6 @@ describe("toprungLayout", () => {
     const end = toprungLayout({ s: fell, beat: null });
     expect(texts(end)).toEqual(expect.arrayContaining(["Fell at rung 1", "0 points"]));
     expect(ids(end)).toEqual([]);
+    expect(texts(toprungLayout({ s: fell, beat: { was: fresh(), choice: "A1", open: true } }))).toEqual(expect.arrayContaining(["Fell at rung 1", "NOPE", "RIGHT"]));
   });
 });

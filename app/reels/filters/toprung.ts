@@ -6,7 +6,7 @@ import { PX, type Shape } from "../shapes";
 /** What the solo screen is showing: the climb, and an answer being held ("the ladder creaks") or revealed. */
 export type TRView = { s: RungState; beat: { was: RungState; choice: string; open: boolean } | null };
 
-const LEFT = 24, LADDER_X = 624, OPT_W = LADDER_X - LEFT * 2, OPT_H = 74, OPT_GAP = 12, OPT_TOP = 880;
+const LEFT = 24, LADDER_X = 624, OPT_W = LADDER_X - LEFT * 2, OPT_H = 74, OPT_GAP = 12, OPT_TOP = 800;
 
 /** Greedy word wrap by character count; a word longer than the line gets a line of its own. */
 export function wrapText(text: string, maxChars: number): string[] {
@@ -22,7 +22,7 @@ export function wrapText(text: string, maxChars: number): string[] {
 }
 
 function ladder(cleared: number, current: number | null): Shape[] {
-  const top = 470, bottom = 1200, n = LADDER.length, h = (bottom - top) / n;
+  const top = 470, bottom = 1170, n = LADDER.length, h = (bottom - top) / n;
   return LADDER.flatMap((pts, i) => {
     const y = bottom - (i + 1) * h;
     const done = i < cleared, now = current === i + 1, ledge = LEDGES.includes(i + 1);
@@ -47,7 +47,7 @@ export function toprungLayout(v: TRView): Shape[] {
   // The question, in a box over the head.
   const lines = asked ? wrapText(asked.q, 30).slice(0, 5) : [];
   out.push({ kind: "box", x: LEFT, y: 80, w: REEL_W - LEFT * 2, h: 360, fill: PX.ink + "cc", stroke: PX.gold, line: 6 });
-  out.push({ kind: "text", x: LEFT + 24, y: 118, text: `Top Rung · rung ${view.rung} · ${LADDER[view.rung - 1]!.toLocaleString("en-US")}`, size: 22, color: PX.lav });
+  out.push({ kind: "text", x: LEFT + 24, y: 118, text: `Top Rung · rung ${from.rung} · ${LADDER[from.rung - 1]!.toLocaleString("en-US")}`, size: 22, color: PX.lav });
   lines.forEach((l, i) => out.push({ kind: "text", x: REEL_W / 2, y: 190 + i * 48, text: l, size: 34, color: PX.fg, align: "center", maxW: REEL_W - LEFT * 4, font: "body" }));
 
   if (asked) {
@@ -66,13 +66,13 @@ export function toprungLayout(v: TRView): Shape[] {
   }
 
   if (beat?.open && s.status === "climbing") {
-    out.push({ kind: "box", x: LEFT + 80, y: 770, w: OPT_W - 160, h: 80, fill: PX.gold, id: "next" });
-    out.push({ kind: "text", x: LEFT + OPT_W / 2, y: 810, text: "Next rung", size: 28, color: PX.ink, align: "center" });
-  } else if (!live && !beat) {
+    out.push({ kind: "box", x: LEFT + 80, y: 700, w: OPT_W - 160, h: 80, fill: PX.gold, id: "next" });
+    out.push({ kind: "text", x: LEFT + OPT_W / 2, y: 740, text: "Next rung", size: 28, color: PX.ink, align: "center" });
+  } else if (s.status !== "climbing" && (!beat || beat.open)) {
     const title = s.status === "fell" ? `Fell at rung ${s.rung}` : s.status === "walked" ? `Walked away at rung ${s.rung}` : "Top Rung!";
-    out.push({ kind: "box", x: LEFT, y: 700, w: OPT_W, h: 150, fill: PX.ink + "dd", stroke: s.status === "fell" ? PX.rose : PX.gold, line: 6 });
-    out.push({ kind: "text", x: LEFT + OPT_W / 2, y: 750, text: title, size: 32, color: PX.fg, align: "center", maxW: OPT_W - 32 });
-    out.push({ kind: "text", x: LEFT + OPT_W / 2, y: 805, text: `${s.points.toLocaleString("en-US")} points`, size: 30, color: PX.gold, align: "center" });
+    out.push({ kind: "box", x: LEFT, y: 620, w: OPT_W, h: 150, fill: PX.ink + "dd", stroke: s.status === "fell" ? PX.rose : PX.gold, line: 6 });
+    out.push({ kind: "text", x: LEFT + OPT_W / 2, y: 670, text: title, size: 32, color: PX.fg, align: "center", maxW: OPT_W - 32 });
+    out.push({ kind: "text", x: LEFT + OPT_W / 2, y: 725, text: `${s.points.toLocaleString("en-US")} points`, size: 30, color: PX.gold, align: "center" });
   }
 
   out.push(...ladder(cleared, live || (beat && !beat.open) ? view.rung : null));
