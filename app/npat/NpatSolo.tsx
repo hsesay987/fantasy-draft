@@ -20,6 +20,8 @@ import GemIcon from "./dig/GemIcon";
 import GemTray from "./dig/GemTray";
 import CategoryCards from "./dig/CategoryCards";
 import SlotReel from "./dig/SlotReel";
+import { FilmNpat, FilmNpatButton } from "../reels/NpatReel";
+import type { NpatReelView } from "../reels/filters/npat";
 import { overlaySource, SOLO_MAX, SOLO_PLAYER as ME, soloResult } from "./solo";
 
 export type NpatDaily = { letter: string; categories: string[]; overlay?: unknown };
@@ -113,8 +115,12 @@ function Game({ puzzle, number, onFinish, onContinue, backHref = "/trivia", back
 
   const back = <Link href={backHref} className="tr-back">&lt; {backLabel}</Link>;
 
+  // The reel sits first in the intro, the dig and the end screen alike, so filming carries on from Start to the depth.
+  const film = <FilmNpat view={reelView(s, puzzle.categories.length, now)} onStart={start} onType={type} onLock={lockIn} locked={!!s?.locked.includes(ME)} />;
+
   if (!s) {
     return (
+      <>{film}
       <PixelShell world="notebook">
         <div className="party-page np-page">
           {back}
@@ -127,9 +133,11 @@ function Game({ puzzle, number, onFinish, onContinue, backHref = "/trivia", back
             <CategoryCards categories={puzzle.categories} at={-1} />
             <p className="np-msg"><b>Skip your first thought.</b> Everyone else is thinking of it too.</p>
             <PixelButton variant="gold" className="np-done" onClick={start}>Start</PixelButton>
+            <FilmNpatButton />
           </section>
         </div>
       </PixelShell>
+      </>
     );
   }
 
@@ -140,7 +148,7 @@ function Game({ puzzle, number, onFinish, onContinue, backHref = "/trivia", back
   const cur = s.results[ME]?.[s.cat];
 
   if (ended) {
-    return <EndScreen s={s} number={number} onContinue={onContinue} back={back} />;
+    return <>{film}<EndScreen s={s} number={number} onContinue={onContinue} back={back} /></>;
   }
 
   const verdictShown = s.phase === "verdict" && cur;
@@ -149,6 +157,7 @@ function Game({ puzzle, number, onFinish, onContinue, backHref = "/trivia", back
   const left = Math.max(0, Math.ceil((s.phaseAt + DIG_ANSWER_MS - now) / 1000));
 
   return (
+    <>{film}
     <PixelShell world="notebook">
       <div className="party-page np-page">
         <header className="np-head">
@@ -197,7 +206,35 @@ function Game({ puzzle, number, onFinish, onContinue, backHref = "/trivia", back
         {verdictShown && <VerdictCard a={cur} letter={s.letter} category={category} />}
       </div>
     </PixelShell>
+    </>
   );
+}
+
+/** Why an answer won no gem, in a few words. */
+const missNote = (a: DIG.DigAnswer, letter: string) =>
+  a.status === "wrong-letter" ? `Doesn't start with ${letter}.`
+  : a.status === "blank" ? "No answer."
+  : a.status === "ai-no" ? (a.reason ? `Not accepted: ${a.reason}` : "Not accepted.")
+  : a.status === "unknown" ? "Not on our list."
+  : undefined;
+
+/** What the reel filter shows for the dig as it stands (or the intro, before Start). */
+function reelView(s: DIG.DigState | null, cats: number, now: number): NpatReelView {
+  if (!s) return { phase: "intro", letter: "?", cat: 0, cats, category: "", typed: "", left: Math.round(DIG_ANSWER_MS / 1000), depth: 0, points: 0 };
+  const points = s.points[ME] ?? 0;
+  const mine = s.results[ME] ?? [];
+  const base = { letter: s.letter, cat: s.cat, cats: s.categories.length, category: catTitle(s.categories[s.cat] ?? ""), typed: s.typed[ME] ?? "",
+    left: Math.max(0, Math.ceil((s.phaseAt + DIG_ANSWER_MS - now) / 1000)), depth: depthOf(points), points };
+  if (s.phase === "summary" || s.done) {
+    const rows = s.categories.map((c, i): [string, string, string] => { const a = mine[i]; return [catTitle(c), (a?.entry ?? a?.text) || "—", a?.tier ? `+${a.points}` : "miss"]; });
+    return { ...base, phase: "end", end: { zone: zoneAtDepth(base.depth), max: SOLO_MAX, rows } };
+  }
+  const cur = mine[s.cat];
+  if (s.phase === "verdict" && cur) {
+    return { ...base, phase: "verdict", typed: cur.text, verdict: { gem: cur.tier ? GEMS[cur.tier].name : null, tier: cur.tier ? TIER_NAMES[cur.tier] : undefined, points: cur.points ?? 0, text: cur.entry ?? cur.text, note: missNote(cur, s.letter) } };
+  }
+  if (s.phase === "judge") return { ...base, phase: "judge", typed: cur?.text ?? base.typed };
+  return { ...base, phase: s.phase === "reel" ? "reel" : "ask" };
 }
 
 function VerdictCard({ a, letter, category }: { a: DIG.DigAnswer; letter: string; category: string }) {
