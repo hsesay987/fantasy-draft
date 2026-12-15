@@ -35,6 +35,8 @@ type Props<S> = {
   controls?: ReactNode;
   /** Longest the filming runs before the end card; FILM_MAX_MS unless a game needs longer. */
   maxMs?: number;
+  /** Called once recording starts, for reels that play out on a clock (the draft team card). */
+  onLive?: () => void;
 };
 
 type Clip = { blob: Blob; url: string; ext: "mp4" | "webm" };
@@ -139,6 +141,7 @@ export function ReelStage<S>(props: Props<S>) {
         return;
       }
       setStatus("live");
+      latest.current.onLive?.();
       track("reel_started", { game: latest.current.game });
       frame();
     };

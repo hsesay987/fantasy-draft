@@ -2,6 +2,7 @@
 
 import { BlindFilmHost } from "../reels/BlindReel";
 import { SummitFilmHost } from "../reels/SummitReel";
+import { FilmDraftCard } from "../reels/DraftCardReel";
 import { LoadoutFilmHost } from "../reels/LoadoutReel";
 import type { LoadoutState } from "../topicDraft/formats/loadout";
 import { PositionFilmHost } from "../reels/PositionReel";
@@ -62,6 +63,9 @@ import { PARTY_FORMATS } from "./types";
 import { identityHeaders, showLimit } from "../lib/plan";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+
+/** Drafts whose results can be filmed as a team card. */
+const DRAFT_CARD_FORMATS = new Set<string>(["snake", "spin", "auction"]);
 
 /** Shows the right view for the format, then the verdict. Used by local and online games. */
 /** Set on the screen host's device: the game shows in the TV frame, in watch mode. */
@@ -177,6 +181,15 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
     const rosters = buildTeams(setup, ctl.state).teams.map((t) => ({ player: t.player, picks: t.items.map((i) => ({ name: i.name, q: ctl.pool.find((p) => p.name === i.name)?.q })) }));
     // In a room the story may still be on its way: wait up to about 30 s after the verdict before giving up on it.
     const storyLoading = serverVerdict !== undefined ? !!serverVerdict && !shownStory && storyWait : storyAsked === "waiting";
+    // Drafts run past a reel's length, so one person on their own phone films the team card on the results instead.
+    const filmer = setup.players.filter((p) => ctl.controls(p));
+    const mine = v && !ctl.online && filmer.length === 1 && DRAFT_CARD_FORMATS.has(setup.format) ? v.teams.find((t) => t.player === filmer[0]) : undefined;
+    const ranked = v ? [...v.teams].sort((a, b) => b.score - a.score) : [];
+    const card = mine && v ? {
+      me: mine.player,
+      picks: rosters.find((r) => r.player === mine.player)?.picks ?? [],
+      result: { score: mine.score, place: ranked.findIndex((t) => t.player === mine.player) + 1, of: ranked.length, winner: v.winner, line: mine.roast },
+    } : null;
     const lines = v ? [`TopPic · ${setup.mission.title}`, ...[...v.teams].sort((a, b) => b.score - a.score).map((t, i) => `${i + 1}. ${t.player} — ${Math.round(t.score)}`), ...(shownStory ? [`🎬 ${shownStory.title}`, shownStory.why] : []), "Play at toppic.io"].join("\n") : undefined;
     const extra = finished.extra && (
       <div className="rounded-2xl border border-white/10 bg-card/70 p-5">
@@ -187,6 +200,7 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
     return (
       <PageShell width="md">
         <h1 className="text-3xl md:text-4xl">{setup.mission.title}</h1>
+        {card && <div className="mt-3 flex justify-center"><FilmDraftCard title={setup.mission.title} me={card.me} picks={card.picks} result={card.result} /></div>}
         <VerdictView format={setup.format} verdict={v ?? null} loading={!v} extra={extra} shareText={lines} onAgain={onNew ?? noop} onRematch={onRematch} story={shownStory} storyLoading={storyLoading} rosters={rosters} onShowdown={writeShowdown} />
       </PageShell>
     );
