@@ -3,7 +3,7 @@
 // The reel screen: the front camera full screen with the game's filter drawn on top. The player plays by tapping the filter,
 // and camera, filter and voice are recorded together. It ends on the "Play it at toppic.io" card and hands the video to the
 // share sheet or a download.
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { track } from "../lib/analytics";
 import { coverRect, END_CARD_MS, FILM_MAX_MS, pickMime, REEL_H, REEL_W, reelFileName } from "./frame";
 import { reelFallback } from "./fallback";
@@ -31,6 +31,8 @@ type Props<S> = {
   state: S;
   done: boolean;
   onTap: (id: string) => void;
+  /** Controls under the video while filming, never recorded: a typed-guess game's input. */
+  controls?: ReactNode;
   /** Longest the filming runs before the end card; FILM_MAX_MS unless a game needs longer. */
   maxMs?: number;
 };
@@ -191,8 +193,9 @@ export function ReelStage<S>(props: Props<S>) {
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-black/95 p-3" role="dialog" aria-modal="true" aria-label="Filming your game">
       <video ref={video} playsInline muted className="hidden" />
-      <canvas ref={canvas} width={REEL_W} height={REEL_H} onPointerDown={tap} aria-label="Reel preview: tap a slot to place the item"
-        className={`max-h-[78vh] w-auto max-w-full touch-none rounded-lg bg-black ${clip || status === "failed" ? "hidden" : ""}`} style={{ aspectRatio: `${REEL_W} / ${REEL_H}` }} />
+      <canvas ref={canvas} width={REEL_W} height={REEL_H} onPointerDown={tap} aria-label="Reel preview: tap the game to play"
+        className={`${props.controls ? "max-h-[52vh]" : "max-h-[78vh]"} w-auto max-w-full touch-none rounded-lg bg-black ${clip || status === "failed" ? "hidden" : ""}`} style={{ aspectRatio: `${REEL_W} / ${REEL_H}` }} />
+      {status === "live" && props.controls && <div className="w-full max-w-sm">{props.controls}</div>}
       {clip && <video src={clip.url} controls playsInline className="max-h-[70vh] w-auto max-w-full rounded-lg bg-black" />}
       {error && <p role="alert" className="max-w-sm text-center text-sm text-white">{error}</p>}
       {sent && <p className="text-sm text-white">{sent}</p>}

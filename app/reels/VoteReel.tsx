@@ -9,9 +9,6 @@ import { own } from "../topicDraft/party/own";
 import { voteLayout, type VoteReelView } from "./filters/vote";
 import { ReelStage, useCanMakeReels } from "./ReelStage";
 
-/** A card can take 40 s to vote and 45 s to guess, so a Vote reel may run longer than the usual minute. */
-export const VOTE_FILM_MS = 100_000;
-
 // The round being filmed, or null: set by the button in the game, read by the host above it.
 let filmed: number | null = null;
 const listeners = new Set<() => void>();
@@ -42,7 +39,7 @@ export function VoteFilmHost({ s, me, title, gone, onVote, onGuess }: { s: V.Vot
   const done = shown.phase === "reveal" || s.done;
   const view: VoteReelView = { s: shown, me, title, gone };
   return (
-    <ReelStage game="vote" state={view} done={done} layout={voteLayout} maxMs={VOTE_FILM_MS} onClose={() => setFilmed(null)}
+    <ReelStage game="vote" state={view} done={done} layout={voteLayout} onClose={() => setFilmed(null)}
       onTap={(id) => {
         if (s.round !== round) return;
         if (id.startsWith("side:")) return onVote(id.slice(5) as V.Side);

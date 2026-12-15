@@ -18,6 +18,8 @@ import { topicTint } from "../../play/categories";
 import "../pinpoint.css";
 import { DailyCompare } from "../../daily/DailyCompare";
 import { todayKey } from "../../lib/daily";
+import { FilmPinpoint } from "../../reels/PinpointReel";
+import { useReelItems } from "../../reels/useReelItems";
 
 /** Counts up to `to` once when `run` is set, so a fresh guess's closeness ticks up with its bar. */
 function useCountUp(to: number, run: boolean) {
@@ -67,6 +69,7 @@ export default function PinpointGame() {
     if (!practice) setGuesses(loadPinpoint(pool, day)?.guesses ?? []);
   }, [pool, day, practice]);
 
+  const reelItem = useReelItems(answer ? [answer.id] : [], (id) => items.find((i) => i.id === id));
   if (!topic || !answer) return notFound();
   const byId = new Map(items.map((i) => [i.id, i]));
   const hints: Hint[] = guesses.filter((id) => byId.has(id)).map((id) => compare(byId.get(id)!, answer, columns, facts));
@@ -112,6 +115,8 @@ export default function PinpointGame() {
       <PageHeader title={`Pinpoint · ${topic.title}`} subtitle={practice ? "Practice round: a random pick, not saved." : `Daily #${day}. ${MAX_GUESSES} guesses to find today's pick.`} topic={topic.id} tint={topicTint(topic.id)} back={{ href: "/pinpoint", label: "All topics" }} />
 
       <PinpointRadar hints={hints} fresh={fresh} won={won} />
+      <FilmPinpoint view={{ topic: topic.title, columns, hints, over, answer: reelItem(answer.id) ?? { name: answer.name, src: null } }} fresh={guesses.length === 0 && !over}
+        text={text} onText={(t) => { setText(t); setHint(null); }} onEnter={enter} matches={matches} onPick={submit} />
 
       {!over && (
         <div className="relative">

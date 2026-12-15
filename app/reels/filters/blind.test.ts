@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { init, place } from "../../topicDraft/formats/blind";
 import { blindLayout } from "./blind";
-import type { Shape } from "../shapes";
+import { overFace, type Shape } from "../shapes";
 
 const ids = ["a", "b", "c", "d", "e"];
 const NAMES: Record<string, string> = { a: "Alpha", b: "Bravo", c: "Charlie", d: "Delta", e: "Echo" };
@@ -10,7 +10,16 @@ const fresh = () => init({ players: ["YOU"], poolIds: ids, size: 5, weights: {},
 const texts = (shapes: Shape[]) => shapes.flatMap((s) => (s.kind === "text" ? [s.text] : []));
 
 describe("blindLayout", () => {
-  it("puts the item to place in the top band and one open slot per rank down the left", () => {
+  it("leaves the player's face clear while playing and at the end", () => {
+    let s = fresh();
+    expect(overFace(blindLayout(s, byId))).toEqual([]);
+    s = place(s, 1);
+    expect(overFace(blindLayout(s, byId))).toEqual([]);
+    for (const r of [0, 2, 3, 4]) s = place(s, r);
+    expect(overFace(blindLayout(s, byId, ["a", "b", "c", "d", "e"]))).toEqual([]);
+  });
+
+  it("puts the item to place in the top band and one open slot per rank under the face", () => {
     const s = fresh();
     const shapes = blindLayout(s, byId);
     const item = shapes.find((x) => x.kind === "picture")!;
@@ -41,7 +50,7 @@ describe("blindLayout", () => {
     const shapes = blindLayout(s, byId, ["a", "b", "c", "d", "e"]);
     expect(shapes.some((x) => x.kind === "picture")).toBe(false);
     expect(texts(shapes).some((t) => /^\d+% right$/.test(t))).toBe(true);
-    expect(texts(shapes)).toEqual(expect.arrayContaining(["Alpha", "Echo", "Real order"]));
+    expect(texts(shapes)).toEqual(expect.arrayContaining(["Alpha", "Echo", "Your order vs the real one"]));
     expect(shapes.some((x) => x.id)).toBe(false);
   });
 });

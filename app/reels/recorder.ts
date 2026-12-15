@@ -10,7 +10,7 @@ export function startRecording(o: { canvas: HTMLCanvasElement; audio?: MediaStre
   if (!picked) return null;
   const stream = o.canvas.captureStream(REEL_FPS);
   if (o.audio) stream.addTrack(o.audio);
-  const rec = new MediaRecorder(stream, { mimeType: picked.mime, videoBitsPerSecond: 4_000_000 });
+  const rec = new MediaRecorder(stream, { mimeType: picked.mime, videoBitsPerSecond: 3_000_000 });
   const chunks: Blob[] = [];
   rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
   const done = new Promise<Blob>((resolve) => { rec.onstop = () => resolve(new Blob(chunks, { type: picked.mime.split(";")[0] })); });

@@ -1,7 +1,8 @@
 // Game reels: the fixed numbers of a reel and the small pure helpers the recorder uses.
 
 export const REEL_W = 720, REEL_H = 1280, REEL_FPS = 30;
-export const FILM_MAX_MS = 60_000, END_CARD_MS = 2_000;
+/** Longest a reel films before the end card: two minutes, room for a whole game. */
+export const FILM_MAX_MS = 120_000, END_CARD_MS = 2_000;
 
 /** Tried in order: MP4 first, since that is what TikTok and Instagram take most happily. */
 const MIMES: { mime: string; ext: "mp4" | "webm" }[] = [

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { VoteState } from "../../topicDraft/formats/vote";
-import type { Shape } from "../shapes";
+import { overFace, type Shape } from "../shapes";
 import { voteLayout, type VoteReelView } from "./vote";
 
 const card = { id: "c1", prompt: "Pineapple belongs on pizza", a: "Yes", b: "No" };
@@ -13,6 +13,14 @@ const texts = (shapes: Shape[]) => shapes.flatMap((x) => (x.kind === "text" ? [x
 const ids = (shapes: Shape[]) => shapes.flatMap((x) => (x.id ? [x.id] : []));
 
 describe("voteLayout", () => {
+  it("leaves the player's face clear in every phase", () => {
+    expect(overFace(voteLayout(view(base())))).toEqual([]);
+    expect(overFace(voteLayout(view(base({ votes: { Ada: "a" } }))))).toEqual([]);
+    const four = { Ada: ["Bo", "Cy", "Di", "Ed"] };
+    expect(overFace(voteLayout(view(base({ phase: "guess", votes: { Ada: "a" }, targets: four }))))).toEqual([]);
+    expect(overFace(voteLayout(view(base({ phase: "reveal", history: [{ votes: { Ada: "a", Bo: "b" }, guesses: {}, gained: { Ada: 1 }, nobodyGot: [] }] }))))).toEqual([]);
+  });
+
   it("asks the card with two tappable ballots until this player votes", () => {
     const out = voteLayout(view(base()));
     expect(texts(out).join(" ")).toContain("Pineapple belongs on pizza");

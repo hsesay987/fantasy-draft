@@ -15,3 +15,10 @@ describe("reel frame helpers", () => {
     expect(reelFileName("blind", new Date("2026-12-15T10:00:00Z"), "mp4")).toBe("toppic-blind-2026-12-15.mp4");
   });
 });
+
+describe("reel length", () => {
+  it("films up to two minutes before the end card", async () => {
+    const { FILM_MAX_MS } = await import("./frame");
+    expect(FILM_MAX_MS).toBe(120_000);
+  });
+});

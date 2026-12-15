@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { answer, type RungState } from "../../toprung/engine";
 import { toprungLayout } from "./toprung";
-import { wrapText, type Shape } from "../shapes";
+import { overFace, wrapText, type Shape } from "../shapes";
 
 const q = (n: number) => ({ q: `Question number ${n}?`, options: [`A${n}`, `B${n}`, `C${n}`, `D${n}`], answer: `B${n}` });
 const fresh = (): RungState => ({ rung: 1, questions: Array.from({ length: 12 }, (_, i) => q(i + 1)), spares: [null, null, null, null], used: [], hidden: [], poll: null, picks: [], status: "climbing", points: 0, seed: 1 });
@@ -16,6 +16,14 @@ describe("wrapText", () => {
 });
 
 describe("toprungLayout", () => {
+  it("leaves the player's face clear at every step", () => {
+    const s = fresh();
+    expect(overFace(toprungLayout({ s, beat: null }))).toEqual([]);
+    expect(overFace(toprungLayout({ s: answer(s, "B1"), beat: { was: s, choice: "B1", open: false } }))).toEqual([]);
+    expect(overFace(toprungLayout({ s: answer(s, "B1"), beat: { was: s, choice: "B1", open: true } }))).toEqual([]);
+    expect(overFace(toprungLayout({ s: answer(s, "A1"), beat: null }))).toEqual([]);
+  });
+
   it("asks the question at the top with four tappable answers and a 12-rung ladder", () => {
     const shapes = toprungLayout({ s: fresh(), beat: null });
     expect(texts(shapes).join(" ")).toContain("Question number 1?");
