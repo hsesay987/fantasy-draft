@@ -6,7 +6,7 @@ import { PX, wrapText, type Shape } from "../shapes";
 /** What the solo screen is showing: the climb, and an answer being held ("the ladder creaks") or revealed. */
 export type TRView = { s: RungState; beat: { was: RungState; choice: string; open: boolean } | null };
 
-const LEFT = 24, LADDER_X = 624, OPT_W = LADDER_X - LEFT * 2, OPT_H = 74, OPT_GAP = 12, OPT_TOP = 800;
+const LEFT = 24, LADDER_X = 624, OPT_W = LADDER_X - LEFT * 2, OPT_H = 66, OPT_GAP = 10, OPT_TOP = 880;
 
 function ladder(cleared: number, current: number | null): Shape[] {
   const top = 470, bottom = 1170, n = LADDER.length, h = (bottom - top) / n;
@@ -53,13 +53,13 @@ export function toprungLayout(v: TRView): Shape[] {
   }
 
   if (beat?.open && s.status === "climbing") {
-    out.push({ kind: "box", x: LEFT + 80, y: 700, w: OPT_W - 160, h: 80, fill: PX.gold, id: "next" });
-    out.push({ kind: "text", x: LEFT + OPT_W / 2, y: 740, text: "Next rung", size: 28, color: PX.ink, align: "center" });
+    out.push({ kind: "box", x: LEFT + 80, y: 790, w: OPT_W - 160, h: 76, fill: PX.gold, id: "next" });
+    out.push({ kind: "text", x: LEFT + OPT_W / 2, y: 828, text: "Next rung", size: 28, color: PX.ink, align: "center" });
   } else if (s.status !== "climbing" && (!beat || beat.open)) {
     const title = s.status === "fell" ? `Fell at rung ${s.rung}` : s.status === "walked" ? `Walked away at rung ${s.rung}` : "Top Rung!";
-    out.push({ kind: "box", x: LEFT, y: 620, w: OPT_W, h: 150, fill: PX.ink + "dd", stroke: s.status === "fell" ? PX.rose : PX.gold, line: 6 });
-    out.push({ kind: "text", x: LEFT + OPT_W / 2, y: 670, text: title, size: 32, color: PX.fg, align: "center", maxW: OPT_W - 32 });
-    out.push({ kind: "text", x: LEFT + OPT_W / 2, y: 725, text: `${s.points.toLocaleString("en-US")} points`, size: 30, color: PX.gold, align: "center" });
+    out.push({ kind: "box", x: LEFT, y: 788, w: OPT_W, h: 84, fill: PX.ink + "dd", stroke: s.status === "fell" ? PX.rose : PX.gold, line: 6 });
+    out.push({ kind: "text", x: LEFT + OPT_W / 2, y: 812, text: title, size: 26, color: PX.fg, align: "center", maxW: OPT_W - 32 });
+    out.push({ kind: "text", x: LEFT + OPT_W / 2, y: 850, text: `${s.points.toLocaleString("en-US")} points`, size: 24, color: PX.gold, align: "center" });
   }
 
   out.push(...ladder(cleared, live || (beat && !beat.open) ? view.rung : null));

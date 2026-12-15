@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Column } from "../../pinpoint/data";
 import { compare } from "../../pinpoint/engine";
 import type { Item } from "../../topicDraft/types";
-import type { Shape } from "../shapes";
+import { overFace, type Shape } from "../shapes";
 import { pinpointLayout } from "./pinpoint";
 
 const item = (id: string): Item => ({ id, name: `Name ${id}`, universe: "", archetype: "", stats: {}, tags: [] }) as unknown as Item;
@@ -18,13 +18,19 @@ const pictures = (s: Shape[]) => s.flatMap((x) => (x.kind === "picture" ? [x.lab
 const base = { topic: "Films", columns: cols, answer: { name: "Name a", src: null } };
 
 describe("pinpointLayout", () => {
+  it("leaves the player's face clear before, during and after", () => {
+    expect(overFace(pinpointLayout({ ...base, hints: [], over: false }))).toEqual([]);
+    expect(overFace(pinpointLayout({ ...base, hints: [hint("c"), hint("b")], over: false }))).toEqual([]);
+    expect(overFace(pinpointLayout({ ...base, hints: [hint("c"), hint("b"), hint("a")], over: true }))).toEqual([]);
+  });
+
   it("starts with the guess count and nothing else to give away", () => {
     const out = pinpointLayout({ ...base, hints: [], over: false });
     expect(texts(out)).toEqual(expect.arrayContaining(["Pinpoint · Films", "Guess 1 of 8"]));
     expect(texts(out).join(" ")).not.toContain("Name a");
   });
 
-  it("shows the newest guess's facts with arrows, and older guesses as a list", () => {
+  it("shows the newest guess's facts with arrows, and the guesses before it", () => {
     const out = pinpointLayout({ ...base, hints: [hint("c"), hint("b")], over: false });
     const t = texts(out);
     expect(t).toEqual(expect.arrayContaining(["Guess 3 of 8", "Name b", "Released", "1990 ↑", "Name c"]));

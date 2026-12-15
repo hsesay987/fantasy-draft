@@ -53,3 +53,15 @@ export function wrapText(text: string, maxChars: number): string[] {
   if (line) lines.push(line);
   return lines;
 }
+
+/**
+ * Where the player's face sits in a front-camera selfie. Every filter leaves it clear, so the person is always in the
+ * shot with the game around them. Top Rung's ladder may run up the right edge beside it.
+ */
+export const FACE = { x: 0, y: 440, w: 600, h: 340 } as const;
+
+/** The shapes that cover any part of the face zone (for tests). */
+export function overFace(shapes: Shape[]): Shape[] {
+  const inside = (x: number, y: number, w: number, h: number) => x < FACE.x + FACE.w && x + w > FACE.x && y < FACE.y + FACE.h && y + h > FACE.y;
+  return shapes.filter((s) => (s.kind === "text" ? inside(s.x - 1, s.y - s.size / 2, 2, s.size) : inside(s.x, s.y, s.w, s.h)));
+}

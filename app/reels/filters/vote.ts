@@ -27,9 +27,9 @@ export function voteLayout(v: VoteReelView): Shape[] {
   // The ballots: tappable while this player still has to vote; counts and the truth only once the booths open.
   const open = reveal && s.showVotes ? reveal.votes : null;
   const count = (side: Side) => (open ? Object.values(open).filter((x) => x === side).length : 0);
-  const ballotTop = s.phase === "guess" ? 1040 : 880;
-  const ballotH = s.phase === "guess" ? 70 : 110;
-  (["a", "b"] as const).forEach((side, i) => {
+  // In the guess phase the ballots make way for the guess sheet, which names both sides.
+  const ballotTop = 880, ballotH = 110;
+  if (s.phase !== "guess") (["a", "b"] as const).forEach((side, i) => {
     const y = ballotTop + i * (ballotH + 14);
     const truth = !!reveal && card.answer === side;
     const marked = mine === side;
@@ -44,17 +44,18 @@ export function voteLayout(v: VoteReelView): Shape[] {
 
   if (s.phase === "vote") {
     const waiting = s.players.filter((p) => !v.gone.includes(p) && !has(s.votes, p)).length;
-    out.push({ kind: "box", x: LEFT + 60, y: 760, w: W - 120, h: 80, fill: PX.ink + "cc" });
-    out.push({ kind: "text", x: REEL_W / 2, y: 800, text: mine ? `Waiting for ${waiting} more…` : "Pick a side", size: 28, color: PX.fg, align: "center", maxW: W - 160 });
+    out.push({ kind: "box", x: LEFT + 60, y: 792, w: W - 120, h: 72, fill: PX.ink + "cc" });
+    out.push({ kind: "text", x: REEL_W / 2, y: 828, text: mine ? `Waiting for ${waiting} more…` : "Pick a side", size: 28, color: PX.fg, align: "center", maxW: W - 160 });
   }
 
   if (s.phase === "guess") {
     const targets = own(s.targets, me) ?? [];
     const guessed = own(s.guesses, me) ?? {};
-    out.push({ kind: "box", x: LEFT, y: 450, w: W, h: 570, fill: PX.ink + "cc", stroke: PX.lav, line: 3 });
-    out.push({ kind: "text", x: REEL_W / 2, y: 495, text: targets.length ? "How did they vote?" : "You sat this one out", size: 28, color: PX.gold, align: "center" });
-    targets.slice(0, 6).forEach((t, i) => {
-      const y = 540 + i * 78;
+    out.push({ kind: "box", x: LEFT, y: 790, w: W, h: 390, fill: PX.ink + "cc", stroke: PX.lav, line: 3 });
+    out.push({ kind: "text", x: REEL_W / 2, y: 818, text: targets.length ? "How did they vote?" : "You sat this one out", size: 26, color: PX.gold, align: "center" });
+    out.push({ kind: "text", x: REEL_W / 2, y: 852, text: `A ${card.a}  ·  B ${card.b}`, size: 20, color: PX.lav, align: "center", maxW: W - 40, font: "body" });
+    targets.slice(0, 4).forEach((t, i) => {
+      const y = 876 + i * 74;
       const got = own(guessed, t);
       out.push({ kind: "text", x: LEFT + 28, y: y + 32, text: t, size: 28, color: PX.fg, maxW: W - 260, font: "body" });
       (["a", "b"] as const).forEach((side, k) => {
@@ -68,9 +69,9 @@ export function voteLayout(v: VoteReelView): Shape[] {
   if (reveal) {
     const gain = own(reveal.gained, me) ?? 0;
     const head = card.answer ? (card.answer === "a" ? "It really happened." : "Made up!") : "Votes are in.";
-    out.push({ kind: "box", x: LEFT, y: 640, w: W, h: 200, fill: PX.ink + "dd", stroke: gain > 0 ? PX.gold : PX.lav, line: 6 });
-    out.push({ kind: "text", x: REEL_W / 2, y: 700, text: head, size: 32, color: PX.fg, align: "center", maxW: W - 40 });
-    if (has(s.votes, me) || has(reveal.votes, me)) out.push({ kind: "text", x: REEL_W / 2, y: 775, text: gain > 0 ? `+${gain} for you` : "No point this time", size: 34, color: gain > 0 ? PX.gold : PX.dim, align: "center" });
+    out.push({ kind: "box", x: LEFT, y: 786, w: W, h: 86, fill: PX.ink + "dd", stroke: gain > 0 ? PX.gold : PX.lav, line: 4 });
+    out.push({ kind: "text", x: REEL_W / 2, y: 810, text: head, size: 24, color: PX.fg, align: "center", maxW: W - 40 });
+    if (has(s.votes, me) || has(reveal.votes, me)) out.push({ kind: "text", x: REEL_W / 2, y: 848, text: gain > 0 ? `+${gain} for you` : "No point this time", size: 28, color: gain > 0 ? PX.gold : PX.dim, align: "center" });
   }
   return out;
 }
