@@ -28,6 +28,8 @@ export type GameCtl = {
   me: string | null;
   online: boolean;
   finish: () => void;
+  /** Online rooms: true only when the server says reels may film here (a private room). */
+  filmable?: boolean;
   /** Server clock minus this device clock (ms); 0 for local games. */
   offset: number;
   /** Online rooms: when the current turn began on the server's game clock, for the pick timer. */

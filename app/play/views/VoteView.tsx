@@ -13,6 +13,7 @@ import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 import { teamsFor } from "../teamStandings";
 import { TeamBoard } from "./TeamBoard";
+import { FilmVoteButton } from "../../reels/VoteReel";
 
 const SCENE = "A small-town polling hall with a clerk, a ballot box and voting booths";
 
@@ -88,6 +89,7 @@ export function VoteView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
         {s.phase === "guess" && seated && <GuessSheet s={s} me={me} card={card} tag={deck.tag} onGuess={(target, side) => ctl.dispatch({ type: "guessVote", by: me, target, side })} />}
 
         {status && <p className="party-status">{status}</p>}
+        {ctl.filmable && <FilmVoteButton s={s} me={me} />}
 
         <div className="hall-floor">
           {/* With Show votes off the booths stay shut for everyone: nobody can tell who did or did not vote. */}

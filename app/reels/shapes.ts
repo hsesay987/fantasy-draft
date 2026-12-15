@@ -40,3 +40,16 @@ export function endCard(): Shape[] {
     { kind: "text", x: REEL_W / 2, y: 714, text: "Play it at toppic.io", size: 30, color: PX.fg, align: "center", maxW: REEL_W - 200 },
   ];
 }
+
+/** Greedy word wrap by character count; a word longer than the line gets a line of its own. */
+export function wrapText(text: string, maxChars: number): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    if (!line) line = word;
+    else if (line.length + 1 + word.length <= maxChars) line += ` ${word}`;
+    else { lines.push(line); line = word; }
+  }
+  if (line) lines.push(line);
+  return lines;
+}

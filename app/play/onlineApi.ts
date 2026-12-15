@@ -27,6 +27,8 @@ export type RoomSnapshot = {
   seats: { name: string; host: boolean; left: boolean; screen: boolean; guest?: boolean }[];
   /** The host's room settings, once set. Missing from older servers and rooms nobody set up. */
   listing?: RoomListing;
+  /** Reels may film here: a private room, never opened to strangers. Missing from older servers, which means no. */
+  filmable?: boolean;
   /** True when this seat is the screen host: it never plays and sees the public view. */
   screen: boolean;
   /** The night's tournament, if one was started; stays after it is done. */

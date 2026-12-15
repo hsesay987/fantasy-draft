@@ -230,6 +230,7 @@ async function tryMatch(key: string) {
       for (const t of group) Match._queue.delete(t.id); // the clients see "gone" and can search again
       return;
     }
+    made.room.matched = true;
     const tokens: (string | undefined)[] = [made.seat.token];
     for (const t of group.slice(1)) {
       let seat: string | undefined;

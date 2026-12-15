@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { answer, type RungState } from "../../toprung/engine";
-import { toprungLayout, wrapText } from "./toprung";
-import type { Shape } from "../shapes";
+import { toprungLayout } from "./toprung";
+import { wrapText, type Shape } from "../shapes";
 
 const q = (n: number) => ({ q: `Question number ${n}?`, options: [`A${n}`, `B${n}`, `C${n}`, `D${n}`], answer: `B${n}` });
 const fresh = (): RungState => ({ rung: 1, questions: Array.from({ length: 12 }, (_, i) => q(i + 1)), spares: [null, null, null, null], used: [], hidden: [], poll: null, picks: [], status: "climbing", points: 0, seed: 1 });

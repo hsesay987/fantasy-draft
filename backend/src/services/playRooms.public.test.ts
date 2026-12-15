@@ -88,3 +88,15 @@ describe("public rooms", () => {
     expect(publicRooms({ mature: true })).toEqual([]);
   });
 });
+
+describe("reels", () => {
+  it("lets a private room film, and never a room opened to strangers or made by matchmaking", () => {
+    const { room, host } = hosted();
+    expect(snapshot(room, host).filmable).toBe(true);
+    list(room, host, { public: false });
+    expect(snapshot(room, host).filmable).toBe(false);
+    const other = hosted();
+    other.room.matched = true;
+    expect(snapshot(other.room, other.host).filmable).toBe(false);
+  });
+});

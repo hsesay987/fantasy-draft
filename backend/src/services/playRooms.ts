@@ -110,6 +110,8 @@ type Room = {
   played: { format: FormatId; pool: string; title?: string; deck?: string; winner: string | null; linked?: boolean }[];
   /** Set once the host opens the room to strangers (public or unlisted, size, lock, auto-start). */
   listing?: Listing;
+  /** Opened by matchmaking: the players are strangers. */
+  matched?: boolean;
   /** Accounts and guest addresses the host removed: they can't rejoin this room. */
   kicked?: { users: string[]; addrs: string[] };
   /** Trivia already asked in this room, so the next board is different. */
@@ -1531,6 +1533,8 @@ export function snapshot(room: Room, token: unknown) {
       : room.setup),
     seats: room.seats.map((s) => ({ name: s.name, host: s === host, left: s.left, screen: !!s.screen, guest: !s.userId })),
     listing: room.listing ? { ...room.listing, size: roomCap(room) } : null,
+    // Reels: only a private room (made by its host, never opened to strangers) can film anyone.
+    filmable: !room.listing && !room.matched,
     screen: !!seat?.screen,
     me: seat?.name ?? null,
     state: withoutLeftDrinks(room, redact(room, playing ? seat!.name : null)),

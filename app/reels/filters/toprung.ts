@@ -1,25 +1,12 @@
 // Top Rung as a reel filter: the question over the player's head, the four answers at the bottom, the ladder up the right.
 import { LADDER, LEDGES, type RungState } from "../../toprung/engine";
 import { REEL_W } from "../frame";
-import { PX, type Shape } from "../shapes";
+import { PX, wrapText, type Shape } from "../shapes";
 
 /** What the solo screen is showing: the climb, and an answer being held ("the ladder creaks") or revealed. */
 export type TRView = { s: RungState; beat: { was: RungState; choice: string; open: boolean } | null };
 
 const LEFT = 24, LADDER_X = 624, OPT_W = LADDER_X - LEFT * 2, OPT_H = 74, OPT_GAP = 12, OPT_TOP = 800;
-
-/** Greedy word wrap by character count; a word longer than the line gets a line of its own. */
-export function wrapText(text: string, maxChars: number): string[] {
-  const lines: string[] = [];
-  let line = "";
-  for (const word of text.split(/\s+/).filter(Boolean)) {
-    if (!line) line = word;
-    else if (line.length + 1 + word.length <= maxChars) line += ` ${word}`;
-    else { lines.push(line); line = word; }
-  }
-  if (line) lines.push(line);
-  return lines;
-}
 
 function ladder(cleared: number, current: number | null): Shape[] {
   const top = 470, bottom = 1170, n = LADDER.length, h = (bottom - top) / n;
