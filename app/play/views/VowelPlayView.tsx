@@ -7,7 +7,7 @@ import { Sprite } from "../../components/pixel/Sprite";
 import { Typewriter } from "../../components/pixel/Typewriter";
 import { wordPip } from "../../components/pixel/sprites";
 import { useSound } from "../../components/SoundProvider";
-import { DUEL_LEAD, GUESS_MS, JUDGE_MS, SPEAK_MS, speedPoints, winners, type VPHistory, type VPState } from "../../topicDraft/formats/vowelplay";
+import { DUEL_LEAD, GUESS_MS, JUDGE_MS, SPEAK_MS, speedPoints, tally, winners, type VPHistory, type VPState } from "../../topicDraft/formats/vowelplay";
 import { has } from "../../topicDraft/party/own";
 import { mixTitle } from "../../topicDraft/party/mixTitle";
 import { poolsOf } from "../../play/types";
@@ -228,7 +228,7 @@ export function VowelPlayView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }
         ) : <VoiceControls s={s} me={me} seated={seated} gone={gone} dispatch={ctl.dispatch} play={play} secs={secs} />}
 
         {(typed || reveal) && <p className="vp-word" role="status">
-          {reveal && last ? <Verdict s={s} h={last} name={word.name} me={me} gained={gained} />
+          {reveal && last ? <Verdict s={s} h={last} name={word.name} me={me} gained={gained} gone={gone} />
             : !seated ? <>Watching this one.</>
             : got ? <>You got it! +{speedPoints(s.gotMs[me]!)}. Waiting for the others.</>
             : gaveUp ? <>You passed on this one.</>
@@ -372,11 +372,11 @@ function VoiceControls({ s, me, seated, gone, dispatch, play, secs }: { s: VPSta
   );
 }
 
-function Verdict({ s, h, name, me, gained }: { s: VPState; h: VPHistory; name: string; me: string; gained: number }) {
+function Verdict({ s, h, name, me, gained, gone }: { s: VPState; h: VPHistory; name: string; me: string; gained: number; gone: string[] }) {
   if (s.mode === "all") {
-    const n = Object.keys(h.gotMs).length;
+    const { got: n, of } = tally(s.players, h, gone);
     const first = h.winner;
-    return <><b>{name}</b> · {has(h.gotMs, me) ? `you +${gained}` : n ? `${first} was first` : "nobody got it"}{n > 0 ? ` · ${n} of ${s.players.length}` : ""}</>;
+    return <><b>{name}</b> · {has(h.gotMs, me) ? `you +${gained}` : n ? `${first} was first` : "nobody got it"}{n > 0 ? ` · ${n} of ${of}` : ""}</>;
   }
   if (s.answer === "voice") {
     const other = (p: string) => s.players.find((q) => q !== p) ?? "";

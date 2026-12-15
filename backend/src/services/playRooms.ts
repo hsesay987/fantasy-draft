@@ -1408,6 +1408,7 @@ export function tickRooms(wall = Date.now()) {
     let s = room.state;
     const setup = room.setup;
 
+    s = settleParty(room, s, now); // first, so a clock running out already knows who left
     s = applyAction(setup, s, { type: "tick" }, now);
     s = settleParty(room, s, now);
 

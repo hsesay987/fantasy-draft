@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DUEL_WORDS, GUESS_MS, REVEAL_ALL_MS, REVEAL_MS, DUEL_LEAD, JUDGE_MS, SPEAK_MS, buzz, giveUp, guess, init, mark, nearMiss, redactFor, settle, speedPoints, spoke, tick, winners, type VPState, type VPMode } from "./vowelplay";
+import { DUEL_WORDS, GUESS_MS, REVEAL_ALL_MS, REVEAL_MS, DUEL_LEAD, JUDGE_MS, SPEAK_MS, buzz, giveUp, guess, init, mark, nearMiss, redactFor, settle, speedPoints, spoke, tick, winners, tally, type VPState, type VPMode } from "./vowelplay";
 import { VOWEL_TOPICS, wordsFor } from "../party/vowelWords";
 import { toPuzzle } from "../party/vowelText";
 
@@ -475,5 +475,23 @@ describe("spelling help", () => {
     const s = guess(krillin(), "Ann", "krillion", T0 + 500);
     expect(redactFor(s, "Ann").hinted).toEqual(["Ann"]);
     expect(redactFor(s, "Bo").hinted).toEqual([]);
+  });
+});
+
+describe("a player who left, when the clock runs out", () => {
+  it("gets no 'Missed the word' sip in everyone-competes", () => {
+    let s = mk("all");
+    s = guess(s, "Ann", cur(s).name, T0 + 1000);
+    s = settle(s, ["Cy"], T0 + GUESS_MS);
+    expect(s.phase).toBe("reveal");
+    expect(s.drinks!.calls.filter((c) => c.reason === "Missed the word").map((c) => c.to)).toEqual(["Bo"]);
+  });
+});
+
+describe("tally", () => {
+  it("counts who got a word out of the players still here, keeping a leaver who got it", () => {
+    const h = { name: "x", puzzle: "X", winner: "Ann", gotMs: { Ann: 900, Cy: 2000 } };
+    expect(tally(["Ann", "Bo", "Cy", "Di"], h, ["Cy", "Di"])).toEqual({ got: 2, of: 3 });
+    expect(tally(["Ann", "Bo"], h, [])).toEqual({ got: 2, of: 2 });
   });
 });
