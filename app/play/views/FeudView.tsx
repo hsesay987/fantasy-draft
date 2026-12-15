@@ -12,6 +12,7 @@ import { Sprite } from "../../components/pixel/Sprite";
 import { heart, strikeX } from "../../components/pixel/sprites";
 import { useAiTurn } from "./useAiTurn";
 import { FilmHotAirButton } from "../../reels/HotAirReel";
+import { useAiPaused } from "../../reels/soloFilm";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 
@@ -40,7 +41,9 @@ export function FeudView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
     const t = setTimeout(() => setReview(null), 8000); // online games keep moving
     return () => clearTimeout(t);
   }, [review, ctl.online]);
-  useAiTurn(setup, ctl, `${s.round}-${s.turn}`, 1300, review != null);
+  // While filming, the reel's own Continue holds the AI instead of the page's, which sits under the filming screen.
+  const aiPaused = useAiPaused(review != null);
+  useAiTurn(setup, ctl, `${s.round}-${s.turn}`, 1300, aiPaused);
   // Buzzer on every strike, whoever earned it.
   const totalStrikes = s.rounds.reduce((n, x) => n + x.wrong.length, 0);
   const seenStrikes = useRef(totalStrikes);
@@ -141,7 +144,7 @@ export function FeudView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
             )}
           </form>
           {r.wrong.length > 0 && <p className="mt-3 text-[22px] text-[var(--px-rose)]">NOT ON THE BOARD: {r.wrong.join(", ")}</p>}
-          <div className="mt-4"><FilmHotAirButton s={s} online={ctl.online} /></div>
+          <div className="mt-4"><FilmHotAirButton s={s} online={ctl.online} ais={setup.aiPlayers} /></div>
         </PixelBox>
         )}
       </div>

@@ -47,3 +47,22 @@ describe("summitLayout", () => {
     expect(texts(end)).toEqual(expect.arrayContaining(["16 of 16 right"]));
   });
 });
+
+describe("summitLayout against the AI", () => {
+  const duel = () => J.init({ players: ["You", "Rival AI"], categories: [1, 2, 3, 4].map(cat) as never, seed: 7 });
+
+  it("shows both scores and lets only the player pick on their turn", () => {
+    const s = duel();
+    const mine = summitLayout({ s, seen: 0, me: "You" });
+    expect(texts(mine)).toContain("You 0M · Rival AI 0M");
+    expect(ids(mine)).toHaveLength(16);
+    let t = J.choose(s, "You", 0);
+    t = J.answer(t, "You", t.cells[0]!.answer);
+    const theirs = summitLayout({ s: t, seen: 1, me: "You" });
+    expect(texts(theirs)).toContain("Rival AI is picking…");
+    expect(ids(theirs)).toEqual([]);
+    expect(overFace(theirs)).toEqual([]);
+    const clue = J.choose(t, "Rival AI", 1);
+    expect(ids(summitLayout({ s: clue, seen: 1, me: "You" }))).toEqual([]);
+  });
+});

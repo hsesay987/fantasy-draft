@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FilmSummitButton } from "../../reels/SummitReel";
+import { useAiPaused } from "../../reels/soloFilm";
 import * as J from "../../topicDraft/formats/jeopardy";
 import { useSound } from "../../components/SoundProvider";
 import { WorldScene } from "../../components/pixel/WorldScene";
@@ -37,7 +38,9 @@ export function JeopardyView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl })
     const t = setTimeout(() => setReveal(null), 6000); // online games keep moving
     return () => clearTimeout(t);
   }, [reveal, ctl.online]);
-  useAiTurn(setup, ctl, `${s.resolved}-${s.active}`, 1200, reveal != null);
+  // While filming, the reel's own Continue holds the AI instead of the page's, which sits under the filming screen.
+  const aiPaused = useAiPaused(reveal != null);
+  useAiTurn(setup, ctl, `${s.resolved}-${s.active}`, 1200, aiPaused);
   // One sound per answered clue, for humans and the AI alike: a win chime or a buzzer.
   const seen = useRef(s.resolved);
   useEffect(() => {
@@ -122,7 +125,7 @@ export function JeopardyView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl })
                   ))}
                 </div>
                 <p className="px-note mt-4">Higher camps are harder clues and climb further. A wrong answer slides you back the same amount.</p>
-                <div className="mt-3"><FilmSummitButton s={s} online={ctl.online} /></div>
+                <div className="mt-3"><FilmSummitButton s={s} online={ctl.online} ais={setup.aiPlayers} /></div>
               </div>
             )}
           </PixelBox>
