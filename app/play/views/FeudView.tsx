@@ -11,6 +11,7 @@ import { playerColor } from "../../components/pixel/worlds";
 import { Sprite } from "../../components/pixel/Sprite";
 import { heart, strikeX } from "../../components/pixel/sprites";
 import { useAiTurn } from "./useAiTurn";
+import { FilmHotAirButton } from "../../reels/HotAirReel";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 
@@ -140,6 +141,7 @@ export function FeudView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
             )}
           </form>
           {r.wrong.length > 0 && <p className="mt-3 text-[22px] text-[var(--px-rose)]">NOT ON THE BOARD: {r.wrong.join(", ")}</p>}
+          <div className="mt-4"><FilmHotAirButton s={s} online={ctl.online} /></div>
         </PixelBox>
         )}
       </div>

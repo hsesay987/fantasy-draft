@@ -2,22 +2,16 @@
 
 // Summit's reel (the trivia board, solo: Daily Summit and solo trivia). The Film it button sits in the game; the filming
 // screen is held above it (SummitFilmHost), so it keeps recording through the last answer into the end card.
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { Video } from "lucide-react";
 import * as J from "../topicDraft/formats/jeopardy";
 import { summitLayout } from "./filters/summit";
 import { ReelStage, useCanMakeReels } from "./ReelStage";
+import { setSoloFilming as setFilming, useSoloFilming } from "./soloFilm";
 
 /** One player on their own phone, no rivals taking turns in between. */
 export const summitReelable = (s: J.JeopardyState, online: boolean) => !online && s.players.length === 1;
 
-let filming = false;
-const listeners = new Set<() => void>();
-const setFilming = (v: boolean) => { filming = v; listeners.forEach((l) => l()); };
-const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
-
-/** Whether the filming screen is open, so a page can hold back anything that would unmount it (the Daily's results). */
-export const useSummitFilming = () => useSyncExternalStore(subscribe, () => filming, () => false);
 
 const buttonClass = "px-btn no-underline inline-flex items-center gap-2";
 
@@ -29,7 +23,7 @@ export function FilmSummitButton({ s, online }: { s: J.JeopardyState; online: bo
 }
 
 export function SummitFilmHost({ s, onChoose, onAnswer }: { s: J.JeopardyState; onChoose: (cell: number) => void; onAnswer: (choice: string) => void }) {
-  const open = useSyncExternalStore(subscribe, () => filming, () => false);
+  const open = useSoloFilming();
   useEffect(() => () => setFilming(false), []);
   const [seen, setSeen] = useState(0);
   if (!open || !summitReelable(s, false)) return null;
