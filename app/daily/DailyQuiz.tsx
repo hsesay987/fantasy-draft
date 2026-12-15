@@ -10,7 +10,9 @@ import { DEFAULT_OPTS, type GameSetup } from "../play/types";
 import { useLocalGame } from "../play/useGame";
 import { FeudView } from "../play/views/FeudView";
 import { JeopardyView } from "../play/views/JeopardyView";
-import { SummitFilmHost, useSummitFilming } from "../reels/SummitReel";
+import { HotAirFilmHost } from "../reels/HotAirReel";
+import { useSoloFilming } from "../reels/soloFilm";
+import { SummitFilmHost } from "../reels/SummitReel";
 
 const seedOf = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 
@@ -38,7 +40,7 @@ export function DailyQuiz({ game, puzzle, onFinish }: { game: Exclude<DailyGame,
   const sent = useRef(false);
   const done = isDone(setup, ctl.state);
   // While a reel is filming, the result waits: sending it swaps this page for the stats and would cut the video.
-  const filming = useSummitFilming();
+  const filming = useSoloFilming();
   useEffect(() => {
     if (!done || sent.current || filming) return;
     sent.current = true;
@@ -57,7 +59,9 @@ export function DailyQuiz({ game, puzzle, onFinish }: { game: Exclude<DailyGame,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done, filming]);
 
-  const film = game === "summit" && <SummitFilmHost s={ctl.state as J.JeopardyState} onChoose={(cell) => ctl.dispatch({ type: "choose", by: "YOU", cell })} onAnswer={(choice) => ctl.dispatch({ type: "answer", by: "YOU", choice })} />;
+  const film = game === "summit"
+    ? <SummitFilmHost s={ctl.state as J.JeopardyState} onChoose={(cell) => ctl.dispatch({ type: "choose", by: "YOU", cell })} onAnswer={(choice) => ctl.dispatch({ type: "answer", by: "YOU", choice })} />
+    : <HotAirFilmHost s={ctl.state as FD.FeudState} pool={setup.pool} onAnswer={(choice) => ctl.dispatch({ type: "answer", by: "YOU", choice })} />;
   if (done) return <>{film}<PixelShell world={DAILY_WORLD[game]}><PixelBox><h1>Tallying your run…</h1></PixelBox></PixelShell></>;
   return <>{film}{game === "summit" ? <JeopardyView setup={setup} ctl={ctl} /> : <FeudView setup={setup} ctl={ctl} />}</>;
 }
