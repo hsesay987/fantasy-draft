@@ -212,7 +212,8 @@ export function settle(s: VPState, gone: string[], now: number): VPState {
       return here.every((p) => has(s.marks, p)) ? resolve(s, here, now, gone) : s;
     }
   }
-  if (s.phase === "guess" && s.mode === "all" && allIn(s, gone)) return finish(s, now, { gone });
+  // Everyone-competes: closes once everyone still here is in, or when the clock runs out, so nobody who left is called for a miss.
+  if (s.phase === "guess" && s.mode === "all" && (allIn(s, gone) || now - s.phaseAt >= GUESS_MS)) return finish(s, now, { gone });
   return s;
 }
 
@@ -245,4 +246,9 @@ export function redactFor(s: VPState, me: string | null): VPState {
   // Who has had a suggestion is each seat's own business.
   const hinted = (s.hinted ?? []).filter((p) => p === me);
   return { ...s, words, marks, hinted, seed: 0 };
+}
+
+/** "2 of 3" for a finished word: who named it, out of the players still here plus anyone who named it before leaving. */
+export function tally(players: string[], h: Pick<VPHistory, "gotMs">, gone: string[]): { got: number; of: number } {
+  return { got: Object.keys(h.gotMs).length, of: players.filter((p) => !gone.includes(p) || has(h.gotMs, p)).length };
 }
