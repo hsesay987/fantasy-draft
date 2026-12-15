@@ -31,6 +31,8 @@ type Props<S> = {
   state: S;
   done: boolean;
   onTap: (id: string) => void;
+  /** Longest the filming runs before the end card; FILM_MAX_MS unless a game needs longer. */
+  maxMs?: number;
 };
 
 type Clip = { blob: Blob; url: string; ext: "mp4" | "webm" };
@@ -118,7 +120,7 @@ export function ReelStage<S>(props: Props<S>) {
       } else {
         shapes = [...p.layout(p.state), ...mark()];
         if (p.done && finishAt.current === null) finishAt.current = now + LAST_LOOK_MS;
-        if (finishAt.current === null && now - t0 >= FILM_MAX_MS - END_CARD_MS) finishAt.current = now;
+        if (finishAt.current === null && now - t0 >= (p.maxMs ?? FILM_MAX_MS) - END_CARD_MS) finishAt.current = now;
       }
       want(shapes);
       background();
@@ -127,7 +129,7 @@ export function ReelStage<S>(props: Props<S>) {
     };
 
     const begin = (audio: MediaStreamTrack | null) => {
-      rec = startRecording({ canvas: canvas.current!, audio, maxMs: FILM_MAX_MS + 1_000 });
+      rec = startRecording({ canvas: canvas.current!, audio, maxMs: (latest.current.maxMs ?? FILM_MAX_MS) + 1_000 });
       if (!rec) {
         setError(reelFallback("NoRecorder"));
         setStatus("failed");
