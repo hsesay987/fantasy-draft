@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { FilmSummitButton } from "../../reels/SummitReel";
 import * as J from "../../topicDraft/formats/jeopardy";
 import { useSound } from "../../components/SoundProvider";
 import { WorldScene } from "../../components/pixel/WorldScene";
@@ -121,6 +122,7 @@ export function JeopardyView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl })
                   ))}
                 </div>
                 <p className="px-note mt-4">Higher camps are harder clues and climb further. A wrong answer slides you back the same amount.</p>
+                <div className="mt-3"><FilmSummitButton s={s} online={ctl.online} /></div>
               </div>
             )}
           </PixelBox>
