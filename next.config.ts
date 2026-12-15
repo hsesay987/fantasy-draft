@@ -27,6 +27,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "s4.anilist.co" },
       { protocol: "https", hostname: "raw.githubusercontent.com" },
       { protocol: "https", hostname: "static.wikia.nocookie.net" },
+      { protocol: "https", hostname: "images.openfoodfacts.org" },
+      { protocol: "https", hostname: "images.openbeautyfacts.org" },
+      { protocol: "https", hostname: "images.openproductsfacts.org" },
+      { protocol: "https", hostname: "images.openpetfoodfacts.org" },
     ],
   },
 };
