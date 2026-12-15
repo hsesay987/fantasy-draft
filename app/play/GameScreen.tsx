@@ -2,6 +2,8 @@
 
 import { BlindFilmHost } from "../reels/BlindReel";
 import { SummitFilmHost } from "../reels/SummitReel";
+import { KeepFilmHost } from "../reels/KeepReel";
+import type { KeepState } from "../topicDraft/formats/keep";
 import { HotAirFilmHost } from "../reels/HotAirReel";
 import type { FeudState } from "../topicDraft/formats/feud";
 import type { JeopardyState } from "../topicDraft/formats/jeopardy";
@@ -244,6 +246,7 @@ function LocalGame({ setup }: { setup: GameSetup }) {
       <GameBody setup={setup} ctl={ctl} onNew={() => router.push(setup.pool === "loadout" ? "/" : `/category/${setup.pool}`)} onRematch={rematch} />
       {setup.format === "jeopardy" && <SummitFilmHost s={ctl.state as JeopardyState} ais={setup.aiPlayers} onChoose={(cell, by) => ctl.dispatch({ type: "choose", by, cell })} onAnswer={(choice, by) => ctl.dispatch({ type: "answer", by, choice })} />}
       {setup.format === "feud" && <HotAirFilmHost s={ctl.state as FeudState} pool={setup.pool} ais={setup.aiPlayers} onAnswer={(choice, by) => ctl.dispatch({ type: "answer", by, choice })} />}
+      {setup.format === "keep" && <KeepFilmHost s={ctl.state as KeepState} ais={setup.aiPlayers} byId={ctl.byId} onDecide={(keep, by) => ctl.dispatch({ type: "answer", by, choice: keep ? "keep" : "delete" })} />}
       {setup.format === "blind" && <BlindFilmHost s={ctl.state as BlindState} byId={ctl.byId} onPlace={(rank) => ctl.dispatch({ type: "place", by: (ctl.state as BlindState).players[0]!, rank })} />}
     </>
   );
