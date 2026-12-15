@@ -1,5 +1,10 @@
 "use client";
 
+import { BlindFilmHost } from "../reels/BlindReel";
+import { VoteFilmHost } from "../reels/VoteReel";
+import type { VoteState } from "../topicDraft/formats/vote";
+import { cardLabels } from "../topicDraft/party/decks";
+import type { BlindState } from "../topicDraft/formats/blind";
 import { VetoBar } from "./VetoBar";
 import { fetchStory, type Story } from "./judging";
 import { EliminationBar } from "./EliminationBar";
@@ -58,7 +63,18 @@ const noop = () => {};
 export function GameBody({ screen, ...props }: { setup: GameSetup; ctl: GameCtl; serverVerdict?: Verdict | null; serverStory?: Story | null; onNew?: () => void; onRematch?: () => void; screen?: ScreenProps }) {
   const pausable = props.ctl.online && PARTY_FORMATS.has(props.setup.format) && !isDone(props.setup, props.ctl.state);
   const view = <>{<GameView {...props} />}{pausable && <PauseLayer ctl={props.ctl} />}{vetoOf(props.ctl.state) && <VetoBar setup={props.setup} ctl={props.ctl} />}{!!props.ctl.out?.length && <EliminationBar ctl={props.ctl} done={isDone(props.setup, props.ctl.state)} />}</>;
-  return screen ? <ScreenFrame setup={props.setup} ctl={props.ctl} {...screen}>{view}</ScreenFrame> : view;
+  if (screen) return <ScreenFrame setup={props.setup} ctl={props.ctl} {...screen}>{view}</ScreenFrame>;
+  return <>{view}{props.setup.format === "vote" && props.ctl.filmable && <VoteFilm setup={props.setup} ctl={props.ctl} />}</>;
+}
+
+/** The Vote reel's filming screen, above the game view so it outlives the card and the end of the game. */
+function VoteFilm({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
+  const s = ctl.state as VoteState;
+  const me = ctl.me ?? "";
+  const card = s.cards[s.round];
+  const title = setup.custom?.title || (card ? cardLabels(card, s.deck).title : "Vote");
+  return <VoteFilmHost s={s} me={me} title={title ?? "Vote"} gone={ctl.gone ?? []}
+    onVote={(side) => ctl.dispatch({ type: "vote", by: me, side })} onGuess={(target, side) => ctl.dispatch({ type: "guessVote", by: me, target, side })} />;
 }
 
 /** `onNew` is missing for a guest: only the host takes the room back to the lobby. */
@@ -219,7 +235,12 @@ function LocalGame({ setup }: { setup: GameSetup }) {
     saveSetup({ ...setup, id: `g${Date.now()}`, seed: newSeed() });
     window.location.assign(`/play/${setup.format}/game`);
   }, [setup]);
-  return <GameBody setup={setup} ctl={ctl} onNew={() => router.push(setup.pool === "loadout" ? "/" : `/category/${setup.pool}`)} onRematch={rematch} />;
+  return (
+    <>
+      <GameBody setup={setup} ctl={ctl} onNew={() => router.push(setup.pool === "loadout" ? "/" : `/category/${setup.pool}`)} onRematch={rematch} />
+      {setup.format === "blind" && <BlindFilmHost s={ctl.state as BlindState} byId={ctl.byId} onPlace={(rank) => ctl.dispatch({ type: "place", by: (ctl.state as BlindState).players[0]!, rank })} />}
+    </>
+  );
 }
 
 export default function GameScreen() {

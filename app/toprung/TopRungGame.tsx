@@ -10,6 +10,7 @@ import { useSound } from "../components/SoundProvider";
 import { SecondChance } from "../components/SecondChance";
 import type { TriviaCategory } from "../topicDraft/trivia/types";
 import { LIFELINES, TICK } from "./lifelines";
+import { FilmTopRung } from "../reels/TopRungReel";
 import { endOf, lifelineState, pollShare, safePoints, startClimb } from "./climb";
 import { answer, crowdPoll, cutTwo, LADDER, LEDGES, retry, RUNGS, saveClimb, scoreFraction, swap, walk, type Lifeline, type RungQuestion, type RungState } from "./engine";
 
@@ -182,6 +183,7 @@ export function TopRungGame({ categories, saveKey, onDone, seed, eyebrow = "Free
         </div>
         <p className="tr-score m-0"><b>{shownPoints.toLocaleString("en-US")}</b><span>{shownPoints === 1 ? "point" : "points"}</span></p>
       </header>
+      <FilmTopRung view={{ s, beat }} done={finished} onPick={pick} onNext={nextRung} />
 
       <div ref={sceneRef} className="tr-scene">
         <WorldScene world="ladder" caption={SCENE} track={false} flash={flash} winner={end === "lamp" && !holding ? "YOU" : null} actors={[{ name: "YOU", value: scoreFraction(view) }]} />
