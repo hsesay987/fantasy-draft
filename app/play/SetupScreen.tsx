@@ -80,6 +80,8 @@ function baseOpts(pool: string, format: FormatId): { opts: Opts; missionId: stri
   }
   if (format === "auction") o.timerSeconds = null;
   if (format === "position") { o.roll = true; o.options = 4; o.rerolls = 2; }
+  // Loadout rolls a few options per slot by default: quicker to shop, and the game can be filmed (the full shop cannot).
+  if (format === "loadout") { o.roll = true; o.options = 3; o.rerolls = 1; }
   if (format === "spin") {
     o.options = 3;
     o.rerolls = pool === "pokemon" ? 2 : 1;
