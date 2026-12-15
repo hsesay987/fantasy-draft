@@ -2,6 +2,8 @@
 
 import { BlindFilmHost } from "../reels/BlindReel";
 import { SummitFilmHost } from "../reels/SummitReel";
+import { LoadoutFilmHost } from "../reels/LoadoutReel";
+import type { LoadoutState } from "../topicDraft/formats/loadout";
 import { PositionFilmHost } from "../reels/PositionReel";
 import type { PositionState } from "../topicDraft/formats/position";
 import { KeepFilmHost } from "../reels/KeepReel";
@@ -251,6 +253,8 @@ function LocalGame({ setup }: { setup: GameSetup }) {
       {setup.format === "position" && <PositionFilmHost s={ctl.state as PositionState} ais={setup.aiPlayers} byId={ctl.byId}
         onAssign={(roleId, itemId, by) => ctl.dispatch({ type: "assign", by, roleId, itemId })} onLock={(by) => ctl.dispatch({ type: "lock", by })} onRoll={(slotId, by) => ctl.dispatch({ type: "rollFor", by, slotId })} />}
       {setup.format === "keep" && <KeepFilmHost s={ctl.state as KeepState} ais={setup.aiPlayers} byId={ctl.byId} onDecide={(keep, by) => ctl.dispatch({ type: "answer", by, choice: keep ? "keep" : "delete" })} />}
+      {setup.format === "loadout" && <LoadoutFilmHost s={ctl.state as LoadoutState} ais={setup.aiPlayers} mystery={setup.mystery}
+        onBuy={(slotId, itemId, by) => ctl.dispatch({ type: "buy", by, slotId, itemId })} onRoll={(slotId, by) => ctl.dispatch({ type: "rollFor", by, slotId })} />}
       {setup.format === "blind" && <BlindFilmHost s={ctl.state as BlindState} byId={ctl.byId} onPlace={(rank) => ctl.dispatch({ type: "place", by: (ctl.state as BlindState).players[0]!, rank })} />}
     </>
   );
