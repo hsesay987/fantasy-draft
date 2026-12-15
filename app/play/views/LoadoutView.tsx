@@ -13,6 +13,7 @@ import { useSound } from "../../components/SoundProvider";
 import { AiQuip } from "../../components/AiQuip";
 import { GameFrame } from "../GameFrame";
 import { PickBar } from "../PickBar";
+import { FilmLoadoutButton } from "../../reels/LoadoutReel";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 
@@ -105,6 +106,7 @@ export function LoadoutView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) 
         mystery={setup.mystery}
         right={setup.opts.timerSeconds && player && mine && !ctl.online ? <TimerRing seconds={setup.opts.timerSeconds} resetKey={s.turn} onExpire={() => ctl.dispatch({ type: "auto", by: player })} /> : undefined}
       >
+        <div className="flex justify-center"><FilmLoadoutButton s={s} online={ctl.online} ais={setup.aiPlayers} /></div>
         <div className="rounded-2xl border border-white/10 bg-card/70 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2"><ShieldAlert className="h-5 w-5 text-accent" aria-hidden /><span className="font-semibold">{setup.mystery ? "Mystery opponent" : mission.boss.name}</span><span className="text-sm text-muted-foreground">{setup.mystery ? "" : mission.boss.blurb}</span></div>
