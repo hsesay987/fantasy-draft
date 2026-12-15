@@ -1,5 +1,7 @@
 "use client";
 
+import { BlindFilmHost, ReplayBlind, reelable } from "../reels/BlindReel";
+import type { BlindState } from "../topicDraft/formats/blind";
 import { VetoBar } from "./VetoBar";
 import { fetchStory, type Story } from "./judging";
 import { EliminationBar } from "./EliminationBar";
@@ -161,6 +163,7 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
     return (
       <PageShell width="md">
         <h1 className="text-3xl md:text-4xl">{setup.mission.title}</h1>
+        {setup.format === "blind" && reelable(ctl.state as BlindState, ctl.online) && <div className="my-3"><ReplayBlind byId={ctl.byId} /></div>}
         <VerdictView format={setup.format} verdict={v ?? null} loading={!v} extra={extra} shareText={lines} onAgain={onNew ?? noop} onRematch={onRematch} story={shownStory} storyLoading={storyLoading} rosters={rosters} onShowdown={writeShowdown} />
       </PageShell>
     );
@@ -219,7 +222,12 @@ function LocalGame({ setup }: { setup: GameSetup }) {
     saveSetup({ ...setup, id: `g${Date.now()}`, seed: newSeed() });
     window.location.assign(`/play/${setup.format}/game`);
   }, [setup]);
-  return <GameBody setup={setup} ctl={ctl} onNew={() => router.push(setup.pool === "loadout" ? "/" : `/category/${setup.pool}`)} onRematch={rematch} />;
+  return (
+    <>
+      <GameBody setup={setup} ctl={ctl} onNew={() => router.push(setup.pool === "loadout" ? "/" : `/category/${setup.pool}`)} onRematch={rematch} />
+      {setup.format === "blind" && <BlindFilmHost s={ctl.state as BlindState} byId={ctl.byId} onPlace={(rank) => ctl.dispatch({ type: "place", by: (ctl.state as BlindState).players[0]!, rank })} />}
+    </>
+  );
 }
 
 export default function GameScreen() {
