@@ -10,9 +10,7 @@ import { useSound } from "../components/SoundProvider";
 import { SecondChance } from "../components/SecondChance";
 import type { TriviaCategory } from "../topicDraft/trivia/types";
 import { LIFELINES, TICK } from "./lifelines";
-import { FilmTopRung, ReplayTopRung } from "../reels/TopRungReel";
-import { addMoment, type Moment } from "../reels/timeline";
-import type { TRView } from "../reels/filters/toprung";
+import { FilmTopRung } from "../reels/TopRungReel";
 import { endOf, lifelineState, pollShare, safePoints, startClimb } from "./climb";
 import { answer, crowdPoll, cutTwo, LADDER, LEDGES, retry, RUNGS, saveClimb, scoreFraction, swap, walk, type Lifeline, type RungQuestion, type RungState } from "./engine";
 
@@ -78,14 +76,6 @@ export function TopRungGame({ categories, saveKey, onDone, seed, eyebrow = "Free
 
   const end = s ? endOf(s) : null;
   const holding = !!beat && !beat.open;
-
-  // Every screen of this climb, for a replay video. A fresh climb (nothing answered) starts it over.
-  const [timeline, setTimeline] = useState<Moment<TRView>[]>([]);
-  useEffect(() => {
-    if (!s) return;
-    const fresh = s.picks.length === 0 && s.status === "climbing" && !beat;
-    setTimeline((t) => (fresh ? [{ at: Date.now(), state: { s, beat } }] : addMoment(t, { s, beat }, Date.now())));
-  }, [s, beat]);
 
   // The held breath between the tap and the answer.
   useEffect(() => {
@@ -209,7 +199,6 @@ export function TopRungGame({ categories, saveKey, onDone, seed, eyebrow = "Free
         <EndPanel s={s} end={end} panelRef={endRef} onAgain={onAgain} onContinue={onContinue} continueLabel={continueLabel} backHref={backHref} backLabel={backLabel}
           onRetry={onAgain && !onContinue ? () => { const next = retry(s); saveClimb(saveKey, next); sent.current = false; setBeat(null); setS(next); } : undefined} />
       )}
-      {end && !holding && <div className="tr-actions"><ReplayTopRung timeline={timeline} /></div>}
 
       {(live || holding) && (
         <dl className="tr-stats m-0">

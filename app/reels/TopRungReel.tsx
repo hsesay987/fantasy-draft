@@ -1,11 +1,10 @@
 "use client";
 
-// Top Rung's reels: Film it before the first answer, and Make a replay video once the climb is over.
+// Top Rung's reel: Film it before the first answer.
 import { useState } from "react";
 import { Video } from "lucide-react";
 import { toprungLayout, type TRView } from "./filters/toprung";
 import { ReelStage, useCanMakeReels } from "./ReelStage";
-import type { Moment } from "./timeline";
 
 const buttonClass = "px-btn no-underline inline-flex items-center gap-2";
 
@@ -23,19 +22,7 @@ export function FilmTopRung({ view, done, onPick, onNext }: { view: TRView; done
   return (
     <>
       {fresh && <button type="button" className={buttonClass} onClick={() => setOpen(true)}><Video className="h-4 w-4" aria-hidden /> Film it</button>}
-      {open && <ReelStage mode="film" game="toprung" state={view} done={done} layout={toprungLayout} onTap={tap} onClose={() => setOpen(false)} />}
-    </>
-  );
-}
-
-export function ReplayTopRung({ timeline }: { timeline: Moment<TRView>[] }) {
-  const able = useCanMakeReels();
-  const [open, setOpen] = useState(false);
-  if (!able || timeline.length < 2) return null;
-  return (
-    <>
-      <button type="button" className={buttonClass} onClick={() => setOpen(true)}><Video className="h-4 w-4" aria-hidden /> Make a replay video</button>
-      {open && <ReelStage mode="replay" game="toprung" timeline={timeline} layout={toprungLayout} onClose={() => setOpen(false)} />}
+      {open && <ReelStage game="toprung" state={view} done={done} layout={toprungLayout} onTap={tap} onClose={() => setOpen(false)} />}
     </>
   );
 }
