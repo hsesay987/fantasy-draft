@@ -6,6 +6,7 @@ import { HeroCard } from "../../topicDraft/components/HeroCard";
 import * as K from "../../topicDraft/formats/keep";
 import { useSound } from "../../components/SoundProvider";
 import { GameFrame } from "../GameFrame";
+import { FilmKeepButton } from "../../reels/KeepReel";
 import { Scoreboard, useAiTurn } from "./useAiTurn";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
@@ -32,6 +33,7 @@ export function KeepView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
     <PageShell width="lg">
       <GameFrame kicker={`Keep or Delete · Reveal ${K.revealIndex(s) + 1}/${s.queue.length}`} headline={mine ? `${player}: keep or delete?` : `${player} is deciding…`} mission={setup.mission} mystery={setup.mystery}>
         <Scoreboard rows={s.players.map((p) => ({ name: p, value: `${s.keeps[p]!.length}/${s.size} kept`, active: p === player }))} />
+        <div className="flex justify-center"><FilmKeepButton s={s} online={ctl.online} ais={setup.aiPlayers} /></div>
         <div className="mx-auto w-full max-w-sm space-y-2">
           {item && <HeroCard key={`${item.id}-${player}`} item={item} />}
           {forced && <p className="text-center text-sm text-accent">{forced === "keep" ? "Stream is running out: this one must be kept." : "Roster is full: this one has to go."}</p>}
