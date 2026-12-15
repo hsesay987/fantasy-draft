@@ -1,7 +1,7 @@
 // Pictures for the reel canvas. A picture drawn from another site without CORS would taint the canvas and stop the recording,
 // so pictures come through Next's image route on TopPic's own origin, and only from the hosts the games use.
 
-export const REEL_IMAGE_HOSTS = ["thumb.wikimedia.org", "upload.wikimedia.org", "cdn.jsdelivr.net", "flagcdn.com", "s4.anilist.co", "raw.githubusercontent.com", "static.wikia.nocookie.net"];
+export const REEL_IMAGE_HOSTS = ["thumb.wikimedia.org", "upload.wikimedia.org", "cdn.jsdelivr.net", "flagcdn.com", "s4.anilist.co", "raw.githubusercontent.com", "static.wikia.nocookie.net", "images.openfoodfacts.org", "images.openbeautyfacts.org", "images.openproductsfacts.org", "images.openpetfoodfacts.org"];
 
 /** The same-origin address to draw `src` from, or null when it can't be drawn safely. `w` must be one of Next's image sizes. */
 export function canvasImageUrl(src: string | null | undefined, w = 256): string | null {

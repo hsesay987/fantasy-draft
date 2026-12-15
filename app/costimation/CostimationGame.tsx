@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FilmCostimation } from "../reels/CostimationReel";
+import { canvasImageUrl } from "../reels/images";
 import Link from "next/link";
 import { useSound } from "../components/SoundProvider";
 import { PixelBox, PixelButton, PixelShell } from "../components/pixel/PixelUI";
@@ -200,9 +202,25 @@ export function Play({ bank, filters, currency, total: totalIn, toggles, onExit,
   const ranking = Object.entries(progress).sort((a, b) => b[1] - a[1]);
   const blur = toggles.fog ? FOG[round?.hints ?? 0]! : 0;
 
+  const film = (
+    <FilmCostimation
+      view={{
+        round: roundNo, total, spinning, guess, hints: round?.hintText ?? [], nudge: round && !result ? round.nudge ?? undefined : undefined,
+        left: toggles.timer && round && !result ? left : undefined, altitude: progress.YOU ?? 0, done,
+        product: round ? { name: round.product.name, pic: blur > 0 ? null : canvasImageUrl(round.product.imageUrl), sub: [round.product.store, round.product.countryName].filter(Boolean).join(" · "), currency: round.currency } : null,
+        result: result && round ? { close: result.close, rank: rankOf(result.close), price: money(round.truth, round.currency), yours: money(result.guess, round.currency), truth: round.truth, guess: result.guess } : undefined,
+        ranking: done ? ranking : undefined,
+      }}
+      fresh={roundNo === 1 && !result && (round?.tries ?? 0) === 0 && !guess && !spinning}
+      canSpin={!daily && !round && !spinning} onSpin={() => void spin()}
+      onGuess={setGuess} onLock={() => lock()} canHint={!!round && round.hints < 2 && !result} onHint={hint}
+      onNext={done ? undefined : next} />
+  );
+
   return (
     <PixelShell world="launch">
       <div className="space-y-6">
+        {film}
         <WorldScene world="launch" caption="Altitude" actors={players.map((p) => ({ name: p, value: progress[p] ?? 0 }))} winner={done && !daily && ranking[0]![1] > (ranking[1]?.[1] ?? -1) ? ranking[0]![0] : null}
           flash={result ? { key: roundNo, good: result.close >= 0.6 } : undefined} />
         <div className="grid items-start gap-6 md:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
