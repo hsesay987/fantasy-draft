@@ -10,6 +10,7 @@ import { AiQuip } from "../../components/AiQuip";
 import * as P from "../../topicDraft/formats/position";
 import { useSound } from "../../components/SoundProvider";
 import { GameFrame } from "../GameFrame";
+import { FilmPositionButton } from "../../reels/PositionReel";
 import { TurnClock, pickClock } from "./TurnClock";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
@@ -135,6 +136,7 @@ export function PositionView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl })
   return (
     <PageShell width="lg">
       <GameFrame kicker={rolled ? "Positions · Random roll" : "Positions"} headline={`${current}: assign your lineup`} mission={setup.mission} mystery={setup.mystery} right={clock ? <TurnClock deadline={clock.deadline} total={clock.total} offset={ctl.offset} paused={ctl.paused} /> : undefined}>
+        <div className="flex justify-center"><FilmPositionButton s={s} online={ctl.online} ais={setup.aiPlayers} /></div>
         <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
           <section aria-label={rolled ? "Rolled options" : "Your hand"} className="space-y-3">
             <PoolOptions prefs={poolPrefs} onChange={setPoolPrefs} search={false} />
