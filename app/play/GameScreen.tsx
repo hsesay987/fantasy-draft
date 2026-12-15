@@ -1,6 +1,6 @@
 "use client";
 
-import { BlindFilmHost, ReplayBlind, reelable } from "../reels/BlindReel";
+import { BlindFilmHost } from "../reels/BlindReel";
 import type { BlindState } from "../topicDraft/formats/blind";
 import { VetoBar } from "./VetoBar";
 import { fetchStory, type Story } from "./judging";
@@ -163,7 +163,6 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
     return (
       <PageShell width="md">
         <h1 className="text-3xl md:text-4xl">{setup.mission.title}</h1>
-        {setup.format === "blind" && reelable(ctl.state as BlindState, ctl.online) && <div className="my-3"><ReplayBlind byId={ctl.byId} /></div>}
         <VerdictView format={setup.format} verdict={v ?? null} loading={!v} extra={extra} shareText={lines} onAgain={onNew ?? noop} onRematch={onRematch} story={shownStory} storyLoading={storyLoading} rosters={rosters} onShowdown={writeShowdown} />
       </PageShell>
     );

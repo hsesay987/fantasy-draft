@@ -1,6 +1,6 @@
 # Game reels: film a game like a TikTok filter, or get a replay video
 
-Date: 2026-12-15. Status: draft for the owner's approval.
+Date: 2026-12-15. Status: approved. Update 2026-12-15: the owner deferred replay videos. Build the filters only; decide on replays after every filter is done.
 
 ## Intent
 
