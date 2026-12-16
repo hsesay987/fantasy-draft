@@ -50,7 +50,7 @@ import { VOWEL_TOPICS } from "../shared/topicDraft/party/vowelTopics";
 import { TRIVIA_POOLS } from "../shared/topicDraft/trivia";
 import { deckOf } from "../shared/topicDraft/party/decks";
 import { NOT_PUBLISHED, PRIVATE_ONLY, isCustomDeckPool } from "./customDeck";
-import type { SetupCustom } from "../shared/topicDraft/custom";
+import { draftRoomSize, type SetupCustom } from "../shared/topicDraft/custom";
 import { insyncDeckOf } from "../shared/topicDraft/party/insyncDecks";
 import { mixTitle, poolIdsFor, poolTitleFor } from "../shared/topicDraft/party/pools";
 import { addGame, awardsFor, standings, type Awards, type Tournament } from "../shared/topicDraft/party/tournament";
@@ -208,11 +208,13 @@ export function sanitizeSetup(input: any): GameSetup | null {
   const isLoadout = format === "loadout";
   const pool = isLoadout ? "loadout" : clean(input.pool, 30);
   const meta = CATALOG_META.find((m) => m.id === pool);
-  if (!isLoadout && (!meta || meta.kind !== "character")) return null;
+  // A community draft pool: the route loads its things and lenses (withCustom); nothing the client sends about them is kept.
+  const communityPool = isCustomDeckPool(format, pool);
+  if (!isLoadout && !communityPool && (!meta || meta.kind !== "character")) return null;
 
   const o = input.opts ?? {};
   const keys = meta?.statKeys ?? [];
-  const custom: Item[] = (Array.isArray(o.customItems) ? o.customItems : []).slice(0, 10).flatMap((c: any, i: number) => {
+  const custom: Item[] = (Array.isArray(o.customItems) && !communityPool ? o.customItems : []).slice(0, 10).flatMap((c: any, i: number) => {
     const name = clean(c?.name, 40);
     if (!name || !keys.length) return [];
     const stats = Object.fromEntries(keys.map((k) => [k, num(c?.stats?.[k], 10, 100, 60)]));
@@ -244,7 +246,7 @@ export function sanitizeSetup(input: any): GameSetup | null {
   const mission = isLoadout && loadout
     ? { id: loadout.id, title: loadout.title, blurb: loadout.blurb, weights: { power: 1 } }
     : { id: clean(input.mission?.id, 40) || "custom", title: clean(input.mission?.title, 80) || "Draft", blurb: clean(input.mission?.blurb, 200), weights: weights(input.mission?.weights, keys) };
-  if (!isLoadout && !Object.keys(mission.weights).length) return null;
+  if (!isLoadout && !communityPool && !Object.keys(mission.weights).length) return null;
 
   const poolSize = getCatalog(pool).length + custom.length;
   const opts = {
@@ -264,7 +266,7 @@ export function sanitizeSetup(input: any): GameSetup | null {
     handExtra: num(o.handExtra, 0, 4, 2), rankSize: num(o.rankSize, 4, 10, 6),
     ...(vetoOn(format, o.veto) ? { veto: vetoCount(o.veto) } : {}),
   };
-  if (!isLoadout && poolSize < DRAFT_SEATS * 2) return null;
+  if (!isLoadout && !communityPool && poolSize < DRAFT_SEATS * 2) return null;
 
   return { id: "", format, pool, players: [], aiPlayers: [], mission, mystery: !!input.mystery, loadout, roles: format === "position" ? roles : [], opts, seed: 0 };
 }
@@ -395,9 +397,19 @@ export function getRoom(c: string): Room | undefined {
 
 /** A room can be opened with a game already picked, or empty so the host picks one in the lobby. */
 /** A setup on a community deck gets the loaded deck and its title; without the deck it can't be played. */
+/** Games that deal from a community draft pool rather than a party deck. */
+const DRAFT_DECK_FORMATS = new Set<FormatId>(["snake", "spin", "auction", "blind", "keep"]);
+
 function withCustom(setup: GameSetup, custom?: SetupCustom): GameSetup | { error: string } {
   if (!isCustomDeckPool(setup.format, setup.pool)) return setup;
   if (!custom) return { error: NOT_PUBLISHED };
+  if (custom.draft || DRAFT_DECK_FORMATS.has(setup.format)) {
+    const draft = custom.draft;
+    if (!draft?.items.length || !draft.missions.length) return { error: NOT_PUBLISHED };
+    const mission = draft.missions.find((m) => m.id === setup.mission.id) ?? draft.missions[0]!;
+    // The things travel once, in opts.customItems; the stored deck keeps only its lenses, so snapshots don't carry them twice.
+    return { ...setup, custom: { ...custom, draft: { items: [], missions: draft.missions } }, mission, opts: { ...setup.opts, customItems: draft.items } };
+  }
   return { ...setup, custom, mission: { ...setup.mission, title: setup.mission.title.replace(setup.pool, custom.title) } };
 }
 
@@ -769,7 +781,14 @@ export function startRoom(room: Room, token: unknown, quiz?: QuizData): { ok: tr
   // Same with sip cards on: a card to this seat would read as the call to the whole table.
   if (room.setup.opts.drinking && PARTY_FORMATS.has(room.setup.format) && here.includes(GROUP_CALL)) return { error: `Drinking mode can't have a player named "${GROUP_CALL}". Rejoin with another name.` };
   if (room.setup.format === "vowelplay" && room.setup.opts.vowelMode === "duel" && here.length !== 2) return { error: "Head to head takes exactly 2 players" };
-  const setup = { ...room.setup, ...(quiz ? { quiz } : {}), players: here, seed: (Math.random() * 2 ** 31) | 0 };
+  // A community draft pool gives each player 2 to 5 picks, sized for whoever is here now.
+  let sized: Partial<GameSetup["opts"]> = {};
+  if (room.setup.custom?.draft) {
+    const fit = draftRoomSize(room.setup.opts.customItems.length, here.length);
+    if ("error" in fit) return fit;
+    sized = fit;
+  }
+  const setup = { ...room.setup, ...(quiz ? { quiz } : {}), players: here, seed: (Math.random() * 2 ** 31) | 0, opts: { ...room.setup.opts, ...sized } };
   // The screen host is no player: it can't sit in a team map, so a stale entry for its name goes.
   if (setup.opts.teamMap) setup.opts = { ...setup.opts, teamMap: Object.fromEntries(Object.entries(setup.opts.teamMap).filter(([n]) => here.includes(n))) };
   if (setup.format === "vote" || setup.format === "insync") setup.opts = { ...setup.opts, avoid: room.seen.slice(-200) }; // new cards on a rematch

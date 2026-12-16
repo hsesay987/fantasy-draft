@@ -1,12 +1,12 @@
 // Community decks in rooms: a room game may use the pool `custom:<slug>` for Vote, In Sync, Say Less, Dodge or NPAT
-// questions, and Party Trivia or Top Rung may play a Summit board.
+// questions, Party Trivia or Top Rung may play a Summit board, and the draft games may play a draft pool.
 // The server loads the published deck here and hands it to the room as `setup.custom`; clients never send its contents.
 import { checkCustom, customDeck, customQuiz, customText, type CustomKind, type SetupCustom } from "../shared/topicDraft/custom";
 import type { QuizData } from "../shared/topicDraft/trivia/types";
 import type { FormatId } from "../shared/play/types";
 import type { CustomStore } from "./customGames.service";
 
-const DECK_KIND: Partial<Record<FormatId, CustomKind>> = { vote: "vote", insync: "insync", sayless: "sayless", dodge: "dodge", npat: "npat", partytrivia: "summit", toprung: "summit" };
+const DECK_KIND: Partial<Record<FormatId, CustomKind>> = { vote: "vote", insync: "insync", sayless: "sayless", dodge: "dodge", npat: "npat", partytrivia: "summit", toprung: "summit", snake: "draft", spin: "draft", auction: "draft", blind: "draft", keep: "draft" };
 const POOL = /^custom:([a-z0-9]{8})$/;
 
 /** True when `pool` names a community deck and `format` is a game that can play one. */
