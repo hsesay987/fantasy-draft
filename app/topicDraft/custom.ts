@@ -41,7 +41,7 @@ export type CustomCriteria = { topic: string; missions: { title: string; blurb?:
 
 export type CustomContent = CustomDraft | CustomSummit | CustomHotAir | CustomVote | CustomInSync | CustomSayLess | CustomDodge | CustomNpat | CustomCriteria;
 /** A published deck as a room's setup carries it: the engines deal from these instead of a built-in deck. */
-export type SetupCustom = { slug: string; title: string; /** An 18+ deck: its rooms only list for players with 18+ on. */ mature?: boolean; /** The host's own deck, not published yet: private rooms only. */ unpublished?: true; ask?: string; cards?: VoteCard[]; pairs?: Pair[]; words?: SayWord[]; categories?: string[]; questions?: string[] };
+export type SetupCustom = { slug: string; title: string; /** An 18+ deck: its rooms only list for players with 18+ on. */ mature?: boolean; /** The host's own deck, not published yet: private rooms only. */ unpublished?: true; ask?: string; cards?: VoteCard[]; pairs?: Pair[]; words?: SayWord[]; categories?: string[]; questions?: string[]; /** A draft pool in a room: set only by the server's loader, never sent by a client. */ draft?: { items: Item[]; missions: Scenario[] } };
 export type CustomGameData = { kind: CustomKind; title: string; description: string; content: CustomContent };
 
 /** `room`: the game only runs in online rooms, so its deck is played from a room. */
@@ -299,9 +299,24 @@ export function customSetup(g: CustomGameData, slug: string, play: CustomPlay): 
   };
 }
 
+/** A published draft pool as a room plays it: every thing and every way to judge, loaded by the server. */
+export function customDraftDeck(g: CustomGameData, slug: string): SetupCustom {
+  const d = g.content as CustomDraft;
+  return { slug, title: g.title, draft: { items: customItems(d), missions: customMissions(d) } };
+}
+
+/** Team size for a draft pool in a room, the rule solo uses: each player gets 2 to 5 picks. */
+export function draftRoomSize(items: number, players: number): { teamSize: number; rankSize: number; budget: number } | { error: string } {
+  const perPlayer = Math.floor(items / Math.max(players, 1));
+  if (perPlayer < 2) return { error: `This pool has ${items} things: up to ${Math.floor(items / 2)} players` };
+  const teamSize = Math.min(5, perPlayer);
+  return { teamSize, rankSize: Math.max(3, Math.min(8, items)), budget: teamSize * 5 };
+}
+
 /** A published party deck as the engines deal from it. Ids carry `cu-` so they never collide with built-in cards. */
 export function customDeck(g: CustomGameData, slug: string): SetupCustom {
   const base = { slug, title: g.title };
+  if (g.kind === "draft") return customDraftDeck(g, slug);
   if (g.kind === "vote") return { ...base, ...((g.content as CustomVote).ask ? { ask: (g.content as CustomVote).ask } : {}), cards: (g.content as CustomVote).cards.map((x, i) => ({ id: `cu-${i + 1}`, prompt: x.prompt, a: x.a, b: x.b })) };
   if (g.kind === "insync") return { ...base, pairs: (g.content as CustomInSync).pairs.map((x, i) => ({ id: `cu-${i + 1}`, left: x.left, right: x.right })) };
   if (g.kind === "sayless") return { ...base, words: (g.content as CustomSayLess).words.map((x) => ({ name: x.name, par: x.par })) };

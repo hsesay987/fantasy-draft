@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { applyAction, buildTeams, currentTurn, initGame, isDone, type GameState } from "./core";
-import { checkCustom, criteriaMissions, customDeck, customItems, customMissions, customSetup, customStatName, customSummary, customText, CUSTOM_KINDS, type CustomDraft, type CustomGameData } from "./custom";
+import { checkCustom, criteriaMissions, customDeck, customDraftDeck, draftRoomSize, customItems, customMissions, customSetup, customStatName, customSummary, customText, CUSTOM_KINDS, type CustomDraft, type CustomGameData } from "./custom";
 import * as B from "./formats/blind";
 import * as A from "./formats/auction";
 import * as J from "./formats/jeopardy";
@@ -235,3 +235,23 @@ describe("batch 3: draft missions for a built-in topic", () => {
   });
 });
 
+
+describe("community draft pools in rooms", () => {
+  it("carries every thing and every lens of a draft pool", () => {
+    const g = ok(draft());
+    const deck = customDraftDeck(g, "abcd2345");
+    expect(deck.slug).toBe("abcd2345");
+    expect(deck.title).toBe("Pizza toppings");
+    expect(deck.draft!.items.map((i) => i.id)).toEqual(customItems(g.content as CustomDraft).map((i) => i.id));
+    expect(deck.draft!.items[0]!.id).toMatch(/^cu-0-/);
+    expect(deck.draft!.missions[0]!.id).toBe("lens-0");
+    expect(customDeck(g, "abcd2345").draft).toEqual(deck.draft);
+  });
+
+  it("sizes teams from the pool and the players", () => {
+    expect(draftRoomSize(8, 4)).toEqual({ teamSize: 2, rankSize: 8, budget: 10 });
+    expect(draftRoomSize(30, 2)).toEqual({ teamSize: 5, rankSize: 8, budget: 25 });
+    expect(draftRoomSize(9, 3)).toEqual({ teamSize: 3, rankSize: 8, budget: 15 });
+    expect(draftRoomSize(8, 5)).toEqual({ error: "This pool has 8 things: up to 4 players" });
+  });
+});
