@@ -21,7 +21,7 @@ import { MatureGate, useShowMature } from "../mature";
 
 const REASONS = [["offensive", "Offensive"], ["wrong", "Wrong answers"], ["spam", "Spam"], ["copied", "Copied"], ["other", "Something else"]] as const;
 
-/** One published community game: what's in it, and a way to play it (here, or in a room for the party decks). */
+/** One published community game: what's in it, and a way to play it (here, or in a room). */
 export default function CommunityGamePage() {
   const { slug } = useParams<{ slug: string }>();
   const router = useRouter();
@@ -85,7 +85,9 @@ export default function CommunityGamePage() {
     const pool = `custom:${slug}`;
     // A community NPAT deck is a list of questions: the server plays it in question style whatever is asked.
     const opts = roomFormat === "npat" ? { npatStyle: "question" } : {};
-    const r = await createRoom({ format: roomFormat, pool, pools: [pool], opts } as never, me);
+    // A draft pool plays the game and lens picked above; the server loads its things.
+    const setup = game!.kind === "draft" ? { format, pool, pools: [pool], mission: { id: `lens-${lens}` }, opts: {} } : { format: roomFormat, pool, pools: [pool], opts };
+    const r = await createRoom(setup as never, me);
     setBusy(false);
     if (!r.ok) return setMsg(r.data.error ?? "Couldn't open a room.");
     saveToken(r.data.code, r.data.token);
@@ -166,6 +168,12 @@ export default function CommunityGamePage() {
             <Field label="Your name"><input className={controlCls} value={name} onChange={(e) => setName(e.target.value)} maxLength={20} placeholder="You" /></Field>
             <Field label="AI opponents"><Stepper value={bots} min={game.kind === "draft" ? 1 : 0} max={3} onChange={setBots} label="AI opponents" /></Field>
             <Button onClick={playHere} disabled={!data}><Play className="mr-2 inline h-4 w-4" />Play</Button>
+            {game.kind === "draft" && (
+              <div className="space-y-3 border-t border-white/10 pt-4">
+                <p className="text-sm text-muted-foreground">Or draft it with friends in a room, everyone on their own phone. Teams are sized for whoever joins.</p>
+                <Button variant="ghost" onClick={playInRoom} disabled={busy || !data}><Users className="mr-2 inline h-4 w-4" />Play in a room</Button>
+              </div>
+            )}
             {meta.rooms?.length ? (
               <div className="space-y-3 border-t border-white/10 pt-4">
                 <p className="text-sm text-muted-foreground">Or play it in a room, with everyone on their own phone.</p>
