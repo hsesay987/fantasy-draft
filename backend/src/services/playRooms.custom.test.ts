@@ -27,12 +27,14 @@ const row = (over: Partial<Row>): Row => ({
 const storeWith = (r: Row | null) => ({ bySlug: async () => r }) as unknown as CustomStore;
 
 describe("community decks in rooms", () => {
-  it("accepts a custom pool only for the four deck games", () => {
+  it("accepts a custom pool only for the deck games and the draft games", () => {
     expect(isCustomDeckPool("dodge", POOL)).toBe(true);
-    expect(isCustomDeckPool("snake", POOL)).toBe(false);
+    expect(isCustomDeckPool("snake", POOL)).toBe(true);
+    expect(isCustomDeckPool("position", POOL)).toBe(false);
     expect(isCustomDeckPool("dodge", "custom:../x")).toBe(false);
     expect(sanitizeSetup({ format: "dodge", pool: POOL, pools: [POOL] })?.pool).toBe(POOL);
-    expect(sanitizeSetup({ format: "snake", pool: POOL })).toBeNull();
+    expect(sanitizeSetup({ format: "snake", pool: POOL, mission: { id: "lens-1" } })?.pool).toBe(POOL);
+    expect(sanitizeSetup({ format: "position", pool: POOL })).toBeNull();
   });
 
   it("loads only a published deck of the right kind", async () => {
@@ -170,3 +172,63 @@ describe("batch 3: community draft missions in rooms", () => {
   });
 });
 
+
+describe("community draft pools in rooms", () => {
+  const draftContent = {
+    noun: "Ninja", stats: ["Chakra", "Speed"],
+    items: Array.from({ length: 8 }, (_, i) => ({ name: `Ninja ${i + 1}`, values: [20 + i * 9, 90 - i * 8] })),
+    lenses: [{ title: "Strongest", weights: [3, 1] }, { title: "Fastest", weights: [0, 3] }],
+  };
+  const draftRow = row({ kind: "draft", title: "Naruto pool", content: draftContent });
+  async function deck() {
+    const r = await loadCustomDeck(storeWith(draftRow), "snake", POOL);
+    if (!r.ok) throw new Error(r.error);
+    return r.custom;
+  }
+
+  it("loads a draft pool for the draft games only", async () => {
+    expect((await deck()).draft!.items).toHaveLength(8);
+    expect(await loadCustomDeck(storeWith(draftRow), "dodge", POOL)).toEqual({ ok: false, error: "That community deck is for a different game" });
+    expect(await loadCustomDeck(storeWith(row({})), "snake", POOL)).toEqual({ ok: false, error: "That community deck is for a different game" });
+  });
+
+  it("plays the server's things with the lens the host asked for", async () => {
+    const sent = { name: "Fake", stats: { c0: 100 } };
+    const made = createRoom({ format: "snake", pool: POOL, mission: { id: "lens-1" }, opts: { customItems: [sent] } }, "Ann", undefined, await deck()) as Made;
+    const s = made.room.setup!;
+    expect(s.opts.customItems.map((i) => i.name)).toEqual(draftContent.items.map((i) => i.name));
+    expect(s.mission.title).toBe("Fastest");
+    expect(Object.keys(s.mission.weights).length).toBeGreaterThan(0);
+    expect(s.custom?.title).toBe("Naruto pool");
+  });
+
+  it("falls back to the first lens when the asked one is unknown", async () => {
+    const made = createRoom({ format: "snake", pool: POOL, mission: { id: "lens-9" } }, "Ann", undefined, await deck()) as Made;
+    expect(made.room.setup!.mission.title).toBe("Strongest");
+  });
+
+  it("needs the loaded pool", () => {
+    expect(createRoom({ format: "snake", pool: POOL }, "Ann")).toEqual({ error: "That community deck isn't published" });
+  });
+
+  it("sizes teams when the host starts, and refuses too many players", async () => {
+    const { r, ann } = seated({ format: "snake", pool: POOL, mission: { id: "lens-0" } }, await deck());
+    expect(startRoom(r, ann)).toEqual({ ok: true });
+    expect(r.setup!.opts.teamSize).toBe(2);
+    expect(r.state).toBeTruthy();
+
+    const big = seated({ format: "snake", pool: POOL, mission: { id: "lens-0" } }, await deck());
+    joinRoom(big.r.code, "Dan");
+    joinRoom(big.r.code, "Eve");
+    expect(startRoom(big.r, big.ann)).toEqual({ error: "This pool has 8 things: up to 4 players" });
+    expect(big.r.status).toBe("lobby");
+  });
+
+  it("re-sizes for a different number of players on a new game", async () => {
+    const made = createRoom({ format: "auction", pool: POOL, mission: { id: "lens-0" } }, "Ann", undefined, await deck()) as Made;
+    joinRoom(made.room.code, "Bob");
+    expect(startRoom(made.room, made.seat.token)).toEqual({ ok: true });
+    expect(made.room.setup!.opts.teamSize).toBe(4);
+    expect(made.room.setup!.opts.budget).toBe(20);
+  });
+});
