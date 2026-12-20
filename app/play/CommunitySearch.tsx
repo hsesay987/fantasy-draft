@@ -9,7 +9,8 @@ import { customApi, type GameCard } from "../lib/communityApi";
 import { useShowMature } from "../community/mature";
 import { communityBadge, popularity } from "../community/popularity";
 
-export function CommunitySearch() {
+/** `onPick`, in a room, takes the pool straight into the room instead of opening its page. */
+export function CommunitySearch({ onPick, disabled }: { onPick?: (g: GameCard) => void; disabled?: boolean } = {}) {
   const [mature] = useShowMature();
   const [q, setQ] = useState("");
   const [found, setFound] = useState<{ q: string; games: GameCard[] } | null>(null);
@@ -34,9 +35,10 @@ export function CommunitySearch() {
         <p className="text-sm text-muted-foreground">{found.q.trim() ? `No community drafts match "${found.q.trim()}".` : "No community drafts yet."} <Link href="/create/draft" className="text-secondary underline">Make one</Link></p>
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2" aria-label="Community drafts">
-          {found.games.map((g) => (
-            <li key={g.slug}>
-              <Link href={`/community/${g.slug}`} className="block min-h-11 rounded-xl border border-white/10 bg-white/5 p-3 hover:bg-white/10">
+          {found.games.map((g) => {
+            const cls = "block min-h-11 w-full rounded-xl border border-white/10 bg-white/5 p-3 text-left hover:bg-white/10";
+            const card = (
+              <>
                 <span className="flex flex-wrap items-center gap-2">
                   <b className="break-words">{g.title}</b>
                   {communityBadge(g) && <span className="rounded bg-secondary/20 px-1.5 py-0.5 text-xs font-semibold text-secondary">{communityBadge(g)}</span>}
@@ -44,9 +46,10 @@ export function CommunitySearch() {
                 </span>
                 <span className="block text-sm text-muted-foreground">by {g.author} · {g.summary}</span>
                 <span className="block text-sm text-muted-foreground">{popularity(g)}</span>
-              </Link>
-            </li>
-          ))}
+              </>
+            );
+            return <li key={g.slug}>{onPick ? <button type="button" disabled={disabled} className={cls} onClick={() => onPick(g)}>{card}</button> : <Link href={`/community/${g.slug}`} className={cls}>{card}</Link>}</li>;
+          })}
         </ul>
       )}
     </div>

@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Check, Copy, Crown, ExternalLink, UserX, ListOrdered, LogOut, Play, RefreshCw, Shuffle, Trophy, Tv, Users } from "lucide-react";
-import { Button, Card, GameTile, IconBadge, PageHeader, PageShell, Panel, controlCls } from "../../components/ui";
+import { Button, Card, Chip, GameTile, IconBadge, PageHeader, PageShell, Panel, controlCls } from "../../components/ui";
 import { GameBody } from "../../play/GameScreen";
 import SetupScreen from "../../play/SetupScreen";
 import { FORMATS, PARTY_GAMES, ROOM_GAMES, formatMeta } from "../../play/formats";
@@ -18,13 +18,16 @@ import { RUNGS } from "../../topicDraft/toprung/ladder";
 import { category } from "../../play/categories";
 import { vowelTopicTitle } from "../../topicDraft/party/vowelTopics";
 import { HostRoomSettings, ReportButton } from "../../play/views/RoomSettings";
-import { clearToken, endTournament, joinRoom, kickPlayer, leaveRoom, loadToken, roomToLobby, saveToken, setScreen, startRoom, startTournament, type RoomSnapshot } from "../../play/onlineApi";
+import { clearToken, endTournament, joinRoom, kickPlayer, leaveRoom, loadToken, roomToLobby, saveToken, setRoomGame, setScreen, startRoom, startTournament, type RoomSnapshot } from "../../play/onlineApi";
 import { addToPlan, fitsTable, PLAN_MAX, planEntries, planReady, resultsActions, seatsNeeded, slotsOf, type PlanSlot } from "../../play/tournamentPlan";
 import { startPools, usesPartySetup } from "../../play/topicOptions";
 import { ChampionScreen, LineupPanel, TournamentBoard, TournamentCard, type LiveTournament } from "../../play/views/TournamentSetup";
 import { useRemoteCtl, useRemoteRoom } from "../../play/useRemoteGame";
 import { loadPrefs, savePrefs } from "../../play/storage";
 import { useAuth } from "../../hooks/useAuth";
+import { KeepPlaying } from "../../community/KeepPlaying";
+import { draftFormats, lensOf, roomDraftSetup, slugOfPool } from "../../community/play";
+import { draftRoomSize } from "../../topicDraft/custom";
 import { STAT_LEAGUES, statRoomHref } from "../../lib/statRooms";
 import { track } from "../../lib/analytics";
 import { PARTY_FORMATS, type FormatId, type GameSetup } from "../../play/types";
@@ -39,7 +42,7 @@ const topicLine = (format: FormatId, title: string | undefined): string | null =
 const isVowel = (format: string) => format === "vowelplay" || format === "vowelparty";
 /** The game's topic as a short line: a party game's own title, else the deck or category it plays from. */
 const topicOf = (setup: GameSetup): string | null | undefined =>
-  PARTY_FORMATS.has(setup.format) ? topicLine(setup.format, setup.mission.title) : isVowel(setup.format) ? vowelTopicTitle(setup.pool) : setup.format === "vote" ? deckOf(setup.pool)?.title : setup.format === "insync" ? insyncDeckOf(setup.pool)?.title : category(setup.pool)?.title;
+  PARTY_FORMATS.has(setup.format) ? topicLine(setup.format, setup.mission.title) : isVowel(setup.format) ? vowelTopicTitle(setup.pool) : setup.format === "vote" ? deckOf(setup.pool)?.title : setup.format === "insync" ? insyncDeckOf(setup.pool)?.title : category(setup.pool)?.title ?? setup.custom?.title;
 /** The seats that play: everyone but the screen host. */
 const playingSeats = (snap: RoomSnapshot) => snap.seats.filter((s) => !s.screen);
 const DUEL_ONLY = "Head to head takes exactly 2 players";
@@ -133,6 +136,16 @@ export default function RoomPage() {
       if (!r.ok) setError(r.data.error ?? "Couldn't start");
       else await refresh();
     };
+    /** The host's next community game: set it, then start it (or stop in the lobby to choose how it plays). */
+    const playNext = async (slug: string, format: FormatId, lens: number, go: boolean) => {
+      setBusy(true);
+      setError(null);
+      const set = await setRoomGame(code, token, roomDraftSetup(slug, format, lens));
+      const r = set.ok && go ? await startRoom(code, token) : set;
+      setBusy(false);
+      if (!r.ok) setError(r.data.error ?? "Couldn't set the game");
+      if (set.ok) await refresh();
+    };
     const t = snap.tournament as LiveTournament | undefined;
     const last = t?.games[t.games.length - 1];
     // A page opened mid-results has not seen the game start: only a tournament still running counted it for sure.
@@ -156,6 +169,9 @@ export default function RoomPage() {
         )}
         {night && !snap.screen && <div className="pixel mx-auto max-w-xl px-1 py-2">{night}</div>}
         <PlayingRoom code={code} token={token} refresh={refresh} snap={{ ...snap, setup }} offset={offset} dispatch={dispatchRemote} onNew={actions.lobby ? toLobby : undefined} onRematch={actions.rematch ? rematch : undefined} onLeave={leave} tournament={night} />
+        {snap.status === "done" && !snap.screen && !live && setup.custom && !setup.custom.unpublished && slugOfPool(setup.pool) && (
+          <KeepPlaying setup={setup} room={isHost ? { play: (s, f, l) => void playNext(s, f, l, true), open: (g) => void playNext(g.slug, setup.format, 0, false), busy } : "guest"} />
+        )}
       </>
     );
   }
@@ -255,7 +271,8 @@ function Lobby({ code, token, snap, isHost, onLeave, refresh, closedChampion, on
   if (isHost && picking && picking !== "menu") {
     // Drafts play from one topic: the slot's first, or in a tournament the format's own default rather than the last game's.
     const pool = statPool && picking === "spin" ? statPool : running ? startPools(picking, slotPools, [], true)[0] : setup?.pool;
-    return <SetupScreen format={picking} room={{ code, token, pool, onDone: donePicking, onCancel: cancelPicking }} />;
+    const own = setup?.custom?.draft && !running ? slugOfPool(setup.pool) : null;
+    return <SetupScreen format={picking} room={{ code, token, pool, community: own ? { slug: own, title: setup!.custom!.title, lens: lensOf(setup!.mission.id) } : undefined, onDone: donePicking, onCancel: cancelPicking }} />;
   }
 
   const link = typeof window !== "undefined" ? `${window.location.origin}/room/${code}` : `/room/${code}`;
@@ -277,6 +294,19 @@ function Lobby({ code, token, snap, isHost, onLeave, refresh, closedChampion, on
     if (!r.ok) setError(r.data.error ?? "Couldn't switch");
     else await refresh();
   };
+  /** A community pool switches game or lens right here: the lobby is the only place its choices live. */
+  const poolSlug = isHost && setup?.custom?.draft ? slugOfPool(setup.pool) : null;
+  const switchPool = async (format: FormatId, lens: number) => {
+    setError(null);
+    setSwitching(true);
+    const r = await setRoomGame(code, token, roomDraftSetup(poolSlug!, format, lens, setup!.mystery));
+    setSwitching(false);
+    if (!r.ok) setError(r.data.error ?? "Couldn't change the game");
+    else await refresh();
+  };
+  // Its teams are sized at the start for whoever is here, so show the size that would give now.
+  const fit = setup?.custom?.draft && setup.opts.customItems?.length ? draftRoomSize(setup.opts.customItems.length, Math.max(count, 2)) : null;
+  const sized = fit && !("error" in fit) ? fit : null;
   const start = async () => {
     setError(null);
     const r = await startRoom(code, token);
@@ -403,14 +433,24 @@ function Lobby({ code, token, snap, isHost, onLeave, refresh, closedChampion, on
         <Panel title="Next game">
           <div className="flex flex-wrap items-center gap-4">
             <IconBadge icon={meta.icon} size="lg" />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-40">
               <div className="text-lg font-semibold">{meta.title}{poolTitle ? ` · ${poolTitle}` : ""}</div>
-              <div className="text-sm text-muted-foreground">{party ? (setup.format === "vowelplay" ? `${setup.opts.vowelMode === "duel" ? "Head to head · 2 players" : `First correct · ${setup.opts.teamSize} words · 2+ players`} · ${setup.opts.vowelAnswer === "type" ? "type it" : "say it"}` : setup.format === "vowelparty" ? (setup.opts.answer === "buzz" ? "10 words · Buzz · say it out loud · 2+ players" : "10 words · everyone races · typed · 2+ players") : setup.format === "mafia" ? `Secret roles · ${MAFIA_MIN}+ players` : setup.format === "partytrivia" ? `up to ${setup.opts.teamSize} questions · ${setup.opts.teams >= 2 ? (count >= TEAM_MIN_PLAYERS ? `${setup.opts.teams} teams` : `solo until ${TEAM_MIN_PLAYERS} players`) : "every player for themselves"}${setup.opts.answer === "buzz" ? " · Buzz" : ""} · 2+ players` : setup.format === "pecking" ? `${setup.opts.teamSize} questions · ${setup.opts.peckMode === "rank" ? "Where does it rank?" : setup.opts.peckMode === "name" ? "Who's at #N?" : "Mixed"} · ${setup.opts.teams >= 2 ? (count >= TEAM_MIN_PLAYERS ? `${setup.opts.teams} teams` : `solo until ${TEAM_MIN_PLAYERS} players`) : "every player for themselves"} · 2+ players` : setup.format === "sayless" ? `${setup.opts.saylessRounds ?? 2} round${(setup.opts.saylessRounds ?? 2) > 1 ? "s" : ""} · ${setup.opts.saylessWords ?? 3} words a turn · +${setup.opts.saylessSlack ?? 5} budget · ${setup.opts.answer === "buzz" ? "buzz" : "typing"} · ${setup.opts.teams >= 2 ? (count >= TEAM_MIN_PLAYERS ? `${setup.opts.teams} teams` : `solo until ${TEAM_MIN_PLAYERS} players`) : "every player for themselves"} · 2+ players` : setup.format === "npat" ? npatSummary({ pools: setup.pools ?? [setup.pool], rounds: setup.opts.npatRounds ?? 3, seconds: setup.opts.npatSeconds ?? 60, teams: setup.opts.teams, players: count, style: setup.opts.npatStyle === "dig" || setup.opts.npatStyle === "question" ? setup.opts.npatStyle : "sheet" }) : setup.format === "dodge" ? `${(setup.opts.dodgeLaps ?? 1) === 1 ? "everyone chosen once" : `everyone chosen ${setup.opts.dodgeLaps === 2 ? "twice" : "three times"}`} · ${count * (setup.opts.dodgeLaps ?? 1)} rounds · 3+ players` : setup.format === "toprung" ? `${RUNGS} rungs · 2+ players` : setup.format === "mindlink" ? `${running || setup.opts.mlMode === "points" ? "Points" : "One team"} · ${setup.opts.mlWords ?? 2} words · 2+ players` : setup.format === "insync" ? `${Math.max(4, count)} rounds · ${count >= 3 ? "points for each player" : "duo: one team score"} · 2+ players` : setup.format === "imposter" && setup.opts.imposterMode === "question" ? `${setup.opts.teamSize} question${setup.opts.teamSize > 1 ? "s" : ""} · ${setup.opts.imposterTalk === false ? "no talking" : "talk it out"} · 3+ players` : setup.format === "imposter" ? `${setup.opts.teamSize} clue round${setup.opts.teamSize > 1 ? "s" : ""} · ${setup.opts.imposterGets === "decoy" ? "decoy word: one player has a different word and isn't told" : setup.opts.imposterGets === "hint" ? "imposter gets a hint" : "no hint"} · ${setup.opts.ending === "guess" ? "imposter can guess" : "vote only"} · 3+ players` : `${setup.opts.teamSize} cards · ${setup.opts.showVotes ? "votes shown" : "votes stay secret"} · 3+ players`) : <>{setup.mystery ? "Mystery mission" : setup.mission.title} · {setup.format === "blind" ? `${setup.opts.rankSize} ranks` : setup.format === "jeopardy" || setup.format === "feud" ? "trivia" : `team of ${setup.loadout?.slots.length ?? setup.opts.teamSize}`}</>}{!party && setup.opts.veto ? ` · veto ×${setup.opts.veto}` : ""}{party && setup.opts.elimination ? (count >= 4 && !(setup.opts.teams >= 2) ? " · elimination" : " · elimination (needs 4+ players, no teams)") : ""}{party && setup.opts.drinking ? " · drinking mode" : ""}</div>
+              <div className="text-sm text-muted-foreground">{party ? (setup.format === "vowelplay" ? `${setup.opts.vowelMode === "duel" ? "Head to head · 2 players" : `First correct · ${setup.opts.teamSize} words · 2+ players`} · ${setup.opts.vowelAnswer === "type" ? "type it" : "say it"}` : setup.format === "vowelparty" ? (setup.opts.answer === "buzz" ? "10 words · Buzz · say it out loud · 2+ players" : "10 words · everyone races · typed · 2+ players") : setup.format === "mafia" ? `Secret roles · ${MAFIA_MIN}+ players` : setup.format === "partytrivia" ? `up to ${setup.opts.teamSize} questions · ${setup.opts.teams >= 2 ? (count >= TEAM_MIN_PLAYERS ? `${setup.opts.teams} teams` : `solo until ${TEAM_MIN_PLAYERS} players`) : "every player for themselves"}${setup.opts.answer === "buzz" ? " · Buzz" : ""} · 2+ players` : setup.format === "pecking" ? `${setup.opts.teamSize} questions · ${setup.opts.peckMode === "rank" ? "Where does it rank?" : setup.opts.peckMode === "name" ? "Who's at #N?" : "Mixed"} · ${setup.opts.teams >= 2 ? (count >= TEAM_MIN_PLAYERS ? `${setup.opts.teams} teams` : `solo until ${TEAM_MIN_PLAYERS} players`) : "every player for themselves"} · 2+ players` : setup.format === "sayless" ? `${setup.opts.saylessRounds ?? 2} round${(setup.opts.saylessRounds ?? 2) > 1 ? "s" : ""} · ${setup.opts.saylessWords ?? 3} words a turn · +${setup.opts.saylessSlack ?? 5} budget · ${setup.opts.answer === "buzz" ? "buzz" : "typing"} · ${setup.opts.teams >= 2 ? (count >= TEAM_MIN_PLAYERS ? `${setup.opts.teams} teams` : `solo until ${TEAM_MIN_PLAYERS} players`) : "every player for themselves"} · 2+ players` : setup.format === "npat" ? npatSummary({ pools: setup.pools ?? [setup.pool], rounds: setup.opts.npatRounds ?? 3, seconds: setup.opts.npatSeconds ?? 60, teams: setup.opts.teams, players: count, style: setup.opts.npatStyle === "dig" || setup.opts.npatStyle === "question" ? setup.opts.npatStyle : "sheet" }) : setup.format === "dodge" ? `${(setup.opts.dodgeLaps ?? 1) === 1 ? "everyone chosen once" : `everyone chosen ${setup.opts.dodgeLaps === 2 ? "twice" : "three times"}`} · ${count * (setup.opts.dodgeLaps ?? 1)} rounds · 3+ players` : setup.format === "toprung" ? `${RUNGS} rungs · 2+ players` : setup.format === "mindlink" ? `${running || setup.opts.mlMode === "points" ? "Points" : "One team"} · ${setup.opts.mlWords ?? 2} words · 2+ players` : setup.format === "insync" ? `${Math.max(4, count)} rounds · ${count >= 3 ? "points for each player" : "duo: one team score"} · 2+ players` : setup.format === "imposter" && setup.opts.imposterMode === "question" ? `${setup.opts.teamSize} question${setup.opts.teamSize > 1 ? "s" : ""} · ${setup.opts.imposterTalk === false ? "no talking" : "talk it out"} · 3+ players` : setup.format === "imposter" ? `${setup.opts.teamSize} clue round${setup.opts.teamSize > 1 ? "s" : ""} · ${setup.opts.imposterGets === "decoy" ? "decoy word: one player has a different word and isn't told" : setup.opts.imposterGets === "hint" ? "imposter gets a hint" : "no hint"} · ${setup.opts.ending === "guess" ? "imposter can guess" : "vote only"} · 3+ players` : `${setup.opts.teamSize} cards · ${setup.opts.showVotes ? "votes shown" : "votes stay secret"} · 3+ players`) : <>{setup.mystery ? "Mystery mission" : setup.mission.title} · {setup.format === "blind" ? `${sized?.rankSize ?? setup.opts.rankSize} ranks` : setup.format === "jeopardy" || setup.format === "feud" ? "trivia" : `team of ${setup.loadout?.slots.length ?? sized?.teamSize ?? setup.opts.teamSize}`}</>}{!party && setup.opts.veto ? ` · veto ×${setup.opts.veto}` : ""}{party && setup.opts.elimination ? (count >= 4 && !(setup.opts.teams >= 2) ? " · elimination" : " · elimination (needs 4+ players, no teams)") : ""}{party && setup.opts.drinking ? " · drinking mode" : ""}</div>
               {party && setup.opts.drinking && <WaterLine />}
               {isHost && running && planned && setup.format !== planned && <p className="mt-1 text-sm text-accent">Not the planned game ({formatMeta(planned)?.title}). It still counts as game {tour!.index + 1} of the tournament.</p>}
             </div>
             {isHost && <Button variant="ghost" onClick={() => setPicking("menu")}><RefreshCw className="h-4 w-4" aria-hidden /> Change game</Button>}
           </div>
+          {poolSlug && (
+            <div className="mt-4 space-y-3 border-t border-white/10 pt-4" aria-busy={switching}>
+              <div className="space-y-2"><p className="text-sm text-muted-foreground" id="play-as">Play it as</p>
+                <div className="flex flex-wrap gap-2" role="group" aria-labelledby="play-as">{draftFormats().map((f) => <Chip key={f} selected={setup.format === f} onClick={() => { if (!switching && setup.format !== f) void switchPool(f, lensOf(setup.mission.id)); }}>{formatMeta(f)?.title ?? f}</Chip>)}</div></div>
+              {setup.custom!.draft!.missions.length > 1 && (
+                <div className="space-y-2"><p className="text-sm text-muted-foreground" id="judged-on">Judged on</p>
+                  <div className="flex flex-wrap gap-2" role="group" aria-labelledby="judged-on">{setup.custom!.draft!.missions.map((m) => <Chip key={m.id} selected={setup.mission.id === m.id} onClick={() => { if (!switching && setup.mission.id !== m.id) void switchPool(setup.format, lensOf(m.id)); }}>{m.title}</Chip>)}</div></div>
+              )}
+            </div>
+          )}
         </Panel>
       )}
 

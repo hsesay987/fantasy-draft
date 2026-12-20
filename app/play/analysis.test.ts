@@ -20,6 +20,15 @@ describe("analysis", () => {
     expect(text).toMatch(/Rematch advice for Bob/);
   });
 
+  it("uses a community draft's own stat names, never its keys", () => {
+    const named = (v: number) => ({ "c0-crunch-factor": v, "c1-smarts": 100 - v });
+    const c = analyze([team("Ann", [item("X", named(90))], 90), team("Bob", [item("Y", named(40))], 40)], { title: "Snacks", weights: { "c0-crunch-factor": 3 } }, { Ann: 90, Bob: 40 });
+    expect(c.statsTable.map((r) => r.key)).toEqual(["crunch factor", "smarts"]);
+    expect(JSON.stringify(c)).not.toMatch(/[Cc]\d-/);
+    expect(c.analysis.at(-1)).toContain("crunch factor was the gap to close");
+    expect(c.perTeam.Ann!.strengths[0]).toMatch(/^Crunch factor 90/);
+  });
+
   it("builds a comparison table and per-team strengths/weaknesses", () => {
     expect(a.statsTable.map((r) => r.key)).toEqual(["power", "intellect", "speed"]);
     expect(a.statsTable[0]!.values).toEqual({ Ann: 78, Bob: 54 });

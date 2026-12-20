@@ -22,6 +22,8 @@ import { EliminationBar } from "./EliminationBar";
 import { vetoOf } from "../topicDraft/veto";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { KeepPlaying } from "../community/KeepPlaying";
+import { slugOfPool } from "../community/play";
 import { useAuth } from "../hooks/useAuth";
 import { PageShell } from "../components/ui";
 import { VerdictView } from "../topicDraft/components/VerdictView";
@@ -254,6 +256,7 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
 function LocalGame({ setup }: { setup: GameSetup }) {
   const router = useRouter();
   const ctl = useLocalGame(setup);
+  const community = slugOfPool(setup.pool);
   const rematch = useCallback(() => {
     clearRun(setup.id);
     saveSetup({ ...setup, id: `g${Date.now()}`, seed: newSeed() });
@@ -261,7 +264,8 @@ function LocalGame({ setup }: { setup: GameSetup }) {
   }, [setup]);
   return (
     <>
-      <GameBody setup={setup} ctl={ctl} onNew={() => router.push(setup.pool === "loadout" ? "/" : `/category/${setup.pool}`)} onRematch={rematch} />
+      <GameBody setup={setup} ctl={ctl} onNew={() => router.push(community ? `/community/${community}` : setup.pool === "loadout" ? "/" : `/category/${setup.pool}`)} onRematch={rematch} />
+      {community && isDone(setup, ctl.state) && <KeepPlaying setup={setup} />}
       {setup.format === "jeopardy" && <SummitFilmHost s={ctl.state as JeopardyState} ais={setup.aiPlayers} onChoose={(cell, by) => ctl.dispatch({ type: "choose", by, cell })} onAnswer={(choice, by) => ctl.dispatch({ type: "answer", by, choice })} />}
       {setup.format === "feud" && <HotAirFilmHost s={ctl.state as FeudState} pool={setup.pool} ais={setup.aiPlayers} onAnswer={(choice, by) => ctl.dispatch({ type: "answer", by, choice })} />}
       {setup.format === "position" && <PositionFilmHost s={ctl.state as PositionState} ais={setup.aiPlayers} byId={ctl.byId}

@@ -1,5 +1,6 @@
 // Deterministic written analysis of a finished game. Used as the fallback verdict text and as
 // grounded facts for the AI judge. Pure; also copied to the backend by scripts/sync-shared.mjs.
+import { plainStat } from "../topicDraft/stats";
 import type { JudgeItem, JudgeTeamInput, StatRow } from "./judging";
 
 export type Analysis = {
@@ -48,15 +49,19 @@ export function analyze(teams: JudgeTeamInput[], mission: { title: string; weigh
     .slice(0, 6)
     .filter(() => !shared);
   const avgOf = (t: JudgeTeamInput, k: string) => avg(t.items.map((i) => i.stats[k]).filter((v): v is number => typeof v === "number"));
-  const statsTable: StatRow[] = keys.map((k) => ({ key: k, values: Object.fromEntries(teams.map((t) => [t.player, r0(avgOf(t, k))])) }));
+  const statsTable: StatRow[] = keys.map((k) => ({ key: plainStat(k), values: Object.fromEntries(teams.map((t) => [t.player, r0(avgOf(t, k))])) }));
 
+  /** Each team's biggest gap and biggest lead, by stat name, for the advice at the end. */
+  const gapOf: Record<string, string | undefined> = {}, leadOf: Record<string, string | undefined> = {};
   for (const t of teams) {
     const others = teams.filter((o) => o !== t);
     const diffs = keys.map((k) => ({ k, v: avgOf(t, k), d: avgOf(t, k) - (others.length ? avg(others.map((o) => avgOf(o, k))) : 65) }));
     const best = [...diffs].sort((a, b) => b.d - a.d).slice(0, 2).filter((x) => x.d > 1);
     const worst = [...diffs].sort((a, b) => a.d - b.d).slice(0, 2).filter((x) => x.d < -1);
-    perTeam[t.player]!.strengths = best.map((x) => `${cap(x.k)} ${r0(x.v)} (${x.d > 0 ? "+" : ""}${r0(x.d)} vs ${others.length ? "rivals" : "average"})`);
-    perTeam[t.player]!.weaknesses = worst.map((x) => `${cap(x.k)} ${r0(x.v)} (${r0(x.d)} vs ${others.length ? "rivals" : "average"})`);
+    leadOf[t.player] = best[0] && plainStat(best[0].k);
+    gapOf[t.player] = worst[0] && plainStat(worst[0].k);
+    perTeam[t.player]!.strengths = best.map((x) => `${cap(plainStat(x.k))} ${r0(x.v)} (${x.d > 0 ? "+" : ""}${r0(x.d)} vs ${others.length ? "rivals" : "average"})`);
+    perTeam[t.player]!.weaknesses = worst.map((x) => `${cap(plainStat(x.k))} ${r0(x.v)} (${r0(x.d)} vs ${others.length ? "rivals" : "average"})`);
     if (shared) {
       if (t.notes) perTeam[t.player]!.highlights.push(t.notes);
       continue;
@@ -83,7 +88,7 @@ export function analyze(teams: JudgeTeamInput[], mission: { title: string; weigh
     if (best.length) out.push(`What worked: ${list(best)}.`);
     if (weak.length) out.push(`What held it back: ${list(weak)}.`);
     out.push(...perTeam[win.player]!.highlights.map((h) => cap(h) + "."));
-    if (weak.length) out.push(`To score higher next time, prioritise ${weak[0]!.split(" ")[0]!.toLowerCase()} — that was the biggest gap.`);
+    if (weak.length) out.push(`To score higher next time, prioritise ${gapOf[win.player]!.toLowerCase()} — that was the biggest gap.`);
     return { analysis: out, statsTable, perTeam };
   }
 
@@ -103,8 +108,8 @@ export function analyze(teams: JudgeTeamInput[], mission: { title: string; weigh
   const won = [...leads].sort((a, b) => b.d - a.d).filter((x) => x.d >= 2).slice(0, 3);
   const lost = [...leads].sort((a, b) => a.d - b.d).filter((x) => x.d <= -2).slice(0, 2);
   const parts: string[] = [];
-  if (won.length) parts.push(`${win.player} pulled ahead on ${list(won.map((x) => `${x.k} (+${r0(x.d)})`))}`);
-  if (lost.length) parts.push(`${run.player} had the edge on ${list(lost.map((x) => `${x.k} (+${r0(-x.d)})`))}`);
+  if (won.length) parts.push(`${win.player} pulled ahead on ${list(won.map((x) => `${plainStat(x.k)} (+${r0(x.d)})`))}`);
+  if (lost.length) parts.push(`${run.player} had the edge on ${list(lost.map((x) => `${plainStat(x.k)} (+${r0(-x.d)})`))}`);
   if (parts.length) out.push(`Head to head: ${parts.join(", while ")}.`);
   else out.push("The teams were almost level across the board, so small differences in pick quality decided it.");
 
@@ -125,7 +130,7 @@ export function analyze(teams: JudgeTeamInput[], mission: { title: string; weigh
     out.push(`${t.player}: ${bits.length ? cap(bits.join("; ")) + "." : ""}${p.strengths.length ? ` Strengths — ${list(p.strengths)}.` : ""}${p.weaknesses.length ? ` Weak spots — ${list(p.weaknesses)}.` : ""}${notes}`.trim());
   }
 
-  const tip = perTeam[run.player]!.weaknesses[0];
-  out.push(tip ? `Rematch advice for ${run.player}: ${tip.split(" ")[0]!.toLowerCase()} was the gap to close, and keep what's already working (${perTeam[run.player]!.strengths[0]?.split(" ")[0]?.toLowerCase() ?? "your best picks"}).` : `Rematch advice for ${run.player}: this was close — a sharper pick or two flips it.`);
+  const tip = gapOf[run.player];
+  out.push(tip ? `Rematch advice for ${run.player}: ${tip.toLowerCase()} was the gap to close, and keep what's already working (${leadOf[run.player]?.toLowerCase() ?? "your best picks"}).` : `Rematch advice for ${run.player}: this was close — a sharper pick or two flips it.`);
   return { analysis: out, statsTable, perTeam };
 }

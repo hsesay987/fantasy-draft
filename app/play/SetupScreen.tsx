@@ -30,6 +30,7 @@ import { MatchFinder } from "./views/MatchFinder";
 import { useAuth } from "../hooks/useAuth";
 import { BossPicker, Collapse, CustomItems, Field, LoadoutEditor, RolesEditor, Stepper, inputCls } from "./setupParts";
 import { limitFrom, takeUse } from "../lib/plan";
+import { roomDraftSetup } from "../community/play";
 import { CommunitySearch } from "./CommunitySearch";
 import { customKind } from "../topicDraft/custom";
 
@@ -97,7 +98,7 @@ const PRESETS: { id: string; label: string; blurb: string; apply: (f: FormatId, 
 ];
 
 /** Picking the next game inside an online room: same options, but it sets the room's game instead of starting one. */
-export type RoomPick = { code: string; token: string; pool?: string; onDone: () => void; onCancel: () => void };
+export type RoomPick = { code: string; token: string; pool?: string; /** The community draft pool the room has now, offered first so changing the game keeps it. */ community?: { slug: string; title: string; lens: number }; onDone: () => void; onCancel: () => void };
 
 export default function SetupScreen({ format: forced, room }: { format?: FormatId; room?: RoomPick } = {}) {
   const router = useRouter();
@@ -114,7 +115,8 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
   })();
   const [pool, setPool] = useState(initialPool);
   /** The Community topic: a search over community draft pools; each opens on its own page. */
-  const [community, setCommunity] = useState(false);
+  const takesCommunity = !!customKind("draft")?.formats.includes(format);
+  const [community, setCommunity] = useState(!!room?.community && takesCommunity);
   const [missionId, setMissionId] = useState(() => search.get("mission") ?? baseOpts(initialPool, format).missionId);
   // A community mission set reached from its page (`?missions=<slug>`): its missions join the topic's own.
   const missionSet = search.get("missions");
@@ -199,7 +201,7 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
   const perPlayer = format === "position" ? roles.length + opts.handExtra : opts.teamSize * (format === "auction" ? 2 : 1);
   const need = format === "blind" ? opts.rankSize : format === "keep" ? opts.teamSize * 2 : QUIZ_FORMATS.has(format) ? 12 : players.length * perPlayer;
   const needsBoss = format === "loadout" && loadout.id === "custom" && !loadout.boss.name.trim();
-  const problem = community ? "Pick a community draft above: it opens with its own setup." : needsBoss ? "Name your opponent to start." : !uniquePlayers ? "Every player needs a unique name." : meta?.usesPool && catalogSize - opts.bans.length < need ? `Pool too small (${catalogSize - opts.bans.length}) — need ${need}.` : null;
+  const problem = community ? (room ? "Pick a community draft above." : "Pick a community draft above: it opens with its own setup.") : needsBoss ? "Name your opponent to start." : !uniquePlayers ? "Every player needs a unique name." : meta?.usesPool && catalogSize - opts.bans.length < need ? `Pool too small (${catalogSize - opts.bans.length}) — need ${need}.` : null;
 
   const applyPreset = (id: string) => {
     const p = PRESETS.find((x) => x.id === id)!;
@@ -208,6 +210,18 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
     setOpts((o) => ({ ...r.opts, bans: o.bans, universes: o.universes, customItems: o.customItems, roll: o.roll, battle: o.battle, blind: o.blind, clues: o.clues }));
     setMystery(!!r.mystery);
   };
+
+  /** Room only: the pool becomes the room's next game, and the lobby shows it with its own choices. */
+  async function playCommunity(slug: string, lens: number) {
+    if (!room || creating) return;
+    setCreating(true);
+    setNetError(null);
+    const r = await setRoomGame(room.code, room.token, roomDraftSetup(slug, format, lens));
+    setCreating(false);
+    if (limitFrom(r.status, r.data)) return;
+    if (!r.ok) return setNetError(r.data.error ?? "Couldn't set the game");
+    room.onDone();
+  }
 
   async function start() {
     if (problem) return;
@@ -349,9 +363,15 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
           <Panel title="Topic">
             <div className="flex flex-wrap gap-2">
               {topicChips.map((c) => <Chip key={c.id} selected={!community && pool === c.id} onClick={() => { setCommunity(false); changePool(c.id); }}>{c.title}</Chip>)}
-              {!room && customKind("draft")?.formats.includes(format) && <Chip selected={community} onClick={() => setCommunity(true)}>Community</Chip>}
+              {takesCommunity && <Chip selected={community} onClick={() => setCommunity(true)}>Community</Chip>}
             </div>
-            {community ? <CommunitySearch /> : <p className="text-xs text-muted-foreground">{catalogMeta(pool)?.blurb} · {catalogSize} to choose from</p>}
+            {community ? (
+              <>
+                {room?.community && <Button disabled={creating} onClick={() => void playCommunity(room.community!.slug, room.community!.lens)}>Play {room.community.title} as {meta.title}</Button>}
+                <CommunitySearch disabled={creating} onPick={room ? (g) => void playCommunity(g.slug, 0) : undefined} />
+                {netError && <p role="alert" className="text-sm text-accent">{netError}</p>}
+              </>
+            ) : <p className="text-xs text-muted-foreground">{catalogMeta(pool)?.blurb} · {catalogSize} to choose from</p>}
             {!community && draftPair && formatsFor(draftPair.other).includes(format) && (
               <Field label="Draft">
                 <div className="flex flex-wrap gap-2">
