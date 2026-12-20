@@ -1,0 +1,99 @@
+# Daisy Chain: the connector game (design)
+
+Status: waiting for the owner's approval. "Daisy Chain" is a working name.
+
+## Intent
+
+The owner asked for a game where you connect two people through what they share: actors through films, players through teams. Solo daily and party, fewest steps wins, in as many categories as possible, including basketball and football.
+
+## Goals
+
+- You get two people and link them one person at a time. Fewest links wins.
+- A daily pair per topic, the same for everyone, with a streak and a share card.
+- A room game: everyone gets the same pair at once.
+- Adding a topic means adding a data file, not a new game.
+
+## Non-goals (first version)
+
+- Playing against the AI, pass and play, community-made topics, filming a reel.
+- Mixing topics in one chain (an actor to a player).
+
+## Anti-goals
+
+- Puzzles that are solved by one obvious hub, or only by people nobody knows.
+- A real teammate link refused because our data lacks it, with no explanation.
+
+## The rules
+
+- **Link (sports):** two players were on the same team in the same season. A mid-season trade counts for both teams, even if the two players never overlapped that year; the data has seasons, not dates.
+- **Link (films, TV):** both are in the cast we hold for the same title.
+- **Counting:** a chain's length is its number of links. Jordan, Stackhouse, Nowitzki, Dončić, LeBron is 4 links. The shortest chain is shown as "best".
+- Each accepted link shows its reason: "Wizards, 2002-03".
+- A wrong name is refused with "No shared team-season in our records" and counts as a miss. Misses never lengthen the chain; they show on the result.
+- Undo removes the last person, free. Nobody can appear twice in a chain.
+- The chain finishes by itself when the last person links to the target.
+
+```
+  Michael Jordan
+    | Wizards 2002-03
+  Jerry Stackhouse
+    | Mavericks 2004-05
+  Dirk Nowitzki
+  [ type a teammate of Dirk...      ]
+    ...
+  LeBron James              links 2   misses 0
+```
+
+## Daily
+
+- Hub with one puzzle per topic, like Common Thread.
+- The pair comes from well-known people, with a shortest chain of 3 or 4 links. In basketball, among the 400 top career scorers, 27% of pairs are 3 links apart and 14% are 4; 49% are 2, which is too easy. That leaves about 32,000 pairs.
+- A pair also needs at least three different shortest chains, so one forgotten player can't be the only way through.
+- Give up shows a shortest chain and ends the streak.
+- Result score is `best / links`, or 0 for giving up. The server works it out from the chain of ids it receives, checked against the same data; the browser's own score is ignored.
+- Share card: topic, day number, "4 links, best 3", misses. No names, so it spoils nothing.
+
+## Party
+
+- 2 to 12 players on their own phones, 5 rounds by default (3, 5 or 8), 90 seconds a round (60, 90 or 120).
+- Easier pairs than the daily: shortest chain of 2 or 3.
+- During a round you see who has finished and in how many links, never their names.
+- A finished player can reopen the chain and try for a shorter one until time is up. The time of the chain that counts breaks ties.
+- Points: 3 for the shortest chain (fastest if tied), 2 for any other chain of that same length, 1 for any other finished chain.
+- The round ends when time is up or everyone has locked in. The reveal shows the winning chain and a best chain.
+
+## Approaches
+
+1. **Links built ahead of time, one file per topic (recommended to the owner, who said "next").** Instant checks in the browser, with the server checking what counts. Costs a download per topic.
+2. **Links in the database, checked through the API.** No size limit, but each typed name waits on the network and it needs a migration.
+3. **Ask Wikidata on each move.** Dropped: slow, rate-limited, and a daily can't depend on it.
+
+## Data
+
+- A topic file holds people (id, name, years active, fame rank) and groups (label, season or year, member ids). Links are worked out from shared groups; they are not stored one by one.
+- **Basketball:** built from `backend/data/nba/Player Totals.csv`, already in the repo. 5,379 players, 1,818 team-seasons, NBA, ABA and BAA since 1947. Combined rows for traded players (`2TM`, `3TM`, `TOT`) are skipped; the per-team rows are kept. Roughly 300 KB before compression.
+- 44 names belong to more than one player, so suggestions show years active, and everything is keyed by id.
+- Accents and punctuation are ignored when matching ("Doncic" finds Dončić).
+- **Later topics:** films and TV from Wikidata cast, NFL and soccer from Wikidata team spells. Their coverage is unmeasured. Each gets a data check first and ships only if well-known people link up reliably.
+
+## Constraints
+
+- A topic file loads only when its topic is played. It must never enter the main bundle or the shared room engine's bundle.
+- In rooms the server checks links, finds shortest chains and deals pairs. Chains stay hidden from other players' snapshots until the reveal.
+- Changes to the room engine need an API deploy before the merge.
+
+## Release order
+
+1. Basketball data, rules and the solo daily.
+2. Party mode, basketball.
+3. Films.
+4. NFL and soccer.
+5. TV.
+
+Each step is its own PR.
+
+## Left to the builder
+
+- File layout, the search index, how the daily pair is picked from the day.
+- Visual style, within the existing pixel worlds.
+- Exact wording beyond the messages above.
