@@ -1,6 +1,7 @@
 // Dodge: a category comes up and everyone, the chosen player included, types one answer. The chosen player scores for
 // every player who said the same thing; everyone else wants to dodge them. Exact matches are found here; close calls
 // ("peperoni" for "pepperoni") wait for a short judge phase that the server feeds with `judged`, the way NPAT dig does.
+// The same phase checks that answers belong to the category (`checked`): one that doesn't scores nothing.
 // Pure: the server runs it for rooms.
 import { categoryKey } from "../dodge/decks";
 import { ANSWER_MAX, ANSWER_MS, ANSWER_SECONDS, JUDGE_MS, REVEAL_MS, WRITE_GRACE_MS, close, matchKey, sameThing } from "../dodge/rules";
@@ -8,7 +9,8 @@ import { addCalls, initDrinks, type DrinkCall, type DrinkState } from "../party/
 import { has, own } from "../party/own";
 import { shuffle } from "../rng";
 
-export type DodgeStatus = "chosen" | "match" | "dodge" | "blank";
+/** "off": the answer does not belong to the category. */
+export type DodgeStatus = "chosen" | "match" | "dodge" | "off" | "blank";
 
 export type DodgeRound = {
   category: string;
@@ -18,13 +20,18 @@ export type DodgeRound = {
   status: Record<string, DodgeStatus>;
   /** Matches the judge called (close, not exact). */
   judged: string[];
-  /** Close calls fell back to exact matches only: the judge was down, slow or skipped. */
+  /** The chosen player's own answer does not belong to the category, so nobody is paid or charged for matching it. */
+  chosenOff?: true;
+  /** The judge was down, slow or skipped: every answer it did not reach counts, and only exact matches match. */
   unchecked?: true;
   gained: Record<string, number>;
 };
 
-/** The round being judged: answers frozen at the close, exact matches found, close calls waiting for a verdict. */
-export type Closing = { answers: Record<string, string>; matched: string[]; judged: string[]; pending: string[] };
+/**
+ * The round being judged: answers frozen at the close, exact matches found, close calls (`pending`) and answers that may
+ * not belong to the category (`fitting`) waiting for a verdict, and the ones that don't (`off`).
+ */
+export type Closing = { answers: Record<string, string>; matched: string[]; judged: string[]; pending: string[]; fitting: string[]; off: string[] };
 
 export type DodgeState = {
   players: string[];
@@ -57,6 +64,7 @@ export type DodgeState = {
 export type DodgeView = DodgeState & { number: number; total: number; typedCount: number };
 
 export type DodgeVerdict = { player: string; same: boolean };
+export type FitVerdict = { player: string; fits: boolean };
 
 export const chosen = (s: Pick<DodgeState, "players" | "round">): string => s.players[s.round % s.players.length]!;
 
@@ -106,7 +114,7 @@ export function lock(s: DodgeState, by: string, now: number): DodgeState {
 
 const allLocked = (s: DodgeState) => here(s).length > 0 && here(s).every((p) => s.locked.includes(p));
 
-/** Answers freeze; exact matches with the chosen player count now, close calls go to the judge. */
+/** Answers freeze; exact matches with the chosen player count now. Close calls and every different answer go to the judge. */
 function close_(s: DodgeState, now: number): DodgeState {
   const c = chosen(s);
   const answers = Object.fromEntries(s.players.map((p) => [p, s.gone.includes(p) ? "" : (own(s.typed, p) ?? "").trim()]));
@@ -114,8 +122,10 @@ function close_(s: DodgeState, now: number): DodgeState {
   const others = s.players.filter((p) => p !== c && matchKey(answers[p]!));
   const matched = target ? others.filter((p) => matchKey(answers[p]!) === target || sameThing(answers[p]!, answers[c]!)) : [];
   const pending = target ? others.filter((p) => !matched.includes(p) && close(answers[p]!, answers[c]!)) : [];
-  const t: DodgeState = { ...s, typed: {}, locked: [], closing: { answers, matched, judged: [], pending } };
-  return pending.length ? { ...t, phase: "judge", phaseAt: now } : reveal(t, now);
+  // A match says what the chosen player said, so the chosen answer's verdict covers it.
+  const fitting = [...(target ? [c] : []), ...others.filter((p) => !matched.includes(p))];
+  const t: DodgeState = { ...s, typed: {}, locked: [], closing: { answers, matched, judged: [], pending, fitting, off: [] } };
+  return fitting.length ? { ...t, phase: "judge", phaseAt: now } : reveal(t, now);
 }
 
 /** The close calls still waiting for the judge. */
@@ -125,7 +135,27 @@ export function pendingPairs(s: DodgeState): { player: string; category: string;
   return c.pending.map((p) => ({ player: p, category: s.categories[s.round]!, chosen: c.answers[chosen(s)]!, answer: c.answers[p]! }));
 }
 
-/** Applies the judge's verdicts to the calls still pending, and reveals once none are. */
+/** The answers still waiting to hear whether they belong to the category. */
+export function pendingFits(s: DodgeState): { player: string; category: string; answer: string }[] {
+  if (s.done || s.phase !== "judge" || !s.closing) return [];
+  const c = s.closing;
+  return c.fitting.map((p) => ({ player: p, category: s.categories[s.round]!, answer: c.answers[p]! }));
+}
+
+/** Applies the verdicts on whether answers belong, and reveals once nothing is waiting. */
+export function checked(s: DodgeState, verdicts: FitVerdict[], now: number): DodgeState {
+  if (s.done || s.phase !== "judge" || !s.closing || !Array.isArray(verdicts)) return s;
+  let c = s.closing;
+  for (const v of verdicts) {
+    if (!v || typeof v.player !== "string" || typeof v.fits !== "boolean" || !c.fitting.includes(v.player)) continue;
+    c = { ...c, fitting: c.fitting.filter((p) => p !== v.player), ...(v.fits ? {} : { off: [...c.off, v.player] }) };
+  }
+  if (c === s.closing) return s;
+  const t = { ...s, closing: c };
+  return c.pending.length || c.fitting.length ? t : reveal(t, now);
+}
+
+/** Applies the judge's verdicts to the calls still pending, and reveals once nothing is waiting. */
 export function judged(s: DodgeState, verdicts: DodgeVerdict[], now: number): DodgeState {
   if (s.done || s.phase !== "judge" || !s.closing || !Array.isArray(verdicts)) return s;
   let c = s.closing;
@@ -135,24 +165,30 @@ export function judged(s: DodgeState, verdicts: DodgeVerdict[], now: number): Do
   }
   if (c === s.closing) return s;
   const t = { ...s, closing: c };
-  return c.pending.length ? t : reveal(t, now);
+  return c.pending.length || c.fitting.length ? t : reveal(t, now);
 }
 
-/** Scores the round, pours a sip for each matcher and shows the reveal. Pending close calls left now are dodges. */
+/**
+ * Scores the round, pours a sip for each matcher and shows the reveal. Close calls still pending are dodges, and answers
+ * nobody checked count.
+ */
 function reveal(s: DodgeState, now: number): DodgeState {
   const c = s.closing!;
   const who = chosen(s);
   const blank = (p: string) => !matchKey(c.answers[p]!);
+  const chosenOff = c.off.includes(who);
   const status: Record<string, DodgeStatus> = Object.fromEntries(s.players.map((p) => [p,
-    p === who ? "chosen" : blank(p) ? "blank" : c.matched.includes(p) ? "match" : "dodge"]));
+    p === who ? "chosen" : blank(p) ? "blank" : c.matched.includes(p) ? (chosenOff ? "off" : "match") : c.off.includes(p) ? "off" : "dodge"]));
+  const matches = s.players.filter((p) => status[p] === "match");
   const gained: Record<string, number> = Object.fromEntries(s.players.map((p) => [p,
-    p === who ? c.matched.length : status[p] === "match" ? -1 : status[p] === "dodge" ? 1 : 0]));
+    p === who ? matches.length : status[p] === "match" ? -1 : status[p] === "dodge" ? 1 : 0]));
   const round: DodgeRound = {
     category: s.categories[s.round]!, chosen: who, answers: c.answers, status, judged: c.judged, gained,
-    ...(c.pending.length ? { unchecked: true as const } : {}),
+    ...(chosenOff ? { chosenOff: true as const } : {}),
+    ...(c.pending.length || c.fitting.length ? { unchecked: true as const } : {}),
   };
   const points = Object.fromEntries(s.players.map((p) => [p, (own(s.points, p) ?? 0) + gained[p]!]));
-  const calls: DrinkCall[] = c.matched.map((p) => ({ to: p, sips: 1, reason: `You said what ${who} said` }));
+  const calls: DrinkCall[] = matches.map((p) => ({ to: p, sips: 1, reason: `You said what ${who} said` }));
   const drinks = s.drinks ? addCalls(s.drinks, calls, s.players) : undefined;
   return { ...s, phase: "reveal", closing: null, points, history: [...s.history, round], ...(drinks ? { drinks } : {}), phaseAt: now };
 }
@@ -165,7 +201,7 @@ function advance(s: DodgeState, now: number): DodgeState {
   return { ...s, round, phase: "answer", typed: {}, locked: [], closing: null, phaseAt: now };
 }
 
-/** Host skip: closes the answers, ends the judge with exact matches only, or ends the reveal. */
+/** Host skip: closes the answers, ends the judge with what it has said so far, or ends the reveal. */
 export function next(s: DodgeState, now: number): DodgeState {
   if (s.done) return s;
   if (s.phase === "answer") return close_(s, now);

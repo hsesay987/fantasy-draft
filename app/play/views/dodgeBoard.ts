@@ -16,7 +16,7 @@ export function dodgeClock(s: Clocked): { deadline: number; total: number } | nu
 /** The screen's phase line: which round, who is chosen, and what is happening. */
 export function dodgePhase(s: Pick<DodgeView, "phase" | "round" | "number" | "total" | "players" | "done">): string {
   if (s.done) return "Final scores";
-  const step = s.phase === "answer" ? "Answering" : s.phase === "judge" ? "Checking close calls" : "Reveal";
+  const step = s.phase === "answer" ? "Answering" : s.phase === "judge" ? "Checking answers" : "Reveal";
   return `Round ${s.number} of ${s.total} · ${chosen(s)} is chosen · ${step}`;
 }
 
@@ -26,6 +26,8 @@ export type RevealGroups = {
   matched: { name: string; text: string; judged: boolean }[];
   /** Everyone who dodged, grouped by what they said, biggest group first. */
   dodged: { text: string; names: string[] }[];
+  /** Answers that don't belong to the category. */
+  off: { name: string; text: string }[];
   blank: string[];
 };
 
@@ -44,6 +46,7 @@ export function revealGroups(r: DodgeRound, players: string[]): RevealGroups {
     chosen: { name: r.chosen, text: text(r.chosen) },
     matched: of("match").map((p) => ({ name: p, text: text(p), judged: r.judged.includes(p) })),
     dodged: [...groups.values()].sort((a, b) => b.names.length - a.names.length),
+    off: of("off").map((p) => ({ name: p, text: text(p) })),
     blank: of("blank"),
   };
 }

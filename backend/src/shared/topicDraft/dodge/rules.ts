@@ -8,7 +8,7 @@ export const ANSWER_MS = 20_000;
 export const ANSWER_SECONDS = [20, 120] as const;
 /** An answer sent as the clock runs out still counts if it arrives this soon after. */
 export const WRITE_GRACE_MS = 500;
-/** How long close calls wait for the AI judge before only exact matches count. */
+/** How long a round waits for the AI judge before every answer counts and only exact matches match. */
 export const JUDGE_MS = 6_000;
 /** How long the reveal stays up unless the host moves on. */
 export const REVEAL_MS = 14_000;

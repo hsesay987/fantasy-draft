@@ -1696,6 +1696,8 @@ button.tn-slot:hover { background: var(--px-rose); }
 .dg-flip.chosen .pts { font: 400 12px/1 var(--px-head); color: var(--px-gold); }
 .dg-flip.match { box-shadow: 0 0 0 3px var(--px-rose); }
 .dg-flip.match .badge { font: 400 9px/1.4 var(--px-head); color: var(--px-rose); text-transform: uppercase; }
+.dg-flip.off { box-shadow: 0 0 0 3px var(--px-dim); } .dg-flip.off .txt { color: var(--px-dim); text-decoration: line-through; text-decoration-thickness: 2px; }
+.dg-flip.off .badge, .dg-flip.chosen .badge { font: 400 9px/1.4 var(--px-head); color: var(--px-rose); text-transform: uppercase; }
 .dg-flip.dodge .as b { font: 400 10px/1 var(--px-head); color: var(--px-mint); }
 .dg-blank { font-size: 18px; }
 .dg-reveal.big .dg-flip .txt { font-size: clamp(28px, 3.4vw, 44px); }

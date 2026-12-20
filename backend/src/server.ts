@@ -130,7 +130,7 @@ startTicker();
 const npatHistory = createNpatHistory(prismaNpatAnswerDb);
 setNpatHistory(npatHistory);
 setNpatJudge(npatJudge); // dig rooms ask it about answers not on the lists
-setRoomJudge(dodgeJudge()); // Dodge and Mind Link rooms ask it about close calls
+setRoomJudge(dodgeJudge()); // Dodge and Mind Link rooms ask it about close calls, Dodge also whether answers fit
 setResultSink((userId, r) => void recordStat(userId, r)); // finished room games count in signed-in players' stats and squad boards
 setDailyNpatHistory(npatHistory);
 setNpatRouteHistory(npatHistory);

@@ -6,13 +6,17 @@ const P = ["Ann", "Ben", "Cat", "Dan"];
 const CATS = ["Pizza toppings", "Fruits", "Colors", "Pets", "Sports", "Jobs", "Shapes", "Birds", "Weather", "Toys", "Trees", "Flowers"];
 const start = (o: Partial<Parameters<typeof D.init>[0]> = {}) => D.init({ players: P, decks: ["food"], categories: CATS, laps: 1, seed: 7, now: 0, ...o });
 
-/** Everyone types and locks; the chosen player (round 0: Ann) first. */
-function play(s: D.DodgeState, said: Record<string, string>, now = 1000): D.DodgeState {
+/** Everyone types and locks; the chosen player (round 0: Ann) first. Stops at the check. */
+function close(s: D.DodgeState, said: Record<string, string>, now = 1000): D.DodgeState {
   let t = s;
   for (const [p, text] of Object.entries(said)) t = D.answer(t, p, text, now);
   for (const p of t.players) t = D.lock(t, p, now);
   return t;
 }
+/** The check says every answer fits but `off`'s. */
+const fits = (s: D.DodgeState, off: string[] = [], now = 1500) => D.checked(s, D.pendingFits(s).map((f) => ({ player: f.player, fits: !off.includes(f.player) })), now);
+/** A whole round where every answer fits. */
+const play = (s: D.DodgeState, said: Record<string, string>, now = 1000) => fits(close(s, said, now), [], now);
 
 describe("init", () => {
   it("deals one category per player per lap, from the given list", () => {
@@ -59,7 +63,7 @@ describe("answering", () => {
   });
   it("closes when the clock runs out", () => {
     let s = D.answer(start(), "Ann", "pepperoni", 100);
-    s = D.tick(s, ANSWER_MS + WRITE_GRACE_MS);
+    s = fits(D.tick(s, ANSWER_MS + WRITE_GRACE_MS));
     expect(s.phase).toBe("reveal");
     expect(s.history[0]!.answers.Ann).toBe("pepperoni");
   });
@@ -129,6 +133,49 @@ describe("judge", () => {
   });
 });
 
+describe("does it fit the category", () => {
+  it("asks about the chosen answer and everyone who did not match it", () => {
+    const s = close(start(), { Ann: "pepperoni", Ben: "pepperoni", Cat: "a bicycle", Dan: " " });
+    expect(s.phase).toBe("judge");
+    expect(D.pendingFits(s)).toEqual([
+      { player: "Ann", category: s.categories[0], answer: "pepperoni" },
+      { player: "Cat", category: s.categories[0], answer: "a bicycle" },
+    ]);
+  });
+  it("gives a dodge that doesn't fit nothing", () => {
+    const r = fits(close(start(), { Ann: "pepperoni", Ben: "ham", Cat: "a bicycle", Dan: "olives" }), ["Cat"]).history[0]!;
+    expect(r.status).toEqual({ Ann: "chosen", Ben: "dodge", Cat: "off", Dan: "dodge" });
+    expect(r.gained).toEqual({ Ann: 0, Ben: 1, Cat: 0, Dan: 1 });
+    expect(r.unchecked).toBeUndefined();
+  });
+  it("pays nobody for matching a chosen answer that doesn't fit", () => {
+    const r = fits(close(start(), { Ann: "a bicycle", Ben: "bicycle", Cat: "ham", Dan: "" }), ["Ann"]).history[0]!;
+    expect(r.chosenOff).toBe(true);
+    expect(r.status).toEqual({ Ann: "chosen", Ben: "off", Cat: "dodge", Dan: "blank" });
+    expect(r.gained).toEqual({ Ann: 0, Ben: 0, Cat: 1, Dan: 0 });
+  });
+  it("a close call that counts as the chosen answer is a match, whatever its own spelling got", () => {
+    let s = close(start(), { Ann: "pepperoni", Ben: "peperoni", Cat: "", Dan: "" });
+    s = fits(s, ["Ben"]);
+    expect(s.phase).toBe("judge"); // the close call is still out
+    s = D.judged(s, [{ player: "Ben", same: true }], 2000);
+    expect(s.history[0]!.status.Ben).toBe("match");
+    expect(s.history[0]!.gained).toMatchObject({ Ann: 1, Ben: -1 });
+  });
+  it("counts every answer when nobody checked them, and says so", () => {
+    const r = D.tick(close(start(), { Ann: "pepperoni", Ben: "a bicycle" }), 1000 + JUDGE_MS).history[0]!;
+    expect(r.status.Ben).toBe("dodge");
+    expect(r.unchecked).toBe(true);
+  });
+  it("skips the check when nobody answered", () => {
+    expect(close(start(), {}).phase).toBe("reveal");
+  });
+  it("ignores verdicts nobody asked for", () => {
+    const s = close(start(), { Ann: "pepperoni", Ben: "pepperoni" });
+    expect(D.checked(s, [{ player: "Ben", fits: false }], 1500)).toBe(s);
+  });
+});
+
 describe("rounds", () => {
   it("rotates the chosen player and ends after the last lap", () => {
     let s = start();
@@ -152,7 +199,7 @@ describe("settle", () => {
     let s = start();
     for (const p of ["Ann", "Ben", "Cat"]) s = D.lock(D.answer(s, p, "ham", 100), p, 100);
     expect(s.phase).toBe("answer");
-    s = D.settle(s, ["Dan"], 200);
+    s = fits(D.settle(s, ["Dan"], 200));
     expect(s.phase).toBe("reveal");
     expect(s.history[0]!.status.Dan).toBe("blank");
   });

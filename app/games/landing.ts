@@ -175,7 +175,7 @@ export const LANDINGS: Landing[] = [
   {
     slug: "dodge", ids: ["dodge"], seoTitle: "Miss Me With That… Guess What They'll Say, Then Don't Say It",
     description: "A category comes up and everyone types one answer. Match the chosen player and you lose a point; dodge them and you score. A free party game on your phones.",
-    about: ["Miss Me With That… puts one player on the spot each round. A category comes up, like Pizza toppings, and everyone types one answer, the chosen player too.", "The chosen player scores for everyone who said the same thing, so they want to be obvious. Everyone else wants to be anything but. Close answers like typos go to a judge."],
+    about: ["Miss Me With That… puts one player on the spot each round. A category comes up, like Pizza toppings, and everyone types one answer, the chosen player too.", "The chosen player scores for everyone who said the same thing, so they want to be obvious. Everyone else wants to be anything but. A judge checks that every answer fits the category, and settles close calls like typos."],
     aka: ["don't say what they say game", "party word game", "mind reading party game"],
   },
   {

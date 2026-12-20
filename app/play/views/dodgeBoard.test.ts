@@ -19,6 +19,11 @@ describe("revealGroups", () => {
     expect(g.dodged).toEqual([{ text: "Ham", names: ["Dan", "Eve"] }]);
     expect(g.blank).toEqual([]);
   });
+  it("lists answers that don't fit apart from the dodges", () => {
+    const g = revealGroups({ ...r, status: { ...r.status, Dan: "off" }, gained: { ...r.gained, Dan: 0 } }, P);
+    expect(g.dodged).toEqual([]);
+    expect(g.off).toEqual([{ name: "Dan", text: "Ham" }]);
+  });
   it("lists blanks apart", () => {
     expect(revealGroups(r, P).blank).toEqual(["Eve"]);
   });
