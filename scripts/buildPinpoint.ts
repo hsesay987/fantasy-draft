@@ -178,7 +178,7 @@ const tidy = (r: Row): Record<string, FactValue> =>
 
 // ---------------- topics ----------------
 type Spec = { columns: Column[]; source: string; build: (items: Item[]) => Promise<Record<string, Record<string, FactValue>>> };
-const wikiTitle = (i: Item) => (i.q?.startsWith("wiki:") ? i.q.slice(5) : i.name);
+const wikiTitle = (i: Item) => (/^(wiki|page):/.test(i.q ?? "") ? i.q!.slice(5) : i.name);
 
 type Wiki = {
   /** Candidate Wikipedia titles, best first. */

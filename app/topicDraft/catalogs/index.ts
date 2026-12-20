@@ -54,11 +54,12 @@ const dedupe = (...lists: Item[][]): Item[] => {
   return out;
 };
 
-/** Which public image source suits each pool (none = initials avatar). Query format: "kind:name". */
+/** Which public image source suits each pool (none = initials avatar). Query format: "kind:name".
+ * Athletes use "page" (exact Wikipedia title, no search): so many share a name that a search shows the wrong person. */
 const IMAGE_KIND: Record<string, string> = {
-  superheroes: "herowiki", villains: "herowiki", "heroes-villains": "herowiki", anime: "anilist", pokemon: "poke", videogames: "wiki", disney: "wiki", movies: "wiki", history: "wiki", football: "wiki", films: "wiki", shows: "wiki", nba: "wiki",
+  superheroes: "herowiki", villains: "herowiki", "heroes-villains": "herowiki", anime: "anilist", pokemon: "poke", videogames: "wiki", disney: "wiki", movies: "wiki", history: "wiki", football: "page", films: "wiki", shows: "wiki", nba: "page",
   food: "wiki", geography: "wiki", books: "wiki", music: "wiki", flags: "flag", mythology: "wiki", animals: "wiki", celebrities: "wiki",
-  nfl: "wiki", cartoons: "wiki", "nba-teams": "wiki", "nfl-teams": "wiki", "football-clubs": "wiki", "cartoon-shows": "wiki", "anime-series": "wiki", desserts: "wiki", "tv-characters": "wiki", "superhero-titles": "wiki",
+  nfl: "page", cartoons: "wiki", "nba-teams": "wiki", "nfl-teams": "wiki", "football-clubs": "wiki", "cartoon-shows": "wiki", "anime-series": "wiki", desserts: "wiki", "tv-characters": "wiki", "superhero-titles": "wiki",
 };
 
 /** Attach an image lookup key to every item so pictures can be fetched lazily. A catalog row may carry its own `q`
