@@ -1,0 +1,26 @@
+// The two people a puzzle joins are shown by photo, so it has to be the right person. Photos come from the Wikipedia
+// page with exactly this title, never from a search: a shared name ("Eddie Jones") finds somebody else that way.
+
+import type { ChainFile } from "../topicDraft/chain/rules";
+
+/** Names that lead to a list of namesakes, with the page of the one who is in our records. */
+export const PAGE: Record<string, string> = {
+  "Tom Chambers": "Tom Chambers (basketball)",
+  "Mike Conley": "Mike Conley (basketball)",
+  "Walter Davis": "Walter Davis (basketball)",
+  "Joe Johnson": "Joe Johnson (basketball)",
+  "Kevin Johnson": "Kevin Johnson (basketball player)",
+  "Bobby Jones": "Bobby Jones (basketball, born 1951)",
+  "Eddie Jones": "Eddie Jones (basketball)",
+  "Sam Jones": "Sam Jones (basketball, born 1933)",
+  "Anthony Mason": "Anthony Mason (basketball)",
+  "Kevin McHale": "Kevin McHale (basketball)",
+  "Ben Wallace": "Ben Wallace (basketball)",
+};
+export const photoOf = (name: string) => `page:${Object.hasOwn(PAGE, name) ? PAGE[name] : name}`;
+
+/** Every photo a topic's puzzles can show: the two ends of each pair. scripts/resolveImages.ts stores them ahead of time. */
+export function shownPhotos(file: ChainFile): string[] {
+  const name = new Map(file.people.map((p) => [p[0], p[1]]));
+  return [...new Set([...file.daily, ...file.practice].flat().map((id) => photoOf(name.get(id)!)))];
+}

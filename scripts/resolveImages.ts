@@ -1,14 +1,19 @@
 // Resolves a picture for every draft catalog item ahead of time, with the same providers the browser uses, and
 // writes app/lib/characterImages.json ({ "kind:name": url }). A fresh browser then shows pictures at once; anything
 // left out is still looked up live. Items already in the map are kept, so a rerun only asks about new rows.
+// Six Degrees' players are the pool "sixdegrees"; theirs are exact pages only ("page:"), never a search.
 // Run: npx tsx scripts/resolveImages.ts [--fresh] [pool ...]
 import fs from "node:fs";
 import path from "node:path";
 import { CATALOG_IDS, getCatalog } from "../app/topicDraft/catalogs";
 import { resolveImage, usableThumb } from "../app/lib/characterImages";
+import { shownPhotos } from "../app/sixdegrees/photos";
+import type { ChainFile } from "../app/topicDraft/chain/rules";
+import nba from "../app/topicDraft/chain/data/nba.json";
 
 const OUT = path.resolve(__dirname, "../app/lib/characterImages.json");
 const UA = "TopPicImageResolver/1.0 (one-off picture lookup for a game catalog)";
+const CHAIN = "sixdegrees";
 const GAP_MS = 250; // about 4 requests a second, across every provider
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -52,13 +57,13 @@ async function main() {
   const args = process.argv.slice(2);
   const fresh = args.includes("--fresh");
   const pools = args.filter((a) => !a.startsWith("--"));
-  const ids = pools.length ? pools : CATALOG_IDS;
+  const ids = pools.length ? pools : [...CATALOG_IDS, CHAIN];
   const old: Record<string, string> = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : {};
 
-  const used = (list: string[]) => [...new Set(list.flatMap((id) => getCatalog(id).map((i) => i.q).filter((q): q is string => !!q)))];
+  const used = (list: string[]) => [...new Set(list.flatMap((id) => id === CHAIN ? shownPhotos(nba as unknown as ChainFile) : getCatalog(id).map((i) => i.q).filter((q): q is string => !!q)))];
   const queries = used(ids);
   // Keep every other pool's entries when only some pools are asked for.
-  const all = new Set(used(CATALOG_IDS));
+  const all = new Set(used([...CATALOG_IDS, CHAIN]));
   const map: Record<string, string> = {};
   for (const [q, url] of Object.entries(old)) if (all.has(q) && !(fresh && queries.includes(q))) map[q] = url;
   const save = () => fs.writeFileSync(OUT, JSON.stringify(Object.fromEntries(Object.entries(map).sort(([a], [b]) => a.localeCompare(b)))).replace(/","/g, '",\n"') + "\n");
@@ -67,6 +72,8 @@ async function main() {
   const todo = queries.filter((q) => !map[q]);
   const wiki = todo.filter((q) => q.startsWith("wiki:")).map((q) => q.slice(5));
   for (const [name, url] of await wikiBatch(wiki)) map[`wiki:${name}`] = url;
+  const pages = todo.filter((q) => q.startsWith("page:")).map((q) => q.slice(5));
+  for (const [name, url] of await wikiBatch(pages)) map[`page:${name}`] = url;
   save();
   console.log(`batch: ${wiki.length} Wikipedia titles, ${queries.filter((q) => map[q]).length}/${queries.length} resolved`);
 

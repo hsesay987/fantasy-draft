@@ -34,6 +34,10 @@ import * as DIG from "../shared/topicDraft/formats/npatDig";
 import * as DG from "../shared/topicDraft/formats/dodge";
 import * as TR from "../shared/topicDraft/formats/toprung";
 import * as ML from "../shared/topicDraft/formats/mindlink";
+import * as DGR from "../shared/topicDraft/formats/degrees";
+import { CHAIN_ROUNDS, CHAIN_SECONDS, dealChains, PARTY_LINKS } from "../shared/topicDraft/chain/party";
+import { realChain } from "../shared/topicDraft/chain/rules";
+import { chainIfLoaded } from "../shared/topicDraft/chain/topics";
 import { ANSWER_MAX as ML_ANSWER_MAX, WORD_COUNTS as ML_WORD_COUNTS } from "../shared/topicDraft/mindlink/rules";
 import { ANSWER_MAX as DODGE_ANSWER_MAX } from "../shared/topicDraft/dodge/rules";
 import * as NQ from "../shared/topicDraft/formats/npatQuestion";
@@ -58,7 +62,7 @@ import { GROUP_CALL } from "../shared/topicDraft/party/drinks";
 import { teamsFor } from "../shared/topicDraft/party/teams";
 import type { Item } from "../shared/topicDraft/types";
 
-export const FORMAT_IDS: FormatId[] = ["snake", "spin", "auction", "loadout", "position", "blind", "keep", "feud", "jeopardy", "imposter", "vote", "insync", "partytrivia", "mafia", "vowelplay", "vowelparty", "pecking", "sayless", "npat", "dodge", "toprung", "mindlink"];
+export const FORMAT_IDS: FormatId[] = ["snake", "spin", "auction", "loadout", "position", "blind", "keep", "feud", "jeopardy", "imposter", "vote", "insync", "partytrivia", "mafia", "vowelplay", "vowelparty", "pecking", "sayless", "npat", "dodge", "toprung", "mindlink", "degrees"];
 /** Party games take a bigger group; drafts and trivia stay at six. */
 const MAX_SEATS = 12;
 const DRAFT_SEATS = 6;
@@ -336,7 +340,7 @@ function sanitizeParty(format: FormatId, input: any): GameSetup | null {
     }
   }
   const mixed = mixTitle(pools.map((p) => poolTitleFor(format, p)));
-  const title = format === "vowelplay" ? `Vowel Play: ${mixed}` : format === "vowelparty" ? `Vowel Party: ${mixed}` : format === "mafia" ? "Mafia" : format === "imposter" ? `Imposter: ${mixed}` : format === "insync" ? `In-Sync: ${mixed}` : format === "partytrivia" ? `Party Trivia: ${mixed}` : format === "pecking" ? `Pecking Order: ${mixed}` : format === "sayless" ? `Say Less: ${mixed}` : format === "npat" ? `NPAT: ${mixed}` : format === "dodge" ? `Miss Me With That… ${mixed}` : format === "toprung" ? `Top Rung: ${mixed}` : format === "mindlink" ? "Mind Link" : mixed;
+  const title = format === "vowelplay" ? `Vowel Play: ${mixed}` : format === "vowelparty" ? `Vowel Party: ${mixed}` : format === "mafia" ? "Mafia" : format === "imposter" ? `Imposter: ${mixed}` : format === "insync" ? `In-Sync: ${mixed}` : format === "partytrivia" ? `Party Trivia: ${mixed}` : format === "pecking" ? `Pecking Order: ${mixed}` : format === "sayless" ? `Say Less: ${mixed}` : format === "npat" ? `NPAT: ${mixed}` : format === "dodge" ? `Miss Me With That… ${mixed}` : format === "toprung" ? `Top Rung: ${mixed}` : format === "mindlink" ? "Mind Link" : format === "degrees" ? `Six Degrees of ${mixed}` : mixed;
   const vowel = format === "vowelplay" || format === "vowelparty";
   const wanted = o.teamSize == null || o.teamSize === "" ? 15 : Number(o.teamSize);
   const opts = {
@@ -347,7 +351,7 @@ function sanitizeParty(format: FormatId, input: any): GameSetup | null {
     ...(format === "imposter" ? { imposterGets: (o.imposterGets === "decoy" || o.imposterGets === "nothing" ? o.imposterGets : "hint") as "hint" | "decoy" | "nothing" } : {}),
     ...(imposterAsks ? { imposterMode: "question" as const, imposterTalk: o.imposterTalk !== false, ending: "vote" as const } : {}),
     avoid: (Array.isArray(o.avoid) ? o.avoid : []).slice(0, 200).map((x: any) => clean(x, 40)),
-    drinking: format === "vowelplay" || format === "toprung" || format === "mindlink" ? false : o.drinking === true,
+    drinking: format === "vowelplay" || format === "toprung" || format === "mindlink" || format === "degrees" ? false : o.drinking === true,
     ...(ELIMINATION_FORMATS.has(format) && o.elimination === true ? { elimination: true } : {}),
     showVotes: o.showVotes !== false,
     teams,
@@ -363,6 +367,7 @@ function sanitizeParty(format: FormatId, input: any): GameSetup | null {
     } : {}),
     ...(format === "dodge" ? { dodgeLaps: intIn(o.dodgeLaps, 1, 3, 1), dodgeSeconds: o.dodgeSeconds === 120 ? 120 : 20 } : {}),
     ...(format === "toprung" ? { trLives: intIn(o.trLives, 1, 5, 3) } : {}),
+    ...(format === "degrees" ? { degRounds: nearest([...CHAIN_ROUNDS], o.degRounds, 5), degSeconds: nearest([...CHAIN_SECONDS], o.degSeconds, 90) } : {}),
     ...(format === "mindlink" ? { mlMode: (o.mlMode === "points" ? "points" : "team") as "team" | "points", mlWords: intIn(o.mlWords, 2, 5, 2), mlStart: (o.mlStart === "typed" ? "typed" : "random") as "random" | "typed" } : {}),
     ...(format === "pecking" ? { peckMode: (o.peckMode === "rank" || o.peckMode === "name" ? o.peckMode : "mixed") as PK.PeckMode } : {}),
     vowelAnswer: (format === "vowelparty" ? (o.answer === "buzz" ? "voice" : "type") : o.vowelAnswer === "type" ? "type" : "voice") as "voice" | "type",
@@ -810,7 +815,11 @@ export function startRoom(room: Room, token: unknown, quiz?: QuizData): { ok: tr
   if (setup.format === "mindlink" && room.tournament && !room.tournament.done) setup.opts = { ...setup.opts, mlMode: "points" };
   room.pausedAt = undefined;
   room.pausedMs = 0;
-  const state = initGame(setup, Date.now());
+  // Six Degrees: the pairs come with their answers, so they go into the game's state (which is redacted) and never the setup.
+  const graph = setup.format === "degrees" ? chainIfLoaded(setup.pool) : undefined;
+  if (setup.format === "degrees" && !graph) return { error: "Still loading the players. Try again in a moment" };
+  const deals = graph ? dealChains(setup.pool, graph, setup.opts.degRounds ?? 5, room.seen, setup.seed) : undefined;
+  const state = initGame(deals ? { ...setup, deals } : setup, Date.now());
   if (isDone(setup, state)) return { error: "No questions are available for this topic right now" }; // nothing to play
   if (room.status === "done") resetToLobby(room);
   room.setup = setup;
@@ -854,6 +863,7 @@ function settleParty(room: Room, s: GameState, now: number): GameState {
     case "dodge": return DG.settle(s as DG.DodgeState, gone, now);
     case "toprung": return TR.settle(s as TR.TRState, gone, now); // a climber who leaves walks
     case "mindlink": return ML.settle(s as ML.MLState, gone, now); // not waited for, not needed for a link
+    case "degrees": return DGR.settle(s as DGR.DegreesState, gone, now);
     case "npat": return npatIsDig(room.setup) ? DIG.settle(s as DIG.DigState, gone, now) : NP.settle(s as NP.NPState, gone, now);
     default: return s;
   }
@@ -883,7 +893,7 @@ export function leaveRoom(room: Room, token: unknown) {
 }
 
 /** A reveal is the point of these games, so one eager tap can't clear it for the whole table. */
-const HOST_MOVES_ON = new Set<FormatId>(["vote", "insync", "partytrivia", "pecking", "npat", "dodge", "toprung", "mindlink"]);
+const HOST_MOVES_ON = new Set<FormatId>(["vote", "insync", "partytrivia", "pecking", "npat", "dodge", "toprung", "mindlink", "degrees"]);
 const PECK_NAME_MAX = 60;
 const VOWEL_GUESS_MAX = 60;
 const VOWEL_GUESSES_PER_SECOND = 3;
@@ -970,6 +980,12 @@ export function act(room: Room, token: unknown, raw: any): { ok: boolean; error?
     if (typeof raw.text !== "string") return { ok: false, error: "Type an answer" };
     if (raw.text.length > ML_ANSWER_MAX) return { ok: false, error: "That answer is too long" };
     if (tooFast((room.answerAt ??= new Map()), seat.name, NPAT_ANSWERS_PER_SECOND)) return { ok: false, error: "Slow down" };
+  }
+  // Six Degrees: the phone builds the chain; the records here decide whether it is a real one.
+  if (format === "degrees" && raw.type === "finish") {
+    const s = room.state as DGR.DegreesState, deal = s.deals[s.round], graph = deal && chainIfLoaded(deal.topic);
+    if (tooFast((room.answerAt ??= new Map()), seat.name)) return { ok: false, error: "Slow down" };
+    if (!deal || !graph || !realChain(graph, [deal.a, deal.b], raw.chain, PARTY_LINKS)) return { ok: false, error: "That chain does not join up" };
   }
   // A vote picks up to the largest word count (5): anything else is refused before the engine sees it.
   if (format === "mindlink" && raw.type === "vote" && (!Array.isArray(raw.picks) || raw.picks.length > Math.max(...ML_WORD_COUNTS))) return { ok: false, error: "Pick from the list" };
@@ -1317,6 +1333,10 @@ function finish(room: Room) {
       if (ms.mode === "team") record.linked = ms.won;
       room.seen = [...room.seen, ...ML.seenKeys(ms)].slice(-400); // every word the chain used
     }
+    if (setup.format === "degrees") {
+      record.winner = triviaWinner(room.state!);
+      room.seen = [...room.seen, ...DGR.seenKeys(room.state as DGR.DegreesState)].slice(-400); // only pairs that were played
+    }
     if (setup.format === "toprung") {
       record.winner = triviaWinner(room.state!);
       // The questions asked, and the bank's categories so the trivia bank deals new ones on a rematch (as party trivia does).
@@ -1402,7 +1422,7 @@ function autoplay(room: Room, name: string): Action | null {
     if (x.phase === "clue" && IM.turnPlayer(x) === name) return { type: "clue", by: name, text: "" };
     return null; // votes and guesses run out on their own clocks
   }
-  if (format === "vote" || format === "insync" || format === "partytrivia" || format === "mafia" || format === "vowelplay" || format === "vowelparty" || format === "pecking" || format === "sayless" || format === "npat" || format === "dodge" || format === "toprung" || format === "mindlink") return null; // every phase ends on its own clock; a bot answers blank
+  if (format === "vote" || format === "insync" || format === "partytrivia" || format === "mafia" || format === "vowelplay" || format === "vowelparty" || format === "pecking" || format === "sayless" || format === "npat" || format === "dodge" || format === "toprung" || format === "mindlink" || format === "degrees") return null; // every phase ends on its own clock; a bot answers blank
   if (format === "auction") {
     const a = s as A.AuctionState;
     if (a.nominate?.offer) return A.nominator(a) === name ? { type: "nominate", by: name, itemId: a.nominate.offer[0]! } : null;
@@ -1499,6 +1519,7 @@ function redact(room: Room, me: string | null): GameState | null {
   if (room.setup?.format === "npat") return NP.redactFor(s as NP.NPState, me) as unknown as GameState; // other players' answers only from their category's reveal
   if (room.setup?.format === "dodge") return DG.redactFor(s as DG.DodgeState, me) as unknown as GameState; // own typing only while answering; no answers until the reveal
   if (room.setup?.format === "mindlink") return ML.redactFor(s as ML.MLState, me) as unknown as GameState; // own typing only; never the deck, seed, closing round or votes
+  if (room.setup?.format === "degrees") return DGR.redactFor(s as DGR.DegreesState, me) as unknown as GameState; // never later pairs or the open round's answer; others' chains from the reveal
   if (room.setup?.format === "toprung") return TR.redactFor(s as TR.TRState, me) as unknown as GameState; // never later questions, spares or the seed; the answer from the reveal
   if (room.setup?.format === "mafia") return MF.redactFor(s as MF.MafiaState, me) as unknown as GameState; // same
   if (room.status === "done" || !room.setup) return s;

@@ -1,4 +1,5 @@
 import { CharacterAvatar } from "../components/CharacterAvatar";
+import { photoOf } from "./photos";
 
 /** The name's promise, and how many stars the sky has. A longer chain still counts; it just runs past them. */
 export const DEGREES = 6;
@@ -43,8 +44,8 @@ export function DegreeSky({ from, to, links, best, state }: { from: string; to: 
           );
         })}
       </svg>
-      <div className="face a" aria-hidden><CharacterAvatar key={from} name={from} query={`wiki:${from}`} size={64} /><b>{from}</b></div>
-      <div className="face b" aria-hidden><CharacterAvatar key={to} name={to} query={`wiki:${to}`} size={64} /><b>{to}</b></div>
+      <div className="face a" aria-hidden><CharacterAvatar key={from} name={from} query={photoOf(from)} size={64} /><b>{from}</b></div>
+      <div className="face b" aria-hidden><CharacterAvatar key={to} name={to} query={photoOf(to)} size={64} /><b>{to}</b></div>
       <p className="count" aria-hidden><b>{links}</b><span>{past ? `${past} past six` : `of ${DEGREES} links`}</span></p>
     </figure>
   );

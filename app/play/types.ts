@@ -4,12 +4,13 @@ import type { Role } from "../topicDraft/formats/position";
 import type { PeckMode } from "../topicDraft/formats/pecking";
 import type { QuizData } from "../topicDraft/trivia/types";
 import type { SetupCustom } from "../topicDraft/custom";
+import type { ChainDeal } from "../topicDraft/chain/party";
 import type { SpinKey } from "../topicDraft/formats/wheel";
 
-export type FormatId = "snake" | "spin" | "auction" | "loadout" | "position" | "blind" | "keep" | "feud" | "jeopardy" | "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink";
+export type FormatId = "snake" | "spin" | "auction" | "loadout" | "position" | "blind" | "keep" | "feud" | "jeopardy" | "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink" | "degrees";
 
 /** Party games: online only, played on phones in one room. `pool` is a topic (Imposter) or a card deck (vote games). */
-export const PARTY_FORMATS = new Set<FormatId>(["imposter", "vote", "insync", "partytrivia", "mafia", "vowelplay", "vowelparty", "pecking", "sayless", "npat", "dodge", "toprung", "mindlink"]);
+export const PARTY_FORMATS = new Set<FormatId>(["imposter", "vote", "insync", "partytrivia", "mafia", "vowelplay", "vowelparty", "pecking", "sayless", "npat", "dodge", "toprung", "mindlink", "degrees"]);
 
 export type Opts = {
   teamSize: number;
@@ -91,6 +92,9 @@ export type Opts = {
   mlMode?: "team" | "points";
   mlWords?: number;
   mlStart?: "random" | "typed";
+  /** Six Degrees: rounds (3, 5 or 8, default 5) and seconds a round (60, 90 or 120, default 90). */
+  degRounds?: number;
+  degSeconds?: number;
   /** Vowel Play: say it aloud and let the others judge, or type it. */
   vowelAnswer: "voice" | "type";
   /** Party games with one right answer: everyone answers on their phone, or buzz in at the table. */
@@ -115,6 +119,8 @@ export type GameSetup = {
   opts: Opts;
   /** Jeopardy and Family Feud: the questions for this game, chosen by the server so rooms share them. */
   quiz?: QuizData;
+  /** Six Degrees: the pairs, dealt by the server as the game starts. Never sent out: they hold the answers. */
+  deals?: ChainDeal[];
   /** A community deck (Vote, In Sync, Say Less, Dodge): the server loads it by slug and the engines deal from it. */
   custom?: SetupCustom;
   seed: number;

@@ -57,6 +57,7 @@ import { NpatResults, NpatView } from "./views/NpatView";
 import { NpatDigResults, NpatDigView } from "./views/NpatDigView";
 import { DodgeResults, DodgeView } from "./views/DodgeView";
 import { TopRungRoomResults, TopRungRoomView } from "./views/TopRungRoomView";
+import { DegreesResults, DegreesView } from "./views/DegreesView";
 import { MindLinkResults, MindLinkView } from "./views/MindLinkView";
 import { NpatQuestionResults, NpatQuestionView } from "./views/NpatQuestionView";
 import { PauseLayer } from "./views/PauseLayer";
@@ -170,6 +171,7 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
   if (done && setup.format === "sayless") return <SayLessResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "dodge") return <DodgeResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "toprung") return <TopRungRoomResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
+  if (done && setup.format === "degrees") return <DegreesResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "mindlink") return <MindLinkResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && npatIsQuestion(setup)) return <NpatQuestionResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && npatIsDig(setup)) return <NpatDigResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
@@ -244,6 +246,8 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
       return <DodgeView setup={setup} ctl={ctl} />;
     case "toprung":
       return <TopRungRoomView setup={setup} ctl={ctl} />;
+    case "degrees":
+      return <DegreesView ctl={ctl} />;
     case "mindlink":
       return <MindLinkView setup={setup} ctl={ctl} />;
     case "npat":

@@ -64,6 +64,16 @@ The owner asked for a game where you connect two people through what they share:
 - Points: 3 for the shortest chain (fastest if tied), 2 for any other chain of that same length, 1 for any other finished chain.
 - The round ends when time is up or everyone has locked in. The reveal shows the winning chain and a best chain.
 
+Settled while building party mode:
+
+- Six links at most, to keep the name's promise. The daily keeps its limit of 20.
+- Only a shorter chain replaces a finished one. Finding a shortest possible chain locks the player in, as nothing beats it.
+- Pairs come from the topic's practice list, so a room never gives away a daily pair. The room avoids pairs it has already played until they run out.
+- The phone builds the chain from the topic file; the server checks every link before it counts. The open round's shortest chain and later pairs never leave the server, though anyone who reads the topic file could work a chain out.
+- Two players with the same length and the same time both score 3.
+- A chain sent in the last moment still counts for 1.5 seconds after the clock shows zero. The result stays up for 30 seconds, or until the host moves on.
+- Points only: no drinking, teams or elimination. It can be a tournament game.
+
 ## Approaches
 
 1. **Links built ahead of time, one file per topic (recommended to the owner, who said "next").** Instant checks in the browser, with the server checking what counts. Costs a download per topic.
