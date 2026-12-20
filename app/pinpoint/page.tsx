@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { TopicIcon } from "../components/icons/TopicIcon";
 import { PixelShell } from "../components/pixel/PixelUI";
-import { PinpointRadar } from "./PinpointRadar";
+import { AirstrikeScene } from "./AirstrikeScene";
 import { PINPOINT_TOPICS, loadPinpoint, type PinpointRun } from "./topics";
 import { MAX_GUESSES, dayNumber } from "./engine";
 import "./pinpoint.css";
+
+const NONE: never[] = [];
 
 /** Pick a topic for today's Pinpoint. Topics you already played today show your result. */
 export default function PinpointHub() {
@@ -28,8 +30,8 @@ export default function PinpointHub() {
             <h1>Pinpoint</h1>
           </div>
         </header>
-        <div className="pn-hub"><PinpointRadar hints={[]} fresh={null} won={false} /></div>
-        <p className="px-note m-1">Something is hiding in the middle of the radar. Guess it in {MAX_GUESSES}: the closer your guess is on real facts, the nearer it lands. Pick a topic.</p>
+        <AirstrikeScene hub hints={NONE} />
+        <p className="px-note m-1">Something is hiding in the crate. You have {MAX_GUESSES} bombs: the closer your guess is on real facts, the nearer it lands. Pick a topic.</p>
         <ul className="pn-topics" aria-label="Topics">
           {PINPOINT_TOPICS.map((t) => {
             const r = runs[t.id];

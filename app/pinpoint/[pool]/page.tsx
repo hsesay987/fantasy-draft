@@ -14,7 +14,7 @@ import { closestAnswer } from "../../topicDraft/spelling";
 import type { Item } from "../../topicDraft/types";
 import { PINPOINT_TOPICS, loadPinpoint, pinpointPicks, savePinpoint } from "../topics";
 import { track } from "../../lib/analytics";
-import { PinpointRadar } from "../PinpointRadar";
+import { AirstrikeScene } from "../AirstrikeScene";
 import "../pinpoint.css";
 import { DailyCompare } from "../../daily/DailyCompare";
 import { todayKey } from "../../lib/daily";
@@ -45,6 +45,8 @@ function Percent({ value, fresh }: { value: number; fresh: boolean }) {
 }
 
 const heatClass = (h: Hint) => (h.correct || h.closeness >= 80 ? "hot" : h.closeness >= 50 ? "warm" : "");
+/** How a guess sounds when it lands. */
+const soundOf = (h: Hint, done: boolean) => (h.correct ? "win" : done ? "lose" : h.closeness >= 70 ? "reveal" : "click");
 /** What a cell's color says, for anyone who can't see it. */
 const HEAT_SAID = { hit: "match", warm: "close", cold: "no match", none: "not known" } as const;
 
@@ -66,6 +68,10 @@ export default function PinpointGame() {
   const [hint, setHint] = useState<string | null>(null);
   // The guess just made, so only it plays its reveal; guesses restored from storage show at rest.
   const [fresh, setFresh] = useState<string | null>(null);
+  // The guess whose bomb is still falling. It is already saved, but nothing on the page gives its result away yet.
+  const [flying, setFlying] = useState<string | null>(null);
+  // The reel covers the page, so there a guess shows its result at once.
+  const [filming, setFilming] = useState(false);
 
   useEffect(() => {
     if (!practice) setGuesses(loadPinpoint(pool, day)?.guesses ?? []);
@@ -77,6 +83,8 @@ export default function PinpointGame() {
   const hints: Hint[] = guesses.filter((id) => byId.has(id)).map((id) => compare(byId.get(id)!, answer, columns, facts));
   const won = hints.some((h) => h.correct);
   const over = won || hints.length >= MAX_GUESSES;
+  const landed = flying ? hints.filter((h) => h.item.id !== flying) : hints;
+  const settled = over && !flying;
   const q = text.trim().toLowerCase();
   const matches = q.length >= 1 ? items.filter((i) => !guesses.includes(i.id) && i.name.toLowerCase().includes(q)).slice(0, 8) : [];
   /** Enter: the exact name, else the first match, else fill in the closest name and say so. */
@@ -96,9 +104,25 @@ export default function PinpointGame() {
     setHint(null);
     const h = compare(item, answer, columns, facts);
     const done = h.correct || next.length >= MAX_GUESSES;
-    play(h.correct ? "win" : done ? "lose" : h.closeness >= 70 ? "reveal" : "click");
+    if (filming || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setFlying(null);
+      play(soundOf(h, done));
+    } else {
+      setFlying(item.id);
+      play("click");
+      // Put a phone's keyboard away so the strike is in view.
+      if (window.matchMedia("(pointer: coarse)").matches) (document.activeElement as HTMLElement | null)?.blur();
+    }
     if (!practice) savePinpoint(pool, day, { guesses: next, over: done, won: h.correct });
     if (done) track("pinpoint_finished", { pool, won: h.correct, guesses: next.length, practice: !!practice });
+  };
+
+  /** The bomb has landed, on time or because the player tapped the scene to skip ahead. */
+  const land = () => {
+    const h = hints.find((x) => x.item.id === flying);
+    if (!h) return;
+    setFlying(null);
+    play(soundOf(h, over));
   };
 
   const title = `TopPic Pinpoint #${day} · ${topic.title}`;
@@ -124,12 +148,12 @@ export default function PinpointGame() {
           <TopicIcon id={topic.id} />
         </header>
 
-        <PinpointRadar hints={hints} fresh={fresh} won={won} />
-
-        {!over && (
+        {settled ? (
+          <p className={`pn-done ${won ? "won" : ""}`}>{won ? `Direct hit in ${hints.length}` : "Out of bombs"}</p>
+        ) : (
           <div className="pn-guess">
             <label className="sr-only" htmlFor="pp-guess">Guess</label>
-            <input id="pp-guess" placeholder={`Type a name (${hints.length + 1} of ${MAX_GUESSES})`} value={text} autoComplete="off" autoCorrect="off" spellCheck={false}
+            <input id="pp-guess" placeholder={over ? "Last bomb away" : `Type a name (${hints.length + 1} of ${MAX_GUESSES})`} value={text} autoComplete="off" autoCorrect="off" spellCheck={false}
               onChange={(e) => { setText(e.target.value); setHint(null); }} onKeyDown={(e) => e.key === "Enter" && enter()} aria-describedby={hint && text === hint ? "pp-hint" : undefined} />
             {hint && text === hint && <p id="pp-hint" className="px-note m-0 mt-2" role="status">Did you mean {hint}? Press Enter to submit.</p>}
             {matches.length > 0 && (
@@ -147,10 +171,13 @@ export default function PinpointGame() {
             )}
           </div>
         )}
-        <div className="pn-film"><FilmPinpoint view={{ topic: topic.title, columns, hints, over, answer: reelItem(answer.id) ?? { name: answer.name, src: null } }} fresh={guesses.length === 0 && !over}
-          text={text} onText={(t) => { setText(t); setHint(null); }} onEnter={enter} matches={matches} onPick={submit} /></div>
 
-        {over && (
+        <AirstrikeScene hints={hints} columns={columns} flying={flying} fresh={fresh} answer={answer} onLand={land} />
+
+        <div className="pn-film"><FilmPinpoint view={{ topic: topic.title, columns, hints, over, answer: reelItem(answer.id) ?? { name: answer.name, src: null } }} fresh={guesses.length === 0 && !over}
+          text={text} onText={(t) => { setText(t); setHint(null); }} onEnter={enter} matches={matches} onPick={submit} onFilming={setFilming} /></div>
+
+        {settled && (
           <section className={`pn-found ${won ? "won" : ""}`}>
             <div className="who">
               <CharacterAvatar name={answer.name} query={answer.q} size={72} />
@@ -163,14 +190,14 @@ export default function PinpointGame() {
             {!practice && <DailyCompare game={`pinpoint:${pool}`} day={todayKey()} score={won ? (MAX_GUESSES - hints.length + 1) / MAX_GUESSES : 0} unit="fewer guesses scores higher" />}
             <div className="ct-actions">
               <PixelButton variant="gold" onClick={copy}>{copied ? "Copied" : "Share result"}</PixelButton>
-              <PixelButton variant="alt" onClick={() => { setPractice(items[Math.floor(Math.random() * items.length)]!); setGuesses([]); setFresh(null); window.scrollTo(0, 0); }}>Practice round</PixelButton>
+              <PixelButton variant="alt" onClick={() => { setPractice(items[Math.floor(Math.random() * items.length)]!); setGuesses([]); setFresh(null); setFlying(null); window.scrollTo(0, 0); }}>Practice round</PixelButton>
               <Link href="/pinpoint" className="px-btn alt no-underline">Another topic</Link>
             </div>
           </section>
         )}
 
         <ol className="pn-list" aria-label="Your guesses, newest first">
-          {[...hints].reverse().map((h) => {
+          {[...landed].reverse().map((h) => {
             const isNew = h.item.id === fresh;
             return (
               <li key={h.item.id} className={`pn-card ${heatClass(h)} ${isNew ? "new" : ""}`}>
@@ -203,7 +230,7 @@ export default function PinpointGame() {
           <section className="px-box px-pad">
             <h2 className="m-0">How to play</h2>
             <ul className="px-note m-0 mt-2 grid list-none gap-2 p-0">
-              <li>Guess any {topic.title.toLowerCase()} pick. The nearer it lands to the middle, the closer you are.</li>
+              <li>Guess any {topic.title.toLowerCase()} pick. The nearer its bomb lands to the crate, the closer you are. Tap the scene to skip a strike.</li>
               <li>Each guess shows real facts: {columns.map((c) => c.label.toLowerCase()).join(", ")}.</li>
               <li>Green matches the answer exactly. Yellow is close, or shares some of the answer&apos;s list.</li>
               <li>Arrows say if the answer&apos;s number is higher or lower.</li>
