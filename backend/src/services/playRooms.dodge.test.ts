@@ -36,7 +36,7 @@ function round(r: Room, toks: Record<string, string>, answers: Record<string, st
 
 function fakeJudge() {
   const calls: { items: { category: string; a: string; b: string }[]; resolve: (v: { same: boolean }[]) => void; reject: (e: unknown) => void }[] = [];
-  const j: RoomJudge = { judge: (items) => new Promise((resolve, reject) => { calls.push({ items, resolve, reject }); }) };
+  const j: RoomJudge = { judge: (items) => new Promise((resolve, reject) => { calls.push({ items, resolve, reject }); }), fit: async (items) => items.map(() => ({ fits: true })) };
   return { j, calls };
 }
 const flush = () => new Promise((res) => setTimeout(res, 0));
@@ -168,7 +168,7 @@ describe("Dodge judge", () => {
     const { j, calls } = fakeJudge();
     setRoomJudge(j);
     act(r, toks.Ann!, { type: "next" });
-    r.judgeAt = Array.from({ length: 60 }, () => Date.now());
+    r.judgeAt = Array.from({ length: 140 }, () => Date.now());
     round(r, toks, { Bob: "pepperoni", Cy: "peperoni" });
     expect(calls).toHaveLength(0);
     expect(state(r).phase).toBe("reveal");
@@ -193,6 +193,27 @@ describe("Dodge judge", () => {
     round(r, toks, { Ann: "pepperoni", Bob: "peperoni" });
     await flush();
     expect(state(r).phase).toBe("reveal");
+    expect(state(r).history[0]!.unchecked).toBe(true);
+  });
+  it("an answer that doesn't fit the category scores nothing", async () => {
+    const asked: unknown[] = [];
+    setRoomJudge({ judge: async () => [], fit: async (items) => { asked.push(items); return items.map((x) => ({ fits: x.answer !== "a bicycle", source: "ai" })); } });
+    const { r, toks } = running(["Ann", "Bob", "Cy"]);
+    round(r, toks, { Ann: "pepperoni", Bob: "a bicycle", Cy: "ham" });
+    expect(snap(r, toks.Cy!).state.closing).toBeNull(); // still hidden while it is checked
+    await flush();
+    const category = state(r).categories[0];
+    expect(asked).toEqual([[{ category, answer: "pepperoni" }, { category, answer: "a bicycle" }, { category, answer: "ham" }]]);
+    expect(state(r).phase).toBe("reveal");
+    expect(state(r).points).toEqual({ Ann: 0, Bob: 0, Cy: 1 });
+    expect(state(r).history[0]!.unchecked).toBeUndefined();
+  });
+  it("one question failing leaves the other's verdicts standing", async () => {
+    setRoomJudge({ judge: () => Promise.reject(new Error("down")), fit: async (items) => items.map((x) => ({ fits: x.answer !== "a bicycle" })) });
+    const { r, toks } = running(["Ann", "Bob", "Cy"]);
+    round(r, toks, { Ann: "pepperoni", Bob: "peperoni", Cy: "a bicycle" });
+    await flush();
+    expect(state(r).history[0]!.status).toEqual({ Ann: "chosen", Bob: "dodge", Cy: "off" });
     expect(state(r).history[0]!.unchecked).toBe(true);
   });
   it("a verdict that arrives while paused lands on resume", async () => {

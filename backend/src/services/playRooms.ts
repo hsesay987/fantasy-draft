@@ -172,9 +172,15 @@ export function setNpatJudge(j: NpatRoomJudge | null) {
   npatJudge = j;
 }
 
-/** What the room asks about close calls (Dodge, Mind Link): one verdict per pair, in input order. The server sets the real one at start. */
-export type RoomJudge = { judge(items: { category: string; a: string; b: string }[]): Promise<{ same: boolean; source?: string }[]> };
-/** Null asks nothing: close calls count as different (exact matches only) and the judge phase ends at once. */
+/**
+ * What the room asks about close calls (Dodge, Mind Link) and, with `fit`, whether an answer belongs to its category
+ * (Dodge): one verdict per item, in input order. The server sets the real one at start.
+ */
+export type RoomJudge = {
+  judge(items: { category: string; a: string; b: string }[]): Promise<{ same: boolean; source?: string }[]>;
+  fit?(items: { category: string; answer: string }[]): Promise<{ fits: boolean; source?: string }[]>;
+};
+/** Null asks nothing: close calls count as different (exact matches only), every answer fits, and the judge phase ends at once. */
 let roomJudge: RoomJudge | null = null;
 export function setRoomJudge(j: RoomJudge | null) {
   roomJudge = j;
@@ -1065,6 +1071,11 @@ function eliminate(room: Room, s: GameState): GameState {
 /** Judge calls one room may make per hour. */
 const ROOM_JUDGE_PER_HOUR = 60;
 /**
+ * The same for Dodge and Mind Link, which share one count. Dodge asks every round (does each answer fit?), so a room
+ * that plays it for an hour still has asks left for Mind Link's close calls.
+ */
+const CLOSE_JUDGE_PER_HOUR = 140;
+/**
  * Question style asks the judge every round (it has no lists to fall back on), so it keeps its own, larger budget:
  * a round is at least reel + answer + verdict (about 26 s), so back-to-back games make at most about 138 calls an hour.
  */
@@ -1137,59 +1148,59 @@ function roomJudgingKey(room: Room): string | null {
  * call) and runs only while the room is still judging that same key; a verdict that comes back while paused is held
  * and lands on resume.
  */
-function askRoomJudge(room: Room, key: string, items: { category: string; a: string; b: string }[], land: (same: (boolean | null)[]) => void) {
+function askRoomJudge(room: Room, key: string, items: { category: string; a: string; b: string }[], land: (same: (boolean | null)[], fits: (boolean | null)[]) => void, fitItems: { category: string; answer: string }[] = []) {
   if (room.judgeKey === key) return;
   room.judgeKey = key;
   room.judgeHeld = undefined;
-  if (!items.length) return;
-  const settle = (same: (boolean | null)[]) => {
+  if (!items.length && !fitItems.length) return;
+  const settle = (same: (boolean | null)[], fits: (boolean | null)[]) => {
     if (roomJudgingKey(room) !== key) return; // a later round, game or room: dropped
-    if (room.pausedAt) { room.judgeHeld = { key, land: () => land(same) }; return; } // paused: they land on resume
-    land(same);
+    if (room.pausedAt) { room.judgeHeld = { key, land: () => land(same, fits) }; return; } // paused: they land on resume
+    land(same, fits);
   };
-  const none = () => settle(items.map(() => null));
   const j = roomJudge;
   const nowMs = Date.now();
   const recent = (room.judgeAt ?? []).filter((t) => nowMs - t < 3_600_000);
   room.judgeAt = recent;
-  if (!j || recent.length >= ROOM_JUDGE_PER_HOUR) return none(); // no judge, or over the cap
+  if (!j || recent.length >= CLOSE_JUDGE_PER_HOUR) return settle(items.map(() => null), fitItems.map(() => null)); // no judge, or over the cap
   recent.push(nowMs);
-  let call: Promise<unknown>;
-  try {
-    call = Promise.resolve(j.judge(items));
-  } catch (e) {
-    console.error("Room judge failed", e);
-    return none();
-  }
-  call.then((v) => {
-    // A fallback verdict, or a bad shape, means nobody checked it.
-    settle(items.map((_, i) => {
-      const x = Array.isArray(v) ? (v[i] as { same?: unknown; source?: unknown } | undefined) : undefined;
-      return x && typeof x.same === "boolean" && x.source !== "fallback" ? x.same : null;
-    }));
-  }, (e) => {
-    console.error("Room judge failed", e);
-    none();
-  }).catch((e) => console.error("Room judge failed", e));
+  // A failed ask, a fallback verdict or a bad shape means nobody checked it. One question failing leaves the other's answers standing.
+  const ask = async <I>(list: I[], call: ((l: I[]) => Promise<unknown>) | undefined, field: "same" | "fits"): Promise<(boolean | null)[]> => {
+    let v: unknown;
+    try {
+      if (list.length && call) v = await call(list);
+    } catch (e) {
+      console.error("Room judge failed", e);
+    }
+    return list.map((_, i) => {
+      const x = Array.isArray(v) ? (v[i] as Record<string, unknown> | undefined) : undefined;
+      const yes = x?.[field];
+      return x && typeof yes === "boolean" && x.source !== "fallback" ? yes : null;
+    });
+  };
+  Promise.all([ask(items, (l) => j.judge(l), "same"), ask(fitItems, j.fit && ((l) => j.fit!(l)), "fits")])
+    .then(([same, fits]) => settle(same, fits))
+    .catch((e) => console.error("Room judge failed", e));
 }
 
 /**
- * Dodge: ask about a round's close calls once. The verdicts (possibly none) land and the judge phase ends there and
- * then: nothing more is coming, so anything unchecked stays an exact-match-only call. A judge that never answers is cut
- * off by the engine's tick at JUDGE_MS.
+ * Dodge: ask about a round's close calls, and whether its answers fit the category, once. The verdicts (possibly none)
+ * land and the judge phase ends there and then: nothing more is coming, so anything unchecked counts, as an exact-match-only
+ * call. A judge that never answers is cut off by the engine's tick at JUDGE_MS.
  */
 function askDodgeJudge(room: Room) {
   if (room.status !== "playing" || room.setup?.format !== "dodge") return;
   const s = room.state as DG.DodgeState;
   if (s.phase !== "judge" || s.done) return;
-  const pending = DG.pendingPairs(s);
-  askRoomJudge(room, dodgeKeyOf(s), pending.map((p) => ({ category: p.category, a: p.chosen, b: p.answer })), (same) => {
+  const pending = DG.pendingPairs(s), fitting = DG.pendingFits(s);
+  askRoomJudge(room, dodgeKeyOf(s), pending.map((p) => ({ category: p.category, a: p.chosen, b: p.answer })), (same, fits) => {
     const cur = room.state as DG.DodgeState;
     const now = gameNow(room);
-    const judged = DG.judged(cur, pending.flatMap((p, i) => (same[i] == null ? [] : [{ player: p.player, same: same[i]! }])), now);
-    const next = judged.phase === "judge" ? DG.next(judged, now) : judged;
+    let next = DG.judged(cur, pending.flatMap((p, i) => (same[i] == null ? [] : [{ player: p.player, same: same[i]! }])), now);
+    next = DG.checked(next, fitting.flatMap((p, i) => (fits[i] == null ? [] : [{ player: p.player, fits: fits[i]! }])), now);
+    if (next.phase === "judge") next = DG.next(next, now);
     if (next !== cur) commit(room, settleParty(room, next, now));
-  });
+  }, fitting.map((p) => ({ category: p.category, answer: p.answer })));
 }
 
 /**

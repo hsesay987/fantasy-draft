@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { chainSameLlm, createDodgeJudge, gatewaySameLlm, memorySameCache, type SameLlm } from "./dodgeJudge.service";
+import { chainSameLlm, createDodgeJudge, createFitJudge, FIT_QUESTION, gatewaySameLlm, memorySameCache, type SameLlm } from "./dodgeJudge.service";
 
 type Input = Parameters<SameLlm["same"]>[0];
 const llmOf = (reply: (input: Input) => unknown): SameLlm & { calls: Input[] } => {
@@ -62,6 +62,29 @@ describe("createDodgeJudge", () => {
   });
 });
 
+describe("createFitJudge", () => {
+  const fit = (answer: string, category = "Pizza toppings") => ({ category, answer });
+  const llm = (reply: (items: { i: number; answer: string }[]) => unknown) => {
+    const calls: { i: number; answer: string }[][] = [];
+    return { calls, same: async (input: { items: { i: number; category: string; answer: string }[] }) => { calls.push(input.items); return reply(input.items); } };
+  };
+  it("asks about every answer in one call, repeats once, and keeps the verdicts", async () => {
+    const l = llm((items) => ({ results: items.map((x) => ({ i: x.i, fits: x.answer !== "a bicycle" })) }));
+    const j = createFitJudge({ llm: l });
+    expect((await j.fit([fit("ham"), fit("a bicycle"), fit("Ham")])).map((v) => v.fits)).toEqual([true, false, true]);
+    expect(l.calls).toHaveLength(1);
+    expect(l.calls[0]).toHaveLength(2);
+    expect(await j.fit([fit("bicycle")])).toEqual([{ fits: false, source: "cache" }]);
+    await j.fit([fit("bicycle", "Things with wheels")]);
+    expect(l.calls).toHaveLength(2); // another category is another question
+  });
+  it("lets an answer count when nobody can check it", async () => {
+    for (const l of [null, llm(() => { throw new Error("down"); }), llm(() => ({ results: [{ i: 0, same: false }] })), llm(() => new Promise(() => {}))]) {
+      expect(await createFitJudge({ llm: l, timeoutMs: 20 }).fit([fit("a bicycle")])).toEqual([{ fits: true, source: "fallback" }]);
+    }
+  });
+});
+
 describe("memorySameCache", () => {
   it("drops the least recently used verdict, counting reads", async () => {
     const c = memorySameCache(2);
@@ -105,6 +128,12 @@ describe("gatewaySameLlm", () => {
     const llm = gatewaySameLlm({ JUDGE_BASE_URL: "https://gw.example/v1/" }, doFetch)!;
     expect(await llm.same({ items: [{ i: 0, category: "c", a: "x", b: "y" }] })).toEqual({ results: [{ i: 0, same: true }] });
     expect((doFetch as any).mock.calls[0][0]).toBe("https://gw.example/v1/chat/completions");
+  });
+  it("asks the fit question in its own words", async () => {
+    const doFetch = vi.fn(async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: '{"results":[{"i":0,"fits":false}]}' } }] }) })) as unknown as typeof fetch;
+    const l = gatewaySameLlm({ JUDGE_BASE_URL: "https://gw" }, doFetch, FIT_QUESTION)!;
+    expect(await createFitJudge({ llm: l }).fit([{ category: "Pizza toppings", answer: "a bicycle" }])).toEqual([{ fits: false, source: "ai" }]);
+    expect(JSON.parse((doFetch as any).mock.calls[0][1].body).messages[0].content).toContain('"fits":boolean');
   });
   it("merges JUDGE_EXTRA_BODY into the request", async () => {
     const doFetch = vi.fn(async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: '{"results":[]}' } }] }) })) as unknown as typeof fetch;

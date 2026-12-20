@@ -265,7 +265,7 @@ describe("Mind Link judge", () => {
     setRoomJudge(j);
     const { r, toks } = running(["Ann", "Bob"]);
     known(r);
-    r.judgeAt = Array.from({ length: 60 }, () => Date.now());
+    r.judgeAt = Array.from({ length: 140 }, () => Date.now());
     round(r, toks, { Ann: "Blue", Bob: "Bluue" });
     expect(calls).toHaveLength(0);
     expect(state(r).phase).toBe("reveal");

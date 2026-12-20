@@ -44,7 +44,7 @@ export function DodgeView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
     if (s.phase === "answer" && (was.phase !== "answer" || was.round !== s.round)) play("pick");
     if (s.phase === "reveal" && was.phase !== "reveal") {
       const st = last && seated ? own(last.status, me) : undefined;
-      play(st === "match" ? "wrong" : st === "dodge" || (st === "chosen" && (last?.gained[me] ?? 0) > 0) ? "win" : "reveal");
+      play(st === "match" || st === "off" ? "wrong" : st === "dodge" || (st === "chosen" && (last?.gained[me] ?? 0) > 0) ? "win" : "reveal");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.phase, s.round]);
@@ -76,8 +76,8 @@ export function DodgeView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
 
         {s.phase === "judge" && (
           <section className="px-box dg-card" aria-label="Checking">
-            <h2 className="dg-title" role="status">Checking close calls…</h2>
-            <p className="dg-msg">Some answers are nearly the same as {who}&apos;s. A judge is deciding if they count.</p>
+            <h2 className="dg-title" role="status">Checking answers…</h2>
+            <p className="dg-msg">A judge is making sure every answer fits {category}.</p>
           </section>
         )}
 
@@ -214,6 +214,7 @@ function Reveal({ r, players, me, big }: { r: DodgeRound; players: string[]; me:
         <div className="dg-flip chosen">
           <p className="as">{g.chosen.name}{tag(g.chosen.name)} said</p>
           <p className="txt">{g.chosen.text || "Nothing"}</p>
+          {r.chosenOff && <span className="badge">Doesn&apos;t fit</span>}
           <b className="pts">{signed(r.gained[g.chosen.name] ?? 0)}</b>
         </div>
         {g.matched.length > 0 && (
@@ -228,13 +229,23 @@ function Reveal({ r, players, me, big }: { r: DodgeRound; players: string[]; me:
           </ul>
         )}
       </div>
-      <p className="dg-msg">{g.matched.length === 0 ? (g.chosen.text ? "Nobody matched. Everyone who answered dodged." : `${g.chosen.name} said nothing, so everyone who answered dodged.`) : `${g.matched.length} ${g.matched.length === 1 ? "match" : "matches"}.`}{r.unchecked ? " Close calls weren't checked this round, so only exact matches count." : ""}</p>
+      <p className="dg-msg">{r.chosenOff ? `${g.chosen.name}'s answer doesn't fit ${r.category}, so saying it costs nothing and pays nothing.` : g.matched.length === 0 ? (g.chosen.text ? "Nobody matched. Everyone who answered dodged." : `${g.chosen.name} said nothing, so everyone who answered dodged.`) : `${g.matched.length} ${g.matched.length === 1 ? "match" : "matches"}.`}{r.unchecked ? " Answers weren't checked this round, so they all count and only exact matches match." : ""}</p>
       {g.dodged.length > 0 && (
         <ul className="dg-dodged" aria-label="Dodged">
           {g.dodged.map((d) => (
             <li key={d.text} className="dg-flip dodge" style={delay()}>
               <p className="txt">{d.text}</p>
               <p className="as">{d.names.map((n) => `${n}${tag(n)}`).join(", ")} <b>+1</b></p>
+            </li>
+          ))}
+        </ul>
+      )}
+      {g.off.length > 0 && (
+        <ul className="dg-dodged" aria-label="Doesn't fit the category">
+          {g.off.map((d) => (
+            <li key={d.name} className="dg-flip off" style={delay()}>
+              <p className="txt">{d.text}</p>
+              <p className="as">{d.name}{tag(d.name)} <span className="badge">Doesn&apos;t fit <b>0</b></span></p>
             </li>
           ))}
         </ul>
@@ -248,11 +259,12 @@ function Reveal({ r, players, me, big }: { r: DodgeRound; players: string[]; me:
 function MyLine({ r, me }: { r: DodgeRound; me: string }) {
   const st = own(r.status, me);
   const n = own(r.gained, me) ?? 0;
-  const line = st === "chosen" ? (n > 0 ? `${n} ${n === 1 ? "player" : "players"} said it too. ${signed(n)} for you.` : "Nobody said what you said. No points this time.")
+  const line = st === "chosen" ? (r.chosenOff ? `Your answer doesn't fit ${r.category}. No points this time.` : n > 0 ? `${n} ${n === 1 ? "player" : "players"} said it too. ${signed(n)} for you.` : "Nobody said what you said. No points this time.")
     : st === "match" ? `You said what ${r.chosen} said. −1.`
     : st === "dodge" ? "You dodged. +1."
+    : st === "off" ? `Your answer doesn't fit ${r.category}. No points.`
     : "No answer, no points.";
-  return <p className={`party-status dg-mine ${st === "match" ? "no" : ""}`} role="status">{line}</p>;
+  return <p className={`party-status dg-mine ${st === "match" || st === "off" || (st === "chosen" && r.chosenOff) ? "no" : ""}`} role="status">{line}</p>;
 }
 
 function Standings({ s, me }: { s: DView; me: string | null }) {
