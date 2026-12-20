@@ -12,7 +12,7 @@ import { topicTitle } from "../play/topicOptions";
 import type { FormatId } from "../play/types";
 
 const PERIODS: { id: BoardPeriod; label: string }[] = [{ id: "week", label: "This week" }, { id: "month", label: "This month" }, { id: "all", label: "All time" }];
-const OWN_NAMES: Record<string, string> = { pinpoint: "Pinpoint", thread: "Common Thread", chain: "Daisy Chain" };
+const OWN_NAMES: Record<string, string> = { pinpoint: "Pinpoint", thread: "Common Thread", chain: "Six Degrees" };
 const titleOf = (game: string) => OWN_NAMES[game] ?? gameName(game);
 function topicOf(game: string, pool: string) {
   if (game in OWN_NAMES) return CATEGORIES.find((c) => c.id === pool)?.title ?? pool;

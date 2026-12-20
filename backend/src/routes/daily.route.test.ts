@@ -72,7 +72,7 @@ describe("daily npat route", () => {
   });
 });
 
-describe("daily Daisy Chain results", () => {
+describe("daily Six Degrees results", () => {
   const send = (game: string, body: object) => fetch(`${base}/${game}/result`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ player: "player-abcdef12", ...body }) });
   const pairOn = async (day: string) => { const g = await loadChain("nba"); const pair = dailyPair(g.file, chainDay(Date.parse(`${day}T00:00:00Z`))); return { g, pair, best: shortestChain(g, ...pair)! }; };
 

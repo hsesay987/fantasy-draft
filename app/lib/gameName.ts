@@ -3,7 +3,7 @@ import { DAILY_TITLES, isDailyGame } from "./daily";
 import { CATEGORIES } from "../play/categories";
 
 /** "daily:summit" → "Daily Summit", "pinpoint:films" → "Pinpoint · Films", "snake" → "Snake Draft". */
-const TOPIC_DAILIES: Record<string, string> = { pinpoint: "Pinpoint", thread: "Common Thread", chain: "Daisy Chain" };
+const TOPIC_DAILIES: Record<string, string> = { pinpoint: "Pinpoint", thread: "Common Thread", chain: "Six Degrees" };
 
 export function gameName(id: string): string {
   const [kind, rest] = id.split(":");

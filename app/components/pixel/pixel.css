@@ -603,26 +603,45 @@ a.px-chip, button.px-chip { display: inline-flex; align-items: center; min-heigh
   .ct-file { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 4px; }
 }
 
-/* ---------- Daisy Chain: flowers on a stem down a night meadow ---------- */
-.pixel[data-world="meadow"] { --px-bg: #0d2416; --px-bg2: #112c1b; --px-panel: #1b4227; --px-panel2: #2a5c38; --px-ink: #05110a; --px-fg: #f2fbe9; --px-dim: #b4d3b1; --px-lav: #b7e08f; --px-rose: #ff6b6b; --px-gold: #ffd94a; --px-mint: #7fe08a; --px-sky: #8fd6f0; --px-violet: #2f7a43; }
-.dc-sign { background: #17381f; box-shadow: 0 0 0 4px var(--px-ink), inset 0 3px 0 0 #3d7d4d, inset 0 -3px 0 0 #0b1f11; }
+/* ---------- Six Degrees: six stars between two players over a night city ---------- */
+.pixel[data-world="degrees"] { --px-bg: #07131f; --px-bg2: #0a1927; --px-panel: #123049; --px-panel2: #1d4a69; --px-ink: #030a11; --px-fg: #eef8ff; --px-dim: #a3c6da; --px-lav: #8fd6f5; --px-rose: #ff6b6b; --px-gold: #ffd23f; --px-mint: #ffb35c; --px-sky: #58d6ff; --px-violet: #1d6a8c; }
+.dc-sign { background: #123049; box-shadow: 0 0 0 4px var(--px-ink), inset 0 3px 0 0 #2f7196, inset 0 -3px 0 0 #081b2a; }
+.sd-sky { position: relative; margin: 4px; overflow: hidden; background: #081726; box-shadow: 0 0 0 4px var(--px-ink), inset 0 0 0 4px #1d4a69; }
+.sd-sky svg { display: block; width: 100%; height: auto; }
+.sd-sky .tw { animation: sd-tw 3.5s steps(2) infinite; }
+@keyframes sd-tw { 50% { opacity: .15; } }
+.sd-sky .run { stroke-dasharray: 1; animation: sd-run .6s steps(12) both; }
+@keyframes sd-run { from { stroke-dashoffset: .35; } to { stroke-dashoffset: 0; } }
+.sd-sky .star.now { animation: sd-now .9s steps(3) infinite alternate; }
+@keyframes sd-now { to { transform: scale(1.35); } }
+.sd-sky .face { position: absolute; top: 29%; display: grid; justify-items: center; gap: 3px; width: 31%; text-align: center; }
+.sd-sky .face.a { left: 0; } .sd-sky .face.b { right: 0; }
+.sd-sky .face > span { border-radius: 0 !important; box-shadow: 0 0 0 3px var(--px-ink), 0 0 0 6px #ff9a3d; }
+.sd-sky .face.b > span { box-shadow: 0 0 0 3px var(--px-ink), 0 0 0 6px #58d6ff; }
+.sd-sky.won .face > span { box-shadow: 0 0 0 3px var(--px-ink), 0 0 0 6px var(--px-gold); animation: sd-hop .5s steps(4) 2; }
+@keyframes sd-hop { 50% { transform: translateY(-8px); } }
+.sd-sky.lost svg { filter: saturate(.35); }
+.sd-sky .face b { margin-top: 6px; padding: 2px 5px; font: 400 18px/1 var(--px-body); color: #fff; background: #030a11d9; overflow-wrap: anywhere; }
+.sd-sky .count { position: absolute; left: 50%; bottom: 9%; display: grid; justify-items: center; gap: 4px; margin: 0; padding: 8px 10px 6px; transform: translateX(-50%); background: #030a11d9; }
+.sd-sky .count b { font: 400 26px/1 var(--px-head); color: var(--px-gold); } .sd-sky .count span { font-size: 17px; line-height: 1; white-space: nowrap; color: var(--px-dim); }
+@media (prefers-reduced-motion: reduce) { .sd-sky .tw, .sd-sky .run, .sd-sky .star.now, .sd-sky.won .face > span { animation: none; } }
 .dc-chain { display: grid; gap: 0; margin: 4px; padding: 0; list-style: none; min-width: 0; }
 .dc-chain > li { position: relative; min-width: 0; padding-bottom: 14px; }
-.dc-chain > li:not(:last-child)::before { content: ""; position: absolute; left: 26px; top: 20px; bottom: -20px; width: 4px; background: #3f9a4a; }
-.dc-chain > li.next::before { background: repeating-linear-gradient(0deg, #3f9a4a 0 6px, transparent 6px 12px); }
+.dc-chain > li:not(:last-child)::before { content: ""; position: absolute; left: 27px; top: 20px; bottom: -20px; width: 4px; background: #ff9a3d; }
+.dc-chain > li.next::before { background: repeating-linear-gradient(0deg, #3c6d8a 0 6px, transparent 6px 12px); }
 .dc-chain .who { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 48px; }
-.dc-chain .who > :first-child { justify-self: center; }
+.dc-chain .who > :first-child { justify-self: center; border-radius: 0 !important; }
 .dc-chain .who b { font: 400 25px/1.05 var(--px-body); overflow-wrap: anywhere; }
 .dc-chain .end .who { background: var(--px-panel); box-shadow: 0 0 0 3px var(--px-ink); padding: 6px 8px 6px 0; }
 .dc-chain .end .who b { color: var(--px-gold); }
 .dc-chain .why { display: block; padding: 0 0 8px 66px; font-size: 18px; line-height: 1.05; color: var(--px-mint); }
-.dc-chain .daisy { width: 26px; height: 26px; background:
-  linear-gradient(#ffd23f 0 0) 50% 50% / 8px 8px no-repeat, linear-gradient(#fff 0 0) 50% 50% / 26px 10px no-repeat, linear-gradient(#fff 0 0) 50% 50% / 10px 26px no-repeat, linear-gradient(#e4f1dd 0 0) 50% 50% / 18px 18px no-repeat; }
+.dc-chain .deg { display: grid; place-items: center; min-width: 38px; height: 34px; padding-left: 4px; font: 400 11px/1 var(--px-head); color: #2a1500; background: #ff9a3d; box-shadow: 0 0 0 3px var(--px-ink), inset 0 3px 0 #ffc98f, inset 0 -3px 0 #b85f14; }
+.dc-chain .deg.far { color: #fff; background: #a83245; box-shadow: 0 0 0 3px var(--px-ink), inset 0 3px 0 #e06a7c, inset 0 -3px 0 #6b1a28; }
 .dc-chain .next { padding-left: 66px; }
 .dc-chain .next label { display: block; margin-bottom: 6px; font-size: 20px; line-height: 1.1; color: var(--px-lav); }
-.dc-chain .next input { width: 100%; min-height: 50px; padding: 8px 12px; border: 0; border-radius: 0; font: 400 23px/1 var(--px-body); color: #10240f; background: #f4fbe8; box-shadow: 0 0 0 3px var(--px-ink); outline: 0; }
+.dc-chain .next input { width: 100%; min-height: 50px; padding: 8px 12px; border: 0; border-radius: 0; font: 400 23px/1 var(--px-body); color: #0a1a26; background: #eef8ff; box-shadow: 0 0 0 3px var(--px-ink); outline: 0; }
 .dc-chain .next input:focus-visible { box-shadow: 0 0 0 3px var(--px-gold); }
-.dc-chain .next input::placeholder { color: #4e6a4b; opacity: 1; }
+.dc-chain .next input::placeholder { color: #466275; opacity: 1; }
 .dc-chain .next ul { display: grid; gap: 3px; margin: 6px 0 0; padding: 3px; list-style: none; background: var(--px-ink); }
 .dc-chain .next ul li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; min-height: 46px; padding: 10px; cursor: pointer; background: var(--px-panel); }
 .dc-chain .next ul li:hover, .dc-chain .next ul li.on { background: var(--px-panel2); }

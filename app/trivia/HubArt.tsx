@@ -1,11 +1,11 @@
-export type HubArtId = "pinpoint" | "pecking" | "thread" | "npat" | "daisies";
+export type HubArtId = "pinpoint" | "pecking" | "thread" | "npat" | "degrees";
 
-/** Pixel scenes for the trivia hub panels of games that have no world map: Pinpoint, Pecking Order, Common Thread, NPAT and Daisy Chain. */
+/** Pixel scenes for the trivia hub panels of games that have no world map: Pinpoint, Pecking Order, Common Thread, NPAT and Six Degrees. */
 export function HubArt({ art, title }: { art: HubArtId; title: string }) {
   return (
     <figure className="px-world m-0">
       <svg viewBox="0 0 160 90" className="block h-auto w-full" shapeRendering="crispEdges" role="img" aria-label={title}>
-        {art === "pinpoint" ? <Pinpoint /> : art === "pecking" ? <Pecking /> : art === "npat" ? <Notepad /> : art === "daisies" ? <Daisies /> : <Thread />}
+        {art === "pinpoint" ? <Pinpoint /> : art === "pecking" ? <Pecking /> : art === "npat" ? <Notepad /> : art === "degrees" ? <Degrees /> : <Thread />}
       </svg>
     </figure>
   );
@@ -139,26 +139,30 @@ function Notepad() {
   );
 }
 
-/** A chain of daisies hung across a meadow, with one link still missing before the last flower. */
-function Daisies() {
-  const flowers = [[14, 30], [38, 44], [64, 51], [92, 51], [142, 30]] as const;
+/** Two players under a night sky, four of the six stars between them already lit. */
+function Degrees() {
+  const stars = [[35, 40], [53, 25], [71, 18], [89, 18], [107, 25], [125, 40]] as const;
+  const lit = stars.slice(0, 4);
   return (
     <>
-      <rect width="160" height="90" fill="#8fd6f0" />
-      <rect y="58" width="160" height="32" fill="#3f9a4a" />
-      <rect y="58" width="160" height="4" fill="#66bd5d" />
-      {[[20, 10, 26], [96, 16, 34]].map(([x, y, w]) => <g key={x} fill="#f1fbff"><rect x={x} y={y! + 4} width={w} height="5" /><rect x={x! + 5} y={y} width={w! - 12} height="5" /></g>)}
-      {Array.from({ length: 20 }, (_, i) => <rect key={i} x={(i * 37) % 158} y={66 + ((i * 11) % 22)} width="1" height="4" fill="#2c7a38" />)}
-      {flowers.slice(1, 4).map(([x, y], i) => { const [px, py] = flowers[i]!; return <path key={x} d={`M${px} ${py} L${x} ${y}`} stroke="#1f6a2c" strokeWidth="2" fill="none" />; })}
-      <path d="M92 51 L142 30" stroke="#1f6a2c" strokeOpacity=".5" strokeWidth="2" strokeDasharray="3 4" fill="none" />
-      {flowers.map(([x, y]) => (
-        <g key={x}>
-          <rect x={x - 6} y={y - 2} width="13" height="5" fill="#fff" /><rect x={x - 2} y={y - 6} width="5" height="13" fill="#fff" />
-          <rect x={x - 4} y={y - 4} width="3" height="3" fill="#fff" /><rect x={x + 2} y={y - 4} width="3" height="3" fill="#fff" /><rect x={x - 4} y={y + 2} width="3" height="3" fill="#fff" /><rect x={x + 2} y={y + 2} width="3" height="3" fill="#fff" />
-          <rect x={x - 1} y={y - 1} width="3" height="3" fill="#ffd23f" />
+      <rect width="160" height="90" fill="#081726" /><rect y="54" width="160" height="36" fill="#10304a" />
+      {Array.from({ length: 26 }, (_, i) => <rect key={i} x={(i * 47 + 5) % 158} y={(i * 19) % 52} width="1" height="1" fill={i % 3 ? "#4d7f9c" : "#bfe9ff"} />)}
+      {[[0, 18, 8], [30, 12, 14], [50, 22, 7], [78, 10, 17], [94, 20, 9], [122, 12, 14], [142, 18, 8]].map(([x, w, h]) => <rect key={x} x={x} y={90 - h!} width={w} height={h} fill="#050f1a" />)}
+      {[[54, 84], [81, 77], [100, 84], [126, 80]].map(([x, y]) => <rect key={x} x={x} y={y} width="2" height="2" fill="#ffb35c" />)}
+      <path d={`M20 58 ${stars.map(([x, y]) => `L${x} ${y}`).join(" ")} L140 58`} stroke="#3c6d8a" strokeWidth="1" strokeDasharray="2 3" fill="none" />
+      <path d={`M20 58 ${lit.map(([x, y]) => `L${x} ${y}`).join(" ")}`} stroke="#ff9a3d" strokeWidth="2" fill="none" />
+      {stars.map(([x, y], i) => (
+        <g key={x} className={i === 4 ? "hub-pulse" : ""} style={{ transformOrigin: `${x}px ${y}px` }} fill={i < 4 ? "#ffd23f" : "#3c6d8a"}>
+          <rect x={x - 4} y={y - 1} width="8" height="3" /><rect x={x - 1} y={y - 4} width="3" height="8" /><rect x={x - 1} y={y - 1} width="3" height="3" fill={i < 4 ? "#fff6d0" : "#6fa3c0"} />
         </g>
       ))}
-      <text x="114" y="36" fontSize="8" fill="#14421d" className="hub-pulse" style={{ transformOrigin: "118px 33px" }} fontFamily="var(--font-press), monospace">?</text>
+      {([[20, "#ff9a3d", "#8a4a12"], [140, "#58d6ff", "#17607a"]] as const).map(([x, shirt, dark]) => (
+        <g key={x}>
+          <rect x={x - 4} y="56" width="9" height="8" fill="#e9b98a" /><rect x={x - 4} y="54" width="9" height="3" fill="#2a1a12" />
+          <rect x={x - 7} y="64" width="15" height="13" fill={shirt} /><rect x={x - 2} y="67" width="5" height="6" fill="#fff" /><rect x={x - 6} y="77" width="13" height="6" fill={dark} />
+          <rect x={x - 5} y="83" width="4" height="5" fill="#e9b98a" /><rect x={x + 2} y="83" width="4" height="5" fill="#e9b98a" />
+        </g>
+      ))}
     </>
   );
 }

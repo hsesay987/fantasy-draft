@@ -9,7 +9,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 const SENT = (game: string, day: string) => `toppic:daily-sent:${game}:${day}`;
 
 /**
- * How a finished browser-built daily (Pinpoint, Common Thread, Daisy Chain) compares with everyone else's today. The first view
+ * How a finished browser-built daily (Pinpoint, Common Thread, Six Degrees) compares with everyone else's today. The first view
  * sends the result (once per day per browser; it also lands in a signed-in player's history), later views just read
  * the day's stats. `score` is 0 to 1; `detail` goes with the result, for a game the server scores itself.
  */

@@ -1,4 +1,4 @@
-// Builds Daisy Chain's basketball file: every NBA, ABA and BAA player, who shared a team in which season, and the daily
+// Builds Six Degrees's basketball file: every NBA, ABA and BAA player, who shared a team in which season, and the daily
 // pairs. From the season tables in backend/data/nba.
 //
 //   node scripts/buildChainNba.mjs && npm run sync:shared

@@ -177,14 +177,14 @@ export function statsOf(scores: number[], score?: number): Stats {
 
 /**
  * A game a daily result can be sent for: the server-built dailies, plus the dailies the browser builds itself
- * (Pinpoint, Common Thread and Daisy Chain, one per topic), which only send results so players can compare.
+ * (Pinpoint, Common Thread and Six Degrees, one per topic), which only send results so players can compare.
  */
 export type ResultGame = DailyGame | `pinpoint:${string}` | `thread:${string}` | `chain:${string}`;
 export const isResultGame = (g: unknown): g is ResultGame =>
   isDailyGame(g) || (typeof g === "string" && (/^(pinpoint|thread):[a-z0-9-]{2,30}$/.test(g) || CHAIN_TOPICS.some((t) => g === `chain:${t.id}`)));
 
 /**
- * The server's own score for a Daisy Chain daily, from the chain of ids played: the day's pair, joined by real links.
+ * The server's own score for a Six Degrees daily, from the chain of ids played: the day's pair, joined by real links.
  * No chain is a player who gave up (0). Null when the chain is not one that could have been played that day.
  */
 export async function chainResult(game: string, day: string, detail: unknown): Promise<number | null> {

@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
+  // Six Degrees was called Daisy Chain on its first day; links shared then still open.
+  redirects: async () => [
+    { source: "/daisychain/:topic*", destination: "/sixdegrees/:topic*", permanent: true },
+    { source: "/games/daisy-chain", destination: "/games/six-degrees", permanent: true },
+  ],
   images: {
     remotePatterns: [
       {

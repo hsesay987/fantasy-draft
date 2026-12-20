@@ -8,7 +8,7 @@ const won: ChainRun = { a: "a", b: "d", chain: ["a", "b", "c", "d"], misses: 2, 
 const quit: ChainRun = { a: "a", b: "d", chain: ["a", "b"], misses: 1, over: true, won: false };
 const open: ChainRun = { ...quit, over: false };
 
-describe("Daisy Chain saved runs", () => {
+describe("Six Degrees saved runs", () => {
   beforeEach(() => store.clear());
 
   it("brings back a run in progress and a finished one, and ignores junk", () => {
@@ -34,8 +34,8 @@ describe("Daisy Chain saved runs", () => {
   });
 
   it("shares links, best and misses, and no names", () => {
-    expect(shareChain(won, 3, "T")).toBe("T\n🌼🌼🌼 3 links · best 3\n2 misses\ntoppic.io/daisychain");
-    expect(shareChain(quit, 3, "T")).toBe("T\n🥀 Gave up · best 3\n1 miss\ntoppic.io/daisychain");
+    expect(shareChain(won, 3, "T")).toBe("T\n⭐⭐⭐ 3 links · best 3\n2 misses\ntoppic.io/sixdegrees");
+    expect(shareChain(quit, 3, "T")).toBe("T\n🌑 Gave up · best 3\n1 miss\ntoppic.io/sixdegrees");
   });
 
   it("files a puzzle under its own date", () => {
