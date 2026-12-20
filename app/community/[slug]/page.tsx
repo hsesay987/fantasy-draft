@@ -11,8 +11,9 @@ import { customApi, type GameFull } from "../../lib/communityApi";
 import { createRoom, saveToken } from "../../play/onlineApi";
 import { formatMeta } from "../../play/formats";
 import { loadPrefs, savePrefs, saveSetup } from "../../play/storage";
-import { newSeed } from "../../topicDraft/rng";
-import { checkCustom, criteriaMissions, customKind, customSetup, type CustomCriteria, type CustomDraft, type CustomGameData } from "../../topicDraft/custom";
+import type { FormatId } from "../../play/types";
+import { localCommunityGame, roomDraftSetup } from "../play";
+import { checkCustom, criteriaMissions, customKind, type CustomCriteria, type CustomDraft, type CustomGameData } from "../../topicDraft/custom";
 import { catalogMeta } from "../../topicDraft/catalogs";
 import { statLabel } from "../../topicDraft/stats";
 import { formatsFor } from "../../play/categories";
@@ -70,8 +71,7 @@ export default function CommunityGamePage() {
     if (!data) return;
     savePrefs({ name: me });
     const aiPlayers = Array.from({ length: bots }, (_, i) => `AI ${i + 1}`);
-    const seed = newSeed();
-    const setup = customSetup(data, slug, { format: format as never, players: [me, ...aiPlayers], aiPlayers, lens, seed, id: `custom-${slug}-${seed}` });
+    const setup = localCommunityGame(data, slug, { format: format as FormatId, players: [me, ...aiPlayers], aiPlayers, lens });
     saveSetup(setup);
     customApi.played(slug);
     router.push(`/play/${setup.format}/game`);
@@ -86,7 +86,7 @@ export default function CommunityGamePage() {
     // A community NPAT deck is a list of questions: the server plays it in question style whatever is asked.
     const opts = roomFormat === "npat" ? { npatStyle: "question" } : {};
     // A draft pool plays the game and lens picked above; the server loads its things.
-    const setup = game!.kind === "draft" ? { format, pool, pools: [pool], mission: { id: `lens-${lens}` }, opts: {} } : { format: roomFormat, pool, pools: [pool], opts };
+    const setup = game!.kind === "draft" ? roomDraftSetup(slug, format as FormatId, lens) : { format: roomFormat, pool, pools: [pool], opts };
     const r = await createRoom(setup as never, me);
     setBusy(false);
     if (!r.ok) return setMsg(r.data.error ?? "Couldn't open a room.");

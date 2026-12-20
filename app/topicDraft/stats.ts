@@ -228,6 +228,9 @@ function customDef(key: string): StatDef | undefined {
   return d(key, label, `Most ${label}`, label.replace(/ /g, "").slice(0, 3).toUpperCase(), E, "editorial", "Set by the game's author.");
 }
 
+/** A community draft's stat by its author's name; every other key as it is. */
+export const plainStat = (key: string) => customDef(key)?.label ?? key;
+
 /** The definition of a stat, as worded for a topic when the topic is known. */
 export const statDef = (key: string, topic?: string): StatDef | undefined => (topic ? statDefs(topic).find((s) => s.key === key) : undefined) ?? BY_KEY.get(key) ?? customDef(key);
 export const statLabel = (key: string, topic?: string) => statDef(key, topic)?.label ?? key;

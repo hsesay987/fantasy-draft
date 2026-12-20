@@ -6,9 +6,10 @@ import { Chip } from "../../components/ui";
 import { HeroCard } from "./HeroCard";
 import type { Item, State } from "../types";
 import { itemScore } from "../scorer";
+import { plainStat } from "../stats";
 import { PoolOptions, SearchPrompt, poolVisible, type PoolPrefs } from "./PoolOptions";
 
-const label = (k: string) => k.charAt(0).toUpperCase() + k.slice(1);
+const label = (key: string) => { const k = plainStat(key); return k.charAt(0).toUpperCase() + k.slice(1); };
 
 const NOWRAP = "shrink-0 whitespace-nowrap";
 

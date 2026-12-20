@@ -36,7 +36,7 @@ export type GameFilter = ReviewFilter | "featured" | "flagged";
 export type GameAction = ReviewAction | "feature" | "unfeature" | "official" | "community" | "preapprove" | "unpreapprove";
 
 export const customApi = {
-  browse: (q: { kind?: CustomKind; sort?: "popular" | "new" | "top"; mature?: "1"; q?: string } = {}) => call<{ games: GameCard[]; more: boolean }>(`/custom?${new URLSearchParams(q as Record<string, string>)}`),
+  browse: (q: { kind?: CustomKind; sort?: "popular" | "new" | "top"; mature?: "1"; q?: string; page?: string } = {}) => call<{ games: GameCard[]; more: boolean }>(`/custom?${new URLSearchParams(q as Record<string, string>)}`),
   open: (slug: string, token?: string | null) => call<{ game: GameFull }>(`/custom/${encodeURIComponent(slug)}`, { token }),
   mine: (token: string) => call<{ games: GameCard[] }>("/custom/mine", { token }),
   save: (token: string, input: unknown, id?: string) => call<{ game: GameCard & { id: string; errors?: string[] } }>(id ? `/custom/${id}` : "/custom", { method: id ? "PUT" : "POST", body: body(input), token }),
