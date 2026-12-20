@@ -26,6 +26,8 @@ import router from "./daily.route";
 import { dayKey, npatPuzzle, npatRescore } from "../services/daily.service";
 import { entriesOf } from "../shared/topicDraft/npat/source";
 import { startsWith } from "../shared/topicDraft/npat/rules";
+import { chainDay, CHAIN_START, dailyPair, scoreChain, shortestChain } from "../shared/topicDraft/chain/rules";
+import { loadChain } from "../shared/topicDraft/chain/topics";
 
 let server: Server;
 let base = "";
@@ -67,5 +69,38 @@ describe("daily npat route", () => {
     const body = (await res.json()) as { content: { letter: string; categories: string[] } };
     expect(body.content.categories).toHaveLength(5);
     expect(body.content.categories).toEqual(good.categories);
+  });
+});
+
+describe("daily Daisy Chain results", () => {
+  const send = (game: string, body: object) => fetch(`${base}/${game}/result`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ player: "player-abcdef12", ...body }) });
+  const pairOn = async (day: string) => { const g = await loadChain("nba"); const pair = dailyPair(g.file, chainDay(Date.parse(`${day}T00:00:00Z`))); return { g, pair, best: shortestChain(g, ...pair)! }; };
+
+  it("scores the chain itself, whatever the browser claims", async () => {
+    const { g, pair, best } = await pairOn(dayKey());
+    expect((await send("chain:nba", { score: 0, detail: { chain: best, misses: 0 } })).status).toBe(200);
+    expect(saved.results[0]!.score).toBe(1);
+    // The same chain with a detour: two teammates of the start who are also teammates of each other and of the second.
+    const long = g.file.people.map((p) => p[0]).map((x) => [best[0]!, x, ...best.slice(1)]).find((c) => scoreChain(g, pair, c) !== null)!;
+    saved.results = [];
+    expect((await send("chain:nba", { score: 1, detail: { chain: long } })).status).toBe(200);
+    expect(saved.results[0]!.score).toBeCloseTo((best.length - 1) / best.length);
+  });
+
+  it("counts giving up as 0, and refuses a chain that doesn't link", async () => {
+    expect((await send("chain:nba", { score: 1, detail: { misses: 3 } })).status).toBe(200);
+    expect(saved.results[0]!.score).toBe(0);
+    saved.results = [];
+    const { pair } = await pairOn(dayKey());
+    expect((await send("chain:nba", { score: 1, detail: { chain: pair } })).status).toBe(400);
+    expect((await send("chain:nope", { score: 1 })).status).toBe(404);
+    expect(saved.results).toHaveLength(0);
+  });
+
+  it("scores a chain finished just after midnight against its own day", async () => {
+    const yesterday = dayKey(new Date(Date.now() - 86_400_000));
+    if (Date.parse(yesterday) < CHAIN_START) return; // there was no puzzle the day before launch
+    const { best } = await pairOn(yesterday);
+    expect((await send("chain:nba", { score: 1, day: yesterday, detail: { chain: best } })).status).toBe(200);
   });
 });

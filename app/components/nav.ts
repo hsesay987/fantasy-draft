@@ -15,7 +15,7 @@ const TRIVIA_FORMATS = new Set(["feud", "jeopardy"]);
 /** Sections that live under one of the tabs, so the right tab stays lit. */
 const UNDER: Record<string, string[]> = {
   "/drafts": ["/draft", "/category", "/topics", "/topic", ...FORMATS.filter((f) => !TRIVIA_FORMATS.has(f.id)).map((f) => `/play/${f.id}`)],
-  "/trivia": ["/toprung", "/pinpoint", "/vowelplay", "/pecking", "/commonthread", "/costimation", "/quiz", ...[...TRIVIA_FORMATS].map((id) => `/play/${id}`)],
+  "/trivia": ["/toprung", "/pinpoint", "/vowelplay", "/pecking", "/commonthread", "/daisychain", "/costimation", "/quiz", ...[...TRIVIA_FORMATS].map((id) => `/play/${id}`)],
   "/online": ["/room", "/toppic", "/imposter"],
   "/community": ["/create", "/creations", "/rankings"],
 };

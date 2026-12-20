@@ -1,0 +1,25 @@
+// Daisy Chain's topics. One import() each, so a page only ever downloads the topic being played: never import a data
+// file, or a built graph, statically.
+import { buildGraph, type ChainFile, type ChainGraph } from "./rules";
+
+export type ChainTopic = { id: string; title: string; person: string; mate: string; miss: string };
+export const CHAIN_TOPICS: ChainTopic[] = [
+  { id: "nba", title: "NBA", person: "player", mate: "teammate", miss: "No shared team-season in our records" },
+];
+
+const LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
+  nba: () => import("./data/nba.json"),
+};
+const loaded = new Map<string, Promise<ChainGraph>>();
+
+export function loadChain(topic: string): Promise<ChainGraph> {
+  const load = Object.hasOwn(LOADERS, topic) ? LOADERS[topic] : undefined;
+  if (!load) return Promise.reject(new Error(`No Daisy Chain topic ${topic}`));
+  let g = loaded.get(topic);
+  if (!g) {
+    g = load().then((m) => buildGraph((m.default ?? m) as ChainFile));
+    g.catch(() => loaded.delete(topic)); // a failed download can be tried again
+    loaded.set(topic, g);
+  }
+  return g;
+}

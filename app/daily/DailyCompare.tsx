@@ -9,11 +9,12 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 const SENT = (game: string, day: string) => `toppic:daily-sent:${game}:${day}`;
 
 /**
- * How a finished browser-built daily (Pinpoint, Common Thread) compares with everyone else's today. The first view
+ * How a finished browser-built daily (Pinpoint, Common Thread, Daisy Chain) compares with everyone else's today. The first view
  * sends the result (once per day per browser; it also lands in a signed-in player's history), later views just read
- * the day's stats. `score` is 0 to 1.
+ * the day's stats. `score` is 0 to 1; `detail` goes with the result, for a game the server scores itself.
  */
-export function DailyCompare({ game, day, score, unit }: { game: string; day: string; score: number; unit: string }) {
+export function DailyCompare({ game, day, score, unit, detail }: { game: string; day: string; score: number; unit: string; detail?: unknown }) {
+  const extra = detail === undefined ? "" : JSON.stringify(detail);
   const [stats, setStats] = useState<Stats | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
@@ -23,7 +24,7 @@ export function DailyCompare({ game, day, score, unit }: { game: string; day: st
       try {
         const res = sent
           ? await fetch(`${API_URL}/daily/${game}/stats?day=${day}&score=${score}`)
-          : await fetch(`${API_URL}/daily/${game}/result`, { method: "POST", headers: { "Content-Type": "application/json", ...identityHeaders() }, body: JSON.stringify({ player: voterId(), day, score }) });
+          : await fetch(`${API_URL}/daily/${game}/result`, { method: "POST", headers: { "Content-Type": "application/json", ...identityHeaders() }, body: JSON.stringify({ player: voterId(), day, score, ...(extra ? { detail: JSON.parse(extra) } : {}) }) });
         const d = res.ok ? await res.json() : null;
         if (!sent && res.ok) try { localStorage.setItem(SENT(game, day), "1"); } catch { /* storage unavailable */ }
         if (live) setStats(d?.stats ?? null);
@@ -33,7 +34,7 @@ export function DailyCompare({ game, day, score, unit }: { game: string; day: st
     };
     void run();
     return () => { live = false; };
-  }, [game, day, score]);
+  }, [game, day, score, extra]);
 
   if (stats === undefined) return <p className="text-sm text-muted-foreground">Comparing with everyone today…</p>;
   if (!stats) return null;

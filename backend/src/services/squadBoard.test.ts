@@ -9,6 +9,7 @@ const stat = (userId: string, game: string, result: string, over: Partial<BoardS
 describe("squad boards", () => {
   it("splits Pinpoint and Common Thread topics out of the game id, and leaves dailies to their own board", () => {
     expect(gameAndTopic("pinpoint:films", null)).toEqual({ game: "pinpoint", pool: "films" });
+    expect(gameAndTopic("chain:nba", null)).toEqual({ game: "chain", pool: "nba" });
     expect(gameAndTopic("snake", "nba")).toEqual({ game: "snake", pool: "nba" });
     expect(gameAndTopic("daily:summit", null)).toBeNull();
   });
