@@ -1,4 +1,4 @@
-// Daisy Chain's daily runs in this browser: today's chain survives a reload, and solved days in a row make a streak.
+// Six Degrees' daily runs in this browser: today's chain survives a reload, and solved days in a row make a streak.
 import { CHAIN_START, linksOf, MAX_LINKS, type ChainRun } from "../topicDraft/chain/rules";
 
 const key = (topic: string, day: number) => `toppic:chain:${topic}:${day}`;
@@ -39,8 +39,8 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 export const countLinks = (n: number) => count(n, "link");
 export const countMisses = (n: number) => count(n, "miss", "misses");
 
-/** A daisy per link and how it compares with the best. Names nobody, so it spoils nothing. */
+/** A star per link and how it compares with the best. Names nobody, so it spoils nothing. */
 export function shareChain(r: ChainRun, best: number, title: string): string {
-  const line = r.won ? `${"🌼".repeat(linksOf(r))} ${countLinks(linksOf(r))} · best ${best}` : `🥀 Gave up · best ${best}`;
-  return [title, line, countMisses(r.misses), "toppic.io/daisychain"].join("\n");
+  const line = r.won ? `${"⭐".repeat(linksOf(r))} ${countLinks(linksOf(r))} · best ${best}` : `🌑 Gave up · best ${best}`;
+  return [title, line, countMisses(r.misses), "toppic.io/sixdegrees"].join("\n");
 }

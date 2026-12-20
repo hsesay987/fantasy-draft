@@ -10,6 +10,7 @@ import { DailyCompare } from "../../daily/DailyCompare";
 import { track } from "../../lib/analytics";
 import { addLink, chainDay, dailyPair, giveUp, linkReason, linksOf, MAX_LINKS, personOf, searchPeople, seasonName, shortestChain, startChain, undoLink, type ChainGraph, type ChainPerson, type ChainRun } from "../../topicDraft/chain/rules";
 import { CHAIN_TOPICS, loadChain } from "../../topicDraft/chain/topics";
+import { DEGREES, DegreeSky } from "../DegreeSky";
 import { chainStreak, countLinks, countMisses, dateOf, saveChain, savedChain, shareChain } from "../saved";
 
 type Game = { g: ChainGraph; day: number; practice: boolean; run: ChainRun; /** A shortest chain for this pair, shown at the end. */ best: string[] };
@@ -22,7 +23,7 @@ function daily(topic: string, g: ChainGraph): Game {
 const years = (p: ChainPerson) => `${seasonName(p[2]).slice(0, 4)} to ${p[3]}`;
 
 /** Link two people through the people they played with. The topic file loads here and only here. */
-export default function DaisyChainGame() {
+export default function SixDegreesGame() {
   const { topic } = useParams<{ topic: string }>();
   const meta = CHAIN_TOPICS.find((t) => t.id === topic);
   const { play } = useSound();
@@ -47,7 +48,7 @@ export default function DaisyChainGame() {
   const hits = useMemo(() => (game ? searchPeople(game.g, typed) : []), [game, typed]);
 
   if (!meta) return notFound();
-  const shell = (body: React.ReactNode) => <PixelShell world="meadow"><div className="ct-page">{body}</div></PixelShell>;
+  const shell = (body: React.ReactNode) => <PixelShell world="degrees"><div className="ct-page">{body}</div></PixelShell>;
   if (failed) {
     return shell(
       <section className="dc-verdict lost">
@@ -70,7 +71,7 @@ export default function DaisyChainGame() {
     if (!practice) saveChain(topic, day, next);
     if (!next.over) return;
     play(next.won ? "win" : "lose");
-    track("daisychain_finished", { topic, won: next.won, links: linksOf(next), best: best.length - 1, misses: next.misses, practice });
+    track("sixdegrees_finished", { topic, won: next.won, links: linksOf(next), best: best.length - 1, misses: next.misses, practice });
     requestAnimationFrame(() => { verdict.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); });
   };
   const pick = (p: ChainPerson) => {
@@ -91,7 +92,7 @@ export default function DaisyChainGame() {
   };
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(shareChain(run, best.length - 1, practice ? `TopPic Daisy Chain practice · ${meta.title}` : `TopPic Daisy Chain #${day} · ${meta.title}`));
+      await navigator.clipboard.writeText(shareChain(run, best.length - 1, `TopPic Six Degrees of ${meta.of} ${practice ? "practice" : `#${day}`}`));
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch { /* clipboard blocked */ }
@@ -101,7 +102,7 @@ export default function DaisyChainGame() {
   const steps = (ids: string[]) => ids.map((id, i) => (
     <li key={id} className={i === 0 || id === run.b ? "end" : ""}>
       {i > 0 && <span className="why">{linkReason(g, ids[i - 1]!, id)}</span>}
-      <span className="who">{i === 0 || id === run.b ? <CharacterAvatar name={name(id)} query={`wiki:${name(id)}`} size={44} /> : <i className="daisy" aria-hidden />}<b>{name(id)}</b></span>
+      <span className="who">{i === 0 || id === run.b ? <CharacterAvatar name={name(id)} query={`wiki:${name(id)}`} size={44} /> : <i className={`deg ${i > DEGREES ? "far" : ""}`} aria-hidden>{i}°</i>}<b>{name(id)}</b></span>
     </li>
   ));
 
@@ -110,11 +111,12 @@ export default function DaisyChainGame() {
       <Link href="/trivia" className="ct-back">&lt; All trivia</Link>
       <header className="ct-sign dc-sign">
         <div>
-          <p className="eyebrow">{meta.title} · {practice ? "Practice, not saved" : `Daily #${day}`}</p>
-          <h1>Daisy Chain</h1>
+          <p className="eyebrow">{practice ? "Practice, not saved" : `Daily #${day}`}</p>
+          <h1>Six Degrees of {meta.of}</h1>
         </div>
-        <p className="ct-worth m-0" aria-label={`${countLinks(links)}, ${countMisses(run.misses)}`}><b>{links}</b><span>{links === 1 ? "link" : "links"}</span></p>
       </header>
+
+      <DegreeSky from={name(run.a)} to={name(run.b)} links={links} best={best.length - 1} state={run.won ? "won" : run.over ? "lost" : "open"} />
 
       {run.over ? (
         <section ref={verdict} tabIndex={-1} className={`dc-verdict ${run.won ? "won" : "lost"}`}>
@@ -128,7 +130,7 @@ export default function DaisyChainGame() {
           </div>
         </section>
       ) : (
-        <p className="px-note m-1">Get from <b>{name(run.a)}</b> to <b>{name(run.b)}</b>. Name a {meta.mate} of the last {meta.person} each time: same team, same season. Fewest links wins.</p>
+        <p className="px-note m-1">Name a {meta.mate} of the last {meta.person} each time: same team, same season. Reach <b>{name(run.b)}</b> in as few links as you can.</p>
       )}
 
       <ol className="dc-chain" aria-label={run.over ? "Your chain" : "Chain so far"}>

@@ -6,7 +6,7 @@ import { DailyList } from "./DailyList";
 
 export const metadata: Metadata = {
   title: "Daily Puzzles: A New Trivia Game Every Day",
-  description: "Free daily trivia puzzles: Summit, Hot Air, Top Rung, Pecking Order, Costimation, Name Place Animal Thing, Pinpoint, Common Thread and Daisy Chain. Same puzzle for everyone, new every day.",
+  description: "Free daily trivia puzzles: Summit, Hot Air, Top Rung, Pecking Order, Costimation, Name Place Animal Thing, Pinpoint, Common Thread and Six Degrees of Basketball. Same puzzle for everyone, new every day.",
   alternates: { canonical: "/daily" },
 };
 

@@ -1,30 +1,52 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Crosshair } from "lucide-react";
-import { GameTile, PageHeader, PageShell } from "../components/ui";
-import { PINPOINT_TOPICS, loadPinpoint } from "./topics";
-import { dayNumber } from "./engine";
-import { topicTint } from "../play/categories";
+import Link from "next/link";
+import { TopicIcon } from "../components/icons/TopicIcon";
+import { PixelShell } from "../components/pixel/PixelUI";
+import { PinpointRadar } from "./PinpointRadar";
+import { PINPOINT_TOPICS, loadPinpoint, type PinpointRun } from "./topics";
+import { MAX_GUESSES, dayNumber } from "./engine";
+import "./pinpoint.css";
 
-/** Pick a topic for today's Pinpoint. Topics you already solved today show your result. */
+/** Pick a topic for today's Pinpoint. Topics you already played today show your result. */
 export default function PinpointHub() {
-  const [done, setDone] = useState<Record<string, string>>({});
+  const [day, setDay] = useState<number | null>(null);
+  const [runs, setRuns] = useState<Record<string, PinpointRun | null>>({});
   useEffect(() => {
-    const day = dayNumber();
-    setDone(Object.fromEntries(PINPOINT_TOPICS.flatMap((t) => {
-      const r = loadPinpoint(t.id, day);
-      return r?.over ? [[t.id, r.won ? `${r.guesses.length}/8` : "X/8"]] : [];
-    })));
+    const d = dayNumber();
+    setDay(d);
+    setRuns(Object.fromEntries(PINPOINT_TOPICS.map((t) => [t.id, loadPinpoint(t.id, d)])));
   }, []);
   return (
-    <PageShell width="lg">
-      <PageHeader title="Pinpoint" subtitle={`Daily #${dayNumber()}: guess today's hidden pick. Every guess tells you how close you are.`} icon={Crosshair} gradient="from-emerald-600/50 to-primary/20" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {PINPOINT_TOPICS.map((t) => (
-          <GameTile key={t.id} title={t.title} blurb={t.blurb} topic={t.id} tint={topicTint(t.id)} badge={done[t.id]} href={`/pinpoint/${t.id}`} />
-        ))}
+    <PixelShell world="radar">
+      <div className="ct-page">
+        <Link href="/trivia" className="ct-back">&lt; All trivia</Link>
+        <header className="ct-sign pn-sign">
+          <div>
+            <p className="eyebrow">{day ? `Daily #${day}` : "Daily"}</p>
+            <h1>Pinpoint</h1>
+          </div>
+        </header>
+        <div className="pn-hub"><PinpointRadar hints={[]} fresh={null} won={false} /></div>
+        <p className="px-note m-1">Something is hiding in the middle of the radar. Guess it in {MAX_GUESSES}: the closer your guess is on real facts, the nearer it lands. Pick a topic.</p>
+        <ul className="pn-topics" aria-label="Topics">
+          {PINPOINT_TOPICS.map((t) => {
+            const r = runs[t.id];
+            return (
+              <li key={t.id}>
+                <Link href={`/pinpoint/${t.id}`}>
+                  <TopicIcon id={t.id} />
+                  <span className="min-w-0">
+                    <b>{t.title}</b>
+                    {r?.over ? <em className={r.won ? "" : "lost"}>{r.won ? r.guesses.length : "X"}/{MAX_GUESSES}</em> : r?.guesses.length ? <em className="open">{r.guesses.length} IN</em> : null}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
       </div>
-    </PageShell>
+    </PixelShell>
   );
 }

@@ -105,11 +105,11 @@ export const LANDINGS: Landing[] = [
     aka: ["connections puzzle", "find the link game"],
   },
   {
-    slug: "daisy-chain", ids: ["daisychain"], seoTitle: "Daisy Chain: Link Two NBA Players Through Teammates",
+    slug: "six-degrees", ids: ["sixdegrees"], seoTitle: "Six Degrees of Basketball: Link NBA Players by Teammates",
     description: "Get from one NBA player to another through the teammates they shared, in as few links as you can. A free daily basketball puzzle with a new pair every day.",
-    about: ["Daisy Chain gives you two NBA players who never shared a team. Link them one teammate at a time until the chain joins up.", "Every link is checked against real rosters back to 1947, and shows the team and season that joins them."],
+    about: ["Six Degrees of Basketball gives you two NBA players who never shared a team. Link them one teammate at a time until the chain joins up.", "Every link is checked against real rosters back to 1947, and shows the team and season that joins them."],
     how: ["Type a player who was a teammate of the last one in the chain: same team, same season.", "Keep going until someone links to the player at the other end.", "Fewest links wins. A wrong name counts as a miss, and undo is free."],
-    aka: ["NBA teammates game", "connect two NBA players"],
+    aka: ["six degrees of separation game", "NBA teammates game", "connect two NBA players"],
   },
   {
     slug: "costimation", ids: ["costimation"], seoTitle: "Costimation: Guess the Price of Real Products",

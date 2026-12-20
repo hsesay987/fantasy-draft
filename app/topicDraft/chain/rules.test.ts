@@ -12,7 +12,7 @@ const toy: ChainFile = {
 };
 const g = buildGraph(toy);
 
-describe("Daisy Chain rules", () => {
+describe("Six Degrees rules", () => {
   it("links people who shared a team in a season, and says which", () => {
     expect(linked(g, "a", "b")).toBe(true);
     expect(linked(g, "a", "c")).toBe(false);
@@ -70,7 +70,7 @@ describe("Daisy Chain rules", () => {
   });
 });
 
-describe.each(CHAIN_TOPICS.map((t) => t.id))("Daisy Chain data: %s", (topic) => {
+describe.each(CHAIN_TOPICS.map((t) => t.id))("Six Degrees data: %s", (topic) => {
   let d: ChainGraph;
   beforeAll(async () => { d = await loadChain(topic); });
 
@@ -97,7 +97,7 @@ describe.each(CHAIN_TOPICS.map((t) => t.id))("Daisy Chain data: %s", (topic) => 
   }, 60_000);
 });
 
-describe("Daisy Chain basketball", () => {
+describe("Six Degrees basketball", () => {
   it("knows real teammates", async () => {
     const d = await loadChain("nba");
     const id = (name: string) => searchPeople(d, name)[0]![0];

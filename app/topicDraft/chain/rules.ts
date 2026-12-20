@@ -1,4 +1,4 @@
-// Daisy Chain: link two people one step at a time through what they shared (a team in a season, a film's cast), in as
+// Six Degrees of…: link two people one step at a time through what they shared (a team in a season, a film's cast), in as
 // few links as you can. Pure rules over one topic file; the API runs the same code to score a finished chain.
 
 /** [id, name, first season, last season]; most games played first, so better-known people come up first in a search. */

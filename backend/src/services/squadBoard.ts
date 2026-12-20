@@ -14,7 +14,7 @@ export type GameBoard = { game: string; plays: number; rows: Rank[]; topics: { p
 export type DailyBoard = { day: string; games: { game: string; rows: { rank: number; name: string; me: boolean; score: number }[] }[]; week: { rank: number; name: string; me: boolean; points: number; days: number }[] };
 export type SquadBoard = { period: Period; daily: DailyBoard; games: GameBoard[]; mine: { game: string; rank: number; of: number }[] };
 
-/** Pinpoint, Common Thread and Daisy Chain keep their topic in the game id ("pinpoint:films"): split it out. Dailies have their own board. */
+/** Pinpoint, Common Thread and Six Degrees keep their topic in the game id ("pinpoint:films"): split it out. Dailies have their own board. */
 export function gameAndTopic(game: string, pool: string | null): { game: string; pool: string | null } | null {
   if (game.startsWith("daily:")) return null;
   const m = /^(pinpoint|thread|chain):(.+)$/.exec(game);

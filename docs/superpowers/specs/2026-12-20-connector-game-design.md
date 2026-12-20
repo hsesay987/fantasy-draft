@@ -1,5 +1,7 @@
 # Daisy Chain: the connector game (design)
 
+Renamed on 2026-12-20: the owner chose "Six Degrees of…" for the whole game (daily: Six Degrees of Basketball, at `/sixdegrees`). Saved runs and results keep the `chain` prefix. Read "Daisy Chain" below as the old name.
+
 Status: approved by the owner on 2026-12-20 (basketball daily first). "Daisy Chain" is a working name.
 
 ## Intent
