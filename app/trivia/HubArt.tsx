@@ -1,11 +1,11 @@
-export type HubArtId = "pinpoint" | "pecking" | "thread" | "npat";
+export type HubArtId = "pinpoint" | "pecking" | "thread" | "npat" | "daisies";
 
-/** Pixel scenes for the trivia hub panels of games that have no world map: Pinpoint, Pecking Order, Common Thread and NPAT. */
+/** Pixel scenes for the trivia hub panels of games that have no world map: Pinpoint, Pecking Order, Common Thread, NPAT and Daisy Chain. */
 export function HubArt({ art, title }: { art: HubArtId; title: string }) {
   return (
     <figure className="px-world m-0">
       <svg viewBox="0 0 160 90" className="block h-auto w-full" shapeRendering="crispEdges" role="img" aria-label={title}>
-        {art === "pinpoint" ? <Pinpoint /> : art === "pecking" ? <Pecking /> : art === "npat" ? <Notepad /> : <Thread />}
+        {art === "pinpoint" ? <Pinpoint /> : art === "pecking" ? <Pecking /> : art === "npat" ? <Notepad /> : art === "daisies" ? <Daisies /> : <Thread />}
       </svg>
     </figure>
   );
@@ -135,6 +135,30 @@ function Notepad() {
         <rect x="123" y="70" width="4" height="4" fill="#e9c49a" />
         <rect x="124" y="74" width="2" height="3" fill="#1d2433" />
       </g>
+    </>
+  );
+}
+
+/** A chain of daisies hung across a meadow, with one link still missing before the last flower. */
+function Daisies() {
+  const flowers = [[14, 30], [38, 44], [64, 51], [92, 51], [142, 30]] as const;
+  return (
+    <>
+      <rect width="160" height="90" fill="#8fd6f0" />
+      <rect y="58" width="160" height="32" fill="#3f9a4a" />
+      <rect y="58" width="160" height="4" fill="#66bd5d" />
+      {[[20, 10, 26], [96, 16, 34]].map(([x, y, w]) => <g key={x} fill="#f1fbff"><rect x={x} y={y! + 4} width={w} height="5" /><rect x={x! + 5} y={y} width={w! - 12} height="5" /></g>)}
+      {Array.from({ length: 20 }, (_, i) => <rect key={i} x={(i * 37) % 158} y={66 + ((i * 11) % 22)} width="1" height="4" fill="#2c7a38" />)}
+      {flowers.slice(1, 4).map(([x, y], i) => { const [px, py] = flowers[i]!; return <path key={x} d={`M${px} ${py} L${x} ${y}`} stroke="#1f6a2c" strokeWidth="2" fill="none" />; })}
+      <path d="M92 51 L142 30" stroke="#1f6a2c" strokeOpacity=".5" strokeWidth="2" strokeDasharray="3 4" fill="none" />
+      {flowers.map(([x, y]) => (
+        <g key={x}>
+          <rect x={x - 6} y={y - 2} width="13" height="5" fill="#fff" /><rect x={x - 2} y={y - 6} width="5" height="13" fill="#fff" />
+          <rect x={x - 4} y={y - 4} width="3" height="3" fill="#fff" /><rect x={x + 2} y={y - 4} width="3" height="3" fill="#fff" /><rect x={x - 4} y={y + 2} width="3" height="3" fill="#fff" /><rect x={x + 2} y={y + 2} width="3" height="3" fill="#fff" />
+          <rect x={x - 1} y={y - 1} width="3" height="3" fill="#ffd23f" />
+        </g>
+      ))}
+      <text x="114" y="36" fontSize="8" fill="#14421d" className="hub-pulse" style={{ transformOrigin: "118px 33px" }} fontFamily="var(--font-press), monospace">?</text>
     </>
   );
 }

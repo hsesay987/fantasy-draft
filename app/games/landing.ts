@@ -105,6 +105,13 @@ export const LANDINGS: Landing[] = [
     aka: ["connections puzzle", "find the link game"],
   },
   {
+    slug: "daisy-chain", ids: ["daisychain"], seoTitle: "Daisy Chain: Link Two NBA Players Through Teammates",
+    description: "Get from one NBA player to another through the teammates they shared, in as few links as you can. A free daily basketball puzzle with a new pair every day.",
+    about: ["Daisy Chain gives you two NBA players who never shared a team. Link them one teammate at a time until the chain joins up.", "Every link is checked against real rosters back to 1947, and shows the team and season that joins them."],
+    how: ["Type a player who was a teammate of the last one in the chain: same team, same season.", "Keep going until someone links to the player at the other end.", "Fewest links wins. A wrong name counts as a miss, and undo is free."],
+    aka: ["NBA teammates game", "connect two NBA players"],
+  },
+  {
     slug: "costimation", ids: ["costimation"], seoTitle: "Costimation: Guess the Price of Real Products",
     description: "Guess what real grocery products cost. Close guesses fly your ship further. A free daily price guessing game with real prices from Open Prices.",
     about: ["Costimation shows a real product and asks what it costs. Prices come from Open Prices, recorded by real shoppers.", "The closer your guess, the further your ship flies. A new set of products comes every day, the same for everyone."],

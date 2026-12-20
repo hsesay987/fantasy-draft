@@ -16,7 +16,7 @@ export default function FeedbackWidget() {
   // Sticky action bars live at the bottom of /play pages (the "Draft X" bar in a game too); keep the button clear of them.
   const lifted = pathname.startsWith("/play") || pathname.startsWith("/draft/new");
   // In a game the pill would sit on the board, over answer boxes and Lock in buttons: phones hide it there.
-  const inGame = /^\/(play\/[^/]+\/game|room\/|daily\/|pinpoint\/|commonthread\/|toprung\/|vowelplay\/|costimation)/.test(pathname);
+  const inGame = /^\/(play\/[^/]+\/game|room\/|daily\/|pinpoint\/|commonthread\/|daisychain\/|toprung\/|vowelplay\/|costimation)/.test(pathname);
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<FeedbackType>("feedback");
   const [category, setCategory] = useState("idea");

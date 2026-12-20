@@ -1,0 +1,110 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { addLink, buildGraph, chainDay, CHAIN_START, dailyPair, giveUp, linked, linkReason, linksOf, scoreChain, searchPeople, seasonName, shortestChain, startChain, undoLink, type ChainFile, type ChainGraph } from "./rules";
+import { CHAIN_TOPICS, loadChain } from "./topics";
+
+// a-b-c-d in a line, with a longer way round a-x-y-d... and e on an island.
+const toy: ChainFile = {
+  topic: "toy",
+  people: [["a", "Ann One", 2000, 2001], ["b", "Bo Two", 2000, 2002], ["c", "Cy Three", 2002, 2003], ["d", "Di Four", 2003, 2004], ["e", "Ed Five", 1990, 1990], ["x", "José O'Neal-Smith", 2001, 2005], ["y", "Bo Two", 2005, 2006]],
+  teams: ["Reds", "Blues"],
+  groups: [[0, 2000, [0, 1]], [1, 2001, [0, 5]], [0, 2002, [1, 2]], [0, 2003, [2, 3]], [1, 2005, [5, 6]], [1, 1990, [4]], [0, 2001, [0, 1]]],
+  daily: [["a", "d"], ["d", "a"]], practice: [],
+};
+const g = buildGraph(toy);
+
+describe("Daisy Chain rules", () => {
+  it("links people who shared a team in a season, and says which", () => {
+    expect(linked(g, "a", "b")).toBe(true);
+    expect(linked(g, "a", "c")).toBe(false);
+    expect(linked(g, "a", "a")).toBe(false);
+    expect(linkReason(g, "c", "d")).toBe("Reds, 2002-03");
+    expect(linkReason(g, "a", "b")).toBe("Reds, 1999-00 to 2000-01");
+    expect(seasonName(2000)).toBe("1999-00");
+  });
+
+  it("finds a shortest chain, or none", () => {
+    expect(shortestChain(g, "a", "d")).toEqual(["a", "b", "c", "d"]);
+    expect(shortestChain(g, "a", "e")).toBeNull();
+  });
+
+  it("finishes by itself when the last person links to the target", () => {
+    let r = startChain(["a", "d"]);
+    let s = addLink(g, r, "c");
+    expect(s.result).toBe("miss");
+    expect(s.run).toMatchObject({ chain: ["a"], misses: 1 });
+    r = addLink(g, s.run, "b").run;
+    s = addLink(g, r, "c");
+    expect(s).toMatchObject({ result: "won", run: { chain: ["a", "b", "c", "d"], over: true, won: true, misses: 1 } });
+    expect(linksOf(s.run)).toBe(3);
+    expect(addLink(g, s.run, "x").run).toBe(s.run);
+    expect(undoLink(s.run)).toBe(s.run);
+  });
+
+  it("undoes for free, never past the start, and refuses a repeat without a miss", () => {
+    const r = addLink(g, startChain(["a", "d"]), "x").run;
+    expect(addLink(g, r, "a")).toEqual({ run: r, result: "repeat" });
+    expect(undoLink(r)).toMatchObject({ chain: ["a"], misses: 0 });
+    expect(undoLink(undoLink(r)).chain).toEqual(["a"]);
+    expect(giveUp(r)).toMatchObject({ over: true, won: false });
+  });
+
+  it("searches without accents or punctuation, and keeps namesakes apart by id", () => {
+    expect(searchPeople(g, "jose oneal").map((p) => p[0])).toEqual(["x"]);
+    expect(searchPeople(g, "smith").map((p) => p[0])).toEqual(["x"]);
+    expect(searchPeople(g, "bo two").map((p) => p[0])).toEqual(["b", "y"]);
+    expect(searchPeople(g, "b")).toEqual([]);
+    expect(searchPeople(g, "  ")).toEqual([]);
+  });
+
+  it("scores only a real chain between the two ends", () => {
+    const pair: [string, string] = ["a", "d"];
+    expect(scoreChain(g, pair, ["a", "b", "c", "d"])).toBe(1);
+    for (const bad of [["a", "d"], ["a", "c", "d"], ["b", "c", "d"], ["a", "b", "c"], ["a", "b", "a", "b", "c", "d"], ["a"], [], null, "abcd", ["a", 2, "d"], ["a", "zz", "d"], Array(40).fill("a")]) expect(scoreChain(g, pair, bad)).toBeNull();
+  });
+
+  it("counts days from the launch and walks the list", () => {
+    expect(chainDay(CHAIN_START)).toBe(1);
+    expect(chainDay(CHAIN_START + 86_400_000)).toBe(2);
+    expect(chainDay(0)).toBe(1);
+    expect(dailyPair(toy, 3)).toEqual(["a", "d"]);
+  });
+});
+
+describe.each(CHAIN_TOPICS.map((t) => t.id))("Daisy Chain data: %s", (topic) => {
+  let d: ChainGraph;
+  beforeAll(async () => { d = await loadChain(topic); });
+
+  it("has a year of pairs, none repeated, each 3 or 4 links apart with at least three shortest chains", () => {
+    const { daily, practice } = d.file;
+    expect(daily).toHaveLength(365);
+    const all = [...daily, ...practice];
+    expect(new Set(all.map((p) => [...p].sort().join("|"))).size).toBe(all.length);
+    const mates = d.groupsOf.map(() => null as number[] | null);
+    const near = (u: number) => (mates[u] ??= [...new Set(d.groupsOf[u]!.flatMap((i) => d.file.groups[i]![2]))].filter((v) => v !== u));
+    for (const [from, to] of all) {
+      const a = d.at.get(from)!, b = d.at.get(to)!;
+      const dist = new Int8Array(mates.length).fill(-1), ways = new Float64Array(mates.length), queue = [a];
+      dist[a] = 0; ways[a] = 1;
+      for (const u of queue) {
+        if (dist[b]! >= 0 && dist[u]! >= dist[b]!) break;
+        for (const v of near(u)) {
+          if (dist[v] === -1) { dist[v] = dist[u]! + 1; queue.push(v); }
+          if (dist[v] === dist[u]! + 1) ways[v]! += ways[u]!;
+        }
+      }
+      if (![3, 4].includes(dist[b]!) || ways[b]! < 3) expect.fail(`${from} to ${to}: ${dist[b]} links, ${ways[b]} ways`);
+    }
+  }, 60_000);
+});
+
+describe("Daisy Chain basketball", () => {
+  it("knows real teammates", async () => {
+    const d = await loadChain("nba");
+    const id = (name: string) => searchPeople(d, name)[0]![0];
+    const chain = ["Michael Jordan", "Jerry Stackhouse", "Dirk Nowitzki", "Luka Doncic", "LeBron James"].map(id);
+    expect(scoreChain(d, [chain[0]!, chain[4]!], chain)).toBeGreaterThan(0);
+    expect(linkReason(d, chain[0]!, chain[1]!)).toBe("Washington Wizards, 2002-03");
+    expect(linked(d, chain[0]!, chain[4]!)).toBe(false);
+    expect(searchPeople(d, "shaq oneal")[0]![1]).toBe("Shaquille O'Neal");
+  });
+});

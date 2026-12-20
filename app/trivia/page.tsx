@@ -10,6 +10,7 @@ import { hasTrivia } from "../topicDraft/trivia";
 import { VOWEL_TOPICS } from "../topicDraft/party/vowelTopics";
 import { PINPOINT_TOPICS } from "../pinpoint/topics";
 import { THREAD_TOPICS } from "../commonthread/topics";
+import { CHAIN_TOPICS } from "../topicDraft/chain/topics";
 import { HubArt, type HubArtId } from "./HubArt";
 
 const topics = CATEGORIES.filter((c) => !c.hidden && hasTrivia(c.id));
@@ -24,6 +25,7 @@ const GAMES: { id: string; daily?: DailyGame; world?: "summit" | "sky" | "launch
   { id: "pecking", daily: "pecking", art: "pecking", title: "Pecking Order", blurb: "Guess where an item ranks on a list, or who sits at a given rank. The closer you are, the more you score.", href: "/pecking", demo: 0, topics: false },
   { id: "npat", daily: "npat", art: "npat", title: "Name Place Animal Thing", blurb: "One letter, five categories, 20 seconds each. The rarer your answer, the bigger the gem and the deeper you dig.", href: "/daily/npat", demo: 0, topics: false }, // no free-play NPAT page yet: it is the daily
   { id: "commonthread", art: "thread", title: "Common Thread", blurb: "Six clues share one hidden fact, from obscure to obvious. Work out what links them in any topic: the fewer clues you need, the more you score.", href: "/commonthread", demo: 0, topics: true, topicHref: (pool) => `/commonthread/${pool}`, topicList: THREAD_TOPICS },
+  { id: "daisychain", art: "daisies", title: "Daisy Chain", blurb: "Two NBA players who never shared a team. Link them through teammates, one at a time, in as few links as you can.", href: "/daisychain", demo: 0, topics: true, topicHref: (topic) => `/daisychain/${topic}`, topicList: CHAIN_TOPICS },
 ];
 
 export default function TriviaHub() {
@@ -40,7 +42,7 @@ export default function TriviaHub() {
       <div className="space-y-8">
         <header className="max-w-2xl space-y-3">
           <p className="px-eyebrow">TRIVIA</p>
-          <h1>Eight games. Most have a new puzzle every day.</h1>
+          <h1>Nine games. Most have a new puzzle every day.</h1>
           <p className="px-note">Play a daily to compare with everyone else, or free play any topic, solo, against the AI or with friends. Every question is made of real facts, and you can rate any one you play.</p>
         </header>
 

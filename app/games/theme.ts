@@ -19,6 +19,7 @@ export const THEMES: Record<string, GameTheme> = {
   "vowel-play": t("#f7c25a", "#4b2a12", "#ff7a3d"),
   "pecking-order": t("#ffe08a", "#5a3a1a", "#ff6b3d"),
   "common-thread": t("#6f7bdc", "#14173f", "#ffd23f", "stars"),
+  "daisy-chain": t("#8fd6f0", "#1f5a2c", "#ffe27a"),
   costimation: t("#8fe3c0", "#0f4a3a", "#ffd23f"),
   "stat-draft": t("#4f8fe8", "#0b1e4a", "#ffd23f"),
   imposter: t("#3a1a2e", "#0d060b", "#ff4d6d", "stars"),

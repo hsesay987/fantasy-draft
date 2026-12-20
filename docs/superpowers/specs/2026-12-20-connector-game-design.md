@@ -1,6 +1,6 @@
 # Daisy Chain: the connector game (design)
 
-Status: waiting for the owner's approval. "Daisy Chain" is a working name.
+Status: approved by the owner on 2026-12-20 (basketball daily first). "Daisy Chain" is a working name.
 
 ## Intent
 
@@ -47,7 +47,7 @@ The owner asked for a game where you connect two people through what they share:
 ## Daily
 
 - Hub with one puzzle per topic, like Common Thread.
-- The pair comes from well-known people, with a shortest chain of 3 or 4 links. In basketball, among the 400 top career scorers, 27% of pairs are 3 links apart and 14% are 4; 49% are 2, which is too easy. That leaves about 32,000 pairs.
+- The pair comes from well-known people, with a shortest chain of 3 or 4 links. In basketball both ends come from the 180 players TopPic already drafts from, rather than the top career scorers first proposed: scoring totals favour forgotten names from the 1950s and 60s.
 - A pair also needs at least three different shortest chains, so one forgotten player can't be the only way through.
 - Give up shows a shortest chain and ends the streak.
 - Result score is `best / links`, or 0 for giving up. The server works it out from the chain of ids it receives, checked against the same data; the browser's own score is ignored.
