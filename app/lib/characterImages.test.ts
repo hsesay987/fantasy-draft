@@ -5,12 +5,13 @@ import film from "../topicDraft/chain/data/film.json";
 import nba from "../topicDraft/chain/data/nba.json";
 import nfl from "../topicDraft/chain/data/nfl.json";
 import soccer from "../topicDraft/chain/data/soccer.json";
+import tv from "../topicDraft/chain/data/tv.json";
 import type { ChainFile } from "../topicDraft/chain/rules";
 import PRESOLVED from "./characterImages.json";
 import { cachedImage, fetchCharacterImage, resolveImage } from "./characterImages";
 
 const STATIC = PRESOLVED as Record<string, string>;
-const chainPhotos = [nba, film, nfl, soccer].flatMap((f) => shownPhotos(f as unknown as ChainFile));
+const chainPhotos = [nba, film, nfl, soccer, tv].flatMap((f) => shownPhotos(f as unknown as ChainFile));
 const queries = new Set([...CATALOG_IDS.flatMap((id) => getCatalog(id).map((i) => i.q).filter(Boolean)), ...chainPhotos]);
 
 describe("presolved character pictures", () => {

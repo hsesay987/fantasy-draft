@@ -4,9 +4,10 @@
 /** [id, name, first season, last season] (for films, first and last film year); best-known first, so they come up first in a search. */
 export type ChainPerson = [id: string, name: string, from: number, to: number];
 /** [index into `teams`, season, indexes into `people`]. A season is the year it ended: 2003 is 2002-03. For films a group is
- * one film's cast: `teams` holds the titles, best-known first, and the season is the year it came out. */
+ * one film's cast: `teams` holds the titles, best-known first, and the season is the year it came out. TV is the same: one
+ * show's main cast, and the year it started. */
 export type ChainGroup = [team: number, season: number, who: number[]];
-export type ChainFile = { topic: string; /** "film": groups are casts, not team-seasons. "year": a season is one calendar year, as in the NFL. */ kind?: "film" | "year"; people: ChainPerson[]; teams: string[]; groups: ChainGroup[]; daily: [string, string][]; practice: [string, string][] };
+export type ChainFile = { topic: string; /** "film": groups are casts of films or shows, not team-seasons. "year": a season is one calendar year, as in the NFL. */ kind?: "film" | "year"; people: ChainPerson[]; teams: string[]; groups: ChainGroup[]; daily: [string, string][]; practice: [string, string][] };
 export type ChainGraph = { file: ChainFile; at: Map<string, number>; groupsOf: number[][]; words: string[][] };
 
 /** A chain this long is lost, not long: undo instead. Keeps a saved result small too. */
@@ -34,7 +35,7 @@ export function spanOf(g: ChainGraph, p: ChainPerson): string {
 }
 
 /** What two people shared, as the reason shown on a link: the team they had most seasons on, or their best-known film
- * ("Heat (1995)"). Null when nothing links them. */
+ * or show ("Heat (1995)"). Null when nothing links them. */
 export function linkReason(g: ChainGraph, a: string, b: string): string | null {
   const x = g.at.get(a), y = g.at.get(b);
   if (x === undefined || y === undefined || x === y) return null;

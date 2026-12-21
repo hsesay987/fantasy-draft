@@ -29,7 +29,7 @@ export default function SiteFooter() {
           <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener noreferrer" className={link}>Open Food Facts</a> (ODbL; photos CC BY-SA).
         </p>
         <p>
-          Some trivia questions come from Open Trivia DB and Wikipedia articles, and most Pecking Order lists from Wikipedia lists (CC BY-SA 4.0). We shorten and reword them for play; the same licence applies to our versions.
+          Some trivia questions come from Open Trivia DB and Wikipedia articles, most Pecking Order lists from Wikipedia lists, and Six Degrees of TV casts from Wikipedia show pages (CC BY-SA 4.0). We shorten and reword them for play; the same licence applies to our versions.
         </p>
         <p>TopPic is an unofficial fan project. Characters, teams and titles belong to their owners.</p>
       </div>

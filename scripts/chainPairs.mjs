@@ -1,4 +1,4 @@
-// Shared by the Six Degrees builders for soccer and the NFL: turns people and squads into a topic file, with a year of daily
+// Shared by the Six Degrees builders for soccer, the NFL and TV: turns people and squads into a topic file, with a year of daily
 // pairs and a practice list. Every pair is 3 or 4 links apart with at least three shortest chains.
 import fs from "node:fs";
 import path from "node:path";
@@ -13,7 +13,8 @@ const DAILY = 365, PRACTICE = 300, MIN = 3, MAX = 4, ROUTES = 3, GAP = 14;
 export function writeChain({ out, topic, kind, people, squads, known, seed, fresh }) {
   const at = new Map(people.map((p, i) => [p.id, i]));
   const groups = squads.map((g) => ({ ...g, who: [...new Set(g.who)].filter((id) => at.has(id)).map((id) => at.get(id)).sort((a, b) => a - b) }))
-    .filter((g) => g.who.length > 1).sort((a, b) => a.season - b.season || a.team.localeCompare(b.team));
+    .filter((g) => g.who.length > 1);
+  if (kind !== "film") groups.sort((a, b) => a.season - b.season || a.team.localeCompare(b.team)); // casts stay best known first
   const of = people.map(() => []);
   groups.forEach((g, i) => { for (const p of g.who) of[p].push(i); });
   const near = [];
