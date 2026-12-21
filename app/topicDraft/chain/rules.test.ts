@@ -131,3 +131,28 @@ describe("Six Degrees of Film", () => {
     expect(searchPeople(d, "Adolf Hitler")).toEqual([]);
   });
 });
+
+describe("Six Degrees of Football", () => {
+  it("knows real teammates, by the year of the season", async () => {
+    const d = await loadChain("nfl");
+    const id = (name: string) => searchPeople(d, name)[0]![0];
+    expect(linkReason(d, id("Tom Brady"), id("Randy Moss"))).toBe("New England Patriots, 2007 to 2010");
+    expect(linkReason(d, id("Kurt Warner"), id("Marshall Faulk"))).toBe("St. Louis Rams, 1999 to 2003");
+    expect(linked(d, id("Tom Brady"), id("Peyton Manning"))).toBe(false);
+    expect(linked(d, id("John Elway"), id("Peyton Manning"))).toBe(false);
+    expect(spanOf(d, searchPeople(d, "josh allen")[0]!)).toMatch(/^2018 to /);
+  });
+});
+
+describe("Six Degrees of Soccer", () => {
+  it("knows real teammates by club, and not by academy years or country", async () => {
+    const d = await loadChain("soccer");
+    const id = (name: string) => searchPeople(d, name)[0]![0];
+    expect(linkReason(d, id("Lionel Messi"), id("Xavi"))).toMatch(/^FC Barcelona, 2004-05 to 2014-15$/);
+    expect(linkReason(d, id("Carlos Tevez"), id("Juan Román Riquelme"))).toMatch(/^Boca Juniors/); // only a "sports club" on Wikidata
+    expect(linkReason(d, id("Cristiano Ronaldo"), id("Wayne Rooney"))).toBe("Manchester United, 2004-05 to 2008-09");
+    expect(linked(d, id("Lionel Messi"), id("Cristiano Ronaldo"))).toBe(false);
+    expect(linked(d, id("Lionel Messi"), id("Diego Maradona"))).toBe(false);
+    expect(linked(d, id("Lionel Messi"), id("Ángel Di María"))).toBe(true); // Paris, not only Argentina
+  });
+});

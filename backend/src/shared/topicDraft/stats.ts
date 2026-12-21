@@ -6,12 +6,13 @@
 import provenance from "./catalogs/provenance.json";
 
 export type SourceId =
-  | "bbref" | "pokeapi" | "worldbank" | "unesco" | "wikidata" | "wikipedia-pageviews" | "pantheon" | "superhero-api" | "editorial";
+  | "bbref" | "nflverse" | "pokeapi" | "worldbank" | "unesco" | "wikidata" | "wikipedia-pageviews" | "pantheon" | "superhero-api" | "editorial";
 
 export type Source = { id: SourceId; name: string; url: string; licence: string };
 
 export const SOURCES: Record<SourceId, Source> = {
   bbref: { id: "bbref", name: "Basketball-Reference season tables", url: "https://www.basketball-reference.com", licence: "Published statistics" },
+  nflverse: { id: "nflverse", name: "nflverse rosters", url: "https://github.com/nflverse/nflverse-data", licence: "CC BY 4.0" },
   pokeapi: { id: "pokeapi", name: "PokéAPI", url: "https://pokeapi.co", licence: "Open data" },
   worldbank: { id: "worldbank", name: "World Bank Open Data", url: "https://data.worldbank.org", licence: "CC BY 4.0" },
   unesco: { id: "unesco", name: "UNESCO World Heritage List", url: "https://whc.unesco.org/en/list/", licence: "Open data" },

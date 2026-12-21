@@ -113,3 +113,11 @@ Each step is its own PR.
 ## Films (added 2026-12-21)
 
 Six Degrees of Film ships as the second topic, approved by the owner after the data check. Casts come from Wikidata: films with pages on 30 or more Wikipedias (about 4,300), cast and voice cast. Only people with an acting occupation count, people in one film only are left out, and five people who link almost everyone through cameos or appearances as themselves are dropped (Stan Lee, Alfred Hitchcock, Donald Trump, Larry King, Jay Leno). Both ends of every puzzle come from `scripts/chainFilmsKnown.json`, a hand-checked list of 355 well-known actors with no directors, musicians or hosts. A link shows the best-known film the two shared, with its year: "Heat (1995)". Rooms can pick more than one topic; the topics take turns round by round.
+
+## Football and soccer (added 2026-12-21)
+
+Both shipped after a data check. **Football** (`nfl`) uses nflverse season rosters from 1950, because Wikidata dates only 6% of NFL team spells. The licence is CC BY 4.0, so the footer credits it. Practice squads and cut players do not count. A roster shows where a player ended the season, so a team left in mid-season can be missing (Adrian Peterson's 2017 Saints). Seasons are single years. Puzzle ends are the players in the NFL draft catalog.
+
+**Soccer** (`soccer`) uses Wikidata club spells: clubs only, no national teams, no seasons before a player turned 16. Dates are years and a link needs a full shared season, so players who only passed each other in a summer never link; the cost is that a few half-season overlaps are missed (Pelé and Beckenbauer at the Cosmos in 1977). Puzzle ends come from `scripts/chainSoccerKnown.json`, 208 hand-checked players.
+
+`scripts/chainPairs.mjs` holds the pair drawing both builders share.

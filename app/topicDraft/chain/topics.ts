@@ -8,11 +8,15 @@ export type ChainTopic = { id: string; title: string; of: string; person: string
 export const CHAIN_TOPICS: ChainTopic[] = [
   { id: "nba", title: "NBA", of: "Basketball", person: "player", mate: "teammate", miss: "No shared team-season in our records", ask: "played with", rule: "same team, same season" },
   { id: "film", title: "Film", of: "Film", person: "actor", mate: "co-star", miss: "No film together in our records", ask: "was in a film with", rule: "in the cast of the same film" },
+  { id: "nfl", title: "NFL", of: "Football", person: "player", mate: "teammate", miss: "No shared team-season in our records", ask: "played with", rule: "same team, same season" },
+  { id: "soccer", title: "Soccer", of: "Soccer", person: "player", mate: "teammate", miss: "No shared club season in our records", ask: "played with", rule: "same club, same season; national teams don't count" },
 ];
 
 const LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
   nba: () => import("./data/nba.json"),
   film: () => import("./data/film.json"),
+  nfl: () => import("./data/nfl.json"),
+  soccer: () => import("./data/soccer.json"),
 };
 const loaded = new Map<string, Promise<ChainGraph>>();
 const ready = new Map<string, ChainGraph>();
