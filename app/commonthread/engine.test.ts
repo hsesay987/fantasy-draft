@@ -210,6 +210,7 @@ describe("clue images", () => {
     expect(clueImage("flags", { name: "Japan", q: "jp" })).toBe("flag:jp");
     expect(clueImage("films", { name: "Avatar", q: "Avatar (2009 film)" })).toBe("wiki:Avatar (2009 film)");
     expect(clueImage("films", { name: "Heat" })).toBe("wiki:Heat");
+    expect(clueImage("nba", { name: "Sam Jones", q: "Sam Jones (basketball, born 1933)" })).toBe("page:Sam Jones (basketball, born 1933)");
     expect(clueImage("pokemon", { name: "Mew" })).toBe("poke:Mew");
     expect(clueImage("anime", { name: "Levi" })).toBe("anilist:Levi");
     expect(clueImage("villains", { name: "Joker" })).toBe("herowiki:Joker");

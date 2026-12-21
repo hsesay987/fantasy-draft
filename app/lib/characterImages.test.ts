@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CATALOG_IDS, getCatalog } from "../topicDraft/catalogs";
-import { shownPhotos } from "../sixdegrees/photos";
+import { PAGE, shownPhotos } from "../sixdegrees/photos";
 import nba from "../topicDraft/chain/data/nba.json";
 import type { ChainFile } from "../topicDraft/chain/rules";
 import PRESOLVED from "./characterImages.json";
@@ -50,6 +50,17 @@ describe("presolved character pictures", () => {
     expect(pinned["Goku"]).toBe("anilist:#246");
     expect(pinned["Batman"]).toBe("herowiki:#70"); // Bruce Wayne, not Terry McGinnis
     expect(pinned["Captain Marvel"]).toBe("herowiki:#157"); // Carol Danvers, not Billy Batson
+  });
+
+  it("looks athletes up by exact page, never by a search that can find a namesake", () => {
+    for (const id of ["nba", "nfl", "football"]) expect(getCatalog(id).every((i) => i.q?.startsWith("page:")), id).toBe(true);
+    const q = (pool: string, name: string) => getCatalog(pool).find((i) => i.name === name)?.q;
+    const players = Object.entries(PAGE).filter(([, page]) => page.includes("(basketball")); // the rest are Film's actors
+    expect(players.length).toBeGreaterThan(10);
+    for (const [name, page] of players) expect(q("nba", name), name).toBe(`page:${page}`);
+    expect(q("football", "Xavi")).toBe("page:Xavi (footballer, born 1980)");
+    expect(q("football", "Luis Suárez")).toBe("page:Luis Suárez (Uruguayan footballer)");
+    expect(STATIC["page:Eddie Jones (basketball)"]).not.toContain("Rugby");
   });
 });
 

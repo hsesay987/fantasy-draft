@@ -43,13 +43,14 @@ export async function loadThreadTopic(pool: string): Promise<ThreadTopic> {
 /**
  * Which image source a topic's clues use ("kind:lookup", see lib/characterImages). `q` is a Wikipedia title, or an ISO
  * code for flags. These pools are wider than the draft catalogs, so heroes fall back to Wikipedia when the hero
- * dataset has no match, and the three character topics with no dataset of their own use Wikipedia too.
+ * dataset has no match, and the three character topics with no dataset of their own use Wikipedia too. Athletes use the
+ * exact page only ("page"), as in the draft catalogs.
  */
 const IMAGE_KIND: Record<string, string> = {
   superheroes: "herowiki", villains: "herowiki", anime: "anilist", pokemon: "poke", flags: "flag",
-  history: "wiki", football: "wiki", films: "wiki", shows: "wiki", nba: "wiki", food: "wiki", geography: "wiki", books: "wiki", music: "wiki",
+  history: "wiki", football: "page", films: "wiki", shows: "wiki", nba: "page", food: "wiki", geography: "wiki", books: "wiki", music: "wiki",
   disney: "wiki", movies: "wiki", videogames: "wiki",
-  nfl: "wiki", "football-clubs": "wiki", "cartoon-shows": "wiki", "anime-series": "wiki", desserts: "wiki",
+  nfl: "page", "football-clubs": "wiki", "cartoon-shows": "wiki", "anime-series": "wiki", desserts: "wiki",
 };
 
 export const clueImage = (pool: string, clue: ThreadClue) => `${IMAGE_KIND[pool] ?? "wiki"}:${clue.q ?? clue.name}`;
