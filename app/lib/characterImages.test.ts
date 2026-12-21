@@ -1,10 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CATALOG_IDS, getCatalog } from "../topicDraft/catalogs";
+import { shownPhotos } from "../sixdegrees/photos";
+import nba from "../topicDraft/chain/data/nba.json";
+import type { ChainFile } from "../topicDraft/chain/rules";
 import PRESOLVED from "./characterImages.json";
 import { cachedImage, fetchCharacterImage, resolveImage } from "./characterImages";
 
 const STATIC = PRESOLVED as Record<string, string>;
-const queries = new Set(CATALOG_IDS.flatMap((id) => getCatalog(id).map((i) => i.q).filter(Boolean)));
+const chainPhotos = shownPhotos(nba as unknown as ChainFile);
+const queries = new Set([...CATALOG_IDS.flatMap((id) => getCatalog(id).map((i) => i.q).filter(Boolean)), ...chainPhotos]);
 
 describe("presolved character pictures", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -31,6 +35,10 @@ describe("presolved character pictures", () => {
     const LOGO_LED = new Set(["shows", "cartoon-shows", "nba-teams", "nfl-teams", "football-clubs"]);
     const pictured = new Set(CATALOG_IDS.filter((id) => !LOGO_LED.has(id)).flatMap((id) => getCatalog(id).map((i) => i.q).filter(Boolean)));
     expect([...pictured].filter((q) => STATIC[q!]).length / pictured.size).toBeGreaterThan(0.9);
+  });
+
+  it("covers the players Six Degrees shows", () => {
+    expect(chainPhotos.filter((q) => STATIC[q]).length / chainPhotos.length).toBeGreaterThan(0.95);
   });
 
   it("falls back to Wikipedia for heroes the hero dataset lacks", () => {

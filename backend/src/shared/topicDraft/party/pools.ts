@@ -12,6 +12,7 @@ import { SAY_DECK_IDS, sayDeckOf } from "../sayless/decks";
 import { NPAT_SETS, categoryOf, setOf } from "../npat/categories";
 import { QUESTIONS_POOL } from "../npat/questions";
 import { PECKING_META } from "../pecking/meta";
+import { CHAIN_TOPICS } from "../chain/topics";
 import { DODGE_DECK_IDS, dodgeDeckOf } from "../dodge/decks";
 import { VOWEL_TOPICS, vowelTopicTitle } from "./vowelTopics";
 import { ASK_POOL } from "../imposter/asks";
@@ -36,6 +37,7 @@ export function poolIdsFor(format: FormatId): string[] {
     case "sayless": return [...SAY_DECK_IDS];
     case "npat": return [...NPAT_SETS.map((x) => x.id), QUESTIONS_POOL]; // "questions": question style
     case "dodge": return [...DODGE_DECK_IDS];
+    case "degrees": return CHAIN_TOPICS.map((t) => t.id);
     case "mindlink": return [MINDLINK_POOL]; // no topic: one fixed word source
     default: return [];
   }
@@ -51,6 +53,7 @@ export function poolTitleFor(format: FormatId, id: string): string {
     case "pecking": return PECKING_META.find((m) => m.id === id)?.title ?? id;
     case "sayless": return sayDeckOf(id)?.title ?? id;
     case "dodge": return dodgeDeckOf(id)?.title ?? id;
+    case "degrees": return CHAIN_TOPICS.find((t) => t.id === id)?.of ?? id;
     case "mindlink": return id === MINDLINK_POOL ? "Everyday words" : id;
     case "imposter": return id === ASK_POOL ? "Questions" : CATALOG_META.find((m) => m.id === id)?.title ?? id;
     case "npat": return id === QUESTIONS_POOL ? "Questions" : id.startsWith("cat:") ? categoryOf(id.slice(4))?.title ?? id : setOf(id)?.title ?? id;

@@ -263,6 +263,7 @@ export const FORMAT_WHY: Record<FormatId, string> = {
   dodge: "Guess what they will say, then don't say it",
   toprung: "Climb 12 rungs together; one wrong answer and you fall",
   mindlink: "Type one word that links them all, until the room thinks alike",
+  degrees: "Link two people in the fewest steps, all at once",
 };
 
 /** Formats that make sense for a category (Loadout needs hero-ish items). */

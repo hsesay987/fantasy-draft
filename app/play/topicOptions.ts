@@ -8,6 +8,7 @@ import { SAY_DECKS } from "../topicDraft/sayless/decks";
 import { NPAT_SETS, categoryOf } from "../topicDraft/npat/categories";
 import { QUESTIONS_POOL } from "../topicDraft/npat/questions";
 import { PECKING_META } from "../topicDraft/pecking/meta";
+import { CHAIN_TOPICS } from "../topicDraft/chain/topics";
 import { DODGE_DECKS } from "../topicDraft/dodge/decks";
 import { mixTitle } from "../topicDraft/party/mixTitle";
 import { deckKindFor, isPick } from "./communityPicks";
@@ -42,6 +43,7 @@ export function topicOptions(format: FormatId): TopicOption[] {
     case "vote": return DECKS.map((d) => ({ id: d.id, title: d.title, blurb: d.blurb }));
     case "insync": return INSYNC_DECKS.map((d) => ({ id: d.id, title: d.title, blurb: d.blurb }));
     case "dodge": return DODGE_DECKS.map((d) => ({ id: d.id, title: d.title, blurb: `${d.blurb} ${d.categories.length} categories.` }));
+    case "degrees": return CHAIN_TOPICS.map((t) => ({ id: t.id, title: t.of }));
     case "mindlink": return [{ id: MINDLINK_POOL, title: poolTitleFor("mindlink", MINDLINK_POOL) }]; // no topic: one fixed word source
     case "mafia":
     case "loadout": return [];
@@ -49,14 +51,14 @@ export function topicOptions(format: FormatId): TopicOption[] {
   }
 }
 
-/** A game with exactly one topic option (Mind Link) plays from it with no choice to make, so the lineup hides its picker. */
+/** A game with exactly one topic option (Mind Link, Six Degrees so far) plays from it with no choice to make, so the lineup hides its picker. */
 export function fixedTopic(format: FormatId): TopicOption | null {
   const opts = topicOptions(format);
   return opts.length === 1 ? opts[0]! : null;
 }
 
 /** Drafts play from one topic; party games can mix several. */
-export const singleTopic = (format: FormatId) => !["imposter", "vote", "insync", "partytrivia", "pecking", "sayless", "vowelplay", "vowelparty", "dodge", "toprung", "mindlink"].includes(format);
+export const singleTopic = (format: FormatId) => !["imposter", "vote", "insync", "partytrivia", "pecking", "sayless", "vowelplay", "vowelparty", "dodge", "toprung", "mindlink", "degrees"].includes(format);
 
 /** The topic a game's setup starts on when nothing else applies. */
 export function defaultTopic(format: FormatId): string | null {
@@ -98,5 +100,5 @@ export function topicTitle(format: FormatId, pools: string[] | null | undefined,
 }
 
 /** Party games the host sets up on PartySetup (every party format); drafts use SetupScreen. */
-export const usesPartySetup = (format: string): format is Extract<FormatId, "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink"> =>
+export const usesPartySetup = (format: string): format is Extract<FormatId, "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink" | "degrees"> =>
   PARTY_FORMATS.has(format as FormatId);

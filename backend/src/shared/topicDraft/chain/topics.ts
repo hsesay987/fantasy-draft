@@ -14,6 +14,9 @@ const LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
   nba: () => import("./data/nba.json"),
 };
 const loaded = new Map<string, Promise<ChainGraph>>();
+const ready = new Map<string, ChainGraph>();
+/** A topic already loaded, for code that cannot wait. */
+export const chainIfLoaded = (topic: string): ChainGraph | undefined => ready.get(topic);
 
 export function loadChain(topic: string): Promise<ChainGraph> {
   const load = Object.hasOwn(LOADERS, topic) ? LOADERS[topic] : undefined;
@@ -21,7 +24,7 @@ export function loadChain(topic: string): Promise<ChainGraph> {
   let g = loaded.get(topic);
   if (!g) {
     g = load().then((m) => buildGraph((m.default ?? m) as ChainFile));
-    g.catch(() => loaded.delete(topic)); // a failed download can be tried again
+    g.then((x) => ready.set(topic, x), () => loaded.delete(topic)); // a failed download can be tried again
     loaded.set(topic, g);
   }
   return g;

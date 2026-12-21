@@ -50,7 +50,8 @@ const BAD = /logo|wordmark|flag_of|disambig|symbol/i;
 /** A Wikipedia thumbnail worth showing, without its tracking query (it adds nothing but bytes). Shared with scripts/resolveImages.ts. */
 export const usableThumb = (src: string | undefined): string | null => (src && !BAD.test(src) ? src.replace(/\?utm_.*$/, "") : null);
 
-async function wikiImage(name: string): Promise<string | null> {
+/** `exact`: only the page with this title, never the top search hit, which can be another person of the same name. */
+async function wikiImage(name: string, exact = false): Promise<string | null> {
   const get = async (params: string) => {
     // pilicense=any: characters, films and books mostly have non-free lead images, which "free" (the default) skips.
     const res = await fetch(`${API}?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=320&pilicense=any&redirects=1&${params}`);
@@ -59,7 +60,7 @@ async function wikiImage(name: string): Promise<string | null> {
     const pages = data?.query?.pages ? (Object.values(data.query.pages) as Pages[string][]) : [];
     return pages.map((p) => usableThumb(p.thumbnail?.source)).find(Boolean) ?? null;
   };
-  return (await get(`titles=${encodeURIComponent(name)}`)) ?? (await get(`generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(name)}`));
+  return (await get(`titles=${encodeURIComponent(name)}`)) ?? (exact ? null : await get(`generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(name)}`));
 }
 
 const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -118,7 +119,7 @@ const flagImage = async (code: string) => (/^[a-z]{2}(-[a-z]{3})?$/.test(code) ?
 /** For hero lists wider than the hero dataset: its picture when it has one, else Wikipedia's. */
 const heroThenWiki = async (name: string) => (await heroImage(name)) ?? (exactId(name) ? null : wikiImage(name));
 
-const PROVIDERS: Record<string, (name: string) => Promise<string | null>> = { wiki: wikiImage, poke: pokeImage, anilist: aniImage, hero: heroImage, herowiki: heroThenWiki, flag: flagImage };
+const PROVIDERS: Record<string, (name: string) => Promise<string | null>> = { wiki: (n) => wikiImage(n), page: (n) => wikiImage(n, true), poke: pokeImage, anilist: aniImage, hero: heroImage, herowiki: heroThenWiki, flag: flagImage };
 export const imagesEnabled = () => process.env.NEXT_PUBLIC_CHARACTER_IMAGES !== "off";
 
 /** Runs the provider for a "kind:name" query with no caching. Used live below and by scripts/resolveImages.ts. */

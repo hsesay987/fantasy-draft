@@ -79,23 +79,28 @@ export const startChain = ([a, b]: [string, string]): ChainRun => ({ a, b, chain
 export const linksOf = (r: ChainRun) => r.chain.length - 1;
 
 /** Adds a person to the end. A miss leaves the chain alone; someone who links to the target finishes it. */
-export function addLink(g: ChainGraph, r: ChainRun, id: string): { run: ChainRun; result: "added" | "won" | "miss" | "repeat" | "full" } {
+export function addLink(g: ChainGraph, r: ChainRun, id: string, max = MAX_LINKS): { run: ChainRun; result: "added" | "won" | "miss" | "repeat" | "full" } {
   if (r.over || r.chain.includes(id)) return { run: r, result: "repeat" };
   if (!linked(g, r.chain.at(-1)!, id)) return { run: { ...r, misses: r.misses + 1 }, result: "miss" };
   const chain = [...r.chain, id];
   if (id === r.b) return { run: { ...r, chain, over: true, won: true }, result: "won" };
   if (linked(g, id, r.b)) return { run: { ...r, chain: [...chain, r.b], over: true, won: true }, result: "won" };
-  if (chain.length > MAX_LINKS - 1) return { run: r, result: "full" };
+  if (chain.length > max - 1) return { run: r, result: "full" };
   return { run: { ...r, chain }, result: "added" };
 }
 export const undoLink = (r: ChainRun): ChainRun => (r.over || r.chain.length < 2 ? r : { ...r, chain: r.chain.slice(0, -1) });
 export const giveUp = (r: ChainRun): ChainRun => (r.over ? r : { ...r, over: true });
 
+/** Whether a chain really joins the two: both ends right, nobody twice, every link on record, no longer than `max`. */
+export function realChain(g: ChainGraph, [a, b]: [string, string], chain: unknown, max = MAX_LINKS): chain is string[] {
+  if (!Array.isArray(chain) || chain.length < 2 || chain.length > max + 1 || !chain.every((x) => typeof x === "string")) return false;
+  if (chain[0] !== a || chain.at(-1) !== b || new Set(chain).size !== chain.length) return false;
+  return chain.every((id, i) => i === 0 || linked(g, chain[i - 1], id));
+}
+
 /** 0 to 1: a shortest chain is 1, twice as long is a half. Null when the chain is not a real one between the two. */
 export function scoreChain(g: ChainGraph, [a, b]: [string, string], chain: unknown): number | null {
-  if (!Array.isArray(chain) || chain.length < 2 || chain.length > MAX_LINKS + 1 || !chain.every((x) => typeof x === "string")) return null;
-  if (chain[0] !== a || chain.at(-1) !== b || new Set(chain).size !== chain.length) return null;
-  for (let i = 1; i < chain.length; i++) if (!linked(g, chain[i - 1], chain[i])) return null;
+  if (!realChain(g, [a, b], chain)) return null;
   return (shortestChain(g, a, b)!.length - 1) / (chain.length - 1);
 }
 

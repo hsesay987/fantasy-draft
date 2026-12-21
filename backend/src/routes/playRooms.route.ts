@@ -1,3 +1,4 @@
+import { loadChain } from "../shared/topicDraft/chain/topics";
 import { getFeud, getJeopardy, isTriviaPool } from "../services/trivia.service";
 import { moderate, userText } from "../lib/moderation";
 import { Router } from "express";
@@ -78,6 +79,7 @@ async function takenByAccount(name: unknown, who: Joiner) {
 /** Start the game the host set up: the Start button, and rooms that start themselves when they fill. */
 async function begin(room: NonNullable<ReturnType<typeof getRoom>>, token: unknown) {
   const quiz = needsQuiz(room) && isHost(room, token) ? await quizFor(room.setup, seenIn(room), undefined, room.deckOwner) : undefined;
+  if (room.setup?.format === "degrees") await loadChain(room.setup.pool).catch(() => {}); // startRoom says so if it failed
   const r = startRoom(room, token, quiz);
   if (!("error" in r) && room.setup?.custom && !room.setup.custom.unpublished) countPlay(room.setup.pool);
   return r;
