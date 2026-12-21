@@ -121,3 +121,9 @@ Both shipped after a data check. **Football** (`nfl`) uses nflverse season roste
 **Soccer** (`soccer`) uses Wikidata club spells: clubs only, no national teams, no seasons before a player turned 16. Dates are years and a link needs a full shared season, so players who only passed each other in a summer never link; the cost is that a few half-season overlaps are missed (Pelé and Beckenbauer at the Cosmos in 1977). Puzzle ends come from `scripts/chainSoccerKnown.json`, 208 hand-checked players.
 
 `scripts/chainPairs.mjs` holds the pair drawing both builders share.
+
+## TV (added 2026-12-21)
+
+**TV** (`tv`) links actors who were both in the main cast of one show, in any season, so Shelley Long and Kirstie Alley link through Cheers. Guest roles do not count: with Wikidata's cast lists, which mix guests in, nearly everyone was two links apart. Shows come from Wikidata (on 20 or more Wikipedias, plus a hand-picked list of well-known ones). Main casts come from the "starring" and "voices" lists on their English Wikipedia pages, and from season pages where the show page names three people or fewer; the footer credits Wikipedia (CC BY-SA 4.0). `scripts/chainTvCasts.json` fills in known shows whose pages have no list. Puzzle ends come from `scripts/chainTvKnown.json`.
+
+The file uses the film rules (`kind: "film"`): a link names the best-known show two people shared and the year it began. The same actor may be a puzzle end in both Film and TV. Known gap: some season pages list a few guests as main cast, and an actor credited as "also starring" may be missing.

@@ -12,6 +12,7 @@ export const CHAIN_TOPICS: ChainTopic[] = [
   { id: "film", title: "Film", of: "Film", person: "actor", mate: "co-star", miss: "No film together in our records", ask: "was in a film with", rule: "in the cast of the same film" },
   { id: "nfl", title: "NFL", of: "Football", person: "player", mate: "teammate", miss: "No shared team-season in our records", ask: "played with", rule: "same team, same season" },
   { id: "soccer", title: "Soccer", of: "Soccer", person: "player", mate: "teammate", miss: "No shared club season in our records", ask: "played with", rule: "same club, same season; national teams don't count" },
+  { id: "tv", title: "TV", of: "TV", person: "actor", mate: "co-star", miss: "No show together in our records of main casts", ask: "was in a show with", rule: "in the main cast of the same show; guest roles don't count" },
 ];
 
 const LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
@@ -19,6 +20,7 @@ const LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
   film: () => import("./data/film.json"),
   nfl: () => import("./data/nfl.json"),
   soccer: () => import("./data/soccer.json"),
+  tv: () => import("./data/tv.json"),
 };
 const loaded = new Map<string, Promise<ChainGraph>>();
 const ready = new Map<string, ChainGraph>();

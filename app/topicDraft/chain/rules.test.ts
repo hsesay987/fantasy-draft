@@ -156,3 +156,21 @@ describe("Six Degrees of Soccer", () => {
     expect(linked(d, id("Lionel Messi"), id("Ángel Di María"))).toBe(true); // Paris, not only Argentina
   });
 });
+
+describe("Six Degrees of TV", () => {
+  it("links main casts of one show, any season, and never through a guest role", async () => {
+    const d = await loadChain("tv");
+    const id = (name: string) => searchPeople(d, name)[0]![0];
+    expect(linkReason(d, id("Jerry Seinfeld"), id("Julia Louis-Dreyfus"))).toBe("Seinfeld (1989)");
+    expect(linkReason(d, id("Donald Glover"), id("LaKeith Stanfield"))).toBe("Atlanta (2016)");
+    expect(linkReason(d, id("Cillian Murphy"), id("Helen McCrory"))).toBe("Peaky Blinders (2013)");
+    expect(linkReason(d, id("Shelley Long"), id("Kirstie Alley"))).toBe("Cheers (1982)"); // never on it together
+    expect(linkReason(d, id("Meghan Markle"), id("Patrick J. Adams"))).toBe("Suits (2011)");
+    expect(linked(d, id("Martin Sheen"), id("Charlie Sheen"))).toBe(false); // guests on each other's shows
+    expect(linked(d, id("Jennifer Aniston"), id("Bryan Cranston"))).toBe(false);
+  });
+  it("only deals pairs three or four links apart", async () => {
+    const d = await loadChain("tv");
+    for (const [a, b] of [...d.file.daily, ...d.file.practice]) expect([4, 5]).toContain(shortestChain(d, a, b)!.length);
+  });
+});
