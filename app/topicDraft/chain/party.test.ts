@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dealChains, PARTY_LINKS } from "./party";
+import { dealChains, dealMixed, PARTY_LINKS } from "./party";
 import { realChain, shortestChain } from "./rules";
 import { loadChain } from "./topics";
 
@@ -18,5 +18,13 @@ describe("Six Degrees party pairs", () => {
     }
     const again = dealChains("nba", g, 8, deals.map((d) => `dc:nba:${d.a}:${d.b}`), 7);
     expect(again.filter((d) => deals.some((x) => x.a === d.a && x.b === d.b))).toEqual([]);
+  });
+
+  it("takes turns between topics when a room picks more than one", async () => {
+    const nba = await loadChain("nba"), film = await loadChain("film");
+    const deals = dealMixed([{ topic: "nba", g: nba }, { topic: "film", g: film }], 5, [], 3);
+    expect(deals.map((d) => d.topic)).toEqual(["nba", "film", "nba", "film", "nba"]);
+    for (const d of deals) expect(d.best).toEqual(shortestChain(d.topic === "nba" ? nba : film, d.a, d.b));
+    expect(dealMixed([{ topic: "film", g: film }], 3, [], 3)).toEqual(dealChains("film", film, 3, [], 3));
   });
 });

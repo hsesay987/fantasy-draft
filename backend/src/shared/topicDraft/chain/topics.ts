@@ -4,14 +4,17 @@
 // file, or a built graph, statically.
 import { buildGraph, type ChainFile, type ChainGraph } from "./rules";
 
-/** `of` finishes the game's name: Six Degrees of Basketball. */
-export type ChainTopic = { id: string; title: string; of: string; person: string; mate: string; miss: string };
+/** `of` finishes the game's name: Six Degrees of Basketball. `ask` and `rule` finish "Who played with X?" and "Name a
+ * teammate of the last player each time: same team, same season." */
+export type ChainTopic = { id: string; title: string; of: string; person: string; mate: string; miss: string; ask: string; rule: string };
 export const CHAIN_TOPICS: ChainTopic[] = [
-  { id: "nba", title: "NBA", of: "Basketball", person: "player", mate: "teammate", miss: "No shared team-season in our records" },
+  { id: "nba", title: "NBA", of: "Basketball", person: "player", mate: "teammate", miss: "No shared team-season in our records", ask: "played with", rule: "same team, same season" },
+  { id: "film", title: "Film", of: "Film", person: "actor", mate: "co-star", miss: "No film together in our records", ask: "was in a film with", rule: "in the cast of the same film" },
 ];
 
 const LOADERS: Record<string, () => Promise<{ default: unknown }>> = {
   nba: () => import("./data/nba.json"),
+  film: () => import("./data/film.json"),
 };
 const loaded = new Map<string, Promise<ChainGraph>>();
 const ready = new Map<string, ChainGraph>();

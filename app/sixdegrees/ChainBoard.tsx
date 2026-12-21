@@ -3,13 +3,12 @@
 // The chain itself, shared by the daily and the room game: the numbered stops, and the box that finds the next person.
 import { useMemo, useState } from "react";
 import { CharacterAvatar } from "../components/CharacterAvatar";
-import { linkReason, personOf, searchPeople, seasonName, type ChainGraph, type ChainPerson } from "../topicDraft/chain/rules";
+import { linkReason, personOf, searchPeople, spanOf, type ChainGraph, type ChainPerson } from "../topicDraft/chain/rules";
 import type { ChainTopic } from "../topicDraft/chain/topics";
 import { DEGREES } from "./DegreeSky";
 import { photoOf } from "./photos";
 
 export const nameIn = (g: ChainGraph, id: string) => personOf(g, id)?.[1] ?? id;
-const years = (p: ChainPerson) => `${seasonName(p[2]).slice(0, 4)} to ${p[3]}`;
 
 /** One list item per person, each with what links them to the one before. `end` is the target. */
 export function ChainSteps({ g, ids, end }: { g: ChainGraph; ids: string[]; end: string }) {
@@ -29,8 +28,8 @@ export function ChainPicker({ g, meta, last, onPick }: { g: ChainGraph; meta: Ch
   const pick = (p: ChainPerson) => { setTyped(""); setActive(0); onPick(p); };
   return (
     <li className="next">
-      <label htmlFor="dc-name">Who played with {nameIn(g, last)}?</label>
-      <input id="dc-name" value={typed} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder={`Type a ${meta.person}'s name`}
+      <label htmlFor="dc-name">Who {meta.ask} {nameIn(g, last)}?</label>
+      <input id="dc-name" value={typed} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder={`Type ${/^[aeiou]/.test(meta.person) ? "an" : "a"} ${meta.person}'s name`}
         role="combobox" aria-expanded={hits.length > 0} aria-controls="dc-hits" aria-autocomplete="list" aria-activedescendant={hits.length ? `dc-hit-${active}` : undefined}
         onChange={(e) => { setTyped(e.target.value); setActive(0); }}
         onKeyDown={(e) => {
@@ -43,7 +42,7 @@ export function ChainPicker({ g, meta, last, onPick }: { g: ChainGraph; meta: Ch
         <ul id="dc-hits" role="listbox" aria-label="Matching names">
           {hits.map((p, i) => (
             <li key={p[0]} id={`dc-hit-${i}`} role="option" aria-selected={i === active} className={i === active ? "on" : ""} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(p)}>
-              <b>{p[1]}</b><span>{years(p)}</span>
+              <b>{p[1]}</b><span>{spanOf(g, p)}</span>
             </li>
           ))}
         </ul>
