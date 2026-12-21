@@ -9,10 +9,10 @@ import type { SetupCustom } from "../topicDraft/custom";
 import type { ChainDeal } from "../topicDraft/chain/party";
 import type { SpinKey } from "../topicDraft/formats/wheel";
 
-export type FormatId = "snake" | "spin" | "auction" | "loadout" | "position" | "blind" | "keep" | "feud" | "jeopardy" | "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink" | "degrees";
+export type FormatId = "snake" | "spin" | "auction" | "loadout" | "position" | "blind" | "keep" | "feud" | "jeopardy" | "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink" | "degrees" | "turncoat";
 
 /** Party games: online only, played on phones in one room. `pool` is a topic (Imposter) or a card deck (vote games). */
-export const PARTY_FORMATS = new Set<FormatId>(["imposter", "vote", "insync", "partytrivia", "mafia", "vowelplay", "vowelparty", "pecking", "sayless", "npat", "dodge", "toprung", "mindlink", "degrees"]);
+export const PARTY_FORMATS = new Set<FormatId>(["imposter", "vote", "insync", "partytrivia", "mafia", "vowelplay", "vowelparty", "pecking", "sayless", "npat", "dodge", "toprung", "mindlink", "degrees", "turncoat"]);
 
 export type Opts = {
   teamSize: number;
@@ -97,6 +97,8 @@ export type Opts = {
   /** Six Degrees: rounds (3, 5 or 8, default 5) and seconds a round (60, 90 or 120, default 90). */
   degRounds?: number;
   degSeconds?: number;
+  /** Turncoat: rounds (2, 3 or 5, default 3). */
+  tcRounds?: number;
   /** Vowel Play: say it aloud and let the others judge, or type it. */
   vowelAnswer: "voice" | "type";
   /** Party games with one right answer: everyone answers on their phone, or buzz in at the table. */

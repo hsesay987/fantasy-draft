@@ -33,6 +33,8 @@ import * as DG from "./formats/dodge";
 import * as TR from "./formats/toprung";
 import * as DGR from "./formats/degrees";
 import * as ML from "./formats/mindlink";
+import * as TC from "./formats/turncoat";
+import { TURNCOAT_QUESTIONS } from "./turncoat/questions";
 import { mixTitle } from "./party/mixTitle";
 import { dodgeDeckOf } from "./dodge/decks";
 import * as NQ from "./formats/npatQuestion";
@@ -48,7 +50,7 @@ import type { Item, State } from "./types";
 import { battle } from "./battle";
 
 export type SnakeRun = { kind: "snake"; draft: State } | { kind: "spin"; spin: spin.SpinState };
-export type GameState = SnakeRun | A.AuctionState | L.LoadoutState | P.PositionState | B.BlindState | K.KeepState | FD.FeudState | J.JeopardyState | IM.ImposterState | V.VoteState | IS.InSyncState | PT.PTState | MF.MafiaState | VP.VPState | PK.PeckState | SL.SLState | NP.NPState | DIG.DigState | DG.DodgeState | TR.TRState | ML.MLState | DGR.DegreesState;
+export type GameState = SnakeRun | A.AuctionState | L.LoadoutState | P.PositionState | B.BlindState | K.KeepState | FD.FeudState | J.JeopardyState | IM.ImposterState | V.VoteState | IS.InSyncState | PT.PTState | MF.MafiaState | VP.VPState | PK.PeckState | SL.SLState | NP.NPState | DIG.DigState | DG.DodgeState | TR.TRState | ML.MLState | TC.TurncoatState | DGR.DegreesState;
 
 /** Every action says who is acting; the server checks that against the seat's token. */
 export type Action =
@@ -165,6 +167,9 @@ function initBase(setup: GameSetup, now: number): GameState {
       return TR.init({ players: setup.players, topic: setup.custom?.title ?? mixTitle(poolsOf(setup).map((id) => catalogMeta(id)?.title ?? id)), categories: setup.quiz?.categories?.length ? setup.quiz.categories : bundledMix(setup), avoid: o.avoid, lives: o.trLives ?? 3, seed: setup.seed, now });
     case "degrees":
       return DGR.init({ players: setup.players, deals: setup.deals ?? [], seconds: o.degSeconds, now });
+    case "turncoat":
+      // One question bank. Bots never act: a seat that leaves is not waited for (settle).
+      return TC.init({ players: setup.players, bank: TURNCOAT_QUESTIONS, rounds: o.tcRounds ?? TC.DEFAULT_ROUNDS, avoid: o.avoid, seed: setup.seed, now });
     case "mindlink":
       // No topic: words come from the Say Less easy and medium decks. Bots never act: a seat that leaves answers blank (settle).
       return ML.init({ players: setup.players, mode: o.mlMode ?? "team", count: o.mlWords ?? 2, start: o.mlStart ?? "random", avoid: o.avoid, seed: setup.seed, now });
@@ -441,6 +446,16 @@ function applyBase(setup: GameSetup, s: GameState, a: Action, now: number): Game
       if (a.type === "tick") return DGR.tick(x, now);
       return s;
     }
+    case "turncoat": {
+      const x = s as TC.TurncoatState;
+      if (a.type === "vote") return x.phase === "pick" ? TC.pick(x, a.by, a.side) : x;
+      if (a.type === "accuse") return TC.vote(x, a.by, String(a.target ?? ""));
+      if (a.type === "spoke") return TC.spoke(x, a.by, now);
+      if (a.type === "skipTalk") return TC.skipTalk(x, now);
+      if (a.type === "next") return TC.next(x, now);
+      if (a.type === "tick") return TC.tick(x, now);
+      return s;
+    }
     case "mindlink": {
       const x = s as ML.MLState;
       if (a.type === "answer") return ML.answer(x, a.by, a.text, now);
@@ -640,6 +655,7 @@ function buildTeamsBase(setup: GameSetup, s: GameState): { teams: JudgeTeamInput
     case "toprung":
     case "mindlink":
     case "degrees":
+    case "turncoat":
     case "vote": {
       const pts = (s as { points: Record<string, number> }).points;
       return { extra: null, teams: setup.players.map((player) => ({ player, baseline: pts[player] ?? 0, items: [] })) };

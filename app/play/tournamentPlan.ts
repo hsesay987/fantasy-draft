@@ -1,5 +1,6 @@
 // Pure helpers for the tournament screens: building a plan, the leaderboard rows and the champion's title.
 import { MIN_PLAYERS as MAFIA_MIN } from "../topicDraft/formats/mafia";
+import { MAX_PLAYERS as TURNCOAT_MAX, MIN_PLAYERS as TURNCOAT_MIN } from "../topicDraft/formats/turncoat";
 import type { LeaderRow } from "./screenInfo";
 import { PARTY_FORMATS, type FormatId } from "./types";
 
@@ -11,11 +12,14 @@ export const DRAFT_CAP = 6;
 
 /** Fewest seats each game starts with (the server enforces the same numbers). */
 // Vowel Play and Vowel Party start at 2 (Head to head needs exactly 2: see duelWrong).
-export const seatsNeeded = (format: string) => (format === "mafia" ? MAFIA_MIN : format === "imposter" || format === "dodge" ? 3 : 2);
+export const seatsNeeded = (format: string) => (format === "mafia" ? MAFIA_MIN : format === "turncoat" ? TURNCOAT_MIN : format === "imposter" || format === "dodge" ? 3 : 2);
 
-/** A game this table can start: enough seats for it, and drafts and trivia only up to six. */
+/** Most seats each game takes. */
+export const seatsMost = (format: FormatId) => (format === "turncoat" ? TURNCOAT_MAX : PARTY_FORMATS.has(format) ? 12 : DRAFT_CAP);
+
+/** A game this table can start: enough seats for it, and not too many. */
 export const fitsTable = (format: FormatId, players: number) =>
-  players >= seatsNeeded(format) && (PARTY_FORMATS.has(format) || players <= DRAFT_CAP);
+  players >= seatsNeeded(format) && players <= seatsMost(format);
 
 /** One game in the lineup and the topics the host picked for it (`null`: picked when that game is set up). */
 export type PlanSlot = { format: FormatId; pools: string[] | null };

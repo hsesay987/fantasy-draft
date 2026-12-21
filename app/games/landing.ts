@@ -185,6 +185,12 @@ export const LANDINGS: Landing[] = [
     aka: ["word association game", "think alike party game", "mind meld word game"],
   },
   {
+    slug: "turncoat", ids: ["turncoat"], seoTitle: "Turncoat: The Debate Party Game Where One of You Is Faking",
+    description: "Everyone argues their side of a silly question, but one player is secretly arguing the side they don't believe. Free party game for 4 to 10 players.",
+    about: ["Turncoat starts with an everyday question, like whether to tell a friend their band is awful. Everyone secretly picks a side, then one player's phone tells them to argue the other one.", "Each player gets 20 seconds to make their case, then the room argues it out and votes for the turncoat. Spot them for 2 points, or fool everyone for 3."],
+    aka: ["debate party game", "bluffing argument game", "who is lying game"],
+  },
+  {
     slug: "toppic-cards", ids: ["cards"], seoTitle: "TopPic Cards: Play Your Best Character Card",
     description: "Everyone plays the character card that best finishes the prompt. An AI judge, a vote or a rotating judge picks the winner. Free, up to 20 players.",
     about: ["TopPic Cards deals everyone a hand of character cards. Each round a prompt goes up and everyone plays the card that finishes it best.", "The AI judge, a player vote or a rotating judge picks each round's winner, and up to 20 people can play."],

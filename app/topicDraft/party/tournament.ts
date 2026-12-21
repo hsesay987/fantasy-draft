@@ -112,6 +112,7 @@ export function awardsFor(setup: GameSetup, state: GameState, seated: string[], 
     case "dodge":
     case "toprung":
     case "degrees":
+    case "turncoat":
     case "mindlink": // a tournament slot always plays points mode
     case "jeopardy":
     case "feud":
