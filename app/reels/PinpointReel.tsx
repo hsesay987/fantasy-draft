@@ -19,11 +19,14 @@ type Props = {
   onEnter: () => void;
   matches: Item[];
   onPick: (item: Item) => void;
+  /** Told when the reel opens and closes: it covers the page, so the airstrike is skipped meanwhile. */
+  onFilming: (on: boolean) => void;
 };
 
-export function FilmPinpoint({ view, fresh, text, onText, onEnter, matches, onPick }: Props) {
+export function FilmPinpoint({ view, fresh, text, onText, onEnter, matches, onPick, onFilming }: Props) {
   const able = useCanMakeReels();
-  const [open, setOpen] = useState(false);
+  const [open, set] = useState(false);
+  const setOpen = (on: boolean) => { set(on); onFilming(on); };
   if (!able || (!open && !fresh)) return null;
   const box = !view.over && (
     <div className="grid gap-1">
