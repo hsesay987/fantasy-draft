@@ -1,5 +1,5 @@
 {
- "about": "Main casts written by hand, checked against each show's own credits, for known shows whose Wikipedia page lists none or only part. Names are Wikipedia page titles. `extra`: known shows on fewer than 20 Wikipedias, or that Wikidata files under another type.",
+ "about": "Main casts written by hand for known shows whose Wikipedia page lists none or only part. Names are Wikipedia page titles. `extra`: known shows on fewer than 20 Wikipedias, or that Wikidata files under another type.",
  "casts": {
   "Peaky Blinders": [
    "Cillian Murphy",
