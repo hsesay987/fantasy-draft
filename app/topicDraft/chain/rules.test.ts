@@ -86,10 +86,11 @@ describe.each(CHAIN_TOPICS.map((t) => t.id))("Six Degrees data: %s", (topic) => 
   let d: ChainGraph;
   beforeAll(async () => { d = await loadChain(topic); });
 
-  it("has a year of pairs, none repeated, each 3 or 4 links apart with at least three shortest chains", () => {
+  // The daily's first six days were built this way too; from day 7 it keeps to the Normal rules (deal.test.ts).
+  it("has a year of pairs, none repeated, the practice list and first days 3 or 4 links apart with at least three shortest chains", () => {
     const { daily, practice } = d.file;
     expect(daily).toHaveLength(365);
-    const all = [...daily, ...practice];
+    const all = [...daily.slice(0, 6), ...practice];
     expect(new Set(all.map((p) => [...p].sort().join("|"))).size).toBe(all.length);
     const mates = d.groupsOf.map(() => null as number[] | null);
     const near = (u: number) => (mates[u] ??= [...new Set(d.groupsOf[u]!.flatMap((i) => d.file.groups[i]![2]))].filter((v) => v !== u));
@@ -169,8 +170,8 @@ describe("Six Degrees of TV", () => {
     expect(linked(d, id("Martin Sheen"), id("Charlie Sheen"))).toBe(false); // guests on each other's shows
     expect(linked(d, id("Jennifer Aniston"), id("Bryan Cranston"))).toBe(false);
   });
-  it("only deals pairs three or four links apart", async () => {
+  it("its practice list and first daily pairs are three or four links apart", async () => {
     const d = await loadChain("tv");
-    for (const [a, b] of [...d.file.daily, ...d.file.practice]) expect([4, 5]).toContain(shortestChain(d, a, b)!.length);
+    for (const [a, b] of [...d.file.daily.slice(0, 6), ...d.file.practice]) expect([4, 5]).toContain(shortestChain(d, a, b)!.length);
   });
 });

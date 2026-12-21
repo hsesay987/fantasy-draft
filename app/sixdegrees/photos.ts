@@ -38,8 +38,9 @@ export const PAGE: Record<string, string> = {
 };
 export const photoOf = (name: string) => `page:${Object.hasOwn(PAGE, name) ? PAGE[name] : name}`;
 
-/** Every photo a topic's puzzles can show: the two ends of each pair. scripts/resolveImages.ts stores them ahead of time. */
+/** Every photo a topic's puzzles usually show: the well-known people pairs start and end with, and the daily's. Team and
+ * Hard pairs reach further and look theirs up live. scripts/resolveImages.ts stores these ahead of time. */
 export function shownPhotos(file: ChainFile): string[] {
   const name = new Map(file.people.map((p) => [p[0], p[1]]));
-  return [...new Set([...file.daily, ...file.practice].flat().map((id) => photoOf(name.get(id)!)))];
+  return [...new Set([...(file.known ?? []), ...file.daily.flat(), ...file.practice.flat()].map((id) => photoOf(name.get(id)!)))];
 }

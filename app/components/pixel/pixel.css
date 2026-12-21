@@ -1863,3 +1863,17 @@ button.tn-slot:hover { background: var(--px-rose); }
 .screen-board .tc-page > .party-sign, .screen-board .tc-page > .tc-scores, .screen-board .tc-page > .tc-mic { display: none; } /* the screen has its own */
 .screen-board .tc-page .dg-scores { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 @media (prefers-reduced-motion: reduce) { .tc-mic canvas, .tc-half li.up .who, .tc-half li.out .real { animation: none; } }
+
+/* Six Degrees solo: practice your way. Restyles PairSettings' plain classes for the pixel world. */
+.sd-tune { display: grid; gap: 14px; padding: 14px; }
+.sd-tune h2 { font-size: 17px; line-height: 1.4; color: var(--px-gold); }
+.sd-tune h3 { font-size: 12px; line-height: 1.5; color: var(--px-lav); }
+.sd-tune .sd-settings p, .sd-tune .sd-find label { font-size: 19px; }
+.pixel .sd-find input { border-radius: 0; border: 0; min-height: 48px; font: 400 21px/1 var(--px-body); color: #0a1a26; background: #eef8ff; box-shadow: 0 0 0 3px var(--px-ink); }
+.pixel .sd-find input:focus-visible { box-shadow: 0 0 0 3px var(--px-gold); }
+.pixel .sd-find ul { border-radius: 0; border: 0; background: var(--px-ink); }
+.pixel .sd-find li { border-radius: 0; background: var(--px-panel); font-size: 19px; }
+.pixel .sd-find li.on, .pixel .sd-find li:hover { background: var(--px-panel2); }
+.pixel .sd-own-go { border-radius: 0; font-size: 19px; background: var(--px-ink); color: var(--px-gold); border: 0; box-shadow: 0 0 0 3px var(--px-gold); }
+.sd-none { color: #ffb4a8; font-size: 19px; }
+.sd-tune-link { color: var(--px-mint); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; }

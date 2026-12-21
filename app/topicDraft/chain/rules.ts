@@ -7,7 +7,7 @@ export type ChainPerson = [id: string, name: string, from: number, to: number];
  * one film's cast: `teams` holds the titles, best-known first, and the season is the year it came out. TV is the same: one
  * show's main cast, and the year it started. */
 export type ChainGroup = [team: number, season: number, who: number[]];
-export type ChainFile = { topic: string; /** "film": groups are casts of films or shows, not team-seasons. "year": a season is one calendar year, as in the NFL. */ kind?: "film" | "year"; people: ChainPerson[]; teams: string[]; groups: ChainGroup[]; daily: [string, string][]; practice: [string, string][] };
+export type ChainFile = { topic: string; /** "film": groups are casts of films or shows, not team-seasons. "year": a season is one calendar year, as in the NFL. */ kind?: "film" | "year"; people: ChainPerson[]; teams: string[]; groups: ChainGroup[]; daily: [string, string][]; practice: [string, string][]; /** The well-known people pairs may start and end with, best known first. Older files leave it out: then everyone in `daily` and `practice`. */ known?: string[] };
 export type ChainGraph = { file: ChainFile; at: Map<string, number>; groupsOf: number[][]; words: string[][] };
 
 /** A chain this long is lost, not long: undo instead. Keeps a saved result small too. */
