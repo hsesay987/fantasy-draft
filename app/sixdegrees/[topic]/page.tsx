@@ -114,7 +114,7 @@ export default function SixDegreesGame() {
           </div>
         </section>
       ) : (
-        <p className="px-note m-1">Name a {meta.mate} of the last {meta.person} each time: same team, same season. Reach <b>{name(run.b)}</b> in as few links as you can.</p>
+        <p className="px-note m-1">Name a {meta.mate} of the last {meta.person} each time: {meta.rule}. Reach <b>{name(run.b)}</b> in as few links as you can.</p>
       )}
 
       <ol className="dc-chain" aria-label={run.over ? "Your chain" : "Chain so far"}>

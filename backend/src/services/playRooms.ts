@@ -35,7 +35,7 @@ import * as DG from "../shared/topicDraft/formats/dodge";
 import * as TR from "../shared/topicDraft/formats/toprung";
 import * as ML from "../shared/topicDraft/formats/mindlink";
 import * as DGR from "../shared/topicDraft/formats/degrees";
-import { CHAIN_ROUNDS, CHAIN_SECONDS, dealChains, PARTY_LINKS } from "../shared/topicDraft/chain/party";
+import { CHAIN_ROUNDS, CHAIN_SECONDS, dealMixed, PARTY_LINKS } from "../shared/topicDraft/chain/party";
 import { realChain } from "../shared/topicDraft/chain/rules";
 import { chainIfLoaded } from "../shared/topicDraft/chain/topics";
 import { ANSWER_MAX as ML_ANSWER_MAX, WORD_COUNTS as ML_WORD_COUNTS } from "../shared/topicDraft/mindlink/rules";
@@ -816,9 +816,9 @@ export function startRoom(room: Room, token: unknown, quiz?: QuizData): { ok: tr
   room.pausedAt = undefined;
   room.pausedMs = 0;
   // Six Degrees: the pairs come with their answers, so they go into the game's state (which is redacted) and never the setup.
-  const graph = setup.format === "degrees" ? chainIfLoaded(setup.pool) : undefined;
-  if (setup.format === "degrees" && !graph) return { error: "Still loading the players. Try again in a moment" };
-  const deals = graph ? dealChains(setup.pool, graph, setup.opts.degRounds ?? 5, room.seen, setup.seed) : undefined;
+  const topics = setup.format === "degrees" ? (setup.pools?.length ? setup.pools : [setup.pool]).map((topic) => ({ topic, g: chainIfLoaded(topic)! })) : [];
+  if (topics.some((t) => !t.g)) return { error: "Still loading the players. Try again in a moment" };
+  const deals = topics.length ? dealMixed(topics, setup.opts.degRounds ?? 5, room.seen, setup.seed) : undefined;
   const state = initGame(deals ? { ...setup, deals } : setup, Date.now());
   if (isDone(setup, state)) return { error: "No questions are available for this topic right now" }; // nothing to play
   if (room.status === "done") resetToLobby(room);

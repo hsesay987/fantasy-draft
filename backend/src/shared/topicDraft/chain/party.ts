@@ -26,3 +26,11 @@ export function dealChains(topic: string, g: ChainGraph, rounds: number, avoid: 
   }
   return deals;
 }
+
+/** A room that picked more than one topic: the topics take turns, round by round. */
+export function dealMixed(topics: { topic: string; g: ChainGraph }[], rounds: number, avoid: string[], seed: number): ChainDeal[] {
+  const each = topics.map(({ topic, g }, i) => dealChains(topic, g, rounds, avoid, seed + i));
+  const out: ChainDeal[] = [];
+  for (let r = 0; out.length < rounds && each.some((d) => d.length > r); r++) for (const d of each) if (d[r] && out.length < rounds) out.push(d[r]!);
+  return out;
+}

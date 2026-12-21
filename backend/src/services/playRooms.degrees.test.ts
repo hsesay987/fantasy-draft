@@ -21,7 +21,7 @@ function running(names: string[], opts = {}) {
   return { r: made.room, toks };
 }
 let g: ChainGraph;
-beforeAll(async () => { g = await loadChain("nba"); });
+beforeAll(async () => { g = await loadChain("nba"); await loadChain("film"); }, 30_000);
 beforeEach(() => { _rooms.clear(); });
 
 describe("Six Degrees rooms", () => {
@@ -32,6 +32,18 @@ describe("Six Degrees rooms", () => {
     expect(s.opts.elimination).toBeUndefined();
     expect(sanitizeSetup(setup())!.opts).toMatchObject({ degRounds: 5, degSeconds: 90 });
     expect(sanitizeSetup({ format: "degrees", pool: "films" })).toBeNull();
+  });
+  it("plays films, and takes turns between topics when the host picks both", () => {
+    expect(sanitizeSetup(setup())!.mission.title).toBe("Six Degrees of Basketball");
+    const made = createRoom({ format: "degrees", pool: "nba", pools: ["nba", "film"], opts: { degRounds: 3 } }, "Ann") as Made;
+    joinRoom(made.room.code, "Bo");
+    expect(made.room.setup!.mission.title).toMatch(/Basketball.*Film/);
+    expect(startRoom(made.room, made.seat.token)).toEqual({ ok: true });
+    expect(state(made.room).deals.map((d) => d.topic)).toEqual(["nba", "film", "nba"]);
+    const one = createRoom({ format: "degrees", pool: "film", opts: { degRounds: 3 } }, "Cy") as Made;
+    joinRoom(one.room.code, "Di");
+    expect(startRoom(one.room, one.seat.token)).toEqual({ ok: true });
+    expect(state(one.room).deals.map((d) => d.topic)).toEqual(["film", "film", "film"]);
   });
   it("never sends the answer or a later pair while a round is open", () => {
     const { r, toks } = running(["Ann", "Bo"], { degRounds: 3 });

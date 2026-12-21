@@ -11,7 +11,7 @@ import { DegreeSky } from "../../sixdegrees/DegreeSky";
 import { countLinks } from "../../sixdegrees/saved";
 import { PARTY_LINKS } from "../../topicDraft/chain/party";
 import { addLink, startChain, undoLink, type ChainGraph, type ChainPerson, type ChainRun } from "../../topicDraft/chain/rules";
-import { CHAIN_TOPICS, loadChain, type ChainTopic } from "../../topicDraft/chain/topics";
+import { CHAIN_TOPICS, chainIfLoaded, loadChain, type ChainTopic } from "../../topicDraft/chain/topics";
 import { ranked, type DegreesRound, type DegreesView as View } from "../../topicDraft/formats/degrees";
 import { own } from "../../topicDraft/party/own";
 import type { GameCtl } from "../useGame";
@@ -262,7 +262,7 @@ export function DegreesResults({ ctl, onAgain, onRematch }: { ctl: GameCtl; onAg
           <section className="px-box dg-card" aria-label="The rounds">
             <p className="dg-eyebrow">The rounds</p>
             <ol className="sd-rounds">
-              {rounds.map(({ r, top }, i) => <li key={i}><b>{nameIn(g, r.a)} to {nameIn(g, r.b)}</b><span>{top?.f ? `${top.name}, ${countLinks(top.f.links)}` : "Nobody"} · best {r.best.length - 1}</span></li>)}
+              {rounds.map(({ r, top }, i) => { const rg = chainIfLoaded(s.deals[i]?.topic ?? "") ?? g; return <li key={i}><b>{nameIn(rg, r.a)} to {nameIn(rg, r.b)}</b><span>{top?.f ? `${top.name}, ${countLinks(top.f.links)}` : "Nobody"} · best {r.best.length - 1}</span></li>; })}
             </ol>
           </section>
         )}
