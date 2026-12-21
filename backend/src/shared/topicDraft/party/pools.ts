@@ -15,6 +15,7 @@ import { PECKING_META } from "../pecking/meta";
 import { CHAIN_TOPICS } from "../chain/topics";
 import { DODGE_DECK_IDS, dodgeDeckOf } from "../dodge/decks";
 import { VOWEL_TOPICS, vowelTopicTitle } from "./vowelTopics";
+import { TURNCOAT_POOL } from "../turncoat/questions";
 import { ASK_POOL } from "../imposter/asks";
 
 /** Mind Link's one pool: it has no topic, its words come from the Say Less easy and medium decks. */
@@ -39,6 +40,7 @@ export function poolIdsFor(format: FormatId): string[] {
     case "dodge": return [...DODGE_DECK_IDS];
     case "degrees": return CHAIN_TOPICS.map((t) => t.id);
     case "mindlink": return [MINDLINK_POOL]; // no topic: one fixed word source
+    case "turncoat": return [TURNCOAT_POOL]; // no topic: one question bank
     default: return [];
   }
 }
@@ -55,6 +57,7 @@ export function poolTitleFor(format: FormatId, id: string): string {
     case "dodge": return dodgeDeckOf(id)?.title ?? id;
     case "degrees": return CHAIN_TOPICS.find((t) => t.id === id)?.of ?? id;
     case "mindlink": return id === MINDLINK_POOL ? "Everyday words" : id;
+    case "turncoat": return id === TURNCOAT_POOL ? "Everyday dilemmas" : id;
     case "imposter": return id === ASK_POOL ? "Questions" : CATALOG_META.find((m) => m.id === id)?.title ?? id;
     case "npat": return id === QUESTIONS_POOL ? "Questions" : id.startsWith("cat:") ? categoryOf(id.slice(4))?.title ?? id : setOf(id)?.title ?? id;
     default: return CATALOG_META.find((m) => m.id === id)?.title ?? id;

@@ -264,6 +264,7 @@ export const FORMAT_WHY: Record<FormatId, string> = {
   toprung: "Climb 12 rungs together; one wrong answer and you fall",
   mindlink: "Type one word that links them all, until the room thinks alike",
   degrees: "Link two people in the fewest steps, all at once",
+  turncoat: "Argue your side, and find the one who is faking theirs",
 };
 
 /** Formats that make sense for a category (Loadout needs hero-ish items). */

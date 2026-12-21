@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addToPlan, championTitle, dropFromPlan, fitsTable, seatsNeeded, moveInPlan, planEntries, planReady, PLAN_MAX, resultsActions, setSlotPools, slotsOf, standingRows, surpriseLineup, surprisePlan, type PlanSlot, type Standing } from "./tournamentPlan";
+import { addToPlan, championTitle, dropFromPlan, fitsTable, seatsMost, seatsNeeded, moveInPlan, planEntries, planReady, PLAN_MAX, resultsActions, setSlotPools, slotsOf, standingRows, surpriseLineup, surprisePlan, type PlanSlot, type Standing } from "./tournamentPlan";
 import type { FormatId } from "./types";
 import { PARTY_GAMES } from "./formats";
 import { topicOptions } from "./topicOptions";
@@ -215,5 +215,14 @@ describe("tournament cut on the leaderboard", () => {
     expect(champ(st)).toContain("Ann");
     expect(champ(st)).not.toContain("Cy");
     expect(rowsOf(st, ["Ann", "Bo", "Cy"]).find((r) => r.name === "Cy")).toMatchObject({ cut: true });
+  });
+});
+
+describe("Turncoat", () => {
+  it("takes 4 to 10 players, while other party games take 12 and drafts 6", () => {
+    expect([3, 4, 10, 11].map((n) => fitsTable("turncoat", n))).toEqual([false, true, true, false]);
+    expect([seatsMost("turncoat"), seatsMost("vote"), seatsMost("snake")]).toEqual([10, 12, 6]);
+    expect(PARTY_GAMES.map((g) => g.id)).toContain("turncoat");
+    expect(poolIdsFor("turncoat")).toEqual(["everyday"]);
   });
 });
