@@ -11,6 +11,8 @@ import { shownPhotos } from "../app/sixdegrees/photos";
 import type { ChainFile } from "../app/topicDraft/chain/rules";
 import nba from "../app/topicDraft/chain/data/nba.json";
 import film from "../app/topicDraft/chain/data/film.json";
+import nfl from "../app/topicDraft/chain/data/nfl.json";
+import soccer from "../app/topicDraft/chain/data/soccer.json";
 
 const OUT = path.resolve(__dirname, "../app/lib/characterImages.json");
 const UA = "TopPicImageResolver/1.0 (one-off picture lookup for a game catalog)";
@@ -61,7 +63,7 @@ async function main() {
   const ids = pools.length ? pools : [...CATALOG_IDS, CHAIN];
   const old: Record<string, string> = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : {};
 
-  const used = (list: string[]) => [...new Set(list.flatMap((id) => id === CHAIN ? [nba, film].flatMap((f) => shownPhotos(f as unknown as ChainFile)) : getCatalog(id).map((i) => i.q).filter((q): q is string => !!q)))];
+  const used = (list: string[]) => [...new Set(list.flatMap((id) => id === CHAIN ? [nba, film, nfl, soccer].flatMap((f) => shownPhotos(f as unknown as ChainFile)) : getCatalog(id).map((i) => i.q).filter((q): q is string => !!q)))];
   const queries = used(ids);
   // Keep every other pool's entries when only some pools are asked for.
   const all = new Set(used([...CATALOG_IDS, CHAIN]));

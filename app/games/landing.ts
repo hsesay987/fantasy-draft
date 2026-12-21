@@ -105,11 +105,11 @@ export const LANDINGS: Landing[] = [
     aka: ["connections puzzle", "find the link game"],
   },
   {
-    slug: "six-degrees", ids: ["sixdegrees", "degrees"], seoTitle: "Six Degrees: Link NBA Players by Teammates, Actors by Films",
-    description: "Link two NBA players through teammates, or two actors through the films they shared, in as few links as you can. A free daily puzzle, new pair each day.",
-    about: ["Six Degrees of Basketball gives you two NBA players who never shared a team. Six Degrees of Film gives you two actors who never shared a film. Link them one teammate or co-star at a time until the chain joins up.", "Every link is checked against real rosters back to 1947, or real film casts back to 1920, and shows the team and season or the film that joins them. Play the daily pair on your own, or open a room: 2 to 12 players race to link the same pair, and the shortest chain wins the round."],
+    slug: "six-degrees", ids: ["sixdegrees", "degrees"], seoTitle: "Six Degrees: Link NBA, NFL and Soccer Players, or Actors",
+    description: "Link two NBA, NFL or soccer players through teammates, or two actors through films, in as few links as you can. A free daily puzzle for each.",
+    about: ["Six Degrees of Basketball, Football and Soccer give you two players who never shared a team. Six Degrees of Film gives you two actors who never shared a film. Link them one teammate or co-star at a time until the chain joins up.", "Every link is checked against real NBA rosters back to 1947, NFL rosters back to 1950, soccer club histories, or film casts back to 1920, and shows the team and season or the film that joins them. Play the daily pair on your own, or open a room: 2 to 12 players race to link the same pair, and the shortest chain wins the round."],
     how: ["Type a player who was a teammate of the last one in the chain, or an actor who was in a film with the last one.", "Keep going until someone links to the person at the other end.", "Fewest links wins. A wrong name counts as a miss, and undo is free."],
-    aka: ["six degrees of separation game", "NBA teammates game", "connect two actors"],
+    aka: ["six degrees of separation game", "NBA teammates game", "NFL teammates game", "soccer teammates game", "connect two actors"],
   },
   {
     slug: "costimation", ids: ["costimation"], seoTitle: "Costimation: Guess the Price of Real Products",

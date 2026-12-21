@@ -17,6 +17,18 @@ export const PAGE: Record<string, string> = {
   "Kevin McHale": "Kevin McHale (basketball)",
   "Ben Wallace": "Ben Wallace (basketball)",
   "Chris Evans": "Chris Evans (actor)",
+  "Mike Evans": "Mike Evans (wide receiver)",
+  "Michael Thomas": "Michael Thomas (wide receiver, born 1993)",
+  "Tim Brown": "Tim Brown (American football)",
+  "Mark Andrews": "Mark Andrews (American football)",
+  "Richard Sherman": "Richard Sherman (American football)",
+  "Chris Jones": "Chris Jones (defensive tackle, born 1994)",
+  "Fred Warner": "Fred Warner (American football)",
+  "Ronaldo Nazário": "Ronaldo (Brazilian footballer)",
+  "Luis Suárez": "Luis Suárez (Uruguayan footballer)",
+  "Xavi": "Xavi (footballer, born 1980)",
+  "Raúl": "Raúl González",
+  "Pepe": "Pepe (footballer, born February 1983)",
 };
 export const photoOf = (name: string) => `page:${Object.hasOwn(PAGE, name) ? PAGE[name] : name}`;
 

@@ -6,7 +6,7 @@ export type ChainPerson = [id: string, name: string, from: number, to: number];
 /** [index into `teams`, season, indexes into `people`]. A season is the year it ended: 2003 is 2002-03. For films a group is
  * one film's cast: `teams` holds the titles, best-known first, and the season is the year it came out. */
 export type ChainGroup = [team: number, season: number, who: number[]];
-export type ChainFile = { topic: string; /** "film": groups are casts, not team-seasons. */ kind?: "film"; people: ChainPerson[]; teams: string[]; groups: ChainGroup[]; daily: [string, string][]; practice: [string, string][] };
+export type ChainFile = { topic: string; /** "film": groups are casts, not team-seasons. "year": a season is one calendar year, as in the NFL. */ kind?: "film" | "year"; people: ChainPerson[]; teams: string[]; groups: ChainGroup[]; daily: [string, string][]; practice: [string, string][] };
 export type ChainGraph = { file: ChainFile; at: Map<string, number>; groupsOf: number[][]; words: string[][] };
 
 /** A chain this long is lost, not long: undo instead. Keeps a saved result small too. */
@@ -29,7 +29,7 @@ export const seasonName = (end: number) => `${end - 1}-${String(end % 100).padSt
 
 /** The years someone is in the records: "1994 to 2019". */
 export function spanOf(g: ChainGraph, p: ChainPerson): string {
-  const from = g.file.kind === "film" ? p[2] : Number(seasonName(p[2]).slice(0, 4));
+  const from = g.file.kind ? p[2] : Number(seasonName(p[2]).slice(0, 4));
   return from === p[3] ? String(from) : `${from} to ${p[3]}`;
 }
 
@@ -49,8 +49,8 @@ export function linkReason(g: ChainGraph, a: string, b: string): string | null {
   for (const i of g.groupsOf[x]!) if (mine.has(i)) { const [team, season] = g.file.groups[i]!; by.set(team, [...(by.get(team) ?? []), season]); }
   if (!by.size) return null;
   const [team, seasons] = [...by].sort((p, q) => q[1].length - p[1].length)[0]!;
-  const first = Math.min(...seasons), last = Math.max(...seasons);
-  return `${g.file.teams[team]}, ${first === last ? seasonName(first) : `${seasonName(first)} to ${seasonName(last)}`}`;
+  const first = Math.min(...seasons), last = Math.max(...seasons), when = g.file.kind === "year" ? String : seasonName;
+  return `${g.file.teams[team]}, ${first === last ? when(first) : `${when(first)} to ${when(last)}`}`;
 }
 export const linked = (g: ChainGraph, a: string, b: string) => linkReason(g, a, b) !== null;
 

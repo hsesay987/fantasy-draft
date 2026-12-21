@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PRO_LAUNCHED } from "../topicDraft/plans";
 import { SOURCES } from "../topicDraft/stats";
 
-const DATA = [SOURCES.wikidata, SOURCES.worldbank, SOURCES.unesco, SOURCES.pantheon, SOURCES.pokeapi, SOURCES.bbref, SOURCES["superhero-api"]];
+const DATA = [SOURCES.wikidata, SOURCES.worldbank, SOURCES.unesco, SOURCES.pantheon, SOURCES.pokeapi, SOURCES.bbref, SOURCES.nflverse, SOURCES["superhero-api"]];
 const link = "underline decoration-white/20 underline-offset-2 hover:text-white";
 
 /** Where the facts and numbers come from, in one short paragraph. Icons are our own, so there is nothing to credit for them. */

@@ -1,13 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CATALOG_IDS, getCatalog } from "../topicDraft/catalogs";
 import { PAGE, shownPhotos } from "../sixdegrees/photos";
+import film from "../topicDraft/chain/data/film.json";
 import nba from "../topicDraft/chain/data/nba.json";
+import nfl from "../topicDraft/chain/data/nfl.json";
+import soccer from "../topicDraft/chain/data/soccer.json";
 import type { ChainFile } from "../topicDraft/chain/rules";
 import PRESOLVED from "./characterImages.json";
 import { cachedImage, fetchCharacterImage, resolveImage } from "./characterImages";
 
 const STATIC = PRESOLVED as Record<string, string>;
-const chainPhotos = shownPhotos(nba as unknown as ChainFile);
+const chainPhotos = [nba, film, nfl, soccer].flatMap((f) => shownPhotos(f as unknown as ChainFile));
 const queries = new Set([...CATALOG_IDS.flatMap((id) => getCatalog(id).map((i) => i.q).filter(Boolean)), ...chainPhotos]);
 
 describe("presolved character pictures", () => {
@@ -55,7 +58,7 @@ describe("presolved character pictures", () => {
   it("looks athletes up by exact page, never by a search that can find a namesake", () => {
     for (const id of ["nba", "nfl", "football"]) expect(getCatalog(id).every((i) => i.q?.startsWith("page:")), id).toBe(true);
     const q = (pool: string, name: string) => getCatalog(pool).find((i) => i.name === name)?.q;
-    const players = Object.entries(PAGE).filter(([, page]) => page.includes("(basketball")); // the rest are Film's actors
+    const players = Object.entries(PAGE).filter(([, page]) => page.includes("(basketball")); // the rest are other topics'
     expect(players.length).toBeGreaterThan(10);
     for (const [name, page] of players) expect(q("nba", name), name).toBe(`page:${page}`);
     expect(q("football", "Xavi")).toBe("page:Xavi (footballer, born 1980)");
