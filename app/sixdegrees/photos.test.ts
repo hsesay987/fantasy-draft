@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resolveImage } from "../lib/characterImages";
+import film from "../topicDraft/chain/data/film.json";
 import nba from "../topicDraft/chain/data/nba.json";
 import { PAGE, photoOf } from "./photos";
 
@@ -10,7 +11,8 @@ describe("Six Degrees photos", () => {
     expect(photoOf("LeBron James")).toBe("page:LeBron James");
     expect(photoOf("Eddie Jones")).toBe("page:Eddie Jones (basketball)");
     expect(photoOf("constructor")).toBe("page:constructor");
-    const names = new Set((nba.people as [string, string, number, number][]).map((p) => p[1]));
+    expect(photoOf("Chris Evans")).toBe("page:Chris Evans (actor)");
+    const names = new Set([nba, film].flatMap((f) => (f.people as [string, string, number, number][]).map((p) => p[1])));
     for (const n of Object.keys(PAGE)) expect(names.has(n), n).toBe(true);
   });
   it("shows nobody rather than the top search hit when the page has no photo", async () => {

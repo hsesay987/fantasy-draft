@@ -1,11 +1,12 @@
 // Six Degrees of…: link two people one step at a time through what they shared (a team in a season, a film's cast), in as
 // few links as you can. Pure rules over one topic file; the API runs the same code to score a finished chain.
 
-/** [id, name, first season, last season]; most games played first, so better-known people come up first in a search. */
+/** [id, name, first season, last season] (for films, first and last film year); best-known first, so they come up first in a search. */
 export type ChainPerson = [id: string, name: string, from: number, to: number];
-/** [index into `teams`, season, indexes into `people`]. A season is the year it ended: 2003 is 2002-03. */
+/** [index into `teams`, season, indexes into `people`]. A season is the year it ended: 2003 is 2002-03. For films a group is
+ * one film's cast: `teams` holds the titles, best-known first, and the season is the year it came out. */
 export type ChainGroup = [team: number, season: number, who: number[]];
-export type ChainFile = { topic: string; people: ChainPerson[]; teams: string[]; groups: ChainGroup[]; daily: [string, string][]; practice: [string, string][] };
+export type ChainFile = { topic: string; /** "film": groups are casts, not team-seasons. */ kind?: "film"; people: ChainPerson[]; teams: string[]; groups: ChainGroup[]; daily: [string, string][]; practice: [string, string][] };
 export type ChainGraph = { file: ChainFile; at: Map<string, number>; groupsOf: number[][]; words: string[][] };
 
 /** A chain this long is lost, not long: undo instead. Keeps a saved result small too. */
@@ -26,11 +27,24 @@ export const personOf = (g: ChainGraph, id: string): ChainPerson | undefined => 
 /** "2002-03" for the season that ended in 2003. */
 export const seasonName = (end: number) => `${end - 1}-${String(end % 100).padStart(2, "0")}`;
 
-/** What two people shared, as the reason shown on a link: the team they had most seasons on. Null when nothing links them. */
+/** The years someone is in the records: "1994 to 2019". */
+export function spanOf(g: ChainGraph, p: ChainPerson): string {
+  const from = g.file.kind === "film" ? p[2] : Number(seasonName(p[2]).slice(0, 4));
+  return from === p[3] ? String(from) : `${from} to ${p[3]}`;
+}
+
+/** What two people shared, as the reason shown on a link: the team they had most seasons on, or their best-known film
+ * ("Heat (1995)"). Null when nothing links them. */
 export function linkReason(g: ChainGraph, a: string, b: string): string | null {
   const x = g.at.get(a), y = g.at.get(b);
   if (x === undefined || y === undefined || x === y) return null;
   const mine = new Set(g.groupsOf[y]);
+  if (g.file.kind === "film") {
+    const both = g.groupsOf[x]!.filter((i) => mine.has(i));
+    if (!both.length) return null;
+    const [film, year] = both.map((i) => g.file.groups[i]!).reduce((p, q) => (q[0] < p[0] ? q : p));
+    return `${g.file.teams[film]} (${year})`;
+  }
   const by = new Map<number, number[]>();
   for (const i of g.groupsOf[x]!) if (mine.has(i)) { const [team, season] = g.file.groups[i]!; by.set(team, [...(by.get(team) ?? []), season]); }
   if (!by.size) return null;

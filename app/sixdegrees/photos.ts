@@ -16,6 +16,7 @@ export const PAGE: Record<string, string> = {
   "Anthony Mason": "Anthony Mason (basketball)",
   "Kevin McHale": "Kevin McHale (basketball)",
   "Ben Wallace": "Ben Wallace (basketball)",
+  "Chris Evans": "Chris Evans (actor)",
 };
 export const photoOf = (name: string) => `page:${Object.hasOwn(PAGE, name) ? PAGE[name] : name}`;
 

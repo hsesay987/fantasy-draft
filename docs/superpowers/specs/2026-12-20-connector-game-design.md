@@ -109,3 +109,7 @@ Each step is its own PR.
 - File layout, the search index, how the daily pair is picked from the day.
 - Visual style, within the existing pixel worlds.
 - Exact wording beyond the messages above.
+
+## Films (added 2026-12-21)
+
+Six Degrees of Film ships as the second topic, approved by the owner after the data check. Casts come from Wikidata: films with pages on 30 or more Wikipedias (about 4,300), cast and voice cast. Only people with an acting occupation count, people in one film only are left out, and five people who link almost everyone through cameos or appearances as themselves are dropped (Stan Lee, Alfred Hitchcock, Donald Trump, Larry King, Jay Leno). Both ends of every puzzle come from `scripts/chainFilmsKnown.json`, a hand-checked list of 355 well-known actors with no directors, musicians or hosts. A link shows the best-known film the two shared, with its year: "Heat (1995)". Rooms can pick more than one topic; the topics take turns round by round.

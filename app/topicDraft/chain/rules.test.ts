@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { addLink, buildGraph, chainDay, CHAIN_START, dailyPair, giveUp, linked, linkReason, linksOf, scoreChain, searchPeople, seasonName, shortestChain, startChain, undoLink, type ChainFile, type ChainGraph } from "./rules";
+import { addLink, buildGraph, chainDay, CHAIN_START, dailyPair, giveUp, linked, linkReason, linksOf, scoreChain, searchPeople, seasonName, shortestChain, spanOf, startChain, undoLink, type ChainFile, type ChainGraph } from "./rules";
 import { CHAIN_TOPICS, loadChain } from "./topics";
 
 // a-b-c-d in a line, with a longer way round a-x-y-d... and e on an island.
@@ -62,6 +62,18 @@ describe("Six Degrees rules", () => {
     for (const bad of [["a", "d"], ["a", "c", "d"], ["b", "c", "d"], ["a", "b", "c"], ["a", "b", "a", "b", "c", "d"], ["a"], [], null, "abcd", ["a", 2, "d"], ["a", "zz", "d"], Array(40).fill("a")]) expect(scoreChain(g, pair, bad)).toBeNull();
   });
 
+  it("names a film link by its best-known film shared, and spans film years as years", () => {
+    // Films best known first: "Heat" (index 0) beats "Ronin" (index 1) though Ronin is listed first in the groups.
+    const films = buildGraph({ topic: "f", kind: "film", people: [["p", "Al", 1995, 1995], ["q", "Bob", 1995, 1998], ["r", "Cy", 1998, 2001]], teams: ["Heat", "Ronin", "Other"],
+      groups: [[1, 1998, [0, 1]], [0, 1995, [0, 1]], [2, 2001, [1, 2]]], daily: [], practice: [] });
+    expect(linkReason(films, "p", "q")).toBe("Heat (1995)");
+    expect(linkReason(films, "q", "r")).toBe("Other (2001)");
+    expect(linkReason(films, "p", "r")).toBeNull();
+    expect(spanOf(films, films.file.people[0]!)).toBe("1995");
+    expect(spanOf(films, films.file.people[1]!)).toBe("1995 to 1998");
+    expect(spanOf(g, toy.people[2]!)).toBe("2001 to 2003");
+  });
+
   it("counts days from the launch and walks the list", () => {
     expect(chainDay(CHAIN_START)).toBe(1);
     expect(chainDay(CHAIN_START + 86_400_000)).toBe(2);
@@ -106,5 +118,16 @@ describe("Six Degrees basketball", () => {
     expect(linkReason(d, chain[0]!, chain[1]!)).toBe("Washington Wizards, 2002-03");
     expect(linked(d, chain[0]!, chain[4]!)).toBe(false);
     expect(searchPeople(d, "shaq oneal")[0]![1]).toBe("Shaquille O'Neal");
+  });
+});
+
+describe("Six Degrees of Film", () => {
+  it("knows real co-stars, names the film, and leaves out cameos and non-actors", async () => {
+    const d = await loadChain("film");
+    const id = (name: string) => searchPeople(d, name)[0]![0];
+    expect(linkReason(d, id("Al Pacino"), id("Robert De Niro"))).toMatch(/^(Heat \(1995\)|The Godfather Part II \(1974\)|The Irishman \(2019\))$/);
+    expect(linked(d, id("Tom Hanks"), id("Meg Ryan"))).toBe(true);
+    expect(searchPeople(d, "Stan Lee").map((p) => p[1])).not.toContain("Stan Lee");
+    expect(searchPeople(d, "Adolf Hitler")).toEqual([]);
   });
 });
