@@ -27,6 +27,8 @@ import type { MLView } from "../topicDraft/formats/mindlink";
 import { mlClock, mlPhase } from "./views/mindBoard";
 import type { TurncoatView } from "../topicDraft/formats/turncoat";
 import { tcClock, tcPhase, tcSpeaker } from "./views/turncoatBoard";
+import type { PunchView } from "../topicDraft/formats/punchline";
+import { plClock, plPhase } from "./views/punchBoard";
 
 /** What the big screen says above the board: whose turn it is (null when nobody's in particular) and the phase. */
 export type ScreenInfo = { turn: string | null; phase: string };
@@ -93,6 +95,8 @@ export function screenInfo(setup: GameSetup, state: GameState): ScreenInfo {
       return { turn: null, phase: trPhase(state as unknown as TR.TRView) };
     case "degrees":
       return { turn: null, phase: degPhase(state as unknown as DegreesView) };
+    case "punchline":
+      return { turn: null, phase: plPhase(state as unknown as PunchView) };
     case "turncoat":
       return { turn: tcSpeaker(state as unknown as TurncoatView), phase: tcPhase(state as unknown as TurncoatView) };
     case "mindlink":
@@ -159,6 +163,8 @@ export function screenClock(setup: GameSetup, state: GameState): { deadline: num
       return degClock(state as unknown as DegreesView);
     case "turncoat":
       return tcClock(state as unknown as TurncoatView);
+    case "punchline":
+      return plClock(state as unknown as PunchView);
     case "mindlink":
       return mlClock(state as unknown as MLView);
     case "npat":
@@ -270,6 +276,7 @@ export function screenBoard(setup: GameSetup, state: GameState, gone: string[] =
       return { rows: rowsFor(s.players, (p) => own(s.points, p) ?? 0) };
     }
     case "turncoat":
+    case "punchline":
     case "degrees": {
       const s = state as unknown as Pick<DegreesView, "phase" | "history" | "players" | "points">;
       const h = s.phase === "reveal" && !done ? s.history[s.history.length - 1] : undefined;

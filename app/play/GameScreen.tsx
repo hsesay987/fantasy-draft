@@ -58,6 +58,7 @@ import { NpatDigResults, NpatDigView } from "./views/NpatDigView";
 import { DodgeResults, DodgeView } from "./views/DodgeView";
 import { TopRungRoomResults, TopRungRoomView } from "./views/TopRungRoomView";
 import { TurncoatResults, TurncoatView } from "./views/TurncoatView";
+import { PunchLineResults, PunchLineView } from "./views/PunchLineView";
 import { DegreesResults, DegreesView } from "./views/DegreesView";
 import { MindLinkResults, MindLinkView } from "./views/MindLinkView";
 import { NpatQuestionResults, NpatQuestionView } from "./views/NpatQuestionView";
@@ -174,6 +175,7 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
   if (done && setup.format === "toprung") return <TopRungRoomResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "degrees") return <DegreesResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "turncoat") return <TurncoatResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
+  if (done && setup.format === "punchline") return <PunchLineResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "mindlink") return <MindLinkResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && npatIsQuestion(setup)) return <NpatQuestionResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && npatIsDig(setup)) return <NpatDigResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
@@ -252,6 +254,8 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
       return <DegreesView ctl={ctl} />;
     case "turncoat":
       return <TurncoatView ctl={ctl} />;
+    case "punchline":
+      return <PunchLineView ctl={ctl} />;
     case "mindlink":
       return <MindLinkView setup={setup} ctl={ctl} />;
     case "npat":

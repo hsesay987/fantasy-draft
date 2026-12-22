@@ -101,7 +101,7 @@ describe("Mind Link", () => {
   it("has a fixed topic, so the lineup offers no topic choice; every other game keeps its choice", () => {
     expect(fixedTopic("mindlink")).toEqual({ id: "words", title: "Everyday words" });
     const fixed = [...FORMATS, ...PARTY_GAMES, ...ROOM_GAMES].map((f) => f.id as Parameters<typeof fixedTopic>[0]).filter((f) => fixedTopic(f));
-    expect(fixed).toEqual(["mindlink", "turncoat"]);
+    expect(fixed).toEqual(["mindlink", "turncoat", "punchline"]);
     expect(fixedTopic("imposter")).toBeNull();
     expect(fixedTopic("mafia")).toBeNull();
   });
