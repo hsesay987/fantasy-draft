@@ -36,7 +36,9 @@ import * as TR from "../shared/topicDraft/formats/toprung";
 import * as ML from "../shared/topicDraft/formats/mindlink";
 import * as TC from "../shared/topicDraft/formats/turncoat";
 import * as DGR from "../shared/topicDraft/formats/degrees";
-import { CHAIN_ROUNDS, CHAIN_SECONDS, dealMixed, PARTY_LINKS } from "../shared/topicDraft/chain/party";
+import { CHAIN_ROUNDS, CHAIN_SECONDS, dealMixed, PARTY_LINKS, type ChainDeal } from "../shared/topicDraft/chain/party";
+import { checkPair, eraOf, levelOf } from "../shared/topicDraft/chain/deal";
+import type { ChainGraph } from "../shared/topicDraft/chain/rules";
 import { realChain } from "../shared/topicDraft/chain/rules";
 import { chainIfLoaded } from "../shared/topicDraft/chain/topics";
 import { ANSWER_MAX as ML_ANSWER_MAX, WORD_COUNTS as ML_WORD_COUNTS } from "../shared/topicDraft/mindlink/rules";
@@ -304,6 +306,33 @@ function spinOpts(pool: string, o: any): { spinOn?: SpinKey[]; respinKeep?: bool
 const draftPoolOk = (pool: string) => CATALOG_META.some((m) => m.id === pool && m.kind === "character") && getCatalog(pool).length >= DRAFT_SEATS * 2;
 
 /** The allowed value closest to what was asked (ties go to the smaller one), or `d` when nothing usable was asked. */
+/** Six Degrees' rounds: the host's own pairs first, then pairs dealt to the room's settings. Says why when they can't all be filled. */
+function degreesDeals(topics: { topic: string; g: ChainGraph }[], setup: GameSetup, seen: string[]): { deals: ChainDeal[]; error?: undefined } | { error: string; deals?: undefined } {
+  const o = setup.opts, rounds = o.degRounds ?? 5, own: ChainDeal[] = [];
+  for (const [a, b] of o.degPairs ?? []) {
+    const { topic, g } = topics[0]!, r = checkPair(g, a, b, PARTY_LINKS);
+    if ("error" in r) return r;
+    own.push({ topic, a, b, best: r.best, host: true });
+  }
+  const dealt = own.length < rounds ? dealMixed(topics, rounds - own.length, [...seen, ...own.map((d) => `dc:${d.topic}:${d.a}:${d.b}`)], setup.seed, { level: o.degLevel, era: o.degEra, team: o.degTeam }) : [];
+  const deals = [...own, ...dealt];
+  if (deals.length < rounds) return { error: `Only ${deals.length} ${deals.length === 1 ? "pair fits" : "pairs fit"} those settings. Pick fewer rounds, an easier era or another team` };
+  return { deals };
+}
+
+/** Six Degrees' settings. A team, and pairs the host typed, need one topic: a team's name or a person means nothing in another. */
+function degreesOpts(o: Record<string, unknown>, pools: string[]) {
+  const degRounds = nearest([...CHAIN_ROUNDS], o.degRounds, 5), one = pools.length === 1;
+  const team = one && pools[0] !== "film" && pools[0] !== "tv" ? clean(o.degTeam, 60) : "";
+  const pairs = one && Array.isArray(o.degPairs)
+    ? o.degPairs.slice(0, degRounds).flatMap((p) => (Array.isArray(p) && p.length === 2 && p.every((x) => typeof x === "string" && x.length > 0 && x.length <= 40) ? [[p[0], p[1]] as [string, string]] : []))
+    : [];
+  return {
+    degRounds, degSeconds: nearest([...CHAIN_SECONDS], o.degSeconds, 90), degLevel: levelOf(o.degLevel), degEra: eraOf(o.degEra),
+    ...(team ? { degTeam: team } : {}), ...(pairs.length ? { degPairs: pairs } : {}),
+  };
+}
+
 const nearest = (allowed: number[], asked: unknown, d: number) => {
   const n = asked == null || asked === "" ? NaN : Number(asked);
   return Number.isFinite(n) ? allowed.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) ? b : a)) : d;
@@ -369,7 +398,7 @@ function sanitizeParty(format: FormatId, input: any): GameSetup | null {
     ...(format === "dodge" ? { dodgeLaps: intIn(o.dodgeLaps, 1, 3, 1), dodgeSeconds: o.dodgeSeconds === 120 ? 120 : 20 } : {}),
     ...(format === "toprung" ? { trLives: intIn(o.trLives, 1, 5, 3) } : {}),
     ...(format === "turncoat" ? { tcRounds: nearest([...TC.ROUND_CHOICES], o.tcRounds, TC.DEFAULT_ROUNDS) } : {}),
-    ...(format === "degrees" ? { degRounds: nearest([...CHAIN_ROUNDS], o.degRounds, 5), degSeconds: nearest([...CHAIN_SECONDS], o.degSeconds, 90) } : {}),
+    ...(format === "degrees" ? degreesOpts(o, pools) : {}),
     ...(format === "mindlink" ? { mlMode: (o.mlMode === "points" ? "points" : "team") as "team" | "points", mlWords: intIn(o.mlWords, 2, 5, 2), mlStart: (o.mlStart === "typed" ? "typed" : "random") as "random" | "typed" } : {}),
     ...(format === "pecking" ? { peckMode: (o.peckMode === "rank" || o.peckMode === "name" ? o.peckMode : "mixed") as PK.PeckMode } : {}),
     vowelAnswer: (format === "vowelparty" ? (o.answer === "buzz" ? "voice" : "type") : o.vowelAnswer === "type" ? "type" : "voice") as "voice" | "type",
@@ -821,7 +850,9 @@ export function startRoom(room: Room, token: unknown, quiz?: QuizData): { ok: tr
   // Six Degrees: the pairs come with their answers, so they go into the game's state (which is redacted) and never the setup.
   const topics = setup.format === "degrees" ? (setup.pools?.length ? setup.pools : [setup.pool]).map((topic) => ({ topic, g: chainIfLoaded(topic)! })) : [];
   if (topics.some((t) => !t.g)) return { error: "Still loading the players. Try again in a moment" };
-  const deals = topics.length ? dealMixed(topics, setup.opts.degRounds ?? 5, room.seen, setup.seed) : undefined;
+  const dealt = topics.length ? degreesDeals(topics, setup, room.seen) : undefined;
+  if (dealt?.error) return { error: dealt.error };
+  const deals = dealt?.deals;
   const state = initGame(deals ? { ...setup, deals } : setup, Date.now());
   if (isDone(setup, state)) return { error: "No questions are available for this topic right now" }; // nothing to play
   if (room.status === "done") resetToLobby(room);

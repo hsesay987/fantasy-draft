@@ -5,7 +5,7 @@ import { FindDeck } from "./FindDeck";
 import type { TopicOption } from "./topicOptions";
 import { useCommunityPicks, useLineupDecks } from "./useCommunityPicks";
 import { ELIMINATION_FORMATS } from "../topicDraft/party/elimination";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Chip, PageHeader, PageShell, Panel } from "../components/ui";
 import { NPAT_CATEGORIES, NPAT_SETS } from "../topicDraft/npat/categories";
 import { DECKS } from "../topicDraft/party/decks";
@@ -23,6 +23,11 @@ import { ANSWER_MS, LIVES } from "../topicDraft/formats/toprung";
 import { LEDGES, RUNGS } from "../topicDraft/toprung/ladder";
 import { MAX_ROUNDS as ML_MAX_ROUNDS, WORD_COUNTS as ML_WORD_COUNTS } from "../topicDraft/mindlink/rules";
 import { CHAIN_ROUNDS, CHAIN_SECONDS, PARTY_LINKS } from "../topicDraft/chain/party";
+import { eraOf, levelOf, teamsOf, type ChainPick } from "../topicDraft/chain/deal";
+import { CHAIN_TOPICS, loadChain } from "../topicDraft/chain/topics";
+import type { ChainGraph } from "../topicDraft/chain/rules";
+import { nameIn } from "../sixdegrees/ChainBoard";
+import { OwnPair, PairSettings } from "../sixdegrees/PairSettings";
 import { Stepper } from "./setupParts";
 import { TeamPicker } from "./TeamPicker";
 import { startPools, topicOptions } from "./topicOptions";
@@ -79,6 +84,15 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
   const degLast = room.last?.format === "degrees" ? room.last.opts : null;
   const [degRounds, setDegRounds] = useState(degLast?.degRounds ?? 5);
   const [degSeconds, setDegSeconds] = useState(degLast?.degSeconds ?? 90);
+  const [degPick, setDegPick] = useState<ChainPick>({ level: levelOf(degLast?.degLevel), era: eraOf(degLast?.degEra), team: degLast?.degTeam });
+  const [degPairs, setDegPairs] = useState<[string, string][]>(degLast?.degPairs ?? []);
+  /** One topic's records, for its teams and for typing pairs in. A mix of topics has neither. */
+  const degTopic = format === "degrees" && pools.length === 1 ? pools[0]! : null;
+  const degGraph = useDegreesGraph(degTopic);
+  const degMeta = CHAIN_TOPICS.find((t) => t.id === degTopic);
+  // Only what still fits the topic goes to the server: a team it has, people in its records.
+  const degTeam = degGraph && degPick.team && teamsOf(degGraph).includes(degPick.team) ? degPick.team : undefined;
+  const degOwn = degGraph ? degPairs.filter((p) => p.every((id) => degGraph.at.has(id))).slice(0, degRounds) : [];
   const [tcRounds, setTcRounds] = useState((room.last?.format === "turncoat" ? room.last.opts.tcRounds : undefined) ?? TC_ROUNDS);
   const [npatRounds, setNpatRounds] = useState(carry.npatRounds ?? 3);
   const [npatSeconds, setNpatSeconds] = useState(carry.npatSeconds ?? 60);
@@ -133,7 +147,7 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
     const teamOpts = teamsOpen && teams ? compactTeams(seats, teams, teamMap) : { teams: 0, teamMap: {} };
     const setup: GameSetup = {
       id: "", format, pool: chosen[0]!, pools: chosen, players: [], aiPlayers: [], mission: { id: "party", title: meta.title, blurb: "", weights: { fun: 1 } },
-      mystery: false, loadout: null, roles: [], opts: { ...DEFAULT_OPTS, ...(format === "sayless" ? {} : { teamSize: length }), ending: askMode ? "vote" : ending, ...(format === "imposter" ? { imposterGets, ...(askMode ? { imposterMode: "question" as const, imposterTalk } : {}) } : {}), drinking, ...(ELIMINATION_FORMATS.has(format) && elimination ? { elimination: true } : {}), showVotes, vowelMode, vowelAnswer, answer: buzzable ? answer : "phones", ...(format === "pecking" ? { peckMode } : {}), ...(format === "sayless" ? { saylessRounds, saylessWords, saylessSlack, saylessGuard } : {}), ...(format === "npat" ? { npatRounds: asking ? questionRounds : npatRounds, npatSeconds, npatHard, npatStop, npatStyle } : {}), ...(format === "dodge" ? { dodgeLaps, dodgeSeconds } : {}), ...(format === "toprung" ? { trLives } : {}), ...(format === "mindlink" ? { mlMode: mlPlays, mlWords, mlStart } : {}), ...(format === "turncoat" ? { tcRounds } : {}), ...(format === "degrees" ? { degRounds, degSeconds } : {}), ...teamOpts }, seed: 0,
+      mystery: false, loadout: null, roles: [], opts: { ...DEFAULT_OPTS, ...(format === "sayless" ? {} : { teamSize: length }), ending: askMode ? "vote" : ending, ...(format === "imposter" ? { imposterGets, ...(askMode ? { imposterMode: "question" as const, imposterTalk } : {}) } : {}), drinking, ...(ELIMINATION_FORMATS.has(format) && elimination ? { elimination: true } : {}), showVotes, vowelMode, vowelAnswer, answer: buzzable ? answer : "phones", ...(format === "pecking" ? { peckMode } : {}), ...(format === "sayless" ? { saylessRounds, saylessWords, saylessSlack, saylessGuard } : {}), ...(format === "npat" ? { npatRounds: asking ? questionRounds : npatRounds, npatSeconds, npatHard, npatStop, npatStyle } : {}), ...(format === "dodge" ? { dodgeLaps, dodgeSeconds } : {}), ...(format === "toprung" ? { trLives } : {}), ...(format === "mindlink" ? { mlMode: mlPlays, mlWords, mlStart } : {}), ...(format === "turncoat" ? { tcRounds } : {}), ...(format === "degrees" ? { degRounds, degSeconds, degLevel: levelOf(degPick.level), degEra: eraOf(degPick.era), ...(degTeam ? { degTeam } : {}), ...(degOwn.length ? { degPairs: degOwn } : {}) } : {}), ...teamOpts }, seed: 0,
     };
     if (onSetup) {
       setBusy(false);
@@ -242,6 +256,26 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
           </Panel>
           <Panel title="Time" hint="How long each round lasts. It ends early once everyone is done.">
             <div className="flex flex-wrap gap-2">{CHAIN_SECONDS.map((n) => <Chip key={n} selected={degSeconds === n} onClick={() => setDegSeconds(n)}>{n} seconds</Chip>)}</div>
+          </Panel>
+          <Panel title="Pairs" hint={degTopic ? "Who gets dealt. Easy keeps to the most famous names." : "Who gets dealt. Pick one topic to choose a team too."}>
+            <PairSettings g={degGraph} pick={{ ...degPick, team: degTeam }} onChange={setDegPick} />
+          </Panel>
+          <Panel title="Your own pairs" hint={`Played first, one a round, and dealt pairs fill the rest. You know both ends, so those rounds are marked as yours. ${degOwn.length} of ${degRounds}.`}>
+            {!degTopic ? <p className="text-sm text-muted-foreground">Pick one topic to type pairs in.</p> : !degGraph || !degMeta ? <p className="text-sm text-muted-foreground" role="status">Loading the {degMeta?.person ?? "player"}s…</p> : (
+              <div className="grid gap-3">
+                {degOwn.length > 0 && (
+                  <ul className="grid gap-2">
+                    {degOwn.map(([a, b], i) => (
+                      <li key={`${a}.${b}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                        <span>Round {i + 1}: <b>{nameIn(degGraph, a)}</b> to <b>{nameIn(degGraph, b)}</b></span>
+                        <Chip onClick={() => setDegPairs(degOwn.filter((_, j) => j !== i))}>Remove</Chip>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {degOwn.length < degRounds && <OwnPair g={degGraph} meta={degMeta} most={PARTY_LINKS} action="Add this pair" onPair={(a, b) => setDegPairs([...degOwn, [a, b]])} />}
+              </div>
+            )}
           </Panel>
         </>
       ) : format === "turncoat" ? (
@@ -529,4 +563,16 @@ function CategoryTicks({ picked, max, onChange, check }: { picked: string[]; max
       </p>
     </>
   );
+}
+
+/** A Six Degrees topic's records, loaded on demand; null while loading, for a mix of topics, or if the download failed. */
+function useDegreesGraph(topic: string | null): ChainGraph | null {
+  const [got, setGot] = useState<{ topic: string; g: ChainGraph } | null>(null);
+  useEffect(() => {
+    if (!topic) return;
+    let live = true;
+    loadChain(topic).then((g) => { if (live) setGot({ topic, g }); }, () => {});
+    return () => { live = false; };
+  }, [topic]);
+  return got && got.topic === topic ? got.g : null;
 }

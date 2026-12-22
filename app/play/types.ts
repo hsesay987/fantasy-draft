@@ -95,6 +95,12 @@ export type Opts = {
   /** Six Degrees: rounds (3, 5 or 8, default 5) and seconds a round (60, 90 or 120, default 90). */
   degRounds?: number;
   degSeconds?: number;
+  /** Six Degrees: how hard the dealt pairs are, the first year both people must reach, and one team or club (one sports topic only). */
+  degLevel?: "easy" | "normal" | "hard";
+  degEra?: number;
+  degTeam?: string;
+  /** Six Degrees: pairs the host typed in, played first, one a round (one topic only). */
+  degPairs?: [string, string][];
   /** Turncoat: rounds (2, 3 or 5, default 3). */
   tcRounds?: number;
   /** Vowel Play: say it aloud and let the others judge, or type it. */

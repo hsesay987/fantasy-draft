@@ -33,6 +33,36 @@ describe("Six Degrees rooms", () => {
     expect(sanitizeSetup(setup())!.opts).toMatchObject({ degRounds: 5, degSeconds: 90 });
     expect(sanitizeSetup({ format: "degrees", pool: "films" })).toBeNull();
   });
+  it("cleans the pair settings: a team and typed pairs need one sports topic", () => {
+    const s = sanitizeSetup(setup({ degLevel: "brutal", degEra: 1999, degTeam: "Boston Celtics", degPairs: [["x", "y"], ["only one"], [1, 2]], degRounds: 3 }))!;
+    expect(s.opts).toMatchObject({ degLevel: "normal", degEra: 0, degTeam: "Boston Celtics", degPairs: [["x", "y"]] });
+    expect(sanitizeSetup(setup({ degLevel: "easy", degEra: 2010 }))!.opts).toMatchObject({ degLevel: "easy", degEra: 2010 });
+    const mixed = sanitizeSetup({ format: "degrees", pool: "nba", pools: ["nba", "film"], opts: { degTeam: "Boston Celtics", degPairs: [["x", "y"]] } })!;
+    expect(mixed.opts.degTeam).toBeUndefined();
+    expect(mixed.opts.degPairs).toBeUndefined();
+    expect(sanitizeSetup({ format: "degrees", pool: "film", opts: { degTeam: "Heat" } })!.opts.degTeam).toBeUndefined();
+  });
+  it("plays the host's pairs first, marked, then deals the rest to the settings", () => {
+    const [a, b] = g.file.daily[0]!;
+    const { r } = running(["Ann", "Bo"], { degRounds: 3, degTeam: "Boston Celtics", degPairs: [[a, b]] });
+    const deals = state(r).deals;
+    expect(deals[0]).toMatchObject({ a, b, host: true, best: shortestChain(g, a, b) });
+    const celtics = g.file.teams.indexOf("Boston Celtics");
+    for (const d of deals.slice(1)) {
+      expect(d.host).toBeUndefined();
+      for (const id of [d.a, d.b]) expect(g.groupsOf[g.at.get(id)!]!.some((i) => g.file.groups[i]![0] === celtics)).toBe(true);
+    }
+  });
+  it("says why it can't start: a pair that won't link, or too few pairs for the settings", () => {
+    const [a] = g.file.daily[0]!;
+    const bad = createRoom(setup({ degPairs: [[a, a]] }), "Ann") as Made;
+    joinRoom(bad.room.code, "Bo");
+    expect(startRoom(bad.room, bad.seat.token)).toEqual({ error: "Pick two different people" });
+    const tiny = g.file.teams.map((t, i) => [t, g.file.groups.filter((x) => x[0] === i).length] as const).sort((x, y) => x[1] - y[1])[0]![0];
+    const few = createRoom(setup({ degTeam: tiny, degLevel: "easy", degEra: 2010, degRounds: 8 }), "Cy") as Made;
+    joinRoom(few.room.code, "Di");
+    expect(startRoom(few.room, few.seat.token)).toMatchObject({ error: expect.stringMatching(/^Only \d+ pairs? fits? those settings/) });
+  });
   it("plays films, and takes turns between topics when the host picks both", () => {
     expect(sanitizeSetup(setup())!.mission.title).toBe("Six Degrees of Basketball");
     const made = createRoom({ format: "degrees", pool: "nba", pools: ["nba", "film"], opts: { degRounds: 3 } }, "Ann") as Made;

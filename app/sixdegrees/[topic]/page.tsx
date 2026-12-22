@@ -11,9 +11,21 @@ import { addLink, chainDay, dailyPair, giveUp, linksOf, MAX_LINKS, shortestChain
 import { CHAIN_TOPICS, loadChain } from "../../topicDraft/chain/topics";
 import { ChainPicker, ChainSteps, ChainTarget, focusPicker, nameIn, pickNote } from "../ChainBoard";
 import { DegreeSky } from "../DegreeSky";
+import { OwnPair, PairSettings, pickLabel } from "../PairSettings";
+import { dealPairs, pairKey, type ChainPick } from "../../topicDraft/chain/deal";
+import { newSeed } from "../../topicDraft/rng";
 import { chainStreak, countLinks, countMisses, dateOf, saveChain, savedChain, shareChain } from "../saved";
 
-type Game = { g: ChainGraph; day: number; practice: boolean; run: ChainRun; /** A shortest chain for this pair, shown at the end. */ best: string[] };
+type Game = { g: ChainGraph; day: number; practice: boolean; run: ChainRun; /** A shortest chain for this pair, shown at the end. */ best: string[]; /** Practice: the settings it was dealt to, or "your pair". */ label?: string | null };
+
+/** The player's practice settings, kept per topic on this device. */
+const pickKey = (topic: string) => `toppic:sd:pick:${topic}`;
+function loadPick(topic: string): ChainPick {
+  try { const p = JSON.parse(localStorage.getItem(pickKey(topic)) ?? "{}"); return p && typeof p === "object" ? p : {}; } catch { return {}; }
+}
+function savePick(topic: string, p: ChainPick) {
+  try { localStorage.setItem(pickKey(topic), JSON.stringify(p)); } catch { /* storage blocked: settings last this visit */ }
+}
 
 const gameOf = (g: ChainGraph, day: number, practice: boolean, run: ChainRun): Game => ({ g, day, practice, run, best: shortestChain(g, run.a, run.b)! });
 function daily(topic: string, g: ChainGraph): Game {
@@ -32,6 +44,11 @@ export default function SixDegreesGame() {
   const [note, setNote] = useState<{ text: string; bad: boolean } | null>(null);
   const [quitting, setQuitting] = useState(false);
   const [copied, setCopied] = useState(false);
+  /** The practice settings panel is open. */
+  const [tuning, setTuning] = useState(false);
+  /** Read from this device the first time the panel or a practice pair needs them. */
+  const [saved, setSettings] = useState<ChainPick | null>(null);
+  const [noPair, setNoPair] = useState(false);
   const verdict = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -77,10 +94,16 @@ export default function SixDegreesGame() {
     if (!next.over) focusPicker();
   };
   const restart = (next: Game) => { setGame(next); setNote(null); setQuitting(false); setCopied(false); window.scrollTo(0, 0); };
-  const practise = () => {
-    const pairs = g.file.practice.filter(([a, b]) => a !== run.a || b !== run.b);
-    restart(gameOf(g, day, true, startChain(pairs[Math.floor(Math.random() * pairs.length)]!)));
+  /** A practice pair dealt to the player's settings, never the one just played. */
+  const settings = (): ChainPick => saved ?? loadPick(topic);
+  const practise = (p = settings()) => {
+    const now = pairKey([run.a, run.b]), [next] = dealPairs(g, p, 1, newSeed(), (k) => k === now);
+    if (!next) { setTuning(true); setNoPair(true); return; }
+    setTuning(false);
+    setNoPair(false);
+    restart({ ...gameOf(g, day, true, startChain([next.a, next.b])), label: pickLabel(p) });
   };
+  const changePick = (p: ChainPick) => { setSettings(p); savePick(topic, p); setNoPair(false); };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(shareChain(run, best.length - 1, `TopPic Six Degrees of ${meta.of} ${practice ? "practice" : `#${day}`}`));
@@ -95,11 +118,24 @@ export default function SixDegreesGame() {
       <Link href="/trivia" className="ct-back">&lt; All trivia</Link>
       <header className="ct-sign dc-sign">
         <div>
-          <p className="eyebrow">{practice ? "Practice, not saved" : `Daily #${day}`}</p>
+          <p className="eyebrow">{practice ? `Practice${game.label ? ` · ${game.label}` : ""}, not saved` : `Daily #${day}`}</p>
           <h1>Six Degrees of {meta.of}</h1>
         </div>
       </header>
 
+      {tuning ? (
+        <section className="sd-tune px-box" aria-labelledby="sd-tune-title">
+          <h2 id="sd-tune-title">Practice your way</h2>
+          <PairSettings g={g} pick={settings()} onChange={changePick} />
+          {noPair && <p className="sd-none" role="alert">No pair fits all of these. Try an easier era, another team or Hard.</p>}
+          <div className="ct-actions">
+            <PixelButton variant="gold" onClick={() => practise()}>Deal a pair</PixelButton>
+            <PixelButton variant="alt" onClick={() => { setTuning(false); setNoPair(false); }}>Back</PixelButton>
+          </div>
+          <h3>Or pick your own two</h3>
+          <OwnPair g={g} meta={meta} most={MAX_LINKS} action="Play this pair" onPair={(a, b) => { setTuning(false); restart({ ...gameOf(g, day, true, startChain([a, b])), label: "your pair" }); }} />
+        </section>
+      ) : <>
       <DegreeSky from={name(run.a)} to={name(run.b)} links={links} best={best.length - 1} state={run.won ? "won" : run.over ? "lost" : "open"} />
 
       {run.over ? (
@@ -109,12 +145,14 @@ export default function SixDegreesGame() {
           {!practice && <div className="mt-2"><DailyCompare game={`chain:${topic}`} day={dateOf(day)} score={run.won ? (best.length - 1) / links : 0} unit="share of the shortest chain" detail={{ ...(run.won ? { chain: run.chain } : {}), misses: run.misses }} /></div>}
           <div className="ct-actions">
             <PixelButton variant="gold" onClick={copy}>{copied ? "Copied" : "Share result"}</PixelButton>
-            <PixelButton variant="alt" onClick={practise}>{practice ? "Another pair" : "Practice pair"}</PixelButton>
+            <PixelButton variant="alt" onClick={() => practise()}>{practice ? "Another pair" : "Practice pair"}</PixelButton>
+            <PixelButton variant="alt" onClick={() => setTuning(true)}>Customize</PixelButton>
             {practice && <PixelButton variant="alt" onClick={() => restart(daily(topic, g))}>Today&apos;s pair</PixelButton>}
           </div>
         </section>
       ) : (
-        <p className="px-note m-1">Name a {meta.mate} of the last {meta.person} each time: {meta.rule}. Reach <b>{name(run.b)}</b> in as few links as you can.</p>
+        <p className="px-note m-1">Name a {meta.mate} of the last {meta.person} each time: {meta.rule}. Reach <b>{name(run.b)}</b> in as few links as you can.{" "}
+          <button type="button" className="sd-tune-link" onClick={() => setTuning(true)}>{practice ? "Change the settings" : "Or practice your way"}</button></p>
       )}
 
       <ol className="dc-chain" aria-label={run.over ? "Your chain" : "Chain so far"}>
@@ -138,6 +176,7 @@ export default function SixDegreesGame() {
           <ol className="dc-chain"><ChainSteps g={g} ids={best} end={run.b} /></ol>
         </section>
       )}
+      </>}
     </>,
   );
 }

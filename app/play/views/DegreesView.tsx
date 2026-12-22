@@ -75,7 +75,7 @@ export function DegreesView({ ctl }: { ctl: GameCtl }) {
       <div className={`party-page dg-page sd-page ${tv ? "tv" : ""}`}>
         <header className="party-sign dg-sign dc-sign">
           <div>
-            <p className="eyebrow">Six Degrees of {meta.of}</p>
+            <p className="eyebrow">Six Degrees of {meta.of}{deal.host ? " · the host's pair" : ""}</p>
             <h1>{degPhase(s)}</h1>
           </div>
           {clock && <PartyClock deadline={clock.deadline} offset={ctl.offset} total={clock.total} />}
