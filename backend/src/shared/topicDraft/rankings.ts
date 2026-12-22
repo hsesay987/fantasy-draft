@@ -31,7 +31,7 @@ export const GAME_TITLES: Record<FormatId, string> = {
   snake: "Classic Draft", auction: "Auction", loadout: "Loadout", position: "Positions", blind: "Blind Rank", spin: "Spin Draft",
   keep: "Keep or Delete", feud: "Hot Air", jeopardy: "Summit", imposter: "Imposter", vote: "Vote Games", insync: "In-Sync",
   partytrivia: "Party Trivia", mafia: "Mafia", vowelparty: "Vowel Party", pecking: "Pecking Order", sayless: "Say Less",
-  npat: "Name Place Animal Thing", dodge: "Miss Me With That…", toprung: "Top Rung", mindlink: "Mind Link", degrees: "Six Degrees of…", turncoat: "Turncoat", vowelplay: "Vowel Play",
+  npat: "Name Place Animal Thing", dodge: "Miss Me With That…", toprung: "Top Rung", mindlink: "Mind Link", degrees: "Six Degrees of…", turncoat: "Turncoat", punchline: "Punch Line", vowelplay: "Vowel Play",
 };
 
 /** Topics made of other topics: they have no things of their own to rank. */

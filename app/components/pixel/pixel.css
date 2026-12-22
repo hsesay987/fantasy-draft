@@ -1864,6 +1864,53 @@ button.tn-slot:hover { background: var(--px-rose); }
 .screen-board .tc-page .dg-scores { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 @media (prefers-reduced-motion: reduce) { .tc-mic canvas, .tc-half li.up .who, .tc-half li.out .real { animation: none; } }
 
+/* Punch Line: a comedy club. Cream joke cards on a plum curtain, a gold card for questions about the room. */
+.pixel[data-world="punchline"] { --px-bg: #1e0f26; --px-bg2: #2a1236; --px-panel: #3b1a4a; --px-panel2: #55286a; --px-ink: #0d0612; --px-fg: #fff4fb; --px-dim: #d6bfd9; --px-lav: #ffb3d6; --px-rose: #ff5f8f; --px-gold: #ffd23f; --px-mint: #6fe3a5; --px-sky: #58c4ff; --px-violet: #a65fd1; --pl-pink: #ff5fa2; }
+.pl-sign { background: repeating-linear-gradient(90deg, #6b1d4a 0 18px, #5a1740 18px 36px); box-shadow: 0 0 0 4px var(--px-ink), inset 0 3px 0 0 #ffffff33, inset 0 -3px 0 0 #00000055; margin: 4px; }
+.pl-card { display: grid; gap: 6px; margin: 4px; padding: 16px 14px 18px; color: #241424; background: #fff6e8; box-shadow: 0 0 0 4px var(--px-ink), 6px 6px 0 4px #00000055, inset 0 -5px 0 #e6d3b8; transform: rotate(-1deg); }
+.pl-card.who { background: var(--px-gold); box-shadow: 0 0 0 4px var(--px-ink), 6px 6px 0 4px #00000055, inset 0 -5px 0 #c9a21f; transform: rotate(1deg); }
+.pl-kind { margin: 0; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: #8a3a6a; }
+.pl-card.who .pl-kind { color: #6b4a00; }
+.pl-text { margin: 0; font-size: 29px; line-height: 1.08; text-wrap: balance; overflow-wrap: anywhere; }
+.pl-write { display: grid; gap: 8px; margin: 4px; }
+.pl-write textarea { width: 100%; min-height: 76px; padding: 10px; border: 0; resize: none; font: 400 24px/1.1 var(--px-body); color: var(--px-ink); background: #fff; box-shadow: 0 0 0 4px var(--px-ink), inset 0 4px 0 #00000014; }
+.pl-write textarea:focus-visible { outline: 3px solid var(--px-mint); outline-offset: 4px; }
+.pl-write-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pl-count { font-size: 18px; color: var(--px-dim); }
+.pl-mine { margin: 0 4px; font-size: 20px; color: var(--px-dim); overflow-wrap: anywhere; }
+.pl-mine b, .pl-best b { font-weight: 400; color: var(--px-gold); }
+.pl-answers { display: grid; gap: 10px; margin: 4px; padding: 0; list-style: none; }
+.pl-answer-row { display: flex; gap: 8px; align-items: stretch; }
+.pl-answer { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 58px; padding: 10px 12px; border: 0; text-align: left; font: 400 23px/1.1 var(--px-body); color: #241424; background: #fff6e8; box-shadow: 0 0 0 3px var(--px-ink), inset 0 -4px 0 #e6d3b8; cursor: pointer; }
+.pl-answer .t { min-width: 0; overflow-wrap: anywhere; }
+.pl-answer .tag { flex: none; padding: 2px 6px; font-size: 15px; color: var(--px-fg); background: var(--px-panel2); }
+.pl-answer.on { background: var(--pl-pink); color: #1e0812; box-shadow: 0 0 0 3px var(--px-ink), 0 0 0 6px var(--px-gold); }
+.pl-answer:disabled { cursor: default; }
+.pl-answer:disabled:not(.on) { filter: saturate(.6) brightness(.82); }
+.pl-answer.struck .t { text-decoration: line-through; opacity: .55; }
+.pl-answer:focus-visible, .pl-person:focus-visible, .pl-strike:focus-visible { outline: 3px solid var(--px-mint); outline-offset: 4px; }
+.pl-strike { flex: none; padding: 0 10px; border: 0; font: 400 17px/1 var(--px-body); color: #fff; background: #8c2340; box-shadow: 0 0 0 3px var(--px-ink); cursor: pointer; }
+.pl-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 4px; }
+.pl-person { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 56px; padding: 8px; border: 0; text-align: left; font: 400 22px/1.05 var(--px-body); color: var(--px-fg); background: var(--px-panel2); box-shadow: 0 0 0 3px var(--px-ink), inset 0 3px 0 #ffffff22; cursor: pointer; }
+.pl-person .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-person.on { color: #1e0812; background: var(--px-gold); box-shadow: 0 0 0 3px var(--px-ink), 0 0 0 6px var(--pl-pink); }
+.pl-results { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pl-results li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 8px; background: var(--px-ink); }
+.pl-results .t { font-size: 21px; line-height: 1.1; overflow-wrap: anywhere; }
+.pl-results .by { grid-column: 1; font-size: 17px; color: var(--px-dim); }
+.pl-results b { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-weight: 400; color: var(--px-gold); }
+.pl-results li.top { box-shadow: inset 0 0 0 3px var(--px-gold); }
+.pl-results li.me .by { color: var(--px-lav); }
+.pl-results li.struck .t { color: var(--px-dim); font-style: italic; }
+.pl-best { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pl-best li { display: grid; gap: 2px; padding: 6px 8px; background: var(--px-ink); font-size: 19px; line-height: 1.1; overflow-wrap: anywhere; }
+.pl-best span { color: var(--px-dim); }
+.pixel .pl-page .dg-next { justify-self: stretch; }
+.screen-board .pl-page { max-width: none; padding-bottom: 8px; }
+.screen-board .pl-page > .party-sign, .screen-board .pl-page > .pl-scores { display: none; } /* the screen has its own */
+.screen-board .pl-page .dg-scores { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+@media (prefers-reduced-motion: reduce) { .pl-card, .pl-card.who { transform: none; } }
+
 /* Six Degrees solo: practice your way. Restyles PairSettings' plain classes for the pixel world. */
 .sd-tune { display: grid; gap: 14px; padding: 14px; }
 .sd-tune h2 { font-size: 17px; line-height: 1.4; color: var(--px-gold); }

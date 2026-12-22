@@ -13,6 +13,7 @@ import { DODGE_DECKS } from "../topicDraft/dodge/decks";
 import { mixTitle } from "../topicDraft/party/mixTitle";
 import { deckKindFor, isPick } from "./communityPicks";
 import { TURNCOAT_POOL } from "../topicDraft/turncoat/questions";
+import { PUNCH_POOL } from "../topicDraft/punchline/cards";
 import { MINDLINK_POOL, poolTitleFor } from "../topicDraft/party/pools";
 import { VOWEL_TOPICS } from "../topicDraft/party/vowelTopics";
 import { hasTrivia } from "../topicDraft/trivia";
@@ -47,6 +48,7 @@ export function topicOptions(format: FormatId): TopicOption[] {
     case "degrees": return CHAIN_TOPICS.map((t) => ({ id: t.id, title: t.of }));
     case "mindlink": return [{ id: MINDLINK_POOL, title: poolTitleFor("mindlink", MINDLINK_POOL) }]; // no topic: one fixed word source
     case "turncoat": return [{ id: TURNCOAT_POOL, title: poolTitleFor("turncoat", TURNCOAT_POOL) }]; // no topic: one question bank
+    case "punchline": return [{ id: PUNCH_POOL, title: poolTitleFor("punchline", PUNCH_POOL) }]; // no topic: one card bank
     case "mafia":
     case "loadout": return [];
     default: return CATEGORIES.filter((c) => !c.hidden && formatsFor(c.id).includes(format)).map((c) => ({ id: c.id, title: c.title }));
@@ -60,7 +62,7 @@ export function fixedTopic(format: FormatId): TopicOption | null {
 }
 
 /** Drafts play from one topic; party games can mix several. */
-export const singleTopic = (format: FormatId) => !["imposter", "vote", "insync", "partytrivia", "pecking", "sayless", "vowelplay", "vowelparty", "dodge", "toprung", "mindlink", "degrees", "turncoat"].includes(format);
+export const singleTopic = (format: FormatId) => !["imposter", "vote", "insync", "partytrivia", "pecking", "sayless", "vowelplay", "vowelparty", "dodge", "toprung", "mindlink", "degrees", "turncoat", "punchline"].includes(format);
 
 /** The topic a game's setup starts on when nothing else applies. */
 export function defaultTopic(format: FormatId): string | null {
@@ -102,5 +104,5 @@ export function topicTitle(format: FormatId, pools: string[] | null | undefined,
 }
 
 /** Party games the host sets up on PartySetup (every party format); drafts use SetupScreen. */
-export const usesPartySetup = (format: string): format is Extract<FormatId, "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink" | "degrees" | "turncoat"> =>
+export const usesPartySetup = (format: string): format is Extract<FormatId, "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink" | "degrees" | "turncoat" | "punchline"> =>
   PARTY_FORMATS.has(format as FormatId);

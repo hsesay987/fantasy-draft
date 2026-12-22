@@ -33,6 +33,7 @@ export const THEMES: Record<string, GameTheme> = {
   dodge: t("#ffb347", "#5a1f0c", "#4cc9f0"),
   "toppic-cards": t("#ff7a9c", "#3b0f2e", "#ffd23f"),
   turncoat: t("#f08a4b", "#10243f", "#58c4ff"),
+  "punch-line": t("#ff5fa2", "#2a1236", "#ffd23f"),
   "mind-link": t("#a8e86b", "#0f3b2a", "#4cc9f0"),
 };
 

@@ -189,7 +189,13 @@ export const LANDINGS: Landing[] = [
     description: "Everyone argues their side of a silly question, but one player is secretly arguing the side they don't believe. Free party game for 4 to 10 players.",
     about: ["Turncoat starts with an everyday question, like whether to tell a friend their band is awful. Everyone secretly picks a side, then one player's phone tells them to argue the other one.", "Each player gets 20 seconds to make their case, then the room argues it out and votes for the turncoat. Spot them for 2 points, or fool everyone for 3."],
     aka: ["debate party game", "bluffing argument game", "who is lying game"],
+  },  {
+    slug: "punch-line", ids: ["punchline"], seoTitle: "Punch Line: The Party Game Where Everyone Writes the Joke",
+    description: "Everyone writes the funniest answer to a card, then votes for the best one without knowing who wrote it. Free party game for 3 to 12 players.",
+    about: ["Punch Line deals a card, like the worst thing to hear from your pilot. Everyone writes an answer on their phone, then all the answers show up with no names on them.", "Vote for your favourite, but never your own. Every vote is a point and the room's top answer earns 2 more. Every third card asks about the people in the room instead."],
+    aka: ["funny answer party game", "write the funniest answer game", "online party game for friends"],
   },
+
   {
     slug: "toppic-cards", ids: ["cards"], seoTitle: "TopPic Cards: Play Your Best Character Card",
     description: "Everyone plays the character card that best finishes the prompt. An AI judge, a vote or a rotating judge picks the winner. Free, up to 20 players.",

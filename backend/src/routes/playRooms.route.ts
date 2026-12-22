@@ -5,6 +5,7 @@ import { Router } from "express";
 import { newSeed, shuffle } from "../shared/topicDraft/rng";
 import { poolsOf } from "../shared/play/types";
 import { normalizeClue } from "../shared/topicDraft/party/clueText";
+import { cleanAnswer, MAX_ANSWER } from "../shared/topicDraft/formats/punchline";
 import { BANK_CATEGORIES } from "../shared/topicDraft/formats/toprung";
 import { sanitizeSetup, act, backToLobby, createRoom, getRoom, isHost, joinRoom, leaveRoom, needsQuiz, seatFor, seenIn, seenSeat, setGame, setScreen, setStatLink, snapshot, startRoom, startTournament, endTournament, hostToken, kickSeat, handHost, endGame, publicRooms, seatInfo, setListing, shouldAutoStart, roomHostInfo, type Joiner } from "../services/playRooms";
 import crypto from "crypto";
@@ -418,6 +419,13 @@ router.post("/:code/action", async (req, res) => {
     const text = req.body.action.text;
     if (typeof text !== "string" || text.length > 60) return res.status(400).json({ ok: false, error: "Invalid answer" });
     const mod = await moderate([normalizeClue(text)]);
+    if (!mod.ok) return res.status(400).json({ ok: false, error: mod.reason });
+  }
+  // Punch Line answers are shown to the whole room.
+  if (req.body?.action?.type === "answer" && room.setup?.format === "punchline") {
+    const text = req.body.action.text;
+    if (typeof text !== "string" || text.length > MAX_ANSWER * 2) return res.status(400).json({ ok: false, error: "That answer is too long" });
+    const mod = await moderate([cleanAnswer(text)]);
     if (!mod.ok) return res.status(400).json({ ok: false, error: mod.reason });
   }
   const r = act(room, req.body?.token, req.body?.action);

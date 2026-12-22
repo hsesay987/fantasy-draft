@@ -265,6 +265,7 @@ export const FORMAT_WHY: Record<FormatId, string> = {
   mindlink: "Type one word that links them all, until the room thinks alike",
   degrees: "Link two people in the fewest steps, all at once",
   turncoat: "Argue your side, and find the one who is faking theirs",
+  punchline: "Write the funniest answer, then vote for the best one",
 };
 
 /** Formats that make sense for a category (Loadout needs hero-ish items). */
