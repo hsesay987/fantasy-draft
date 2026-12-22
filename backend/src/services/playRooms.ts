@@ -307,7 +307,7 @@ const draftPoolOk = (pool: string) => CATALOG_META.some((m) => m.id === pool && 
 
 /** The allowed value closest to what was asked (ties go to the smaller one), or `d` when nothing usable was asked. */
 /** Six Degrees' rounds: the host's own pairs first, then pairs dealt to the room's settings. Says why when they can't all be filled. */
-function degreesDeals(topics: { topic: string; g: ChainGraph }[], setup: GameSetup, seen: string[]): { deals: ChainDeal[] } | { error: string } {
+function degreesDeals(topics: { topic: string; g: ChainGraph }[], setup: GameSetup, seen: string[]): { deals: ChainDeal[]; error?: undefined } | { error: string; deals?: undefined } {
   const o = setup.opts, rounds = o.degRounds ?? 5, own: ChainDeal[] = [];
   for (const [a, b] of o.degPairs ?? []) {
     const { topic, g } = topics[0]!, r = checkPair(g, a, b, PARTY_LINKS);
@@ -850,9 +850,10 @@ export function startRoom(room: Room, token: unknown, quiz?: QuizData): { ok: tr
   // Six Degrees: the pairs come with their answers, so they go into the game's state (which is redacted) and never the setup.
   const topics = setup.format === "degrees" ? (setup.pools?.length ? setup.pools : [setup.pool]).map((topic) => ({ topic, g: chainIfLoaded(topic)! })) : [];
   if (topics.some((t) => !t.g)) return { error: "Still loading the players. Try again in a moment" };
-  const deals = topics.length ? degreesDeals(topics, setup, room.seen) : undefined;
-  if (deals && "error" in deals) return deals;
-  const state = initGame(deals ? { ...setup, deals: deals.deals } : setup, Date.now());
+  const dealt = topics.length ? degreesDeals(topics, setup, room.seen) : undefined;
+  if (dealt?.error) return { error: dealt.error };
+  const deals = dealt?.deals;
+  const state = initGame(deals ? { ...setup, deals } : setup, Date.now());
   if (isDone(setup, state)) return { error: "No questions are available for this topic right now" }; // nothing to play
   if (room.status === "done") resetToLobby(room);
   room.setup = setup;
