@@ -20,6 +20,11 @@ function isPremiumUser(user: any) {
 // Room payloads go to every player in the room, so only these fields of each User leave the server.
 const PUBLIC_USER = { select: { id: true, name: true, username: true } } as const;
 
+// Tells lobby screens to reload the room after someone joins, leaves or is kicked.
+function pushRoomUpdate(code: string) {
+  getIo()?.to(`room:${code}`).emit("room:update");
+}
+
 const MAX_ROOM_PLAYERS = 20;
 type RoomSettings = {
   toppicState?: any;
@@ -239,6 +244,7 @@ router.post("/:code/join", authRequired, async (req: AuthedRequest, res) => {
       },
     });
 
+    pushRoomUpdate(code);
     const updated = await prisma.room.findUnique({
       where: { id: room.id },
       include: { participants: { include: { user: PUBLIC_USER } } },
@@ -291,6 +297,7 @@ router.post("/:code/leave", authRequired, async (req: AuthedRequest, res) => {
       return res.json({ ok: true, cancelled: true });
     }
 
+    pushRoomUpdate(code);
     return res.json({ ok: true });
   } catch (e: any) {
     console.error(e);
@@ -318,6 +325,7 @@ router.post("/:code/kick", authRequired, async (req: AuthedRequest, res) => {
     await prisma.roomParticipant.deleteMany({
       where: { roomId: room.id, userId: userIdToKick },
     });
+    pushRoomUpdate(code);
 
     const updated = await prisma.room.findUnique({
       where: { id: room.id },

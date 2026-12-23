@@ -4,6 +4,7 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 
 const calls: any[] = [];
+const emits: { to: string; event: string }[] = [];
 const room = { id: "r1", code: "ABC123", hostId: "u-1", settings: {}, participants: [{ userId: "u-1", user: { id: "u-1", name: "Tess" } }] };
 vi.mock("../lib/prisma", () => ({
   default: {
@@ -11,13 +12,14 @@ vi.mock("../lib/prisma", () => ({
       findUnique: async (args: any) => { calls.push(args); return room; },
       update: async (args: any) => { calls.push(args); return room; },
     },
-    roomParticipant: { deleteMany: async () => ({}) },
+    user: { findUnique: async ({ where }: any) => ({ id: where.id }) },
+    roomParticipant: { deleteMany: async () => ({}), create: async () => ({}), count: async () => 2 },
   },
 }));
 vi.mock("../middleware/auth", () => ({
-  authRequired: (req: any, _res: any, next: any) => { req.userId = "u-1"; next(); },
+  authRequired: (req: any, _res: any, next: any) => { req.userId = req.headers["x-user"] || "u-1"; next(); },
 }));
-vi.mock("../socket", () => ({ getIo: () => null }));
+vi.mock("../socket", () => ({ getIo: () => ({ to: (to: string) => ({ emit: (event: string) => { emits.push({ to, event }); } }) }) }));
 
 import router from "./room.route";
 
@@ -64,5 +66,30 @@ describe("room routes keep account fields private", () => {
     const users = calls.flatMap(userIncludes);
     expect(users.length).toBeGreaterThan(0);
     for (const u of users) expect(u).not.toBe(true);
+  });
+});
+
+// The lobby only polls slowly while its socket is up, so every change to who is in
+// the room must be pushed as room:update.
+describe("room routes push room:update when players change", () => {
+  const post = (path: string, user: string, body: unknown = {}) =>
+    fetch(`${base}/ABC123${path}`, { method: "POST", headers: { "content-type": "application/json", "x-user": user }, body: JSON.stringify(body) });
+
+  it("on join", async () => {
+    emits.length = 0;
+    expect((await post("/join", "u-2")).status).toBe(200);
+    expect(emits).toContainEqual({ to: "room:ABC123", event: "room:update" });
+  });
+
+  it("on leave", async () => {
+    emits.length = 0;
+    expect((await post("/leave", "u-2")).status).toBe(200);
+    expect(emits).toContainEqual({ to: "room:ABC123", event: "room:update" });
+  });
+
+  it("on kick", async () => {
+    emits.length = 0;
+    expect((await post("/kick", "u-1", { userId: "u-2" })).status).toBe(200);
+    expect(emits).toContainEqual({ to: "room:ABC123", event: "room:update" });
   });
 });

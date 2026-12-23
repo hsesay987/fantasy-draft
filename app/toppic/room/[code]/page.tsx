@@ -19,6 +19,7 @@ import {
 import { motion } from "motion/react";
 import { useAuth } from "@/app/hooks/useAuth";
 import { useSound } from "@/app/components/SoundProvider";
+import { useLivePoll } from "@/app/lib/useLivePoll";
 import {
   TopPicPool,
   TopPicPromptCard,
@@ -109,11 +110,10 @@ export default function TopPicRoomPage() {
 
   useEffect(() => {
     fetchRoom();
-    // poll for updates while active
-    const id = setInterval(fetchRoom, 4500);
-    return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, code]);
+  // This page has no socket, so it polls every 4.5s, but not while the tab is hidden.
+  useLivePoll(() => fetchRoom(), null, { fastMs: 4500, enabled: !!token });
 
   async function fetchRoom() {
     if (!token || !code) return;
