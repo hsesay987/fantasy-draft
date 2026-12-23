@@ -21,6 +21,16 @@ import {
   scoreCartoonShow,
 } from "../lib/scoring/cartoon";
 import { getIo } from "../socket";
+import { memoFor } from "../lib/memo";
+
+// Every NBA player with every season (about 5.4k players, 33k seasons). It only
+// changes when the data is re-seeded, so suggestions read one copy kept in memory
+// for 30 minutes instead of loading the whole table on every request. Treat it as
+// read-only: it is shared between requests.
+const nbaPlayersWithSeasons = memoFor(
+  () => prisma.nBAPlayer.findMany({ include: { seasonStats: true } }),
+  30 * 60_000
+);
 
 /* -------------------------------------------------------------------------- */
 /*                               NORMALIZE TEAM                               */
@@ -1685,9 +1695,7 @@ export async function getDraftSuggestions(draftId: string, limit = 5) {
 
   const draftedPlayerIds = new Set(draft.picks.map((p) => p.playerId));
 
-  const players = await prisma.nBAPlayer.findMany({
-    include: { seasonStats: true },
-  });
+  const players = await nbaPlayersWithSeasons();
 
   const scored: any[] = [];
 
