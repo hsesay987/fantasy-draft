@@ -25,10 +25,18 @@ export function FriendButton({ token, name }: { token: string; name: string }) {
   }, [token, name]);
 
   async function ask() {
+    // Show the result at once: accepting their request makes you friends, asking sends one.
+    // A failure puts the button back.
+    const before = state;
     setBusy(true);
+    setError(null);
+    setState(before === "asked" ? "friends" : "sent");
     const r = await friendsApi.ask(token, name);
     setBusy(false);
-    if (!r.ok) return setError(r.error);
+    if (!r.ok) {
+      setState(before);
+      return setError(r.error);
+    }
     setState(r.data.result === "friends" ? "friends" : "sent");
   }
 
