@@ -20,7 +20,7 @@ vi.mock("../services/daily.service", async (orig) => {
 });
 vi.mock("../services/npatJudge.instance", () => ({ cachedVerdict: async () => null }));
 vi.mock("../services/trivia.service", () => ({ getFeud: vi.fn(), getJeopardy: vi.fn(), isTriviaPool: () => false }));
-vi.mock("../services/costimation.service", () => ({ pickProducts: vi.fn(), prismaCostStore: {} }));
+vi.mock("../services/costimation.service", () => ({ pickProducts: vi.fn(), cachedPrismaCostStore: {} }));
 
 import router from "./daily.route";
 import { dayKey, npatPuzzle, npatRescore } from "../services/daily.service";

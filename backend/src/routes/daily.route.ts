@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { captureError } from "../lib/monitoring";
-import { pickProducts, prismaCostStore, type CostProductDto } from "../services/costimation.service";
+import { pickProducts, cachedPrismaCostStore, type CostProductDto } from "../services/costimation.service";
 import {
   ARCHIVE_EPOCH, chainResult, createNpatDailyCap, dayKey, dayNumber, isDailyGame, isResultGame, npatOverlay, npatPlays, npatRescore, npatPuzzle, peckingPuzzle, prismaDailyStore, puzzleFor, recordNpatDaily, statsOf,
   submitResult, topicFor, type DailyGame, type NpatPuzzle,
@@ -59,7 +59,7 @@ async function build(game: DailyGame, day: string) {
   if (game === "pecking") return peckingPuzzle(day);
   if (game === "npat") return npatPuzzle(day);
   if (game === "hotair") { const pool = topicFor(game, day); return { pool, surveys: await getFeud(pool, 5, []) }; }
-  return { products: pickFive(await pickProducts(prismaCostStore, { n: 120 })) };
+  return { products: pickFive(await pickProducts(cachedPrismaCostStore, { n: 120 })) };
 }
 
 /** Today's puzzle for a game: the same for everyone, all day. `?day=` opens a past one from the archive, as far back as the player's plan allows. */

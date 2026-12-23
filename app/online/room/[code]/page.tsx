@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Crown, Users, Play, X } from "lucide-react";
 import { useAuth } from "@/app/hooks/useAuth";
-import { io } from "socket.io-client";
+import { io, type Socket } from "socket.io-client";
+import { useLivePoll } from "@/app/lib/useLivePoll";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 const NFL_LINEUP = ["QB", "RB", "RB", "WR", "WR", "TE", "FLEX", "DEF"];
@@ -32,7 +33,7 @@ type Room = {
     user: {
       id: string;
       name?: string | null;
-      email: string;
+      username?: string | null;
     };
     isHost: boolean;
   }[];
@@ -262,9 +263,16 @@ export default function RoomLobbyPage() {
     }
 
     fetchRoom();
-    const interval = setInterval(fetchRoom, 3000); // polling fallback
-    return () => clearInterval(interval);
   }, [code, token, user?.id]);
+
+  // The server pushes room:update when players join, leave or are kicked. Poll every
+  // 3s only while the socket is down, and every 30s otherwise in case a push was missed.
+  const [socket, setSocket] = useState<Socket | null>(null);
+  useLivePoll(() => fetchRoom(), socket, { fastMs: 3000, enabled: !!token });
+  const fetchRoomRef = useRef(fetchRoom);
+  useEffect(() => {
+    fetchRoomRef.current = fetchRoom;
+  });
 
   /* -------------------- SOCKET.IO: FOLLOW DRAFT START -------------------- */
   useEffect(() => {
@@ -272,9 +280,14 @@ export default function RoomLobbyPage() {
     if (!code) return;
 
     const socket = io(API_URL);
+    setSocket(socket);
 
-    // Join this room's socket channel so we can be notified when draft starts
-    socket.emit("room:join", code);
+    // Join this room's socket channel so we can be notified when draft starts.
+    // Join again after every reconnect: the server forgets rooms when the socket drops.
+    const join = () => socket.emit("room:join", code);
+    join();
+    socket.on("connect", join);
+    socket.on("room:update", () => void fetchRoomRef.current());
 
     socket.on("room:draft-started", (payload: { draftId: string }) => {
       localStorage.setItem("activeRoomCode", String(code));
@@ -312,7 +325,7 @@ export default function RoomLobbyPage() {
 
     const seatAssignments = usedParticipants.map((p) => p.user.id);
     const seatDisplayNames = usedParticipants.map(
-      (p) => p.user.name || p.user.email
+      (p) => p.user.name || p.user.username || "Player"
     );
 
     const parsedPlayersPerTeam =
@@ -926,7 +939,7 @@ export default function RoomLobbyPage() {
               <div className="flex items-center gap-3">
                 <Users className="w-4 h-4 text-muted-foreground" />
                 <span className="text-sm">
-                  {p.user.name || p.user.email}
+                  {p.user.name || p.user.username || "Player"}
                   {isSelf && " (you)"}
                 </span>
                 {p.isHost && <Crown className="w-4 h-4 text-yellow-400" />}
