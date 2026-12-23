@@ -31,7 +31,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 type ScoringMode = "cpu" | "vote" | "judge";
 
 type Participant = {
-  user: { id: string; name?: string | null; email: string };
+  user: { id: string; name?: string | null; username?: string | null };
   isHost: boolean;
 };
 
@@ -346,7 +346,7 @@ export default function TopPicRoomPage() {
 
     const labelFor = (id: string, i: number) => {
       const p = participants.find((x) => x.user.id === id);
-      return `${p?.user.name || p?.user.email?.split("@")[0] || "Player"} #${i + 1}`;
+      return `${p?.user.name || p?.user.username || "Player"} #${i + 1}`;
     };
     const labels = entries.map(labelFor);
     setJudging(true);
@@ -696,7 +696,7 @@ export default function TopPicRoomPage() {
                   ([userId, submission]) => {
                     const name =
                       participants.find((p) => p.user.id === userId)?.user.name ||
-                      participants.find((p) => p.user.id === userId)?.user.email ||
+                      participants.find((p) => p.user.id === userId)?.user.username ||
                       "Player";
                     return (
                       <motion.div
@@ -771,7 +771,7 @@ export default function TopPicRoomPage() {
                   >
                     <div>
                       <div className="text-sm font-semibold">
-                        {p.user.name || p.user.email}
+                        {p.user.name || p.user.username || "Player"}
                       </div>
                       <div className="text-xs text-muted-foreground">
                         {p.isHost ? "Host" : "Player"}

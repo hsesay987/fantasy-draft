@@ -32,7 +32,7 @@ type Room = {
     user: {
       id: string;
       name?: string | null;
-      email: string;
+      username?: string | null;
     };
     isHost: boolean;
   }[];
@@ -312,7 +312,7 @@ export default function RoomLobbyPage() {
 
     const seatAssignments = usedParticipants.map((p) => p.user.id);
     const seatDisplayNames = usedParticipants.map(
-      (p) => p.user.name || p.user.email
+      (p) => p.user.name || p.user.username || "Player"
     );
 
     const parsedPlayersPerTeam =
@@ -926,7 +926,7 @@ export default function RoomLobbyPage() {
               <div className="flex items-center gap-3">
                 <Users className="w-4 h-4 text-muted-foreground" />
                 <span className="text-sm">
-                  {p.user.name || p.user.email}
+                  {p.user.name || p.user.username || "Player"}
                   {isSelf && " (you)"}
                 </span>
                 {p.isHost && <Crown className="w-4 h-4 text-yellow-400" />}
