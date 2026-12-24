@@ -190,8 +190,17 @@ export default function HomePage() {
     if (votedDraftIds.has(selectedDraft.id)) return;
 
     const voteValue = activeTeamIndex + 1;
+    const id = selectedDraft.id;
+    // Mark the vote at once; take it back if the server does not save it.
+    setVotedDraftIds((prev) => new Set(prev).add(id));
+    const undo = () =>
+      setVotedDraftIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
     try {
-      await fetch(`${API_URL}/drafts/${selectedDraft.id}/vote`, {
+      const res = await fetch(`${API_URL}/drafts/${id}/vote`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -199,12 +208,9 @@ export default function HomePage() {
         },
         body: JSON.stringify({ value: voteValue }),
       });
-      setVotedDraftIds((prev) => {
-        const next = new Set(prev);
-        next.add(selectedDraft.id);
-        return next;
-      });
+      if (!res.ok) undo();
     } catch (err) {
+      undo();
       console.error("Failed to submit vote", err);
     }
   };

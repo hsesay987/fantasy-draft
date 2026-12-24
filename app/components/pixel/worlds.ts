@@ -4,6 +4,8 @@
 // Named checkpoints mark the way; crossing one is a moment the game celebrates.
 import { LADDER, LEDGES, RUNGS } from "../../toprung/engine";
 import { LOOSE_KEY_PAL, LOOSE_KEY_ROWS, legendGlyph, typeGlyph } from "./sprites";
+import { ACTOR_COLORS } from "./colors";
+export { ACTOR_COLORS, playerColor } from "./colors";
 
 /** `value` is the fraction of the journey: 0 at the start, 1 at the end, below 0 for worlds with an underground. */
 export type Actor = { name: string; value: number; color?: string };
@@ -28,10 +30,6 @@ export type World = {
   /** Top-left of the camera window when it centres on a point, kept inside the map. */
   camera: (p: { x: number; y: number }) => { x: number; y: number };
 };
-
-export const ACTOR_COLORS = ["#ff4d6d", "#4cc9f0", "#ffd23f", "#3ddc97", "#fb923c", "#c084fc"];
-/** A player's color, fixed by their seat so it stays the same on every screen (game, results, flag). */
-export const playerColor = (players: string[], name: string) => ACTOR_COLORS[Math.max(0, players.indexOf(name)) % ACTOR_COLORS.length]!;
 
 // ---------- helpers ----------
 const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];

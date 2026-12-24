@@ -6,7 +6,7 @@ import type * as J from "../topicDraft/formats/jeopardy";
 import { useSound } from "../components/SoundProvider";
 import { PixelBox, PixelButton, PixelShell } from "../components/pixel/PixelUI";
 import { WorldScene } from "../components/pixel/WorldScene";
-import { playerColor } from "../components/pixel/worlds";
+import { playerColor } from "../components/pixel/colors";
 import { climbOf } from "./views/JeopardyView";
 import type { GameCtl } from "./useGame";
 import type { GameSetup } from "./types";

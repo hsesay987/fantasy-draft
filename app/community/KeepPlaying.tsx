@@ -66,10 +66,15 @@ export function KeepPlaying({ setup, room }: { setup: GameSetup; /** In a room: 
   };
   const rate = async (value: 1 | -1) => {
     if (!token) return setMsg("Sign in to vote.");
-    const r = await customApi.rate(token, slug, value);
-    if (!r.ok) return setMsg(r.error);
+    // Show the vote at once and put the old one back if the server refuses it.
+    const before = mine;
     setMine(value);
     setMsg("Thanks for voting.");
+    const r = await customApi.rate(token, slug, value);
+    if (!r.ok) {
+      setMine(before);
+      return setMsg(r.error);
+    }
   };
 
   const votable = game && !game.mine && game.status === "published";
