@@ -76,8 +76,6 @@ export const ASK_PAIRS: AskPair[] = [
   w("w-trip", "Where would you go on a honeymoon?", "Where would you go on a road trip?"),
 ];
 
-export const askPairOf = (id: string): AskPair | undefined => ASK_PAIRS.find((p) => p.id === id);
-
 /** The longest word answer kept. */
 export const ASK_WORD_MAX = 30;
 /** Number answers stay within this, so nobody fills the screen with digits. */

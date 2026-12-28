@@ -50,4 +50,3 @@ export const SCENARIOS: Scenario[] = [
   },
 ];
 
-export const scenarioById = (id: string) => SCENARIOS.find((s) => s.id === id);

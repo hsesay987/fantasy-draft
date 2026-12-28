@@ -1,6 +1,6 @@
 // NPAT dig's pure helpers for the room screens: the phase clock, the phase line, and the players ranked by depth.
 // Data-free on purpose: nothing here may import the answer lists (see npat/boundary.test).
-import type { DigAnswer, DigView } from "../../topicDraft/formats/npatDig";
+import type { DigView } from "../../topicDraft/formats/npatDig";
 import { categoryOf } from "../../topicDraft/npat/categories";
 import { DIG_ANSWER_MS, depthOf, JUDGE_MS, REEL_MS, VERDICT_MS, ZONES } from "../../topicDraft/npat/rules";
 import { own } from "../../topicDraft/party/own";

@@ -10,7 +10,7 @@ import { Sprite } from "../components/pixel/Sprite";
 import { WorldScene } from "../components/pixel/WorldScene";
 import { checkpointAt, LAUNCH } from "../components/pixel/worlds";
 import { loadBank, poolFor, type Bank } from "./data";
-import { ANY, BOTS, botGuess, BULLSEYE, closeness, CURRENCIES, currencyFor, digitsHint, money, priceIn, rangeHint, roundGain, shuffle, wheelFor, type CurrencyChoice, type Product } from "./game";
+import { ANY, BOTS, botGuess, BULLSEYE, closeness, CURRENCIES, currencyFor, digitsHint, money, priceIn, rangeHint, roundGain, wheelFor, type CurrencyChoice, type Product } from "./game";
 import { PixelWheel, WHEEL_COLORS, type WheelHandle } from "./PixelWheel";
 import { ProductPhoto } from "./ProductPhoto";
 

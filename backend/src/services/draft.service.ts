@@ -92,31 +92,6 @@ export type StatMode =
   | "career-avg"
   | "best-any";
 
-// export type DraftRules = {
-//   hallRule?: "any" | "only" | "none";
-//   maxPpgCap?: number | null;
-//   overallCap?: number | null;
-//   multiTeamOnly?: boolean;
-//   playedWithPlayerId?: string | null;
-
-//   peakMode?: StatMode; // legacy
-//   statMode?: StatMode; // canonical
-//   mode?: "classic" | "casual" | "free";
-
-//   participants?: number;
-//   playersPerTeam?: number;
-
-//   pickTimerSeconds?: number | null;
-//   autoPickEnabled?: boolean;
-
-//   allowRespinsWithoutPick?: boolean;
-
-//   eraFrom?: number;
-//   eraTo?: number;
-//   teamLandedOn?: string;
-
-//   savedState?: any;
-// };
 export type DraftRules = {
   hallRule?: "any" | "only" | "none";
   maxPpgCap?: number | null;
@@ -740,7 +715,6 @@ export async function cancelDraft(id: string) {
 
   const rules: DraftRules = (draft.rules as any) || {};
   const roomCode = (rules as any).roomCode as string | undefined;
-  const hostUserId = (rules as any).hostUserId as string | undefined;
   const io = getIo();
 
   await prisma.nBADraftPick.deleteMany({ where: { draftId: id } });
@@ -794,18 +768,6 @@ export async function saveDraftState(
     status,
     savedAt: new Date().toISOString(),
   });
-
-  // return prisma.draft.update({
-  //   where: { id },
-  //   data: { rules: mergedRules },
-  //   include: {
-  //     picks: {
-  //       include: { player: true },
-  //       orderBy: { slot: "asc" },
-  //     },
-  //     votes: true,
-  //   },
-  // });
 
   const saved = await prisma.draft.update({
     where: { id },
@@ -1613,10 +1575,6 @@ export async function addVote(draftId: string, value: number) {
   return prisma.vote.create({
     data: { draftId, value },
   });
-}
-
-export async function getDraftScore(draftId: string) {
-  return scoreDraft(draftId);
 }
 
 /* -------------------------------------------------------------------------- */

@@ -20,7 +20,6 @@ export const PECKING_BANDS: { name: string; at: number; mark?: string }[] = [
   { name: "High perch", at: 0.6 },
   { name: "Top of the pecking order", at: 0.8, mark: "Top perch" },
 ];
-export const peckingBand = (score: number) => [...PECKING_BANDS].reverse().find((b) => score >= b.at)!.name;
 /** One square per question: green from 80 points, yellow from 40, red below. */
 export const peckingSquare = (points: number) => (points >= 80 ? "🟩" : points >= 40 ? "🟨" : "🟥");
 
