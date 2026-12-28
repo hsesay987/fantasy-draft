@@ -170,7 +170,7 @@ model Room {
   participants RoomParticipant[]
 
   @@index([hostId])
-  @@index([isPublic, status])
+  @@index([isPublic, status, createdAt])
 }
 
 model RoomParticipant {
@@ -382,6 +382,7 @@ model Draft {
 
   @@index([ownerId, createdAt])
   @@index([gameId])
+  @@index([createdAt])
 }
 
 model DraftStyle {
@@ -778,46 +779,47 @@ model Mission {
 /// A player's own version of a game. `content` is checked by the shared rules in app/topicDraft/custom.ts
 /// before it is saved and again before it is published.
 model CustomGame {
-  id           String    @id @default(cuid())
+  id            String    @id @default(cuid())
   /// Short share code in the link: toppicgames.com/community/k3f9x2ab
-  slug         String    @unique
-  authorId     String
-  kind         String // "draft" | "summit" | "hotair"
-  title        String
-  description  String    @default("")
-  content      Json
-  status       String    @default("draft") // "draft" | "published" | "hidden" (by an admin) | "removed"
+  slug          String    @unique
+  authorId      String
+  kind          String // "draft" | "summit" | "hotair"
+  title         String
+  description   String    @default("")
+  content       Json
+  status        String    @default("draft") // "draft" | "published" | "hidden" (by an admin) | "removed"
   /// "public" games are listed; "unlisted" ones open only from their link.
-  visibility   String    @default("public")
-  plays        Int       @default(0)
-  likes        Int       @default(0)
-  dislikes     Int       @default(0)
-  reports      Int       @default(0)
+  visibility    String    @default("public")
+  plays         Int       @default(0)
+  likes         Int       @default(0)
+  dislikes      Int       @default(0)
+  reports       Int       @default(0)
   /// For grown-ups (swearing, crude or sexual jokes). Hidden from listings unless the viewer asks for it.
-  mature       Boolean   @default(false)
+  mature        Boolean   @default(false)
   /// Who said so: "author" | "filter" | "admin". An admin's call stands until the content changes.
-  matureSource String?
+  matureSource  String?
   /// When an admin last looked at it. Any change to a published game clears it.
-  reviewedAt   DateTime?
+  reviewedAt    DateTime?
   /// When an admin added it to the game as a "Community pick". An edit, unpublish, 18+ label or hide clears it.
-  featuredAt   DateTime?
+  featuredAt    DateTime?
   /// The AI question check: [{n, problem, note}] per flagged question; null until it has run. Cleared by any edit.
-  aiFlags      Json?
-  aiFlagCount  Int       @default(0)
-  aiCheckedAt  DateTime?
+  aiFlags       Json?
+  aiFlagCount   Int       @default(0)
+  aiCheckedAt   DateTime?
   /// The internal tag: "community" for a player's creation (shows the Community badge), "official" once an admin says so.
-  source       String    @default("community")
+  source        String    @default("community")
   /// When an admin pre-approved it for tournament lineups. Any change, an 18+ label, hiding or unpublishing clears it.
   preApprovedAt DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  publishedAt  DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  publishedAt   DateTime?
 
   author      User               @relation(fields: [authorId], references: [id])
   ratings     CustomGameRating[]
   reportItems CustomGameReport[]
 
   @@index([status, visibility, plays])
+  @@index([status, visibility, likes])
   @@index([status, visibility, publishedAt])
   @@index([authorId, updatedAt])
   @@index([status, reviewedAt])
@@ -918,6 +920,7 @@ model RankList {
   reportItems RankListReport[]
 
   @@index([kind, status, publishedAt])
+  @@index([kind, status, votes])
   @@index([authorId, updatedAt])
 }
 
