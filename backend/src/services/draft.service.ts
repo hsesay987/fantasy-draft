@@ -1410,44 +1410,7 @@ export async function scoreDraft(draftId: string): Promise<ScoreResponse> {
       team.totalYards += choice.statLine.yards ?? 0;
     }
 
-    const teamList = Array.from(teams.values()).map((t) => ({
-      participant: t.participant,
-      teamScore: t.totalScore,
-      totalPpg: t.totalYards,
-      totalRating: t.totalScore / Math.max(1, t.picks.length),
-      picks: t.picks,
-    }));
-
-    let winner: number | undefined;
-    if (teamList.length > 1) {
-      winner = teamList.reduce((best, curr) =>
-        curr.teamScore > best.teamScore ? curr : best
-      ).participant;
-    }
-
-    if (winner && draft.gameId && draft.ownerId) {
-      await prisma.gameResult.create({
-        data: {
-          gameId: draft.gameId,
-          userId: draft.ownerId,
-          score: teamList.find((t) => t.participant === winner)?.teamScore ?? 0,
-        },
-      });
-    }
-
-    const allPicks = teamList.flatMap((t) => t.picks);
-    return {
-      draftId,
-      teamScore: teamList.reduce((s, t) => s + t.teamScore, 0),
-      avgScore:
-        teamList.reduce((s, t) => s + t.totalRating, 0) /
-        Math.max(1, teamList.length),
-      totalPpg: teamList.reduce((s, t) => s + t.totalPpg, 0),
-      perPlayerScores: allPicks,
-      teams: teamList,
-      winner,
-      ruleWarnings: [],
-    };
+    return finishScore(draft, Array.from(teams.values(), ({ totalYards, ...t }) => ({ ...t, totalPpg: totalYards })));
   }
 
   const eraCtx: NbaEraContext = {
@@ -1522,8 +1485,15 @@ export async function scoreDraft(draftId: string): Promise<ScoreResponse> {
     team.totalPpg += choice.statLine.ppg;
   }
 
-  /* --------------------- build response --------------------- */
-  const teamList = Array.from(teams.values()).map((t) => ({
+  return finishScore(draft, [...teams.values()]);
+}
+
+/** Totals for each team, the winner (its score is saved to the owner's results) and every pick's score. */
+async function finishScore(
+  draft: { id: string; gameId: string | null; ownerId: string | null },
+  teams: { participant: number; picks: any[]; totalScore: number; totalPpg: number }[]
+) {
+  const teamList = teams.map((t) => ({
     participant: t.participant,
     teamScore: t.totalScore,
     totalPpg: t.totalPpg,
@@ -1531,17 +1501,12 @@ export async function scoreDraft(draftId: string): Promise<ScoreResponse> {
     picks: t.picks,
   }));
 
-  let winner: number | undefined;
-  if (teamList.length > 1) {
-    winner = teamList.reduce((best, curr) =>
-      curr.teamScore > best.teamScore ? curr : best
-    ).participant;
-  }
+  const winner =
+    teamList.length > 1
+      ? teamList.reduce((best, curr) => (curr.teamScore > best.teamScore ? curr : best)).participant
+      : undefined;
 
-  // After computing teamList and winner inside scoreDraft:
   if (winner && draft.gameId && draft.ownerId) {
-    // basic: credit owner with teamScore / avgScore
-    // Or, if you later track which user is which participant, map them properly.
     await prisma.gameResult.create({
       data: {
         gameId: draft.gameId,
@@ -1551,16 +1516,12 @@ export async function scoreDraft(draftId: string): Promise<ScoreResponse> {
     });
   }
 
-  const allPicks = teamList.flatMap((t) => t.picks);
-
   return {
-    draftId,
+    draftId: draft.id,
     teamScore: teamList.reduce((s, t) => s + t.teamScore, 0),
-    avgScore:
-      teamList.reduce((s, t) => s + t.totalRating, 0) /
-      Math.max(1, teamList.length),
+    avgScore: teamList.reduce((s, t) => s + t.totalRating, 0) / Math.max(1, teamList.length),
     totalPpg: teamList.reduce((s, t) => s + t.totalPpg, 0),
-    perPlayerScores: allPicks,
+    perPlayerScores: teamList.flatMap((t) => t.picks),
     teams: teamList,
     winner,
     ruleWarnings: [],

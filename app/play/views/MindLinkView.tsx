@@ -13,29 +13,15 @@ import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 import { isStartVote, mlClock, mlHeadline, mlPhase, mlRanked } from "./mindBoard";
 import { Chain, Reveal, Standings, WordChips } from "./mindParts";
-import { makeSaver, type Saver } from "./npatSaver";
 import { canMoveOn, LeaveGame, PartyActions, PartyClock, WaitingForHost } from "./partyBits";
 import { timeUp } from "./toprungBoard";
+import { NOT_SENT, useServerNow, useTypedAnswer } from "./useTypedAnswer";
 
-type Dispatch = GameCtl["dispatch"];
 type Play = ReturnType<typeof useSound>["play"];
 
-const NOT_SENT = "Not saved, try again";
 /** Unkept picks are sent this long before the vote clock ends, so they land before the server closes the vote. */
 const VOTE_SEND_EARLY_MS = 500;
 const TITLE = "Mind Link";
-
-/** The server clock, read every 250 ms from the latest offset (at once when the offset changes). */
-function useServerNow(offset: number): number {
-  const [now, setNow] = useState(() => Date.now() + offset);
-  useEffect(() => {
-    const tick = () => setNow(Date.now() + offset);
-    const first = setTimeout(tick, 0);
-    const id = setInterval(tick, 250);
-    return () => { clearTimeout(first); clearInterval(id); };
-  }, [offset]);
-  return now;
-}
 
 export function MindLinkView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
   const { play } = useSound();
@@ -128,90 +114,28 @@ export function MindLinkView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
 const gainLine = (n: number) => (n > 0 ? `+${n} for you this round.` : "No points for you this round.");
 
 /**
- * A player's start word or answer: saved a moment after typing stops (each save replaces the last), sent when the
- * clock runs out, and locked in with Lock in. The clock is the server's: it re-arms when the offset is corrected and
- * neither closes the box nor sends anything while the game is paused.
+ * A player's start word or answer, saved as they type and locked in with Lock in. The box stays open while the game
+ * is paused.
  */
 function AnswerDesk({ s, here, me, ctl, play }: { s: MLView; here: string[]; me: string; ctl: GameCtl; play: Play }) {
-  const dispatch: Dispatch = ctl.dispatch;
-  const paused = !!ctl.paused;
-  const [text, setText] = useState(() => s.mine);
-  const textRef = useRef(text);
-  const sent = useRef(text);
-  const inflight = useRef<Promise<boolean> | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [locking, setLocking] = useState(false);
   const locked = s.locked.includes(me);
-  const deadline = mlClock(s)?.deadline ?? s.phaseAt;
-  const now = useServerNow(ctl.offset);
-  const expired = timeUp(deadline, now, paused);
-  const input = useRef<HTMLInputElement>(null);
-  useEffect(() => { input.current?.focus(); }, []);
-
-  const send = (): Promise<boolean> | null => {
-    const t = textRef.current;
-    if (t === sent.current) return inflight.current;
-    const before = sent.current;
-    sent.current = t;
-    const p: Promise<boolean> = Promise.resolve(dispatch({ type: "answer", by: me, text: t })).then((r) => {
-      if (inflight.current === p) inflight.current = null;
-      if (r && !r.ok) {
-        if (sent.current === t) sent.current = before;
-        setError(r.error && r.error !== "Not allowed right now" ? r.error : NOT_SENT);
-        return false;
-      }
-      setError(null);
-      return true;
-    });
-    inflight.current = p;
-    return p;
-  };
-  const sendRef = useRef(send);
-  useEffect(() => { sendRef.current = send; });
-  const saver = useRef<Saver | null>(null);
-  useEffect(() => {
-    const sv = makeSaver(1, () => sendRef.current());
-    saver.current = sv;
-    return () => { sv.stop(); saver.current = null; };
-  }, []);
-  const flush = () => saver.current?.flush() ?? Promise.resolve(true);
-
-  // The last typing goes when the clock runs out. Re-armed on an offset correction; never armed while paused.
-  useEffect(() => {
-    if (paused) return;
-    const t = setTimeout(() => { void saver.current?.flush(); }, Math.max(0, deadline - (Date.now() + ctl.offset)));
-    return () => clearTimeout(t);
-  }, [deadline, ctl.offset, paused]);
-
-  const lockIn = async () => {
-    if (locked || locking || expired) return;
-    setLocking(true);
-    play("click");
-    try {
-      if (!(await flush())) return;
-      const r = await dispatch({ type: "lock", by: me });
-      if (r && !r.ok) setError(NOT_SENT);
-    } finally { setLocking(false); }
-  };
-
-  const open = !locked && !expired;
+  const { form, field, lock, text, error, expired, open } = useTypedAnswer({
+    initial: s.mine, me, deadline: mlClock(s)?.deadline ?? s.phaseAt, offset: ctl.offset, paused: !!ctl.paused, locked, dispatch: ctl.dispatch, play,
+  });
   const echo = s.phase === "answer" && text.trim() !== "" && isEcho(text, s.used);
   const start = s.phase === "start";
   return (
     <section className="px-box dg-card" aria-label={start ? "Your start word" : "Your link"}>
-      <form className="dg-form" onSubmit={(e) => { e.preventDefault(); void lockIn(); }} autoComplete="off">
+      <form className="dg-form" {...form}>
         <label className="dg-field">
           <span className="lbl">{start ? "Your start word" : "Your link"}</span>
-          <input
-            ref={input} value={text} maxLength={ANSWER_MAX} disabled={!open}
-            onChange={(e) => { textRef.current = e.target.value; setText(e.target.value); saver.current?.changed(0); }}
-            placeholder="One word" autoComplete="off" autoCorrect="off" autoCapitalize="sentences" spellCheck={false} enterKeyHint="done" />
+          <input {...field} maxLength={ANSWER_MAX} placeholder="One word" autoCapitalize="sentences" />
         </label>
         {echo && open && <p className="dg-msg no">Already used in the chain. It won&apos;t count.</p>}
         <p className={`dg-msg ${error ? "no" : ""}`} role="status">
           {error ?? (locked ? "Locked in. Waiting for the others." : expired ? "Time!" : `${s.answered} of ${here.length} answered`)}
         </p>
-        {!locked && <PixelButton type="submit" variant="gold" className="dg-lock" disabled={!open || locking}>Lock in</PixelButton>}
+        {!locked && <PixelButton {...lock} className="dg-lock">Lock in</PixelButton>}
       </form>
     </section>
   );
