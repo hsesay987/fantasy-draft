@@ -1,5 +1,7 @@
 // Custom mode: write your own version of a game, publish it, and let anyone play it.
 import { Router, type Response } from "express";
+import { publicFor } from "../lib/cacheHeaders";
+import { memoByKey, memoFor } from "../lib/memo";
 import { captureError } from "../lib/monitoring";
 import { moderateCommunity as moderate } from "../lib/moderation";
 import { rateLimit } from "../lib/rateLimit";
@@ -30,16 +32,29 @@ async function send(res: Response, where: string, run: () => Promise<{ ok: true 
   }
 }
 
-router.get("/", reads, (req, res) => send(res, "custom_browse", () => C.browse(store, req.query as Record<string, unknown>)));
+/**
+ * Public lists, the same for everyone, kept in memory for a short while so a busy page doesn't read the database
+ * on every visit. Anything that changes what is published clears them at once.
+ */
+const browseCopy = memoByKey((key) => C.browse(store, JSON.parse(key)), 30_000, { max: 200 });
+const lineupCopy = memoFor(() => C.lineup(store), 60_000);
+const featuredCopy = memoFor(() => C.featured(store), 60_000);
+const freshLists = () => { browseCopy.clear(); lineupCopy.clear(); featuredCopy.clear(); };
+/** Run a write, then forget the cached public lists so the change shows on the next read. */
+const thenFresh = <T>(p: Promise<T>) => p.finally(freshLists);
+const BROWSE_KEYS = ["kind", "sort", "q", "page", "mature"];
+const browseKey = (query: Record<string, unknown>) => JSON.stringify(Object.fromEntries(BROWSE_KEYS.filter((k) => typeof query[k] === "string").map((k) => [k, query[k]])));
+
+router.get("/", reads, publicFor(15), (req, res) => send(res, "custom_browse", () => browseCopy(browseKey(req.query as Record<string, unknown>))));
 router.get("/mine", authRequired, (req: AuthedRequest, res) => send(res, "custom_mine", async () => ({ games: await C.mine(store, req.userId!) })));
 router.get("/reported", authRequired, adminRequired, (_req, res) => send(res, "custom_reported", async () => ({ games: (await store.reported(1)).map((r) => ({ ...C.card(r), id: r.id, reports: r.reports })) })));
 // Admin review: everything published, its labels, and the decisions on it.
 router.get("/admin/review", authRequired, adminRequired, (req, res) => send(res, "custom_review_list", () => C.reviewList(store, req.query as Record<string, unknown>)));
 router.get("/admin/open/:slug", authRequired, adminRequired, (req, res) => send(res, "custom_review_open", () => C.adminOpen(store, req.params.slug)));
-router.post("/admin/:id/review", authRequired, adminRequired, (req, res) => send(res, "custom_review", () => C.review(store, req.params.id, req.body?.action)));
+router.post("/admin/:id/review", authRequired, adminRequired, (req, res) => send(res, "custom_review", () => thenFresh(C.review(store, req.params.id, req.body?.action))));
 // The decks an admin added to the game. Before "/:slug": "featured" is a valid share code shape.
-router.get("/lineup", reads, (_req, res) => send(res, "custom_lineup", () => C.lineup(store)));
-router.get("/featured", reads, (_req, res) => send(res, "custom_featured", () => C.featured(store)));
+router.get("/lineup", reads, publicFor(60), (_req, res) => send(res, "custom_lineup", () => lineupCopy()));
+router.get("/featured", reads, publicFor(60), (_req, res) => send(res, "custom_featured", () => featuredCopy()));
 // authOptional: an author opens their own unpublished draft to keep editing it.
 router.get("/:slug", reads, authOptional, (req: AuthedRequest, res) => send(res, "custom_open", () => C.open(store, req.params.slug, req.userId)));
 
@@ -51,11 +66,11 @@ router.post("/fill", fills, authRequired, uses("prompt"), (req, res) => send(res
 }));
 
 router.post("/", writes, authRequired, uses("creation"), (req: AuthedRequest, res) => send(res, "custom_create", () => C.save(store, req.userId!, req.body)));
-router.put("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_save", () => C.save(store, req.userId!, req.body, req.params.id, moderate, check)));
-router.post("/:id/publish", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_publish", () => C.publish(store, moderate, req.userId!, req.params.id, req.body?.visibility, check)));
-router.post("/:id/unpublish", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_unpublish", () => C.unpublish(store, req.userId!, req.params.id)));
-router.delete("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_delete", () => C.remove(store, req.userId!, req.params.id)));
-router.delete("/:id/admin", authRequired, adminRequired, (req: AuthedRequest, res) => send(res, "custom_admin_delete", () => C.remove(store, req.userId!, req.params.id, true)));
+router.put("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_save", () => thenFresh(C.save(store, req.userId!, req.body, req.params.id, moderate, check))));
+router.post("/:id/publish", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_publish", () => thenFresh(C.publish(store, moderate, req.userId!, req.params.id, req.body?.visibility, check))));
+router.post("/:id/unpublish", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_unpublish", () => thenFresh(C.unpublish(store, req.userId!, req.params.id))));
+router.delete("/:id", writes, authRequired, (req: AuthedRequest, res) => send(res, "custom_delete", () => thenFresh(C.remove(store, req.userId!, req.params.id))));
+router.delete("/:id/admin", authRequired, adminRequired, (req: AuthedRequest, res) => send(res, "custom_admin_delete", () => thenFresh(C.remove(store, req.userId!, req.params.id, true))));
 
 router.post("/:slug/play", votes, (req, res) => send(res, "custom_play", () => C.played(store, req.params.slug)));
 // Votes and reports need an account, the same as rankings (one person, one vote).
