@@ -9,6 +9,7 @@ import Image from "next/image";
 import type { TeamData } from "@/app/teamData";
 import { useAuth } from "@/app/hooks/useAuth";
 import { io as socketIo, type Socket } from "socket.io-client";
+import { useLivePoll } from "@/app/lib/useLivePoll";
 import { DraftButton, DraftSection, DraftTopBar, TurnBanner } from "./DraftChrome";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
@@ -335,7 +336,10 @@ export default function EraDraft({ sport }: { sport: Sport }) {
   useEffect(() => {
     if (!socket || !id) return;
 
-    socket.emit("draft:join", id);
+    // Join again after every reconnect: the server forgets rooms when the socket drops.
+    const join = () => socket.emit("draft:join", id);
+    join();
+    socket.on("connect", join);
 
     socket.on("draft:update", (updated: Draft) => {
       if (updated.id === id) {
@@ -357,6 +361,7 @@ export default function EraDraft({ sport }: { sport: Sport }) {
     );
 
     return () => {
+      socket.off("connect", join);
       socket.off("draft:update");
       socket.off("draft:cancelled");
     };
@@ -418,17 +423,17 @@ export default function EraDraft({ sport }: { sport: Sport }) {
     }
   }, [id]);
 
-  useEffect(() => {
-    if (!isOnline || !draft?.id) return;
-
-    const interval = setInterval(async () => {
-      const res = await fetch(`${API_URL}/drafts/${draft.id}`);
-      const updated = await res.json();
-      setDraft(updated);
-    }, 2000); // 👈 2s sync
-
-    return () => clearInterval(interval);
-  }, [draft?.id, isOnline]);
+  // Online drafts get every change pushed as draft:update. Poll every 2s only while
+  // the socket is down, and every 30s otherwise in case a push was missed.
+  const draftId = draft?.id;
+  useLivePoll(
+    async () => {
+      const res = await fetch(`${API_URL}/drafts/${draftId}`);
+      if (res.ok) setDraft(await res.json());
+    },
+    socket,
+    { fastMs: 2000, enabled: isOnline && !!draftId }
+  );
 
   useEffect(() => {
     if (draft?.rules?.online && draft.rules.roomCode) {

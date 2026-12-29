@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { generateCategory, generateSurvey, genBudget, getFeud, getJeopardy, memoryStore, pickFresh, preferTrusted, resetBudget, resetSeeded, validateCategory, validateSurvey, verifyClue, type Gen } from "./trivia.service";
+import { cachedTriviaStore, generateCategory, generateSurvey, genBudget, getFeud, getJeopardy, memoryStore, pickFresh, preferTrusted, resetBudget, resetSeeded, validateCategory, validateSurvey, verifyClue, type Gen } from "./trivia.service";
 import type { LLM } from "./judge.service";
 
 const good = (n: number) => ({
@@ -152,5 +152,51 @@ describe("trusted sources first", () => {
   });
   it("brings AI-written items back when the trusted ones run out", () => {
     expect(preferTrusted(items, (x) => x.source !== "ai", 4)).toHaveLength(8);
+  });
+});
+
+describe("cachedTriviaStore", () => {
+  const base = () => {
+    const m = memoryStore();
+    let reads = 0;
+    const wrapped = { ...m, async categories(p: string) { reads++; return m.categories(p); }, async surveys(p: string) { reads++; return m.surveys(p); } };
+    return { m, wrapped, reads: () => reads };
+  };
+  const cat = (name: string) => ({ name, clues: [] as any[] });
+
+  it("reads a pool once until readMs passes", async () => {
+    let t = 0;
+    const b = base();
+    await b.m.addCategory("nba", cat("A"), "seed");
+    const s = cachedTriviaStore(b.wrapped, 1000, () => t);
+    await s.categories("nba");
+    t = 999;
+    await s.categories("nba");
+    expect(b.reads()).toBe(1);
+    t = 1000;
+    await s.categories("nba");
+    expect(b.reads()).toBe(2);
+  });
+
+  it("marks touched rows as used in the copy and still writes the use", async () => {
+    const b = base();
+    await b.m.addCategory("nba", cat("A"), "seed");
+    await b.m.addCategory("nba", cat("B"), "seed");
+    const s = cachedTriviaStore(b.wrapped, 60_000, () => 5);
+    await s.categories("nba");
+    await s.touchCategories("nba", ["A"]);
+    const rows = await s.categories("nba");
+    expect(rows.find((r) => r.name === "A")).toMatchObject({ uses: 1, lastUsedAt: 5 });
+    expect(rows.find((r) => r.name === "B")!.uses).toBe(0);
+    expect(b.reads()).toBe(1);
+    expect((await b.m.categories("nba")).find((r) => r.name === "A")!.uses).toBe(1);
+  });
+
+  it("drops the copy when a new question is stored", async () => {
+    const b = base();
+    const s = cachedTriviaStore(b.wrapped, 60_000, () => 0);
+    expect(await s.categories("nba")).toHaveLength(0);
+    await s.addCategory("nba", cat("A"), "gen");
+    expect(await s.categories("nba")).toHaveLength(1);
   });
 });

@@ -19,6 +19,7 @@ import {
 import { motion } from "motion/react";
 import { useAuth } from "@/app/hooks/useAuth";
 import { useSound } from "@/app/components/SoundProvider";
+import { useLivePoll } from "@/app/lib/useLivePoll";
 import {
   TopPicPool,
   TopPicPromptCard,
@@ -31,7 +32,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 type ScoringMode = "cpu" | "vote" | "judge";
 
 type Participant = {
-  user: { id: string; name?: string | null; email: string };
+  user: { id: string; name?: string | null; username?: string | null };
   isHost: boolean;
 };
 
@@ -109,11 +110,10 @@ export default function TopPicRoomPage() {
 
   useEffect(() => {
     fetchRoom();
-    // poll for updates while active
-    const id = setInterval(fetchRoom, 4500);
-    return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, code]);
+  // This page has no socket, so it polls every 4.5s, but not while the tab is hidden.
+  useLivePoll(() => fetchRoom(), null, { fastMs: 4500, enabled: !!token });
 
   async function fetchRoom() {
     if (!token || !code) return;
@@ -346,7 +346,7 @@ export default function TopPicRoomPage() {
 
     const labelFor = (id: string, i: number) => {
       const p = participants.find((x) => x.user.id === id);
-      return `${p?.user.name || p?.user.email?.split("@")[0] || "Player"} #${i + 1}`;
+      return `${p?.user.name || p?.user.username || "Player"} #${i + 1}`;
     };
     const labels = entries.map(labelFor);
     setJudging(true);
@@ -696,7 +696,7 @@ export default function TopPicRoomPage() {
                   ([userId, submission]) => {
                     const name =
                       participants.find((p) => p.user.id === userId)?.user.name ||
-                      participants.find((p) => p.user.id === userId)?.user.email ||
+                      participants.find((p) => p.user.id === userId)?.user.username ||
                       "Player";
                     return (
                       <motion.div
@@ -771,7 +771,7 @@ export default function TopPicRoomPage() {
                   >
                     <div>
                       <div className="text-sm font-semibold">
-                        {p.user.name || p.user.email}
+                        {p.user.name || p.user.username || "Player"}
                       </div>
                       <div className="text-xs text-muted-foreground">
                         {p.isHost ? "Host" : "Player"}
