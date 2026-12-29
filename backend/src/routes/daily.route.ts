@@ -3,7 +3,7 @@ import { captureError } from "../lib/monitoring";
 import { pickProducts, cachedPrismaCostStore, type CostProductDto } from "../services/costimation.service";
 import {
   ARCHIVE_EPOCH, chainResult, createNpatDailyCap, dayKey, dayNumber, isDailyGame, isResultGame, npatOverlay, npatPlays, npatRescore, npatPuzzle, peckingPuzzle, prismaDailyStore, puzzleFor, recordNpatDaily, statsOf,
-  submitResult, topicFor, type DailyGame, type NpatPuzzle,
+  submitResult, swapResult, topicFor, type DailyGame, type NpatPuzzle,
 } from "../services/daily.service";
 import { DIG_CATEGORIES } from "../shared/topicDraft/npat/rules";
 import { cachedVerdict } from "../services/npatJudge.instance";
@@ -112,6 +112,11 @@ router.post("/:game/result", async (req: AuthedRequest, res) => {
     if (game.startsWith("chain:")) {
       const real = await chainResult(game, day, detail);
       if (real === null) return res.status(400).json({ error: "That chain doesn't link today's pair" });
+      counted = real;
+    }
+    if (game === "swap") {
+      const real = swapResult(day, detail);
+      if (real === null) return res.status(400).json({ error: "That ladder doesn't solve today's puzzle" });
       counted = real;
     }
     if (puzzle) {

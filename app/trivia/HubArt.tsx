@@ -1,11 +1,11 @@
-export type HubArtId = "pinpoint" | "pecking" | "thread" | "npat" | "degrees";
+export type HubArtId = "pinpoint" | "pecking" | "thread" | "npat" | "degrees" | "swap";
 
-/** Pixel scenes for the trivia hub panels of games that have no world map: Pinpoint, Pecking Order, Common Thread, NPAT and Six Degrees. */
+/** Pixel scenes for the trivia hub panels of games that have no world map: Pinpoint, Pecking Order, Common Thread, NPAT, Six Degrees and Letter Swap. */
 export function HubArt({ art, title }: { art: HubArtId; title: string }) {
   return (
     <figure className="px-world m-0">
       <svg viewBox="0 0 160 90" className="block h-auto w-full" shapeRendering="crispEdges" role="img" aria-label={title}>
-        {art === "pinpoint" ? <Pinpoint /> : art === "pecking" ? <Pecking /> : art === "npat" ? <Notepad /> : art === "degrees" ? <Degrees /> : <Thread />}
+        {art === "pinpoint" ? <Pinpoint /> : art === "pecking" ? <Pecking /> : art === "npat" ? <Notepad /> : art === "degrees" ? <Degrees /> : art === "swap" ? <Flaps /> : <Thread />}
       </svg>
     </figure>
   );
@@ -163,6 +163,26 @@ function Degrees() {
           <rect x={x - 5} y="83" width="4" height="5" fill="#e9b98a" /><rect x={x + 2} y="83" width="4" height="5" fill="#e9b98a" />
         </g>
       ))}
+    </>
+  );
+}
+
+/** A split-flap departure board halfway through a ladder: the changed letter lit in each word, the next tile mid-flip. */
+function Flaps() {
+  const rows = [["COLD", -1], ["CORD", 2], ["CARD", 1], ["WARD", 0]] as const;
+  return (
+    <>
+      <rect width="160" height="90" fill="#171310" /><rect y="80" width="160" height="10" fill="#463829" /><rect y="80" width="160" height="2" fill="#7a4a1e" />
+      <rect x="44" y="0" width="3" height="6" fill="#463829" /><rect x="113" y="0" width="3" height="6" fill="#463829" />
+      <rect x="34" y="6" width="92" height="70" fill="#0a0806" /><rect x="37" y="9" width="86" height="64" fill="#2b3237" /><rect x="39" y="11" width="82" height="60" fill="#0f1214" />
+      {rows.map(([word, lit], r) => [...word].map((c, i) => (
+        <g key={`${r}${i}`}>
+          <rect x={47 + i * 17} y={13 + r * 14.5} width="15" height="13" fill="#262c30" /><rect x={47 + i * 17} y={19 + r * 14.5} width="15" height="1" fill="#050607" />
+          <text x={54.5 + i * 17} y={23 + r * 14.5} fontSize="8" textAnchor="middle" fill={i === lit ? "#ffc53d" : "#fff4df"} fontFamily="var(--font-press), monospace">{c}</text>
+        </g>
+      )))}
+      <rect className="hub-pulse" style={{ transformOrigin: "105px 63px" }} x="97" y="55.5" width="17" height="15" fill="none" stroke="#ffc53d" strokeWidth="2" />
+      {[[12, "#c9703c"], [140, "#58a6c9"]].map(([x, c]) => <g key={x}><rect x={Number(x)} y="60" width="8" height="7" fill="#e9b98a" /><rect x={Number(x) - 2} y="67" width="12" height="11" fill={String(c)} /><rect x={Number(x)} y="78" width="3" height="5" fill="#0a0806" /><rect x={Number(x) + 5} y="78" width="3" height="5" fill="#0a0806" /></g>)}
     </>
   );
 }

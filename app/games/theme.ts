@@ -20,6 +20,7 @@ export const THEMES: Record<string, GameTheme> = {
   "pecking-order": t("#ffe08a", "#5a3a1a", "#ff6b3d"),
   "common-thread": t("#6f7bdc", "#14173f", "#ffd23f", "stars"),
   "six-degrees": t("#1f5f7a", "#06131f", "#ff9a3d", "stars"),
+  "letter-swap": t("#c9703c", "#1a0f0a", "#ffc53d", "none"),
   costimation: t("#8fe3c0", "#0f4a3a", "#ffd23f"),
   "stat-draft": t("#4f8fe8", "#0b1e4a", "#ffd23f"),
   imposter: t("#3a1a2e", "#0d060b", "#ff4d6d", "stars"),
