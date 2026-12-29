@@ -1,5 +1,5 @@
 import type { FormatId } from "./types";
-import { hasTrivia } from "../topicDraft/trivia";
+import { hasTrivia } from "../topicDraft/trivia/pools";
 
 export type CategoryDefaults = {
   teamSize: number;

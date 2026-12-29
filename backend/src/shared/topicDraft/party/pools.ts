@@ -4,7 +4,7 @@
 import type { FormatId } from "../../play/types";
 import { CATALOG_META, getCatalog } from "../catalogs";
 import { OPTION_COUNT } from "../formats/imposter";
-import { TRIVIA_POOLS } from "../trivia";
+import { TRIVIA_POOLS } from "../trivia/pools";
 import { DECKS, deckOf } from "./decks";
 import { INSYNC_DECKS, insyncDeckOf } from "./insyncDecks";
 import { mixTitle } from "./mixTitle";

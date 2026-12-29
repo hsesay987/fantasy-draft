@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import sourced from "./sourced.json";
-import { bundledCategories, questionsFor, surveysFor } from "./index";
+import { BANK_POOLS, bundledCategories, questionsFor, surveysFor } from "./index";
+import { TRIVIA_POOLS } from "./pools";
 import type { Survey, TriviaCategory } from "./types";
 
 const S = sourced as Record<string, { source: string; categories: TriviaCategory[]; surveys: Survey[] }>;
@@ -32,4 +33,8 @@ describe("trivia built from public data", () => {
   it("never repeats a board name within a topic", () => {
     for (const [pool, set] of Object.entries(S)) expect(new Set(set.categories.map((c) => c.name)).size, pool).toBe(set.categories.length);
   });
+});
+
+it("lists the same pools as pools.ts, which pages use without loading the bank", () => {
+  expect(TRIVIA_POOLS).toEqual(BANK_POOLS);
 });

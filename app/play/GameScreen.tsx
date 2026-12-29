@@ -28,6 +28,7 @@ import { useSound } from "../components/SoundProvider";
 import { track } from "../lib/analytics";
 import { saveSeen } from "../lib/seenTrivia";
 import type { GameSetup } from "./types";
+import { loadTriviaBank, needsTriviaBank } from "./triviaBank";
 import { useLocalGame, type GameCtl } from "./useGame";
 import { PauseLayer } from "./views/PauseLayer";
 import { ScreenFrame } from "./views/ScreenFrame";
@@ -319,7 +320,11 @@ export default function GameScreen() {
 
   useEffect(() => {
     const s = loadSetup();
-    setSetup(s && s.format === format ? s : null);
+    if (!s || s.format !== format) return setSetup(null);
+    if (!needsTriviaBank(s)) return setSetup(s);
+    let live = true;
+    loadTriviaBank().then(() => { if (live) setSetup(s); }, () => { if (live) setSetup(null); });
+    return () => { live = false; };
   }, [format]);
   useEffect(() => {
     if (setup === null) router.replace(`/play/${format}`);

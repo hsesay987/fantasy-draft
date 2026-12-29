@@ -49,6 +49,8 @@ import { QUESTIONS_POOL } from "../shared/topicDraft/npat/questions";
 import "../shared/topicDraft/party/vowelWords"; // loads the word list the Vowel Play engine deals from
 import "../shared/topicDraft/pecking/lists"; // loads the ranked lists the Pecking Order engine deals from
 import "../shared/topicDraft/sayless/words"; // loads the words the Say Less engine deals from
+import "../shared/topicDraft/trivia"; // loads the question bank quizzes fall back on
+import "../shared/topicDraft/imposter/hints"; // loads the hints Imposter deals
 import "../shared/topicDraft/npat/lists"; // loads the answer lists the NPAT engine checks and draws letters from
 import { NPAT_CATEGORIES } from "../shared/topicDraft/npat/categories";
 import { ANSWER_MAX as NPAT_ANSWER_MAX, digCountOk, QUESTION_DEFAULT_ROUNDS, QUESTION_MAX_ROUNDS, QUESTION_MIN_ROUNDS } from "../shared/topicDraft/npat/rules";

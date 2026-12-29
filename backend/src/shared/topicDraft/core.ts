@@ -46,7 +46,7 @@ import { digCountOk, QUESTION_DEFAULT_ROUNDS } from "./npat/rules";
 import { listFor } from "./pecking/source";
 import { deckOf } from "./party/decks";
 import { insyncDeckOf } from "./party/insyncDecks";
-import { bundledCategories, surveysFor } from "./trivia";
+import { bundledCategories, surveysFor } from "./trivia/source";
 import { catalogMeta } from "./catalogs";
 import type { Item, State } from "./types";
 import { battle } from "./battle";

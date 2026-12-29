@@ -5,7 +5,7 @@ import Link from "next/link";
 import { TopicIcon } from "../components/icons/TopicIcon";
 import { PixelShell } from "../components/pixel/PixelUI";
 import { AirstrikeScene } from "./AirstrikeScene";
-import { PINPOINT_TOPICS, loadPinpoint, type PinpointRun } from "./topics";
+import { PINPOINT_TOPICS, loadPinpoint, type PinpointRun } from "./topicList";
 import { MAX_GUESSES, dayNumber } from "./engine";
 import "./pinpoint.css";
 
