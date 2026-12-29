@@ -9,7 +9,7 @@ import { useAuth } from "@/app/hooks/useAuth";
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export default function SubmitAdPage() {
-  const { user, token } = useAuth();
+  const { token } = useAuth();
   const router = useRouter();
 
   const [title, setTitle] = useState("");

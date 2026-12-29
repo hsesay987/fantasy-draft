@@ -10,12 +10,22 @@ import { available, setUsername } from "../services/username.service";
 import { prismaUsernameStore } from "../services/username.store";
 import { moderate } from "../lib/moderation";
 import { checkUsername } from "../shared/topicDraft/username";
-import { Prisma } from "@prisma/client";
+import { Prisma, type User } from "@prisma/client";
 import { cleanAvatar } from "../shared/topicDraft/avatar";
 
 const JWT_SECRET = process.env.JWT_SECRET || "dev-secret";
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+
+/** What the signed-in player's own profile returns. */
+const PROFILE = {
+  id: true, email: true, name: true, emailVerified: true, isAdmin: true, isOwner: true, username: true,
+  isFounder: true, subscriptionTier: true, subscriptionEnds: true, avatar: true,
+} as const;
+
+/** The account sent back with a new sign-in token. */
+const accountOf = ({ id, email, name, emailVerified, isAdmin, isOwner, username, isFounder, subscriptionTier, subscriptionEnds }: User) =>
+  ({ id, email, name, emailVerified, isAdmin, isOwner, username, isFounder, subscriptionTier, subscriptionEnds });
 
 function signToken(userId: string) {
   return jwt.sign({ userId }, JWT_SECRET, { expiresIn: "7d" });
@@ -125,18 +135,7 @@ export async function login(req: Request, res: Response) {
 
   return res.json({
     token,
-    user: {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      emailVerified: user.emailVerified,
-      isAdmin: user.isAdmin,
-      isOwner: user.isOwner,
-      username: user.username,
-      isFounder: user.isFounder,
-      subscriptionTier: user.subscriptionTier,
-      subscriptionEnds: user.subscriptionEnds,
-    },
+    user: accountOf(user),
   });
 }
 
@@ -169,19 +168,7 @@ export async function me(req: Request & { userId?: string }, res: Response) {
 
   const user = await prisma.user.findUnique({
     where: { id: req.userId },
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      emailVerified: true,
-      isAdmin: true,
-      isOwner: true,
-      username: true,
-      isFounder: true,
-      subscriptionTier: true,
-      subscriptionEnds: true,
-      avatar: true,
-    },
+    select: PROFILE,
   });
 
   return res.json({ user });
@@ -295,18 +282,7 @@ export async function googleAuth(req: Request, res: Response) {
 
   res.json({
     token,
-    user: {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      emailVerified: user.emailVerified,
-      isAdmin: user.isAdmin,
-      isOwner: user.isOwner,
-      username: user.username,
-      isFounder: user.isFounder,
-      subscriptionTier: user.subscriptionTier,
-      subscriptionEnds: user.subscriptionEnds,
-    },
+    user: accountOf(user),
   });
 }
 
@@ -362,19 +338,7 @@ export async function updateProfile(
   const updated = await prisma.user.update({
     where: { id: req.userId },
     data: { ...(name !== undefined ? { name } : {}), ...(avatar !== undefined ? { avatar: avatar ?? Prisma.JsonNull } : {}) },
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      emailVerified: true,
-      isAdmin: true,
-      isOwner: true,
-      username: true,
-      isFounder: true,
-      subscriptionTier: true,
-      subscriptionEnds: true,
-      avatar: true,
-    },
+    select: PROFILE,
   });
 
   res.json({ user: updated });

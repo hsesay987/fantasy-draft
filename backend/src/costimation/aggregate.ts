@@ -30,7 +30,6 @@ export type CostRecord = {
 
 /** Rough dollar value of one unit of each currency, only to throw away absurd prices. */
 const USD_PER: Record<string, number> = { USD: 1, EUR: 1.09, GBP: 1.27, JPY: 0.0067, CAD: 0.74, AUD: 0.66, INR: 0.012, MXN: 0.059, BRL: 0.2, CHF: 1.14 };
-export const SUPPORTED = Object.keys(USD_PER);
 
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);

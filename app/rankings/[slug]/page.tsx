@@ -9,6 +9,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { rankApi, type ListCard, type RankEntry } from "../../lib/communityApi";
 import { EntryPicture } from "../parts";
 import { MatureGate, useShowMature } from "../../community/mature";
+import { thumbsAfter } from "../../lib/optimistic";
 
 const REASONS = [["offensive", "Offensive"], ["spam", "Spam"], ["copied", "Copied"], ["other", "Something else"]] as const;
 
@@ -41,9 +42,15 @@ export default function RankingPage() {
     if (!token) return setNeedSignIn(true);
     if (busy) return;
     setBusy(e.id);
+    // Show the thumb at once; the server's counts replace it, a failure puts the old ones back.
+    const shown = thumbsAfter({ up: e.ups, down: e.downs, mine: e.mine }, value, true);
+    setEntries((xs) => xs.map((x) => (x.id === e.id ? { ...x, ups: shown.up, downs: shown.down, mine: shown.mine } : x)));
     const r = await rankApi.vote(token, e.id, value);
     setBusy(null);
-    if (!r.ok) return setMsg(r.error);
+    if (!r.ok) {
+      setEntries((xs) => xs.map((x) => (x.id === e.id ? { ...x, ups: e.ups, downs: e.downs, mine: e.mine } : x)));
+      return setMsg(r.error);
+    }
     setEntries((xs) => xs.map((x) => (x.id === e.id ? { ...x, ...r.data } : x)));
   }
 

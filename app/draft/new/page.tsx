@@ -4,22 +4,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { unlocked } from "../../topicDraft/plans";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  ChevronRight,
-  Play,
-  Settings,
-  Users,
-  Zap,
-  BadgeCheck,
-  Shield,
-  SlidersHorizontal,
-  Globe,
-  Lock,
-  Sparkles,
-  Loader2,
-  ThumbsUp,
-  ThumbsDown,
-} from "lucide-react";
+import { Play, Settings, Users, Zap, BadgeCheck, Shield, SlidersHorizontal, Globe, Lock, Sparkles, Loader2, ThumbsUp, ThumbsDown } from "lucide-react";
 import { PageHeader, PageShell, Panel, Button } from "../../components/ui";
 import { Collapse, Field, Stepper } from "../../play/setupParts";
 import { useAuth } from "@/app/hooks/useAuth";

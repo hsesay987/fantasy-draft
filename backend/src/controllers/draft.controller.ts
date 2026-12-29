@@ -53,21 +53,6 @@ export async function cancelDraft(req: Request, res: Response) {
   }
 }
 
-export async function saveDraft(req: Request, res: Response) {
-  try {
-    const { savedState, status } = req.body || {};
-    const draft = await DraftService.saveDraftState(
-      req.params.id,
-      savedState ?? {},
-      status
-    );
-    return res.json(draft);
-  } catch (e: any) {
-    console.error(e);
-    return res.status(400).json({ error: e.message || "Failed to save draft" });
-  }
-}
-
 /**
  * Guests may play anonymous (ownerless) offline drafts. Owned drafts can only be edited by their owner;
  * online drafts by a seated participant (the service also enforces whose turn it is).

@@ -73,8 +73,6 @@ const GLYPHS: Record<string, ReactNode> = {
   mystery: <><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2" />{c(12, 16.7, 0.9, true)}</>,
 };
 
-export const hasTopicIcon = (id: string) => id in GLYPHS;
-
 export function TopicIcon({ id, className = "h-6 w-6", title }: { id: string; className?: string; title?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>

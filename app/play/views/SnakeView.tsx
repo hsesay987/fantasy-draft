@@ -5,7 +5,7 @@ import { RefreshCw } from "lucide-react";
 import { Button, PageShell, TimerRing } from "../../components/ui";
 import { PoolGrid } from "../../topicDraft/components/PoolGrid";
 import { TeamPanel } from "../../topicDraft/components/TeamPanel";
-import { RollRow, rollMs } from "../../topicDraft/components/RollRow";
+import { RollRow } from "../../topicDraft/components/RollRow";
 import { PoolOptions, hostPoolDefault, usePoolPrefs } from "../../topicDraft/components/PoolOptions";
 import { currentTurn, previewAuto, type SnakeRun } from "../../topicDraft/core";
 import { useSound } from "../../components/SoundProvider";

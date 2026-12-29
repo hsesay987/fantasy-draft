@@ -2,9 +2,19 @@
 // scripts/resolveImages.ts, so a fresh browser shows them at once. Anything missing from it is looked up
 // live (Wikipedia, PokéAPI, AniList, the Superhero API) and cached in localStorage.
 // Always optional: callers fall back to an initials avatar when nothing is found.
-import PRESOLVED from "./characterImages.json";
-
-const STATIC = PRESOLVED as Record<string, string>;
+// The presolved map (about 400 KB) loads on first use, in its own chunk, so pages that show
+// an avatar do not carry it in their bundle.
+let STATIC: Record<string, string> | null = null;
+let staticLoad: Promise<Record<string, string>> | null = null;
+export function presolved(): Promise<Record<string, string>> {
+  staticLoad ??= import("./characterImages.json")
+    .then((m) => (STATIC = ((m as { default?: unknown }).default ?? m) as Record<string, string>))
+    .catch(() => {
+      staticLoad = null;
+      return {};
+    });
+  return staticLoad;
+}
 const CACHE_KEY = "toppic:img:v3";
 const API = "https://en.wikipedia.org/w/api.php";
 
@@ -43,7 +53,12 @@ const release = () => {
   waiting.shift()?.();
 };
 
-export const cachedImage = (query: string): string | null | undefined => (imagesEnabled() ? STATIC[query] ?? load()[query] : undefined);
+/** Known picture for a query right now, or undefined. Starts loading the presolved map if it is not in yet. */
+export const cachedImage = (query: string): string | null | undefined => {
+  if (!imagesEnabled()) return undefined;
+  if (!STATIC) void presolved();
+  return STATIC?.[query] ?? load()[query];
+};
 
 type Pages = Record<string, { title?: string; thumbnail?: { source: string } }>;
 const BAD = /logo|wordmark|flag_of|disambig|symbol/i;
@@ -130,9 +145,10 @@ export function resolveImage(query: string): Promise<string | null> {
 }
 
 /** `query` is "kind:name". Returns an image URL or null. */
-export function fetchCharacterImage(query: string): Promise<string | null> {
-  if (!imagesEnabled()) return Promise.resolve(null);
-  if (STATIC[query]) return Promise.resolve(STATIC[query]);
+export async function fetchCharacterImage(query: string): Promise<string | null> {
+  if (!imagesEnabled()) return null;
+  const known = (STATIC ?? (await presolved()))[query];
+  if (known) return known;
   const cache = load();
   if (query in cache) return Promise.resolve(cache[query]!);
   const running = inflight.get(query);
