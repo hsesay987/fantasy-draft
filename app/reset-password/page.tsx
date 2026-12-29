@@ -2,9 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+import { AuthCard, AuthInput, AuthSubmit, postAuth } from "../components/AuthCard";
 
 function ResetPasswordContent() {
   const params = useSearchParams();
@@ -37,13 +35,7 @@ function ResetPasswordContent() {
     setMessage(null);
 
     try {
-      const res = await fetch(`${API_URL}/auth/reset-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Reset failed.");
+      const data = await postAuth("reset-password", { token, password }, "Reset failed.");
       setMessage(data.message || "Password reset successful.");
       setTimeout(() => router.push("/login"), 1500);
     } catch (err: any) {
@@ -54,58 +46,11 @@ function ResetPasswordContent() {
   }
 
   return (
-    <main className="min-h-screen text-foreground flex items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-card/70 p-6">
-        <h1 className="text-2xl font-bold text-secondary mb-2">
-          Reset password
-        </h1>
-        <p className="text-sm text-muted-foreground mb-6">
-          Choose a new password to finish resetting your account.
-        </p>
-
-        {error && (
-          <div className="mb-4 rounded-lg bg-red-900/30 border border-red-500/50 px-3 py-2 text-sm text-red-200">
-            ⚠ {error}
-          </div>
-        )}
-
-        {message && (
-          <div className="mb-4 rounded-lg bg-emerald-900/30 border border-emerald-500/50 px-3 py-2 text-sm text-emerald-200">
-            {message}
-          </div>
-        )}
-
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="New password"
-          className="w-full mb-3 rounded-lg border border-white/10 bg-background px-3 py-2 text-sm"
-        />
-        <input
-          type="password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          placeholder="Confirm new password"
-          className="w-full mb-4 rounded-lg border border-white/10 bg-background px-3 py-2 text-sm"
-        />
-
-        <button
-          onClick={handleReset}
-          disabled={loading || !token}
-          className="w-full rounded-xl bg-primary hover:bg-[#8b5cf6] py-3 text-sm font-semibold disabled:opacity-60"
-        >
-          {loading ? (
-            <span className="flex items-center justify-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Resetting...
-            </span>
-          ) : (
-            "Reset password"
-          )}
-        </button>
-      </div>
-    </main>
+    <AuthCard title="Reset password" lead="Choose a new password to finish resetting your account." error={error} message={message}>
+      <AuthInput type="password" value={password} onChange={setPassword} placeholder="New password" />
+      <AuthInput type="password" value={confirmPassword} onChange={setConfirmPassword} placeholder="Confirm new password" className="mb-4" />
+      <AuthSubmit busy={loading} busyText="Resetting..." disabled={!token} onClick={handleReset}>Reset password</AuthSubmit>
+    </AuthCard>
   );
 }
 

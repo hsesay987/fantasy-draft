@@ -13,7 +13,7 @@ import { own } from "../../topicDraft/party/own";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 import { dodgeRanked, revealGroups } from "./dodgeBoard";
-import { canMoveOn, DrinkCard, LeaveGame, PartyActions, PartyClock, playerSprite, WaitingForHost, WaterLine } from "./partyBits";
+import { canMoveOn, LeaveGame, PartyActions, PartyClock, PartyDrinks, playerSprite, WaitingForHost } from "./partyBits";
 import { useTypedAnswer } from "./useTypedAnswer";
 
 type Dispatch = GameCtl["dispatch"];
@@ -88,9 +88,8 @@ export function DodgeView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
           ? <PixelButton variant="alt" className="dg-next" onClick={() => ctl.dispatch({ type: "next", by: me })}>{s.phase === "judge" ? "Skip the check >" : s.number < s.total ? "Next round >" : "Final scores >"}</PixelButton>
           : s.phase === "reveal" && <WaitingForHost ctl={ctl} />)}
 
-        {s.drinks && <WaterLine />}
         {/* Sips are poured at the reveal: a card never covers the answering. */}
-        {s.drinks && s.phase !== "answer" && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} card={s.phase !== "answer"} />
         {seated && ctl.leave && <LeaveGame onLeave={ctl.leave} />}
       </div>
     </PixelShell>
@@ -236,8 +235,7 @@ export function DodgeResults({ ctl, onAgain, onRematch }: { setup: GameSetup; ct
           </ol>
         </section>
         <PartyActions onAgain={onAgain} onRematch={onRematch} />
-        {s.drinks && <WaterLine />}
-        {s.drinks && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} />
       </div>
     </PixelShell>
   );

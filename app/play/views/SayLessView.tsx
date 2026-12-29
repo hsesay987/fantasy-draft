@@ -10,7 +10,7 @@ import { GUESS_MAX, WORD_MS } from "../../topicDraft/sayless/rules";
 import { teamName } from "../teamMoves";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
-import { DrinkCard, LeaveGame, PartyActions, PartyClock, playerSprite, WaterLine } from "./partyBits";
+import { DrinkCard, FinalScores, LeaveGame, PartyActions, PartyClock, PartyDrinks, playerSprite, WaterLine } from "./partyBits";
 import { clueDraft, clueToSend } from "./clueDraft";
 import { BudgetMeter, ClueTape, describerOf, describingTeam, isLive, ParCount, RevealCard, SLRoster, slClock, wordKey } from "./saylessParts";
 import { TeamBoard } from "./TeamBoard";
@@ -387,7 +387,6 @@ export function SayLessResults({ ctl, onAgain, onRematch }: { setup: GameSetup; 
   const me = ctl.me;
   const score = (p: string) => own(s.points, p) ?? 0;
   const rows = s.players.map((p, seat) => ({ p, seat, score: score(p) })).sort((a, b) => b.score - a.score || a.seat - b.seat);
-  const place = (i: number) => rows.findIndex((r) => r.score === rows[i]!.score) + 1;
   const top = rows[0]?.score ?? 0;
   let headline: string, sub = "";
   if (s.teams) {
@@ -411,16 +410,7 @@ export function SayLessResults({ ctl, onAgain, onRematch }: { setup: GameSetup; 
         </section>
         <section className="px-box sl-card" aria-label="Final scores">
           <h3 className="sl-sub">Final scores</h3>
-          <ol className="sl-final">
-            {rows.map((r, i) => (
-              <li key={r.p} className={`${place(i) === 1 && r.score > 0 ? "top" : ""} ${r.p === me ? "me" : ""} ${ctl.gone?.includes(r.p) ? "is-gone" : ""}`}>
-                <span className="rk">{place(i)}</span>
-                <Sprite sprite={playerSprite(r.seat)} size={20} />
-                <span className="name">{r.p}</span>
-                <b>{r.score.toLocaleString("en-US")}</b>
-              </li>
-            ))}
-          </ol>
+          <FinalScores kind="sl" rows={rows} me={me} gone={ctl.gone} />
           {s.teams && <TeamBoard points={s.points} teams={s.teams} me={me} />}
         </section>
         {s.history.length > 0 && (
@@ -438,8 +428,7 @@ export function SayLessResults({ ctl, onAgain, onRematch }: { setup: GameSetup; 
           </section>
         )}
         <PartyActions onAgain={onAgain} onRematch={onRematch} />
-        {s.drinks && <WaterLine />}
-        {s.drinks && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} />
       </div>
     </PixelShell>
   );
