@@ -208,7 +208,7 @@ const addPoints = (s: BluffState, gained: Record<string, number>) => Object.from
 function closePick(s: BluffState, now: number): BluffState {
   const times = isFinal(s) ? FINAL_TIMES : 1, gained: Record<string, number> = {};
   const add = (p: string, n: number) => { gained[p] = (gained[p] ?? 0) + n * times; };
-  const picks = Object.fromEntries(Object.entries(s.picks).map(([v, i]) => [v, s.order[i]!]).filter(([, w]) => !s.struck.includes(w!)));
+  const picks: Record<string, string> = Object.fromEntries(Object.entries(s.picks).map(([v, i]): [string, string] => [v, s.order[i]!]).filter(([, w]) => !s.struck.includes(w)));
   for (const [picker, w] of Object.entries(picks)) {
     if (w === TRUTH) add(picker, TRUTH_POINTS);
     else add(w, FOOL_POINTS);
