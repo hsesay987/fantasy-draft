@@ -1,6 +1,6 @@
 // Every game on the site in one list, so the home page, the games page and a topic page all describe a game the
 // same way. Three kinds, named for what you do: draft a team, answer a quiz, or play a party game on your phones.
-import { ArrowUpFromLine, BarChart3, Crosshair, Layers, Link2, Orbit, Tag, type LucideIcon } from "lucide-react";
+import { ArrowUpFromLine, BarChart3, Crosshair, Layers, Link2, Orbit, Replace, Tag, type LucideIcon } from "lucide-react";
 import type { DailyGame } from "../lib/daily";
 import { FORMATS, PARTY_GAMES, formatMeta } from "./formats";
 
@@ -43,6 +43,7 @@ const standalone: LibraryGame[] = [
   { id: "pecking-solo", kind: "quiz", title: "Pecking Order", tagline: "Guess where things rank on real top lists. Closer scores more.", icon: formatMeta("pecking")!.icon, href: "/pecking", daily: "pecking", players: "Solo" },
   { id: "commonthread", kind: "quiz", title: "Common Thread", tagline: "Six clues share one hidden fact. The fewer you need, the more you score.", icon: Link2, href: "/commonthread", topicHref: (p) => `/commonthread/${p}`, players: "Solo" },
   { id: "sixdegrees", kind: "quiz", title: "Six Degrees of…", tagline: "Link two NBA, NFL or soccer players through teammates, or two actors through co-stars, in as few links as you can.", icon: Orbit, href: "/sixdegrees", players: "Solo, a new pair each day" },
+  { id: "letterswap", kind: "quiz", title: "Letter Swap", tagline: "Turn one word into another, one letter at a time. Every step must be a real word.", icon: Replace, href: "/letterswap", players: "Solo, a new puzzle each day" },
   { id: "costimation", kind: "quiz", title: "Costimation", tagline: "Guess what real products cost. Close guesses fly your ship further.", icon: Tag, href: "/costimation", daily: "costimation", players: "Solo" },
   { id: "statdraft", kind: "draft", title: "Stat Draft", tagline: "Spin an era and a team, then draft who played there. NBA, NFL and Cartoons.", icon: BarChart3, href: "/play/spin?pool=nba", players: "Solo or a live room" },
 ];

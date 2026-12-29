@@ -112,6 +112,13 @@ export const LANDINGS: Landing[] = [
     aka: ["six degrees of separation game", "NBA teammates game", "NFL teammates game", "soccer teammates game", "connect two actors", "TV co-stars game"],
   },
   {
+    slug: "letter-swap", ids: ["letterswap"], seoTitle: "Letter Swap: A Free Daily Word Ladder",
+    description: "Turn one word into another by changing one letter at a time. Every step must be a real word. A free word ladder every day, plus unlimited practice.",
+    about: ["Letter Swap gives you a start word and a target, both four letters long. Change one letter at a time, and make a real word every time, until one becomes the other.", "Your steps are scored against the best possible. Everyone gets the same puzzle each day, so you can compare, keep a streak and share your result without giving the words away."],
+    how: ["Pick a tile on the board, then the letter to put there.", "Every step must be a real word you haven't used yet.", "Reach the target in as few steps as you can. Going back is free."],
+    aka: ["word ladder", "daily word ladder", "change one letter game", "doublets"],
+  },
+  {
     slug: "costimation", ids: ["costimation"], seoTitle: "Costimation: Guess the Price of Real Products",
     description: "Guess what real grocery products cost. Close guesses fly your ship further. A free daily price guessing game with real prices from Open Prices.",
     about: ["Costimation shows a real product and asks what it costs. Prices come from Open Prices, recorded by real shoppers.", "The closer your guess, the further your ship flies. A new set of products comes every day, the same for everyone."],
