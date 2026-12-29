@@ -211,6 +211,16 @@ function pickBestSeasonForNflPlayer(
   return pool.reduce((best, s) => (!best || metric(s) > metric(best) ? s : best));
 }
 
+const nameContains = (q: string) => ({
+  OR: ["name", "firstName", "lastName"].map((field) => ({ [field]: { contains: q, mode: "insensitive" } })),
+});
+
+/** The first `limit` results, matched without accents so "jokic" finds "Jokić". */
+function firstMatches<T extends { name: string }>(results: T[], q: string | undefined, limit: number): T[] {
+  const norm = q && stripAccents(q).toLowerCase();
+  return (norm ? results.filter((p) => stripAccents(p.name).toLowerCase().includes(norm)) : results).slice(0, limit);
+}
+
 /* -------------------------------------------------------
    NBA SEARCH
 ------------------------------------------------------- */
@@ -230,15 +240,7 @@ async function searchNbaPlayers(input: SearchPlayersInput) {
 
   const andFilters: any[] = []; // or fully type it manually
 
-  if (q) {
-    andFilters.push({
-      OR: [
-        { name: { contains: q, mode: "insensitive" } },
-        { firstName: { contains: q, mode: "insensitive" } },
-        { lastName: { contains: q, mode: "insensitive" } },
-      ],
-    });
-  }
+  if (q) andFilters.push(nameContains(q));
 
   if (position) {
     const pos = position.toUpperCase();
@@ -339,15 +341,7 @@ async function searchNbaPlayers(input: SearchPlayersInput) {
     });
   }
 
-  // Accent-insensitive filter for queries like "jokic" matching "Jokić"
-  if (q) {
-    const normQ = stripAccents(q).toLowerCase();
-    return results
-      .filter((p) => stripAccents(p.name).toLowerCase().includes(normQ))
-      .slice(0, rawLimit);
-  }
-
-  return results.slice(0, rawLimit);
+  return firstMatches(results, q, rawLimit);
 }
 
 /* -------------------------------------------------------
@@ -369,15 +363,7 @@ async function searchNflPlayers(input: SearchPlayersInput) {
 
   const andFilters: any[] = [];
 
-  if (q) {
-    andFilters.push({
-      OR: [
-        { name: { contains: q, mode: "insensitive" } },
-        { firstName: { contains: q, mode: "insensitive" } },
-        { lastName: { contains: q, mode: "insensitive" } },
-      ],
-    });
-  }
+  if (q) andFilters.push(nameContains(q));
 
   if (position) {
     const pos = position.toUpperCase();
@@ -467,14 +453,7 @@ async function searchNflPlayers(input: SearchPlayersInput) {
     });
   }
 
-  if (q) {
-    const normQ = stripAccents(q).toLowerCase();
-    return results
-      .filter((p) => stripAccents(p.name).toLowerCase().includes(normQ))
-      .slice(0, rawLimit);
-  }
-
-  return results.slice(0, rawLimit);
+  return firstMatches(results, q, rawLimit);
 }
 
 /* -------------------------------------------------------

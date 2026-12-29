@@ -58,7 +58,6 @@ async function getJson(url: string, init: RequestInit = {}): Promise<any> {
   throw new Error(`gave up on ${url.slice(0, 90)}`);
 }
 const chunk = <T>(a: T[], n: number) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
-const uniq = <T>(a: T[]) => [...new Set(a)];
 
 // ---------------- Wikidata ----------------
 async function sparql(query: string): Promise<any[]> {

@@ -168,8 +168,6 @@ export function missionsFor(poolId: string): Scenario[] {
   return BY_FAMILY[FAMILY_OF[poolId] ?? "characters"] ?? SCENARIOS;
 }
 
-export const missionById = (poolId: string, id: string) => missionsFor(poolId).find((m) => m.id === id) ?? missionsFor(poolId)[0]!;
-
 export function customMission(poolId: string, title: string, blurb: string): Scenario {
   const base = missionsFor(poolId).at(-1)!;
   return { id: "custom", title: title.trim() || "Custom mission", blurb: blurb.trim(), weights: base.weights };

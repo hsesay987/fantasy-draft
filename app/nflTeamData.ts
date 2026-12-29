@@ -38,11 +38,4 @@ const NFL_TEAM_DATA: TeamData[] = [
   { code: "WAS", name: "Washington Commanders", colors: ["#5A1414", "#FFB612", "#000000"], logoUrl: "https://a.espncdn.com/i/teamlogos/nfl/500/wsh.png" },
 ];
 
-const nflTeamMap = new Map<string, TeamData>();
-NFL_TEAM_DATA.forEach((team) => nflTeamMap.set(team.code, team));
-
-export function getNflTeamData(code: string): TeamData | undefined {
-  return nflTeamMap.get(code);
-}
-
 export default NFL_TEAM_DATA;

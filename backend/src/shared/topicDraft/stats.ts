@@ -244,8 +244,3 @@ const PROV = provenance as Record<string, Record<string, string[]>>;
 /** Whether this item's number for this stat was computed from the cited source (not estimated). */
 export const isMeasured = (topic: string, itemId: string, key: string) => PROV[topic]?.[itemId]?.includes(key) ?? false;
 
-/** Sources a topic's numbers draw on, for the credits line. */
-export function sourcesFor(topic: string): Source[] {
-  const ids = new Set(statDefs(topic).filter((s) => s.method === "measured" || s.source !== "editorial").map((s) => s.source));
-  return [...ids].map((id) => SOURCES[id]);
-}

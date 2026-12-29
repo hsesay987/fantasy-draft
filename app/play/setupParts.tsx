@@ -7,12 +7,9 @@ import type { Item } from "../topicDraft/types";
 import { CATALOG_META, catalogMeta, getCatalog } from "../topicDraft/catalogs";
 import type { LoadoutMission, LoadoutSlot } from "../topicDraft/formats/loadout";
 import { weightsFromStats, type Role } from "../topicDraft/formats/position";
-
-import { controlCls, Panel } from "../components/ui";
+import { controlCls } from "../components/ui";
 
 export const inputCls = controlCls;
-
-export const Section = ({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) => <Panel title={title} hint={hint}>{children}</Panel>;
 
 export function Collapse({ title, children, defaultOpen = false }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);

@@ -21,8 +21,8 @@ describe("presolved character pictures", () => {
     const [q, url] = Object.entries(STATIC)[0]!;
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
-    expect(cachedImage(q)).toBe(url);
     await expect(fetchCharacterImage(q)).resolves.toBe(url);
+    expect(cachedImage(q)).toBe(url);
     expect(fetch).not.toHaveBeenCalled();
   });
 

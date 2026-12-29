@@ -64,3 +64,6 @@ backups/
 # Playwright
 /test-results/
 /playwright-report/
+
+# compiled API (built in the Docker image)
+/backend/dist/

@@ -74,26 +74,6 @@ export function localVerdict(teams: JudgeTeamInput[], mission: { title: string; 
   return { winner, teams: scored, summary: a.analysis[0] ?? "", analysis: a.analysis.slice(1), statsTable: a.statsTable, source: "decision" };
 }
 
-export async function fetchVerdict(
-  apiUrl: string,
-  token: string | null,
-  game: string,
-  mission: Pick<Scenario, "title" | "blurb"> & { weights?: Record<string, number>; custom?: boolean },
-  teams: JudgeTeamInput[]
-): Promise<Verdict> {
-  try {
-    const res = await fetch(`${apiUrl}/judge`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ game, scenario: { title: mission.title, blurb: mission.blurb, weights: mission.weights, custom: mission.custom }, teams }),
-    });
-    if (!res.ok) throw new Error(String(res.status));
-    return (await res.json()) as Verdict;
-  } catch {
-    return localVerdict(teams, mission);
-  }
-}
-
 /**
  * The written showdown, only when a player asks for it: the same judge call with `narrative: true`, which reaches the AI
  * even for plain numbers and keeps the decision scores. Returns the AI's paragraphs, or null when it fell back or failed.

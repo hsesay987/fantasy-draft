@@ -5,7 +5,6 @@ import type { Entity, Spec, Template } from "./model";
 const SHORT: Record<string, string> = { "United States of America": "US", "United Kingdom": "UK", "Soviet Union": "USSR", "People's Republic of China": "China" };
 const short = (s: string) => SHORT[s] ?? s;
 const first = (e: Entity, f: string) => e.facts[f]?.[0] ?? null;
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const era = (e: Entity) => decade(first(e, "year") ?? undefined);
 
 const byEra = (fact: string, ask: (e: Entity) => string, name: (g: string) => string): Template => ({ fact, ask, group: era, name, shared: ["network", "developer", "publisher", "studio"].includes(fact) });

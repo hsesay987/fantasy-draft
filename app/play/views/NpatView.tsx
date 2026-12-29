@@ -13,11 +13,11 @@ import { canMoveOn, DrinkCard, LeaveGame, PartyActions, PartyClock, WaterLine } 
 import { npatClock } from "./npatBoard";
 import { makeSaver, type Saver } from "./npatSaver";
 import { catTitle, FillBoard, LetterTile, ListSources, NPTable, RevealList, RoundRecap, RoundSummary, VoteCard } from "./npatParts";
+import { NOT_SENT } from "./useTypedAnswer";
 
 type Dispatch = GameCtl["dispatch"];
 type Play = ReturnType<typeof useSound>["play"];
 
-const NOT_SENT = "Not saved, try again";
 
 /**
  * NPAT on a phone: the letter and one field per category while the clock runs (saved as you type, a moment after you
