@@ -3,7 +3,7 @@
 // Dodge in a room: a category comes up and everyone types one answer. The chosen player wants to be obvious, everyone
 // else wants to dodge them. Phones answer and see the reveal; the screen shows the category, who has locked in, and
 // the reveal big. Other players' answers only arrive with the reveal (the server redacts them).
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { PixelButton, PixelShell } from "../../components/pixel/PixelUI";
 import { Sprite } from "../../components/pixel/Sprite";
 import { useSound } from "../../components/SoundProvider";
@@ -13,13 +13,12 @@ import { own } from "../../topicDraft/party/own";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 import { dodgeRanked, revealGroups } from "./dodgeBoard";
-import { makeSaver, type Saver } from "./npatSaver";
 import { canMoveOn, DrinkCard, LeaveGame, PartyActions, PartyClock, playerSprite, WaitingForHost, WaterLine } from "./partyBits";
+import { useTypedAnswer } from "./useTypedAnswer";
 
 type Dispatch = GameCtl["dispatch"];
 type Play = ReturnType<typeof useSound>["play"];
 
-const NOT_SENT = "Not saved, try again";
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
 
 export function DodgeView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
@@ -114,89 +113,21 @@ function Lockers({ s, here, note }: { s: DView; here: string[]; note: string | n
   );
 }
 
-/**
- * A player's answer: saved a moment after typing stops (each save replaces the last), sent the moment the clock runs
- * out (the server takes it half a second past the deadline), and locked in with Lock in.
- */
+/** A player's answer, saved as they type and locked in with Lock in. */
 function AnswerDesk({ s, here, me, isChosen, offset, dispatch, play }: { s: DView; here: string[]; me: string; isChosen: boolean; offset: number; dispatch: Dispatch; play: Play }) {
-  const [text, setText] = useState(() => own(s.typed, me) ?? "");
-  const textRef = useRef(text);
-  const sent = useRef(text);
-  const inflight = useRef<Promise<boolean> | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [locking, setLocking] = useState(false);
   const locked = s.locked.includes(me);
-  const deadline = s.phaseAt + answerMsOf(s);
-  const [now, setNow] = useState(() => Date.now() + offset);
-  const expired = now >= deadline;
-  const input = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now() + offset), 250);
-    return () => clearInterval(id);
-  }, [offset]);
-  useEffect(() => { input.current?.focus(); }, []);
-
-  const send = (): Promise<boolean> | null => {
-    const t = textRef.current;
-    if (t === sent.current) return inflight.current;
-    const before = sent.current;
-    sent.current = t;
-    const p: Promise<boolean> = Promise.resolve(dispatch({ type: "answer", by: me, text: t })).then((r) => {
-      if (inflight.current === p) inflight.current = null;
-      if (r && !r.ok) {
-        if (sent.current === t) sent.current = before;
-        setError(r.error && r.error !== "Not allowed right now" ? r.error : NOT_SENT);
-        return false;
-      }
-      setError(null);
-      return true;
-    });
-    inflight.current = p;
-    return p;
-  };
-  const sendRef = useRef(send);
-  useEffect(() => { sendRef.current = send; });
-  const saver = useRef<Saver | null>(null);
-  useEffect(() => {
-    const sv = makeSaver(1, () => sendRef.current());
-    saver.current = sv;
-    return () => { sv.stop(); saver.current = null; };
-  }, []);
-  const flush = () => saver.current?.flush() ?? Promise.resolve(true);
-
-  // The last typing goes when the clock runs out; re-armed when the clock offset is corrected.
-  useEffect(() => {
-    const t = setTimeout(() => { void saver.current?.flush(); }, Math.max(0, deadline - (Date.now() + offset)));
-    return () => clearTimeout(t);
-  }, [deadline, offset]);
-
-  const lockIn = async () => {
-    if (locked || locking || expired) return;
-    setLocking(true);
-    play("click");
-    try {
-      if (!(await flush())) return;
-      const r = await dispatch({ type: "lock", by: me });
-      if (r && !r.ok) setError(NOT_SENT);
-    } finally { setLocking(false); }
-  };
-
-  const open = !locked && !expired;
+  const { form, field, lock, error, expired } = useTypedAnswer({ initial: own(s.typed, me) ?? "", me, deadline: s.phaseAt + answerMsOf(s), offset, locked, dispatch, play });
   return (
     <section className="px-box dg-card" aria-label="Your answer">
-      <form className="dg-form" onSubmit={(e) => { e.preventDefault(); void lockIn(); }} autoComplete="off">
+      <form className="dg-form" {...form}>
         <label className="dg-field">
           <span className="lbl">{isChosen ? "Your answer" : "Your dodge"}</span>
-          <input
-            ref={input} value={text} maxLength={ANSWER_MAX} disabled={!open}
-            onChange={(e) => { textRef.current = e.target.value; setText(e.target.value); saver.current?.changed(0); }}
-            placeholder="One answer" autoComplete="off" autoCorrect="off" autoCapitalize="sentences" spellCheck={false} enterKeyHint="done" />
+          <input {...field} maxLength={ANSWER_MAX} placeholder="One answer" autoCapitalize="sentences" />
         </label>
         <p className={`dg-msg ${error ? "no" : ""}`} role="status">
           {error ?? (locked ? "Locked in. Waiting for the others." : expired ? "Time!" : `${s.locked.filter((p) => here.includes(p)).length} of ${here.length} locked in`)}
         </p>
-        {!locked && <PixelButton type="submit" variant="gold" className="dg-lock" disabled={!open || locking}>Lock in</PixelButton>}
+        {!locked && <PixelButton {...lock} className="dg-lock">Lock in</PixelButton>}
       </form>
     </section>
   );

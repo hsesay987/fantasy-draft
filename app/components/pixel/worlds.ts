@@ -4,7 +4,6 @@
 // Named checkpoints mark the way; crossing one is a moment the game celebrates.
 import { LADDER, LEDGES, RUNGS } from "../../toprung/engine";
 import { LOOSE_KEY_PAL, LOOSE_KEY_ROWS, legendGlyph, typeGlyph } from "./sprites";
-import { ACTOR_COLORS } from "./colors";
 export { ACTOR_COLORS, playerColor } from "./colors";
 
 /** `value` is the fraction of the journey: 0 at the start, 1 at the end, below 0 for worlds with an underground. */

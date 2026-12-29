@@ -99,8 +99,6 @@ export const CUSTOM_CHALLENGE: LoadoutMission = {
   ],
 };
 
-export const loadoutPreset = (id: string) => LOADOUT_PRESETS.find((p) => p.id === id) ?? LOADOUT_PRESETS[0]!;
-
 export type LoadoutState = {
   mission: LoadoutMission;
   players: string[];

@@ -3,17 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import * as IM from "../../topicDraft/formats/imposter";
 import { cleanAnswer } from "../../topicDraft/imposter/asks";
-import { PixelBox, PixelButton, PixelShell } from "../../components/pixel/PixelUI";
+import { PixelButton, PixelShell } from "../../components/pixel/PixelUI";
 import { Sprite } from "../../components/pixel/Sprite";
 import { WorldScene } from "../../components/pixel/WorldScene";
 import { useSound } from "../../components/SoundProvider";
-import { DrinkCard, LeaveGame, PartyActions, PartyClock, playerSprite, WaterLine } from "./partyBits";
+import { LeaveGame, PartyActions, PartyClock } from "./partyBits";
 import { has, own } from "../../topicDraft/party/own";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
-import { teamsFor } from "../teamStandings";
-import { TeamBoard } from "./TeamBoard";
-import { ENVELOPE, MaskedPlayer, SCENE, VENETIAN } from "./ballBits";
+import { BallDrinks, ENVELOPE, MaskedPlayer, SCENE, Unmasked, VotePanel, VoteResults } from "./ballBits";
 
 const shown = (a: string | undefined) => (a ? a : "no answer");
 
@@ -53,7 +51,6 @@ export function ImposterAskView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
   const gone = ctl.gone ?? [];
   const here = s.players.filter((p) => !gone.includes(p));
   const seat = (p: string) => Math.max(0, s.players.indexOf(p));
-  const myVote = own(s.votes, me);
   const isHost = !!ctl.host && ctl.host === (ctl.seat ?? ctl.me);
   // The server only names the imposter to the imposter, once the first answers are read out.
   const toldImposter = seated && s.imposter === me;
@@ -149,27 +146,9 @@ export function ImposterAskView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
           <AnswerCard key={i} title={`Question ${i + 1}`} question={s.asks?.[i]?.crew ?? ""} answers={ans} players={s.players} seat={seat} />
         ))}
 
-        {s.phase === "vote" && !seated && <p className="ball-wait">Voting on the phones: {here.filter((p) => has(s.votes, p)).length} of {here.length} voted</p>}
-        {s.phase === "vote" && seated && (
-          <PixelBox as="section" pad={false} className="ball-panel">
-            <div className="top">
-              <h2>{myVote ? "Vote locked in" : "Vote for the imposter"}</h2>
-              <p className="hint">{here.filter((p) => has(s.votes, p)).length} of {here.length} voted</p>
-            </div>
-            <div className="ball-grid">
-              {s.players.filter((p) => p !== me).map((p) => (
-                <button key={p} type="button" disabled={!!myVote} aria-pressed={myVote === p} onClick={() => ctl.dispatch({ type: "accuse", by: me, target: p })} className={`ball-opt ${myVote === p ? "on" : ""} ${gone.includes(p) ? "is-gone" : ""}`}>
-                  <MaskedPlayer seat={seat(p)} />
-                  <span className="name">{p}</span>
-                  {gone.includes(p) && <span className="sr-only">left</span>}
-                </button>
-              ))}
-            </div>
-          </PixelBox>
-        )}
+        {s.phase === "vote" && <VotePanel s={s} ctl={ctl} />}
 
-        {s.drinks && <WaterLine />}
-        {s.drinks && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <BallDrinks s={s} />
         {ctl.leave && <LeaveGame onLeave={ctl.leave} />}
       </div>
     </PixelShell>
@@ -179,28 +158,12 @@ export function ImposterAskView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
 /** Masks off: who had the odd question, both questions each round, every answer, and the votes. */
 export function ImposterAskResults({ setup, ctl, onAgain, onRematch }: { setup: GameSetup; ctl: GameCtl; onAgain?: () => void; onRematch?: () => void }) {
   const s = ctl.state as IM.ImposterState;
-  const teams = teamsFor(setup, s.players);
   const seat = (p: string) => Math.max(0, s.players.indexOf(p));
   const how = s.caught ? `${s.imposter} was voted out.` : Object.keys(s.votes).length ? `The vote missed. ${s.imposter} got away.` : `${s.imposter} got away.`;
   return (
     <PixelShell world="ball">
       <div className="party-page">
-        <WorldScene world="ball" actors={[]} labels={false} track={false} caption={SCENE} />
-        <div className="party-sign ball-sign px-confetti" style={{ display: "block", textAlign: "center" }}>
-          <p className="eyebrow">Imposter · Questions</p>
-          <h1>{s.winner === "imposter" ? "The imposter wins" : "The crew wins"}</h1>
-          <p className="m-0 mt-1">{how}</p>
-        </div>
-        <PixelBox as="section" pad={false} className="ball-reveal">
-          <span className="ball-unmask">
-            <Sprite sprite={playerSprite(seat(s.imposter))} size={56} />
-            <span className="fallen"><Sprite sprite={VENETIAN} size={36} /></span>
-          </span>
-          <div className="txt">
-            <p className="lab">Under the mask</p>
-            <p className="big">{s.imposter}</p>
-          </div>
-        </PixelBox>
+        <Unmasked s={s} eyebrow="Imposter · Questions" how={how} />
         {(s.answers ?? []).map((ans, i) => {
           const a = s.asks?.[i];
           if (!a) return null;
@@ -211,23 +174,9 @@ export function ImposterAskResults({ setup, ctl, onAgain, onRematch }: { setup: 
             </div>
           );
         })}
-        <PixelBox as="section" pad={false} className="ball-panel">
-          <div className="top"><h2>Votes</h2></div>
-          <ul className="ball-votes">
-            {Object.entries(s.votes).map(([by, t]) => (
-              <li key={by}>
-                <MaskedPlayer seat={seat(by)} />
-                <span className="name">{by}</span>
-                <span className={`t ${t === s.imposter ? "hit" : ""}`}>{t}</span>
-              </li>
-            ))}
-            {!Object.keys(s.votes).length && <li><span className="name" style={{ gridColumn: "1 / -1", maxWidth: "none" }}>It ended before the vote.</span></li>}
-          </ul>
-        </PixelBox>
-        {teams && <PixelBox as="section" pad={false} className="ball-panel"><div className="top"><h2>Teams</h2></div><TeamBoard points={s.points} teams={teams} me={ctl.me} /></PixelBox>}
+        <VoteResults s={s} setup={setup} me={ctl.me} />
         <PartyActions onAgain={onAgain} onRematch={onRematch} />
-        {s.drinks && <WaterLine />}
-        {s.drinks && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <BallDrinks s={s} />
       </div>
     </PixelShell>
   );

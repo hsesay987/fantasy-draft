@@ -54,12 +54,8 @@ import { NPAT_CATEGORIES } from "../shared/topicDraft/npat/categories";
 import { ANSWER_MAX as NPAT_ANSWER_MAX, digCountOk, QUESTION_DEFAULT_ROUNDS, QUESTION_MAX_ROUNDS, QUESTION_MIN_ROUNDS } from "../shared/topicDraft/npat/rules";
 import { lettersAvailable } from "../shared/topicDraft/npat/source";
 import type { NpatHistoryStore } from "./npatHistory.service";
-import { VOWEL_TOPICS } from "../shared/topicDraft/party/vowelTopics";
-import { TRIVIA_POOLS } from "../shared/topicDraft/trivia";
-import { deckOf } from "../shared/topicDraft/party/decks";
 import { NOT_PUBLISHED, PRIVATE_ONLY, isCustomDeckPool } from "./customDeck";
 import { draftRoomSize, type SetupCustom } from "../shared/topicDraft/custom";
-import { insyncDeckOf } from "../shared/topicDraft/party/insyncDecks";
 import { mixTitle, poolIdsFor, poolTitleFor } from "../shared/topicDraft/party/pools";
 import { addGame, awardsFor, standings, type Awards, type Tournament } from "../shared/topicDraft/party/tournament";
 import { GROUP_CALL } from "../shared/topicDraft/party/drinks";
@@ -374,7 +370,6 @@ function sanitizeParty(format: FormatId, input: any): GameSetup | null {
   }
   const mixed = mixTitle(pools.map((p) => poolTitleFor(format, p)));
   const title = format === "vowelplay" ? `Vowel Play: ${mixed}` : format === "vowelparty" ? `Vowel Party: ${mixed}` : format === "mafia" ? "Mafia" : format === "imposter" ? `Imposter: ${mixed}` : format === "insync" ? `In-Sync: ${mixed}` : format === "partytrivia" ? `Party Trivia: ${mixed}` : format === "pecking" ? `Pecking Order: ${mixed}` : format === "sayless" ? `Say Less: ${mixed}` : format === "npat" ? `NPAT: ${mixed}` : format === "dodge" ? `Miss Me With That… ${mixed}` : format === "toprung" ? `Top Rung: ${mixed}` : format === "mindlink" ? "Mind Link" : format === "turncoat" ? "Turncoat" : format === "punchline" ? "Punch Line" : format === "degrees" ? `Six Degrees of ${mixed}` : mixed;
-  const vowel = format === "vowelplay" || format === "vowelparty";
   const wanted = o.teamSize == null || o.teamSize === "" ? 15 : Number(o.teamSize);
   const opts = {
     ...DEFAULT_OPTS,

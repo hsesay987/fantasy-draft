@@ -27,17 +27,6 @@ export function identityHeaders(): Record<string, string> {
   return h;
 }
 
-export type Usage = { tier: Tier; usage: Record<UsageKind, { used: number; limit: number | null }> };
-
-export async function fetchUsage(): Promise<Usage | null> {
-  try {
-    const r = await fetch(`${API_URL}/usage`, { headers: identityHeaders() });
-    return r.ok ? ((await r.json()) as Usage) : null;
-  } catch {
-    return null;
-  }
-}
-
 export type Limited = { reason: string; tier?: Tier; kind?: UsageKind };
 const EVENT = "toppic:limit";
 
