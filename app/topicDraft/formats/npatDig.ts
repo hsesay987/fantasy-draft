@@ -7,10 +7,7 @@ import { addCalls, initDrinks, type DrinkCall, type DrinkState } from "../party/
 import { has, own } from "../party/own";
 import { buildTeams, TEAM_MIN_PLAYERS } from "../party/teams";
 import { shuffle } from "../rng";
-import {
-  aiTier, ANSWER_MAX, questionAnswer, QUESTION_JUDGE_MS, QUESTION_TIER, DIG_ANSWER_MS, DIG_CATEGORIES, DIG_MAX_CATEGORIES, digCountOk, JUDGE_MS, normAnswer, REEL_MS, sharedPoints, startsWith, TIER_POINTS,
-  VERDICT_MS, WRITE_GRACE_MS, type Tier,
-} from "../npat/rules";
+import { aiTier, ANSWER_MAX, questionAnswer, QUESTION_JUDGE_MS, DIG_ANSWER_MS, DIG_CATEGORIES, DIG_MAX_CATEGORIES, digCountOk, JUDGE_MS, normAnswer, REEL_MS, sharedPoints, startsWith, TIER_POINTS, VERDICT_MS, WRITE_GRACE_MS, type Tier } from "../npat/rules";
 import { lettersAvailable, lookup, tierOf } from "../npat/source";
 
 /**

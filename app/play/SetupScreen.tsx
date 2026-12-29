@@ -231,7 +231,6 @@ export default function SetupScreen({ format: forced, room }: { format?: FormatI
     const surprise = format === "blind" && missionId === "surprise";
     const mission = missionId === "custom" ? customMission(pool, cTitle, cBlurb) : surprise ? missions[Math.floor(Math.random() * missions.length)]! : missions.find((m) => m.id === missionId) ?? missions[0]!;
     const lm = format === "loadout" ? loadout : null;
-    const statKeys = catalogMeta(pool)?.statKeys ?? [];
     const quizMission = (format === "feud" || format === "jeopardy" ? { id: "quiz", title: `${meta?.title}: ${catMeta?.title ?? pool}`, blurb: "How well do you know them?", weights: Object.fromEntries((catalogMeta(pool)?.statKeys ?? []).map((k) => [k, 1])) } : null);
     const setup: GameSetup = {
       id: `g${Date.now()}`,

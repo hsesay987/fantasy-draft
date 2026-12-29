@@ -34,4 +34,3 @@ export async function tierForUser(userId: string | undefined): Promise<Tier> {
   cache.set(userId, { tier, at: Date.now() });
   return tier;
 }
-export const forgetTier = (userId: string) => cache.delete(userId);

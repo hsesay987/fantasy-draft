@@ -6,7 +6,7 @@ import { useAiPaused } from "../../reels/soloFilm";
 import * as J from "../../topicDraft/formats/jeopardy";
 import { useSound } from "../../components/SoundProvider";
 import { WorldScene } from "../../components/pixel/WorldScene";
-import { playerColor } from "../../components/pixel/worlds";
+import { playerColor } from "../../components/pixel/colors";
 import { PixelBox, PixelButton, PixelScore, PixelShell } from "../../components/pixel/PixelUI";
 import { RateItem } from "../../components/pixel/RateItem";
 import { Sprite } from "../../components/pixel/Sprite";

@@ -55,6 +55,3 @@ const party: LibraryGame[] = [
 export const LIBRARY: LibraryGame[] = [...fromFormats, ...standalone, ...party];
 export const gamesOf = (kind: GameKind) => LIBRARY.filter((g) => g.kind === kind);
 export const libraryGame = (id: string) => LIBRARY.find((g) => g.id === id);
-export const DAILY_LIBRARY = LIBRARY.filter((g) => g.daily);
-/** Where a game starts for a topic. */
-export const playHref = (g: LibraryGame, pool?: string) => (!pool ? g.href : g.topicHref ? g.topicHref(pool) : g.href.startsWith("/play/") ? `${g.href}?pool=${pool}` : g.href);

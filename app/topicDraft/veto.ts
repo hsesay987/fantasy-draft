@@ -41,8 +41,6 @@ export function initVeto(players: string[], n: number, bots: string[] = []): Vet
 
 /** A window that is open and not yet over. */
 export const windowOpen = (s: unknown, now: number): boolean => { const o = vetoOf(s)?.open; return !!o && now < o.until; };
-/** Does the draft wait on the window (no picks meanwhile)? */
-export const holds = (format: string, s: unknown, now: number) => WAITS.has(format) && windowOpen(s, now);
 /** Could this player veto the open pick? */
 export function canVeto(s: unknown, by: string, now: number): boolean {
   const v = vetoOf(s);

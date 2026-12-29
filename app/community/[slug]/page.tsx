@@ -19,6 +19,7 @@ import { statLabel } from "../../topicDraft/stats";
 import { formatsFor } from "../../play/categories";
 import { previewLines } from "../preview";
 import { MatureGate, useShowMature } from "../mature";
+import { thumbsAfter } from "../../lib/optimistic";
 
 const REASONS = [["offensive", "Offensive"], ["wrong", "Wrong answers"], ["spam", "Spam"], ["copied", "Copied"], ["other", "Something else"]] as const;
 
@@ -96,8 +97,15 @@ export default function CommunityGamePage() {
 
   async function rate(value: 1 | -1) {
     if (!token) return setMsg("Sign in to vote.");
+    // Show the vote at once; the server's counts replace it, a failure puts the old ones back.
+    const before = thumbs;
+    const shown = thumbsAfter({ up: before.likes, down: before.dislikes, mine: before.mine }, value, false);
+    setThumbs({ likes: shown.up, dislikes: shown.down, mine: shown.mine });
     const r = await customApi.rate(token, slug, value);
-    if (!r.ok) return setMsg(r.error);
+    if (!r.ok) {
+      setThumbs(before);
+      return setMsg(r.error);
+    }
     setThumbs({ ...r.data, mine: value });
   }
 

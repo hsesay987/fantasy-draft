@@ -7,7 +7,7 @@ import { useSound } from "../../components/SoundProvider";
 import { PixelBox, PixelButton, PixelScore, PixelShell } from "../../components/pixel/PixelUI";
 import { RateItem } from "../../components/pixel/RateItem";
 import { WorldScene } from "../../components/pixel/WorldScene";
-import { playerColor } from "../../components/pixel/worlds";
+import { playerColor } from "../../components/pixel/colors";
 import { Sprite } from "../../components/pixel/Sprite";
 import { heart, strikeX } from "../../components/pixel/sprites";
 import { useAiTurn } from "./useAiTurn";

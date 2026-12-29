@@ -105,7 +105,6 @@ export function poolFor(setup: GameSetup): Item[] {
 
 const rolling = (s: GameSetup) => s.format === "spin" || s.opts.roll;
 
-const statKeysOf = (setup: GameSetup) => catalogMeta(setup.pool)?.statKeys ?? Object.keys(poolFor(setup)[0]?.stats ?? {});
 const triviaItem = (label: string, cat: string): Item => ({ id: `trivia-${label}`, name: label, universe: cat, archetype: "Trivia", stats: {}, tags: [] });
 const quizRounds = (setup: GameSetup) => Math.max(3, Math.min(8, setup.opts.teamSize));
 

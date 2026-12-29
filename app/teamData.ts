@@ -197,11 +197,4 @@ const TEAM_DATA: TeamData[] = [
   }
 ];
 
-const teamMap = new Map<string, TeamData>();
-TEAM_DATA.forEach(team => teamMap.set(team.code, team));
-
-export function getTeamData(teamCode: string): TeamData | undefined {
-  return teamMap.get(teamCode);
-}
-
 export default TEAM_DATA;

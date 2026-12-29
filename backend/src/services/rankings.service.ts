@@ -60,7 +60,6 @@ export function card(l: ListRow) {
     status: l.status, mature: l.mature, updatedAt: l.updatedAt.toISOString(), publishedAt: l.publishedAt?.toISOString() ?? null,
   };
 }
-export type Card = ReturnType<typeof card>;
 
 const view = (e: EntryRow, mine: 1 | -1 | 0 = 0) => ({ id: e.id, key: e.key, sortOrder: e.sortOrder, name: e.name, topicId: e.topicId, entitySlug: e.entitySlug, imageQuery: e.imageQuery, ups: e.ups, downs: e.downs, score: e.score, mine });
 /** Best first: score, then more votes, then the order the list was written in. */

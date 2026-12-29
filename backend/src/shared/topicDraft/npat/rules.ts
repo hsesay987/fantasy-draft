@@ -98,8 +98,6 @@ export const QUESTION_MAX_ROUNDS = 12;
 export const QUESTION_DEFAULT_ROUNDS = 8;
 /** Letters a question round can draw: the hard four plus U and V leave too few answers for an open question. */
 export const QUESTION_LETTERS = lettersFor(false).filter((l) => l !== "U" && l !== "V");
-/** What an answer counts as when the judge never answered (the fallback): common. Judged answers get a tier from rarity. */
-export const QUESTION_TIER: Tier = "common";
 /** The judge decides every question answer (there are no lists), so it gets longer before the fallback accepts unchecked. */
 export const QUESTION_JUDGE_MS = 12_000;
 
