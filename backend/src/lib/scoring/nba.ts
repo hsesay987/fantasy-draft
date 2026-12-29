@@ -62,8 +62,15 @@ function clamp(x: number, min: number, max: number) {
   return Math.max(min, Math.min(max, x));
 }
 
-function normalize(value: number, elite: number): number {
-  return clamp(value / elite, 0, 1);
+/** A stat nobody recorded (steals and blocks before 1974) counts as 0. */
+function normalize(value: number | null | undefined, elite: number): number {
+  return clamp((value ?? 0) / elite, 0, 1);
+}
+
+/** The mean of every stat any season has. A season without one counts as 0, whichever order the seasons come in. */
+export function averageSeasons(seasons: Record<string, any>[]): NbaStatLine {
+  const stats = new Set(seasons.flatMap((s) => Object.keys(s).filter((k) => typeof s[k] === "number")));
+  return Object.fromEntries([...stats].map((k) => [k, seasons.reduce((sum, s) => sum + (s[k] ?? 0), 0) / seasons.length])) as unknown as NbaStatLine;
 }
 
 /* -------------------------------------------------------------------------- */

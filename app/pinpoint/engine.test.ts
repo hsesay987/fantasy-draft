@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { compare, dailyAnswer, dayNumber, formatValue, PINPOINT_START, shareGrid } from "./engine";
 import { PINPOINT_DATA, type Column } from "./data";
-import { PINPOINT_TOPICS, pinpointPicks } from "./topics";
+import { factTopics, PINPOINT_TOPICS, pinpointPicks } from "./topics";
 import type { Item } from "../topicDraft/types";
 
 const item = (id: string): Item => ({ id, name: id, universe: "", archetype: "", stats: {}, tags: [] }) as unknown as Item;
@@ -60,4 +60,8 @@ describe("pinpoint", () => {
       for (const p of picks) expect(Object.keys(d.facts[p.id]!).length, `${t.id}/${p.id}`).toBeGreaterThanOrEqual(Math.ceil(d.columns.length * 0.6));
     }
   });
+});
+
+it("lists exactly the topics with enough facts", () => {
+  expect(PINPOINT_TOPICS).toEqual(factTopics());
 });

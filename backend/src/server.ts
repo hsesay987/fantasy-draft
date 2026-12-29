@@ -30,8 +30,9 @@ import friendRoutes from "./routes/friends.route";
 import groupRoutes from "./routes/groups.route";
 import rankingsRoutes from "./routes/rankings.route";
 import { refresh as refreshStats } from "./services/statTuning.service";
-import { prismaStatStore, startStatRefresh } from "./services/statTuning.store";
-import { startBanRefresh } from "./lib/bans";
+import { prismaStatStore } from "./services/statTuning.store";
+import { setBanned } from "./lib/bans";
+import { refresher } from "./lib/freshness";
 import prisma from "./lib/prisma";
 import { setRoomJudge, setNpatHistory, setNpatJudge, setResultSink, startTicker } from "./services/playRooms";
 import { recordStat } from "./services/gameStats.service";
@@ -79,6 +80,15 @@ app.use((req, res, next) => (req.path === "/health" || req.path === "/billing/we
 app.get("/health", (_req, res) => {
   res.json({ ok: true, uptime: process.uptime() });
 });
+
+// Admin-approved stat changes (so every machine plays the same numbers) and banned accounts (checked from memory on
+// every signed-in request). Loaded at start, then reloaded by real requests at most every two minutes and every
+// minute, never on a timer: an idle server sends the database no queries, so Neon can sleep (see lib/freshness.ts).
+const freshStats = refresher(() => refreshStats(prismaStatStore), 2 * 60_000);
+const freshBans = refresher(async () => setBanned((await prisma.user.findMany({ where: { bannedAt: { not: null } }, select: { id: true } })).map((u) => u.id)), 60_000);
+void freshStats();
+void freshBans();
+app.use((_req, _res, next) => { void freshStats(); void freshBans(); next(); });
 
 app.use(authOptional);
 
@@ -136,10 +146,6 @@ setDailyNpatHistory(npatHistory);
 setNpatRouteHistory(npatHistory);
 setHistorySource((category, answer) => npatHistory.lookup(category, answer));
 npatHistory.load().catch((e) => console.error("NPAT history load failed", e));
-// Admin-approved stat changes: loaded now and every two minutes, so every machine plays the same numbers.
-startStatRefresh(() => refreshStats(prismaStatStore));
-// Banned accounts: checked on every signed-in request from memory, reloaded each minute.
-startBanRefresh(async () => (await prisma.user.findMany({ where: { bannedAt: { not: null } }, select: { id: true } })).map((u) => u.id));
 
 // Bind to localhost behind nginx by default; containers set HOST=0.0.0.0.
 const HOST = process.env.HOST || "127.0.0.1";

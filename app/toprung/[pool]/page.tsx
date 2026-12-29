@@ -5,7 +5,8 @@ import { notFound, useParams } from "next/navigation";
 import { track } from "../../lib/analytics";
 import { CATEGORIES } from "../../play/categories";
 import { fetchQuiz } from "../../play/onlineApi";
-import { bundledCategories, hasTrivia } from "../../topicDraft/trivia";
+import { loadTriviaBank } from "../../play/triviaBank";
+import { hasTrivia } from "../../topicDraft/trivia/pools";
 import type { TriviaCategory } from "../../topicDraft/trivia/types";
 import { forgetClimb, freeClimbBank, freeSaveKey } from "../climb";
 import { TopRungGame } from "../TopRungGame";
@@ -20,7 +21,7 @@ export default function TopRungFreePlay() {
   useEffect(() => {
     if (!id) return;
     let live = true;
-    void freeClimbBank(id, freeSaveKey(id), async (avoid) => (await fetchQuiz("jeopardy", id, avoid))?.categories, () => bundledCategories(id)).then((categories) => {
+    void freeClimbBank(id, freeSaveKey(id), async (avoid) => (await fetchQuiz("jeopardy", id, avoid))?.categories, async () => (await loadTriviaBank()).bundledCategories(id)).then((categories) => {
       if (live) setBank({ climb, categories });
     });
     return () => {

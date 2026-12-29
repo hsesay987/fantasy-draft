@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import "../imposter/hints";
 import * as IM from "./imposter";
 import * as V from "./vote";
 import { DECKS } from "../party/decks";

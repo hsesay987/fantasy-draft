@@ -6,6 +6,8 @@ import { aiTier, ANSWER_MAX, DIG_CATEGORIES, adjustTier, normAnswer, startsWith,
 import { entriesOf, lettersAvailable, lookup } from "../shared/topicDraft/npat/source";
 import { chainDay, dailyPair, scoreChain } from "../shared/topicDraft/chain/rules";
 import { CHAIN_TOPICS, loadChain } from "../shared/topicDraft/chain/topics";
+import { swapDay } from "../shared/topicDraft/swap/day";
+import { dailySwap, scoreLadder } from "../shared/topicDraft/swap/rules";
 import { shuffle } from "../shared/topicDraft/rng";
 import type { NpatHistoryStore } from "./npatHistory.service";
 
@@ -177,11 +179,11 @@ export function statsOf(scores: number[], score?: number): Stats {
 
 /**
  * A game a daily result can be sent for: the server-built dailies, plus the dailies the browser builds itself
- * (Pinpoint, Common Thread and Six Degrees, one per topic), which only send results so players can compare.
+ * (Pinpoint, Common Thread and Six Degrees, one per topic, and Letter Swap), which only send results so players can compare.
  */
-export type ResultGame = DailyGame | `pinpoint:${string}` | `thread:${string}` | `chain:${string}`;
+export type ResultGame = DailyGame | `pinpoint:${string}` | `thread:${string}` | `chain:${string}` | "swap";
 export const isResultGame = (g: unknown): g is ResultGame =>
-  isDailyGame(g) || (typeof g === "string" && (/^(pinpoint|thread):[a-z0-9-]{2,30}$/.test(g) || CHAIN_TOPICS.some((t) => g === `chain:${t.id}`)));
+  isDailyGame(g) || g === "swap" || (typeof g === "string" && (/^(pinpoint|thread):[a-z0-9-]{2,30}$/.test(g) || CHAIN_TOPICS.some((t) => g === `chain:${t.id}`)));
 
 /**
  * The server's own score for a Six Degrees daily, from the chain of ids played: the day's pair, joined by real links.
@@ -192,6 +194,12 @@ export async function chainResult(game: string, day: string, detail: unknown): P
   if (chain == null) return 0;
   const g = await loadChain(game.slice("chain:".length));
   return scoreChain(g, dailyPair(g.file, chainDay(Date.parse(`${day}T00:00:00Z`))), chain);
+}
+
+/** The server's own score for a Letter Swap daily, from the ladder played: 0 with none (gave up), null when it doesn't solve that day's pair. */
+export function swapResult(day: string, detail: unknown): number | null {
+  const ladder = (detail as { ladder?: unknown } | null | undefined)?.ladder;
+  return ladder == null ? 0 : scoreLadder(dailySwap(swapDay(Date.parse(`${day}T00:00:00Z`))), ladder);
 }
 
 /** The first day the archive reaches back to. Move it forward when the launch version resets the dailies. */

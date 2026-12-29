@@ -494,7 +494,7 @@ function head(now: number, talk: boolean, mood: Mood, e: number) {
     P(25, 31, 2, 1, "#5d2a1d");
     P(20, 34, 4, 1, SK.d);
   }
-  [
+  const helmet = [
     [0, 7, 26],
     [1, 3, 29],
     [2, 1, 31],
@@ -505,21 +505,11 @@ function head(now: number, talk: boolean, mood: Mood, e: number) {
     [7, -5, 32],
     [8, -4, 32],
     [9, -2, 32],
-  ].forEach(([y, x, X]) => {
+  ];
+  helmet.forEach(([y, x, X]) => {
     P(x - 1, y - 1, X - x + 3, 3, O);
   });
-  [
-    [0, 7, 26],
-    [1, 3, 29],
-    [2, 1, 31],
-    [3, -1, 32],
-    [4, -3, 32],
-    [5, -4, 32],
-    [6, -5, 32],
-    [7, -5, 32],
-    [8, -4, 32],
-    [9, -2, 32],
-  ].forEach(([y, x, X]) => {
+  helmet.forEach(([y, x, X]) => {
     P(x, y, X - x + 1, 1, y < 3 ? "#d1525c" : y < 6 ? "#a83b46" : "#7d2833");
   });
   P(1, 10, 32, 3, O);

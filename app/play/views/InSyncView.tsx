@@ -7,7 +7,7 @@ import { PixelBox, PixelButton, PixelShell } from "../../components/pixel/PixelU
 import { Sprite } from "../../components/pixel/Sprite";
 import { WorldScene } from "../../components/pixel/WorldScene";
 import { useSound } from "../../components/SoundProvider";
-import { canMoveOn, DrinkCard, LeaveGame, PartyActions, PartyClock, playerSprite, WaitingForHost, WaterLine } from "./partyBits";
+import { canMoveOn, DrinkCard, LeaveGame, PartyActions, PartyClock, PartyDrinks, playerSprite, WaitingForHost, WaterLine } from "./partyBits";
 import { SignalCanvas } from "./SignalCanvas";
 import { createThrottle, MARKER_HOLD_MS, REVEAL_OUTCOME_MS, shownMarker, syncGameKey, verdictFor, type LocalMarker, type Points } from "./signal";
 import type { GameCtl } from "../useGame";
@@ -318,8 +318,7 @@ export function InSyncResults({ ctl, onAgain, onRematch }: { ctl: GameCtl; onAga
           </ol>
         </PixelBox>
         <PartyActions onAgain={onAgain} onRematch={onRematch} again="New pairs" />
-        {s.drinks && <WaterLine />}
-        {s.drinks && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={syncGameKey(s.pairs)} names={s.players} />}
+        <PartyDrinks s={s} game={syncGameKey(s.pairs)} />
       </div>
     </PixelShell>
   );

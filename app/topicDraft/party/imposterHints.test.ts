@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import "../imposter/hints";
 import HINTS from "./imposterHints.json";
 import { imposterTopicIds } from "./pools";
 import { getCatalog } from "../catalogs";

@@ -2,15 +2,14 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Loader2, Upload } from "lucide-react";
+import { LoginWall } from "@/app/components/AuthCard";
 import { useAuth } from "@/app/hooks/useAuth";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export default function SubmitAdPage() {
   const { token } = useAuth();
-  const router = useRouter();
 
   const [title, setTitle] = useState("");
   const [targetUrl, setTargetUrl] = useState("");
@@ -22,23 +21,7 @@ export default function SubmitAdPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  if (!token) {
-    return (
-      <main className="min-h-screen flex items-center justify-center text-foreground p-6">
-        <div className="max-w-md text-center space-y-3">
-          <p className="text-lg font-semibold">
-            Log in to submit a community ad.
-          </p>
-          <button
-            onClick={() => router.push("/login")}
-            className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold hover:bg-[#8b5cf6]"
-          >
-            Go to login
-          </button>
-        </div>
-      </main>
-    );
-  }
+  if (!token) return <LoginWall>Log in to submit a community ad.</LoginWall>;
 
   async function handleSubmit() {
     setLoading(true);

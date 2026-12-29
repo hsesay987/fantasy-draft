@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Crown, Loader2, Rocket, ShieldCheck, Trophy } from "lucide-react";
+import { LoginWall } from "@/app/components/AuthCard";
 import { useAuth } from "@/app/hooks/useAuth";
 import { PRO_PERKS } from "../../topicDraft/plans";
 
@@ -102,23 +103,7 @@ export default function SubscriptionPage() {
     }
   }
 
-  if (!token) {
-    return (
-      <main className="min-h-screen flex items-center justify-center text-foreground p-6">
-        <div className="max-w-md text-center space-y-3">
-          <p className="text-lg font-semibold">
-            You need an account to manage subscriptions.
-          </p>
-          <button
-            onClick={() => router.push("/login")}
-            className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold hover:bg-[#8b5cf6]"
-          >
-            Go to login
-          </button>
-        </div>
-      </main>
-    );
-  }
+  if (!token) return <LoginWall>You need an account to manage subscriptions.</LoginWall>;
 
   const isFounder = status?.user.isFounder;
   const isActive =

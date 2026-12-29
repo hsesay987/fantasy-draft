@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Sprite } from "../../components/pixel/Sprite";
 import { hero, type Sprite as SpriteData } from "../../components/pixel/sprites";
 import { PixelButton } from "../../components/pixel/PixelUI";
-import { DRINK_CARD_MS, type DrinkCall } from "../../topicDraft/party/drinks";
+import { DRINK_CARD_MS, type DrinkCall, type DrinkState } from "../../topicDraft/party/drinks";
 import { has } from "../../topicDraft/party/own";
 import type { GameCtl } from "../useGame";
 
@@ -142,6 +142,12 @@ export function DrinkCard({ calls, seq, game, names = [] }: { calls: DrinkCall[]
   );
 }
 
+/** What a drinking game carries at the foot of its screen: the water line, and the sip card while `card` is on. */
+export function PartyDrinks({ s, card = true, game = s.startedAt ?? 0 }: { s: { drinks?: DrinkState; players: string[]; startedAt?: number }; card?: boolean; game?: number }) {
+  if (!s.drinks) return null;
+  return <><WaterLine />{card && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={game} names={s.players} />}</>;
+}
+
 const CLOCK_TICKS = 10;
 
 /** A countdown for timed party phases, read against the server clock: a pixel read-out over a draining row of ticks. */
@@ -224,5 +230,22 @@ export function PartyActions({ onAgain, onRematch, again = "Play again", classNa
       {onRematch && <PixelButton variant="gold" onClick={onRematch}>{again}</PixelButton>}
       {onAgain && <PixelButton variant={onRematch ? "alt" : "gold"} onClick={onAgain}>Pick another game</PixelButton>}
     </div>
+  );
+}
+
+/** Everyone's final score, best first; ties share a place. `kind` is the game's class prefix. */
+export function FinalScores({ kind, rows, me, gone }: { kind: "pk" | "sl"; rows: { p: string; seat: number; score: number }[]; me: string | null; gone?: string[] }) {
+  const place = (i: number) => rows.findIndex((r) => r.score === rows[i]!.score) + 1;
+  return (
+    <ol className={`${kind}-final`}>
+      {rows.map((r, i) => (
+        <li key={r.p} className={`${place(i) === 1 && r.score > 0 ? "top" : ""} ${r.p === me ? "me" : ""} ${gone?.includes(r.p) ? "is-gone" : ""}`}>
+          <span className="rk">{place(i)}</span>
+          <Sprite sprite={playerSprite(r.seat)} size={20} />
+          <span className="name">{r.p}</span>
+          <b>{r.score.toLocaleString("en-US")}</b>
+        </li>
+      ))}
+    </ol>
   );
 }

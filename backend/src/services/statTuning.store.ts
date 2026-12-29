@@ -12,12 +12,3 @@ export const prismaStatStore: StatStore = {
   log: async (c) => { await prisma.statChange.create({ data: c }); },
   changes: (take) => prisma.statChange.findMany({ orderBy: { createdAt: "desc" }, take }),
 };
-
-/** Load the approved changes now and every few minutes, so every server runs the same numbers. */
-export function startStatRefresh(refresh: () => Promise<void>, everyMs = 2 * 60_000) {
-  const run = () => refresh().catch((e) => console.error("Stat changes load failed", e));
-  run();
-  const t = setInterval(run, everyMs);
-  t.unref?.();
-  return t;
-}

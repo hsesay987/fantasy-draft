@@ -3,10 +3,10 @@
 // Hot Air's reel (the survey game, solo: Daily Hot Air and solo trivia). Film it before the first answer. The filming
 // screen is held above the game (HotAirFilmHost) so it records through the last round; answers are typed in a box under
 // the video, which the recording leaves out, and Continue after a round is tapped on the filter.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Video } from "lucide-react";
 import * as FD from "../topicDraft/formats/feud";
-import { surveysFor } from "../topicDraft/trivia";
+import { useSurveyVocab } from "../play/triviaBank";
 import type { MoveResult } from "../play/useGame";
 import { hotairLayout } from "./filters/hotair";
 import { ReelStage, useCanMakeReels } from "./ReelStage";
@@ -31,7 +31,7 @@ export function HotAirFilmHost({ s, pool, ais = [], onAnswer }: { s: FD.FeudStat
   const [text, setText] = useState("");
   const [hint, setHint] = useState<string | null>(null);
   // Same suggestions as the game: every survey answer for the topic, so they never give away this board.
-  const vocab = useMemo(() => [...new Set(surveysFor(pool).flatMap((x) => [...x.answers, ...x.decoys]))].sort(), [pool]);
+  const vocab = useSurveyVocab(pool);
   const able = open && hotairReelable(s, false, ais);
   const reviewing = s.round > seen && s.round > 0;
   // A finished round on show holds the AI until Continue.

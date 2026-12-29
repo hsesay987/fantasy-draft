@@ -27,6 +27,8 @@ import { dayKey, npatPuzzle, npatRescore } from "../services/daily.service";
 import { entriesOf } from "../shared/topicDraft/npat/source";
 import { startsWith } from "../shared/topicDraft/npat/rules";
 import { chainDay, CHAIN_START, dailyPair, scoreChain, shortestChain } from "../shared/topicDraft/chain/rules";
+import { swapDay } from "../shared/topicDraft/swap/day";
+import { bestLadder, dailySwap } from "../shared/topicDraft/swap/rules";
 import { loadChain } from "../shared/topicDraft/chain/topics";
 
 let server: Server;
@@ -102,5 +104,26 @@ describe("daily Six Degrees results", () => {
     if (Date.parse(yesterday) < CHAIN_START) return; // there was no puzzle the day before launch
     const { best } = await pairOn(yesterday);
     expect((await send("chain:nba", { score: 1, day: yesterday, detail: { chain: best } })).status).toBe(200);
+  });
+});
+
+describe("daily Letter Swap results", () => {
+  const send = (body: object) => fetch(`${base}/swap/result`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ player: "player-abcdef12", ...body }) });
+  const pair = () => dailySwap(swapDay(Date.parse(`${dayKey()}T00:00:00Z`)));
+
+  it("scores the ladder itself, whatever the browser claims", async () => {
+    const [a, b] = pair();
+    expect((await send({ score: 0, detail: { ladder: bestLadder(a, b) } })).status).toBe(200);
+    expect(saved.results[0]!.score).toBe(1);
+    saved.results = [];
+    expect((await send({ score: 1 })).status).toBe(200); // no ladder is a give-up
+    expect(saved.results[0]!.score).toBe(0);
+  });
+
+  it("refuses a ladder that doesn't solve today's puzzle", async () => {
+    const res = await send({ score: 1, detail: { ladder: pair() } });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toBe("That ladder doesn't solve today's puzzle");
+    expect(saved.results).toHaveLength(0);
   });
 });
