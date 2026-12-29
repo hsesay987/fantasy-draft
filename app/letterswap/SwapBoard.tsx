@@ -34,7 +34,7 @@ export function SwapBoard({ run, at, miss, onTile, onBack }: { run: SwapRun; at:
       )}
       <div className={`ls-now ${miss ? "miss" : ""}`} role="group" aria-label={`Now: ${now}. Pick a letter to change.`}>
         {[...(miss ?? now)].map((c, i) => (
-          <button key={i} type="button" aria-pressed={at === i} aria-label={`Letter ${i + 1}, ${c}`} className={`${at === i ? "on" : ""} ${run.target[i] === c ? "ok" : ""}`} onClick={() => onTile(i)}><span key={c}>{c}</span></button>
+          <button key={i} type="button" aria-pressed={at === i} aria-label={`Letter ${i + 1}, ${c}`} className={`${at === i ? "on" : ""} ${run.target[i] === c ? "ok" : ""}`} onClick={() => onTile(i)}><span key={c} className={!miss && steps > 0 && run.ladder[steps - 1]![i] !== c ? "flip" : ""}>{c}</span></button>
         ))}
       </div>
     </section>

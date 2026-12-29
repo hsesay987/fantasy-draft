@@ -19,6 +19,7 @@ function daily(): Game {
   return gameOf(day, false, saved && saved.start === pair[0] && saved.target === pair[1] && saved.ladder.every(isWord) ? saved : startSwap(pair));
 }
 const HOW = "Pick a tile, then a letter. Every step must be a real word.";
+const GOING = "Tap an earlier word to go back to it.";
 
 /** Turn the start word into the target, one letter at a time. */
 export function LetterSwapGame() {
@@ -124,7 +125,7 @@ export function LetterSwapGame() {
         ) : (
           <>
             <SwapBoard run={run} at={at} miss={miss} onTile={(i) => { setAt(i); setNote(null); }} onBack={(i) => move(backTo(run, i))} />
-            <p className={`ct-status ${note ? "" : "calm"} ls-note`} role="status">{note ?? HOW}</p>
+            <p className={`ct-status ${note ? "" : "calm"} ls-note`} role="status">{note ?? (steps ? GOING : HOW)}</p>
             <SwapKeys onLetter={letter} idle={at === null} />
             <div className="ct-actions">
               <PixelButton variant="alt" disabled={steps === 0} onClick={() => move(takeBack(run))}>Take back</PixelButton>

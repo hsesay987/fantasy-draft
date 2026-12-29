@@ -1942,7 +1942,7 @@ button.tn-slot:hover { background: var(--px-rose); }
 .ls-past button:hover .back, .ls-past button:focus-visible .back { color: var(--px-gold); }
 .ls-now { display: grid; grid-template-columns: repeat(4, minmax(0, 72px)); justify-content: center; gap: 8px; padding: 6px 0; }
 .ls-now button { aspect-ratio: 5 / 6; min-width: 0; padding: 0; font: 400 clamp(24px, 8vw, 34px)/1 var(--px-head); text-transform: uppercase; color: var(--px-fg); background: linear-gradient(#30373c 0 48.5%, #050607 48.5% 51.5%, #21272a 51.5%); box-shadow: 0 0 0 3px #050607; cursor: pointer; }
-.ls-now button span { display: block; animation: ls-flip .28s steps(5) both; }
+.ls-now button span { display: block; } .ls-now .flip { animation: ls-flip .28s steps(5); }
 .ls-now button.ok { color: var(--px-mint); }
 .ls-now button.on { box-shadow: 0 0 0 4px var(--px-gold); }
 .ls-now button:focus-visible { outline: 3px solid var(--px-fg); outline-offset: 4px; }
@@ -1959,4 +1959,5 @@ button.tn-slot:hover { background: var(--px-rose); }
 .ls-ends { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .ls-list { display: grid; gap: 6px; margin: 4px; padding: 12px; list-style: none; background: #0f1214; box-shadow: 0 0 0 4px var(--px-ink); }
 .ls-list li { display: flex; align-items: center; gap: 8px; }
-@media (prefers-reduced-motion: reduce) { .ls-now button span, .ls-now.miss { animation: none; } }
+@media (max-width: 640px) { .ls-past { max-height: 104px; } .ls-now button { aspect-ratio: 1; } .ls-board { padding-block: 10px; } .ls-keys button { height: 46px; } }
+@media (prefers-reduced-motion: reduce) { .ls-now .flip, .ls-now.miss { animation: none; } }
