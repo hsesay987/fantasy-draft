@@ -1,3 +1,6 @@
+import { swapDate } from "../shared/topicDraft/swap/day";
+import { bestLadder, dailySwap } from "../shared/topicDraft/swap/rules";
+import { isResultGame, swapResult } from "./daily.service";
 import { describe, expect, it } from "vitest";
 import { tierPools } from "../shared/topicDraft/trivia/tiers";
 import { createNpatDailyCap, DAILY_TOPICS, dayNumber, isDailyGame, NPAT_MAX, npatOverlay, npatPlays, npatPuzzle, npatRescore, peckingPuzzle, puzzleFor, recordNpatDaily, statsOf, submitResult, topicFor, type DailyStore } from "./daily.service";
@@ -269,5 +272,23 @@ describe("NPAT daily history cap", () => {
     const cap = createNpatDailyCap();
     for (const d of ["2026-11-16", "2026-11-17", "2026-11-18"]) cap.allow("a", d);
     expect(cap.days()).toEqual(["2026-11-17", "2026-11-18"]);
+  });
+});
+
+describe("Letter Swap results", () => {
+  const best = (d: number) => bestLadder(...(dailySwap(d) as [string, string]));
+
+  it("is a game results can be sent for", () => {
+    expect(isResultGame("swap")).toBe(true);
+    expect(isResultGame("swap:x")).toBe(false);
+  });
+
+  it("scores the ladder against its own day's pair, and refuses one that doesn't solve it", () => {
+    expect(swapResult(swapDate(1), { ladder: best(1) })).toBe(1);
+    expect(swapResult(swapDate(2), { ladder: best(2) })).toBe(1);
+    expect(swapResult(swapDate(1), {})).toBe(0);
+    expect(swapResult(swapDate(1), undefined)).toBe(0);
+    expect(swapResult(swapDate(1), { ladder: best(2) })).toBeNull();
+    expect(swapResult(swapDate(1), { ladder: dailySwap(1) })).toBeNull();
   });
 });
