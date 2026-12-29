@@ -1,6 +1,7 @@
 // src/services/draft.service.ts
 import prisma from "../lib/prisma";
 import {
+  averageSeasons,
   scoreNbaPlayer,
   NbaStatLine,
   NbaEraContext,
@@ -332,14 +333,7 @@ function chooseSeasonForScoring(
 
   const average = (list: any[]) => {
     if (!list.length) return null;
-    const n = list.length;
-    const avg: any = {};
-    for (const k of Object.keys(list[0])) {
-      if (typeof list[0][k] === "number") {
-        avg[k] = list.reduce((s: number, r: any) => s + (r[k] ?? 0), 0) / n;
-      }
-    }
-    return { seasonUsed: undefined, statLine: avg as NbaStatLine };
+    return { seasonUsed: undefined, statLine: averageSeasons(list) };
   };
 
   // 🔒 When we have an era or team context (spins/constraints), always honor it first
