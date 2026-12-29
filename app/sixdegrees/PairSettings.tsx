@@ -7,26 +7,18 @@ import { Chip } from "../components/ui";
 import { CHAIN_ERAS, CHAIN_LEVELS, checkPair, eraName, levelOf, searchTeams, teamsOf, type ChainPick } from "../topicDraft/chain/deal";
 import { searchPeople, spanOf, type ChainGraph, type ChainPerson } from "../topicDraft/chain/rules";
 import type { ChainTopic } from "../topicDraft/chain/topics";
+import { useLookup } from "./useLookup";
 
 const box = "w-full min-h-11 rounded-xl border border-white/15 bg-black/30 px-3 text-base text-white outline-none focus:border-secondary";
 
 /** A typed search over a list, picked with a tap or the keyboard. */
 function Lookup<T>({ label, placeholder, find, show, onPick, none }: { label: string; placeholder: string; find: (typed: string) => T[]; show: (x: T) => [string, string?]; onPick: (x: T) => void; none: string }) {
-  const id = useId(), [typed, setTyped] = useState(""), [active, setActive] = useState(0);
-  const hits = useMemo(() => find(typed), [find, typed]);
-  const pick = (x: T) => { setTyped(""); setActive(0); onPick(x); };
+  const id = useId();
+  const { active, hits, pick, input, missed } = useLookup({ id: `${id}-hits`, option: (i) => `${id}-${i}`, find, onPick });
   return (
     <div className="sd-find relative">
       <label htmlFor={id} className="mb-1 block text-sm text-muted-foreground">{label}</label>
-      <input id={id} className={box} value={typed} placeholder={placeholder} autoComplete="off" autoCorrect="off" spellCheck={false}
-        role="combobox" aria-expanded={hits.length > 0} aria-controls={`${id}-hits`} aria-autocomplete="list" aria-activedescendant={hits.length ? `${id}-${active}` : undefined}
-        onChange={(e) => { setTyped(e.target.value); setActive(0); }}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") return setTyped("");
-          if (!hits.length) return;
-          if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setActive((active + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length); }
-          if (e.key === "Enter") { e.preventDefault(); pick(hits[active]!); }
-        }} />
+      <input id={id} className={box} {...input} placeholder={placeholder} />
       {hits.length > 0 && (
         <ul id={`${id}-hits`} role="listbox" aria-label={label} className="mt-1 grid gap-1 rounded-xl border border-white/10 bg-black/60 p-1">
           {hits.map((x, i) => {
@@ -40,7 +32,7 @@ function Lookup<T>({ label, placeholder, find, show, onPick, none }: { label: st
           })}
         </ul>
       )}
-      {typed.trim().length > 1 && !hits.length && <p className="none mt-1 text-sm text-muted-foreground">{none}</p>}
+      {missed && <p className="none mt-1 text-sm text-muted-foreground">{none}</p>}
     </div>
   );
 }

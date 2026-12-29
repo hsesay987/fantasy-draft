@@ -10,7 +10,7 @@ import { useSound } from "../../components/SoundProvider";
 import { category } from "../categories";
 import { TEAM_COLORS, teamName } from "../teamMoves";
 import { has, own } from "../../topicDraft/party/own";
-import { canMoveOn, DrinkCard, LeaveGame, PartyActions, PartyClock, playerSprite, WaitingForHost, WaterLine } from "./partyBits";
+import { canMoveOn, DrinkCard, LeaveGame, PartyActions, PartyClock, PartyDrinks, playerSprite, WaitingForHost, WaterLine } from "./partyBits";
 import { armOutOfTime, playerStats, rankLabel, scoreDigits, standings, teamIndexOf, votesFor, winnerOf, type Standing } from "./quizBoard";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
@@ -385,8 +385,7 @@ export function PartyTriviaResults({ setup, ctl, onAgain, onRematch }: { setup: 
           <PartyActions onAgain={onAgain} onRematch={onRematch} className="party-actions arc-actions" />
           <CabinetFoot />
         </div>
-        {s.drinks && <WaterLine />}
-        {s.drinks && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} />
         <WorldScene world="arcade" actors={[]} labels={false} track={false} caption={SCENE} />
       </div>
     </PixelShell>

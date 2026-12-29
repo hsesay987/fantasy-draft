@@ -10,7 +10,7 @@ import { has, own } from "../../topicDraft/party/own";
 import { teamsFor } from "../teamStandings";
 import type { GameSetup } from "../types";
 import type { GameCtl } from "../useGame";
-import { DrinkCard, playerSprite, WaterLine } from "./partyBits";
+import { playerSprite } from "./partyBits";
 import { TeamBoard } from "./TeamBoard";
 
 export const SCENE = "A moonlit ballroom with a candle chandelier and masked couples waltzing";
@@ -115,8 +115,4 @@ export function VoteResults({ s, setup, me }: { s: ImposterState; setup: GameSet
       {teams && <PixelBox as="section" pad={false} className="ball-panel"><div className="top"><h2>Teams</h2></div><TeamBoard points={s.points} teams={teams} me={me} /></PixelBox>}
     </>
   );
-}
-
-export function BallDrinks({ s }: { s: ImposterState }) {
-  return s.drinks ? <><WaterLine /><DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} /></> : null;
 }

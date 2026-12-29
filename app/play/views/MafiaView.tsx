@@ -8,7 +8,7 @@ import { Sprite } from "../../components/pixel/Sprite";
 import { WorldScene } from "../../components/pixel/WorldScene";
 import type { Sprite as SpriteData } from "../../components/pixel/sprites";
 import { useSound } from "../../components/SoundProvider";
-import { DrinkCard, LeaveGame, PartyActions, PartyClock, playerSprite, WaterLine } from "./partyBits";
+import { LeaveGame, PartyActions, PartyClock, PartyDrinks, playerSprite } from "./partyBits";
 import { SCENE_OF, WORLD_OF, endLine, endedBy, fateOf, lookOf, morningLine, nightLine, nightPick, nightStatus, openVoteLine, partnersOf, publicRole, roleOf, spectatorLine, talkLine, tallyOf, voteLine, voteOf, voteResult, type Look } from "./mafiaBoard";
 import type { GameCtl } from "../useGame";
 
@@ -313,8 +313,7 @@ export function MafiaView({ ctl }: { ctl: GameCtl }) {
 
         <Town s={s} all={s.phase === "talk" || s.phase === "morning"} />
 
-        {s.drinks && <WaterLine />}
-        {s.drinks && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} />
         {ctl.leave && <LeaveGame onLeave={ctl.leave} />}
       </div>
     </PixelShell>
@@ -356,8 +355,7 @@ export function MafiaResults({ ctl, onAgain, onRematch }: { ctl: GameCtl; onAgai
           </ul>
         </section>
         <PartyActions onAgain={onAgain} onRematch={onRematch} />
-        {s.drinks && <WaterLine />}
-        {s.drinks && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} />
       </div>
     </PixelShell>
   );

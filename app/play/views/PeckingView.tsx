@@ -4,12 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import * as PK from "../../topicDraft/formats/pecking";
 import { own } from "../../topicDraft/party/own";
 import { PixelButton, PixelShell } from "../../components/pixel/PixelUI";
-import { Sprite } from "../../components/pixel/Sprite";
 import { useSound } from "../../components/SoundProvider";
 import { teamsFor } from "../teamStandings";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
-import { canMoveOn, DrinkCard, LeaveGame, PartyActions, PartyClock, playerSprite, WaitingForHost, WaterLine } from "./partyBits";
+import { canMoveOn, DrinkCard, FinalScores, LeaveGame, PartyActions, PartyClock, PartyDrinks, WaitingForHost, WaterLine } from "./partyBits";
 import { NamePicker, PeckPrompt, PeckReveal, RankPicker, spanText, TvLadder, guessText } from "./peckingParts";
 import { TeamBoard } from "./TeamBoard";
 import { peckWinner } from "./peckBoard";
@@ -162,7 +161,6 @@ export function PeckingResults({ setup, ctl, onAgain, onRematch }: { setup: Game
   const teams = teamsFor(setup, s.players);
   // Teamed games are won by a team (as the server records them), so the headline comes from team totals then.
   const result = peckWinner(s.players, s.points, teams);
-  const place = (i: number) => rows.findIndex((r) => r.score === rows[i]!.score) + 1;
   const headline = result.kind === "none" ? "Nobody scored" : result.kind === "win" ? `${result.label} wins!` : "It's a tie!";
   return (
     <PixelShell world="ladder">
@@ -175,16 +173,7 @@ export function PeckingResults({ setup, ctl, onAgain, onRematch }: { setup: Game
         </section>
         <section className="px-box pk-card" aria-label="Final scores">
           <h3 className="pk-sub">Final scores</h3>
-          <ol className="pk-final">
-            {rows.map((r, i) => (
-              <li key={r.p} className={`${place(i) === 1 && r.score > 0 ? "top" : ""} ${r.p === me ? "me" : ""} ${ctl.gone?.includes(r.p) ? "is-gone" : ""}`}>
-                <span className="rk">{place(i)}</span>
-                <Sprite sprite={playerSprite(r.seat)} size={20} />
-                <span className="name">{r.p}</span>
-                <b>{r.score.toLocaleString("en-US")}</b>
-              </li>
-            ))}
-          </ol>
+          <FinalScores kind="pk" rows={rows} me={me} gone={ctl.gone} />
           {teams && <TeamBoard points={s.points} teams={teams} me={me} />}
         </section>
         <section className="px-box pk-card" aria-label="The answers">
@@ -199,8 +188,7 @@ export function PeckingResults({ setup, ctl, onAgain, onRematch }: { setup: Game
           </ul>
         </section>
         <PartyActions onAgain={onAgain} onRematch={onRematch} />
-        {s.drinks && <WaterLine />}
-        {s.drinks && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} />
       </div>
     </PixelShell>
   );

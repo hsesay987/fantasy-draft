@@ -3,8 +3,8 @@
 
 import { useEffect, useState } from "react";
 import { saveUsername, UsernameField, useUsernameCheck } from "../components/UsernameField";
+import { LoginWall } from "../components/AuthCard";
 import { useAuth } from "../hooks/useAuth";
-import { useRouter } from "next/navigation";
 import { CheckCircle, Loader2, MailWarning, ShieldCheck } from "lucide-react";
 import { AvatarEditor } from "./AvatarEditor";
 
@@ -12,7 +12,6 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 export default function AccountPage() {
   const { user, token, setAuth } = useAuth();
-  const router = useRouter();
 
   const [name, setName] = useState(user?.name || "");
   const [status, setStatus] = useState<string | null>(null);
@@ -53,23 +52,7 @@ export default function AccountPage() {
       .finally(() => setLoadingProfile(false));
   }, [token]);
 
-  if (!token) {
-    return (
-      <main className="min-h-screen flex items-center justify-center text-foreground p-6">
-        <div className="max-w-md text-center space-y-3">
-          <p className="text-lg font-semibold">
-            You need an account to manage settings.
-          </p>
-          <button
-            onClick={() => router.push("/login")}
-            className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold hover:bg-[#8b5cf6]"
-          >
-            Go to login
-          </button>
-        </div>
-      </main>
-    );
-  }
+  if (!token) return <LoginWall>You need an account to manage settings.</LoginWall>;
 
   async function saveProfile() {
     setSavingProfile(true);

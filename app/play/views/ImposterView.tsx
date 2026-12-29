@@ -7,11 +7,11 @@ import { PixelBox, PixelButton, PixelShell } from "../../components/pixel/PixelU
 import { Sprite } from "../../components/pixel/Sprite";
 import { WorldScene } from "../../components/pixel/WorldScene";
 import { useSound } from "../../components/SoundProvider";
-import { LeaveGame, PartyActions, PartyClock } from "./partyBits";
+import { LeaveGame, PartyActions, PartyClock, PartyDrinks } from "./partyBits";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 import { PoolOptions, SEARCH_MIN, hostPoolDefault, usePoolPrefs } from "../../topicDraft/components/PoolOptions";
-import { BallDrinks, ENVELOPE, MaskedPlayer, SCENE, Unmasked, VENETIAN, VotePanel, VoteResults } from "./ballBits";
+import { ENVELOPE, MaskedPlayer, SCENE, Unmasked, VENETIAN, VotePanel, VoteResults } from "./ballBits";
 import { ImposterAskResults, ImposterAskView } from "./ImposterAskView";
 
 /**
@@ -202,7 +202,7 @@ function ImposterWordView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
           )
         )}
 
-        <BallDrinks s={s} />
+        <PartyDrinks s={s} />
         {ctl.leave && <LeaveGame onLeave={ctl.leave} />}
       </div>
     </PixelShell>
@@ -231,7 +231,7 @@ export function ImposterResults({ setup, ctl, onAgain, onRematch }: { setup: Gam
         {(s.decoy || s.hint) && <p className="ball-rule">{s.decoy ? `${s.imposter} had the decoy: ${s.decoy}.` : `${s.imposter}'s hint was "${s.hint}".`}</p>}
         <VoteResults s={s} setup={setup} me={ctl.me} />
         <PartyActions onAgain={onAgain} onRematch={onRematch} />
-        <BallDrinks s={s} />
+        <PartyDrinks s={s} />
       </div>
     </PixelShell>
   );

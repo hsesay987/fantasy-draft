@@ -8,7 +8,7 @@ import { PixelBox, PixelButton, PixelScore, PixelShell } from "../../components/
 import { Sprite } from "../../components/pixel/Sprite";
 import { WorldScene } from "../../components/pixel/WorldScene";
 import { useSound } from "../../components/SoundProvider";
-import { canMoveOn, DrinkCard, LeaveGame, PartyActions, PartyClock, playerSprite, VoteBooths, WaitingForHost, WaterLine } from "./partyBits";
+import { canMoveOn, LeaveGame, PartyActions, PartyClock, PartyDrinks, playerSprite, VoteBooths, WaitingForHost } from "./partyBits";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 import { teamsFor } from "../teamStandings";
@@ -109,8 +109,7 @@ export function VoteView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
         )}
 
         {s.showVotes && <div className="hall-score">{teams ? <TeamBoard points={s.points} teams={teams} me={me} /> : <Scores points={s.points} me={me} />}</div>}
-        {s.drinks && <WaterLine />}
-        {s.drinks && s.phase === "reveal" && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} card={s.phase === "reveal"} />
         {ctl.leave && <LeaveGame onLeave={ctl.leave} />}
       </div>
     </PixelShell>
@@ -234,8 +233,7 @@ export function VoteResults({ setup, ctl, onAgain, onRematch }: { setup: GameSet
           <p className="party-status">The booths stayed shut. Only the totals go on the record.</p>
         )}
         <PartyActions onAgain={onAgain} onRematch={onRematch} again="New cards" />
-        {s.drinks && <WaterLine />}
-        {s.drinks && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} />
       </div>
     </PixelShell>
   );

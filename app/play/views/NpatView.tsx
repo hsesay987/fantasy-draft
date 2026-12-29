@@ -9,7 +9,7 @@ import { has, own } from "../../topicDraft/party/own";
 import { teamName } from "../teamMoves";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
-import { canMoveOn, DrinkCard, LeaveGame, PartyActions, PartyClock, WaterLine } from "./partyBits";
+import { canMoveOn, LeaveGame, PartyActions, PartyClock, PartyDrinks } from "./partyBits";
 import { npatClock } from "./npatBoard";
 import { makeSaver, type Saver } from "./npatSaver";
 import { catTitle, FillBoard, LetterTile, ListSources, NPTable, RevealList, RoundRecap, RoundSummary, VoteCard } from "./npatParts";
@@ -92,9 +92,8 @@ export function NpatView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
 
         <NPTable s={s} me={me} gone={gone} />
 
-        {s.drinks && <WaterLine />}
         {/* Sips are poured on a reveal: a card never covers the writing. */}
-        {s.drinks && s.phase !== "write" && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} card={s.phase !== "write"} />
         {seated && ctl.leave && <LeaveGame onLeave={ctl.leave} />}
       </div>
     </PixelShell>
@@ -309,8 +308,7 @@ export function NpatResults({ ctl, onAgain, onRematch }: { setup: GameSetup; ctl
           </section>
         )}
         <PartyActions onAgain={onAgain} onRematch={onRematch} />
-        {s.drinks && <WaterLine />}
-        {s.drinks && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} />
       </div>
     </PixelShell>
   );

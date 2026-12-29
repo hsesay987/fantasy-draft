@@ -1,12 +1,13 @@
 "use client";
 
 // The chain itself, shared by the daily and the room game: the numbered stops, and the box that finds the next person.
-import { useMemo, useState } from "react";
+import { useCallback } from "react";
 import { CharacterAvatar } from "../components/CharacterAvatar";
 import { linkReason, personOf, searchPeople, spanOf, type ChainGraph, type ChainPerson } from "../topicDraft/chain/rules";
 import type { ChainTopic } from "../topicDraft/chain/topics";
 import { DEGREES } from "./DegreeSky";
 import { photoOf } from "./photos";
+import { useLookup } from "./useLookup";
 
 export const nameIn = (g: ChainGraph, id: string) => personOf(g, id)?.[1] ?? id;
 
@@ -22,22 +23,12 @@ export function ChainSteps({ g, ids, end }: { g: ChainGraph; ids: string[]; end:
 
 /** "Who played with X?": type, then pick from the matches. Never hints at who links. */
 export function ChainPicker({ g, meta, last, onPick }: { g: ChainGraph; meta: ChainTopic; last: string; onPick: (p: ChainPerson) => void }) {
-  const [typed, setTyped] = useState("");
-  const [active, setActive] = useState(0);
-  const hits = useMemo(() => searchPeople(g, typed), [g, typed]);
-  const pick = (p: ChainPerson) => { setTyped(""); setActive(0); onPick(p); };
+  const find = useCallback((typed: string) => searchPeople(g, typed), [g]);
+  const { active, hits, pick, input, missed } = useLookup({ id: "dc-hits", option: (i) => `dc-hit-${i}`, find, onPick });
   return (
     <li className="next">
       <label htmlFor="dc-name">Who {meta.ask} {nameIn(g, last)}?</label>
-      <input id="dc-name" value={typed} autoComplete="off" autoCorrect="off" spellCheck={false} placeholder={`Type ${/^[aeiou]/.test(meta.person) ? "an" : "a"} ${meta.person}'s name`}
-        role="combobox" aria-expanded={hits.length > 0} aria-controls="dc-hits" aria-autocomplete="list" aria-activedescendant={hits.length ? `dc-hit-${active}` : undefined}
-        onChange={(e) => { setTyped(e.target.value); setActive(0); }}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") return setTyped("");
-          if (!hits.length) return;
-          if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setActive((active + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length); }
-          if (e.key === "Enter") { e.preventDefault(); pick(hits[active]!); }
-        }} />
+      <input id="dc-name" {...input} placeholder={`Type ${/^[aeiou]/.test(meta.person) ? "an" : "a"} ${meta.person}'s name`} />
       {hits.length > 0 && (
         <ul id="dc-hits" role="listbox" aria-label="Matching names">
           {hits.map((p, i) => (
@@ -47,7 +38,7 @@ export function ChainPicker({ g, meta, last, onPick }: { g: ChainGraph; meta: Ch
           ))}
         </ul>
       )}
-      {typed.trim().length > 1 && !hits.length && <p className="none">No {meta.person} by that name. Check the spelling.</p>}
+      {missed && <p className="none">No {meta.person} by that name. Check the spelling.</p>}
     </li>
   );
 }

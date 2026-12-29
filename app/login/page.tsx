@@ -4,12 +4,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../hooks/useAuth";
-import { GoogleLogin } from "@react-oauth/google";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
-const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-const hasGoogle = Boolean(GOOGLE_CLIENT_ID);
+import { AuthCard, AuthInput, AuthSubmit, GoogleOption, PasswordInput, postAuth } from "../components/AuthCard";
 
 /** Where to go after signing in: the page that sent them here (`?next=/creations`), only ever a path on this site. */
 function nextPath() {
@@ -28,23 +23,13 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
 
-  async function handleLogin() {
+  /** Runs one request with the button busy, showing its error if it fails. */
+  async function run(work: () => Promise<void>) {
     setLoading(true);
     setError(null);
     setInfo(null);
-
     try {
-      const res = await fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Login failed");
-
-      setAuth(data.token, data.user);
-      router.push(nextPath());
+      await work();
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -52,169 +37,56 @@ export default function LoginPage() {
     }
   }
 
-  async function handleGoogle(credential: string | undefined) {
-    if (!credential) {
-      setError("Google sign-in failed. Please try again.");
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    setInfo(null);
-    try {
-      const res = await fetch(`${API_URL}/auth/google`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ credential }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Google login failed");
+  const signIn = (route: string, body: Record<string, unknown>, fallback: string) =>
+    run(async () => {
+      const data = await postAuth(route, body, fallback);
       setAuth(data.token, data.user);
       router.push(nextPath());
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    });
+
+  const handleLogin = () => signIn("login", { email, password }, "Login failed");
+
+  function handleGoogle(credential: string | undefined) {
+    if (!credential) return setError("Google sign-in failed. Please try again.");
+    void signIn("google", { credential }, "Google login failed");
   }
 
-  async function handleResendVerification() {
-    if (!email) {
-      setError("Enter your email first.");
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    setInfo(null);
-    try {
-      const res = await fetch(`${API_URL}/auth/resend-verification`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Unable to resend email.");
+  function handleResendVerification() {
+    if (!email) return setError("Enter your email first.");
+    void run(async () => {
+      const data = await postAuth("resend-verification", { email }, "Unable to resend email.");
       setInfo(data.message || "Verification email sent.");
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    });
   }
 
   return (
-    <main className="min-h-screen text-foreground flex items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-card/70 p-6">
-        <h1 className="text-3xl font-extrabold text-secondary mb-2">Log In</h1>
-        <p className="text-sm text-muted-foreground mb-6">
-          Log in to save drafts and play online.
-        </p>
-
-        {error && (
-          <div className="mb-4 rounded-lg bg-red-900/30 border border-red-500/50 px-3 py-2 text-sm text-red-200">
-            ⚠ {error}
-          </div>
-        )}
-
-        {info && (
-          <div className="mb-4 rounded-lg bg-emerald-900/30 border border-emerald-500/50 px-3 py-2 text-sm text-emerald-200">
-            {info}
-          </div>
-        )}
-
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email"
-          className="w-full mb-3 rounded-lg border border-white/10 bg-background px-3 py-2 text-sm"
-        />
-
-        <div className="relative mb-1">
-          <input
-            type={showPassword ? "text" : "password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            className="w-full rounded-lg border border-white/10 bg-background px-3 py-2 pr-10 text-sm"
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((s) => !s)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white"
-          >
-            {showPassword ? (
-              <EyeOff className="w-4 h-4" />
-            ) : (
-              <Eye className="w-4 h-4" />
-            )}
-          </button>
-        </div>
-        <div className="mb-4 flex justify-end">
-          <button
-            onClick={() => router.push("/forgot-password")}
-            className="text-xs text-secondary hover:text-white underline"
-          >
-            Forgot password?
-          </button>
-        </div>
-
-        <button
-          onClick={handleLogin}
-          disabled={loading}
-          className="w-full rounded-xl bg-primary hover:bg-[#8b5cf6] py-3 text-sm font-semibold disabled:opacity-60"
-        >
-          {loading ? (
-            <span className="flex items-center justify-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Logging in...
-            </span>
-          ) : (
-            "Log In"
-          )}
+    <AuthCard big title="Log In" lead="Log in to save drafts and play online." error={error} message={info}>
+      <AuthInput type="email" value={email} onChange={setEmail} placeholder="Email" />
+      <PasswordInput value={password} onChange={setPassword} shown={showPassword} onToggle={() => setShowPassword((v) => !v)} className="mb-1" />
+      <div className="mb-4 flex justify-end">
+        <button onClick={() => router.push("/forgot-password")} className="text-xs text-secondary hover:text-white underline">
+          Forgot password?
         </button>
+      </div>
 
-        {hasGoogle && (
-          <>
-            <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
-              <div className="h-px flex-1 bg-white/10" />
-              <span>or</span>
-              <div className="h-px flex-1 bg-white/10" />
-            </div>
+      <AuthSubmit busy={loading} busyText="Logging in..." onClick={handleLogin}>Log In</AuthSubmit>
+      <GoogleOption onCredential={handleGoogle} onError={() => setError("Google login failed. Please try again.")} />
 
-            <div className="flex justify-center">
-              <GoogleLogin
-                onSuccess={(cred) => handleGoogle(cred.credential)}
-                onError={() =>
-                  setError("Google login failed. Please try again.")
-                }
-              />
-            </div>
-          </>
-        )}
-
-        <div className="mt-4 text-xs text-muted-foreground space-y-1">
-          <p>
-            Need a new verification email?{" "}
-            <button
-              onClick={handleResendVerification}
-              className="underline hover:text-white"
-              disabled={loading}
-            >
-              Resend
-            </button>
-          </p>
-        </div>
-
-        <p className="mt-4 text-xs text-muted-foreground">
-          No account?{" "}
-          <button
-            onClick={() => router.push("/signup")}
-            className="underline hover:text-white"
-          >
-            Sign up
+      <div className="mt-4 text-xs text-muted-foreground space-y-1">
+        <p>
+          Need a new verification email?{" "}
+          <button onClick={handleResendVerification} className="underline hover:text-white" disabled={loading}>
+            Resend
           </button>
         </p>
       </div>
-    </main>
+
+      <p className="mt-4 text-xs text-muted-foreground">
+        No account?{" "}
+        <button onClick={() => router.push("/signup")} className="underline hover:text-white">
+          Sign up
+        </button>
+      </p>
+    </AuthCard>
   );
 }
