@@ -10,7 +10,7 @@
 // word, except the imposter, who gets a different question and is not told. The answers are read out next to the real
 // question, the room talks it over (out loud, on a call or in person), and after the last round everyone votes.
 import type { Item } from "../types";
-import HINTS from "../party/imposterHints.json";
+import { writtenHints } from "../imposter/hintSource";
 import { closestAnswer, fold as foldName } from "../spelling";
 import { shuffle } from "../rng";
 import { addCalls, initDrinks, type DrinkCall, type DrinkState } from "../party/drinks";
@@ -91,11 +91,9 @@ export function givesAway(clue: string, secret: string): boolean {
 
 export type ImposterTopic = { id: string; title: string; pool: Item[] };
 
-const HINT_BANK = HINTS as Record<string, string[]>;
-
 /** The hints a secret can deal: its written hints, then its archetype and team as a fallback, minus give-aways. */
 export function hintsFor(item: Item): string[] {
-  const written = HINT_BANK[item.id] ?? [];
+  const written = writtenHints(item.id);
   const fallback = [item.archetype, item.universe].filter((t) => t && t.trim());
   const ok = (h: string) => !givesAway(h, item.name);
   const good = written.filter(ok);

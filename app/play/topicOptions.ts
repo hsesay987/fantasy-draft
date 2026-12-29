@@ -16,7 +16,7 @@ import { TURNCOAT_POOL } from "../topicDraft/turncoat/questions";
 import { PUNCH_POOL } from "../topicDraft/punchline/cards";
 import { MINDLINK_POOL, poolTitleFor } from "../topicDraft/party/pools";
 import { VOWEL_TOPICS } from "../topicDraft/party/vowelTopics";
-import { hasTrivia } from "../topicDraft/trivia";
+import { hasTrivia } from "../topicDraft/trivia/pools";
 import { CATEGORIES, category, formatsFor } from "./categories";
 import { PARTY_FORMATS, type FormatId } from "./types";
 

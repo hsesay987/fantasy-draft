@@ -6,7 +6,7 @@ import { PixelBox, PixelShell } from "../components/pixel/PixelUI";
 import { WorldScene } from "../components/pixel/WorldScene";
 import { playedOn, todayKey, todayNumber, type Played } from "../lib/daily";
 import { CATEGORIES } from "../play/categories";
-import { hasTrivia } from "../topicDraft/trivia";
+import { hasTrivia } from "../topicDraft/trivia/pools";
 
 const topics = CATEGORIES.filter((c) => !c.hidden && hasTrivia(c.id));
 

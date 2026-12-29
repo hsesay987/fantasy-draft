@@ -8,15 +8,17 @@ import { gameName } from "../lib/gameName";
 import { friendsApi } from "../lib/friendsApi";
 import { groupsApi, type Board, type BoardPeriod, type BoardRank } from "../lib/groupsApi";
 import { CATEGORIES } from "../play/categories";
-import { topicTitle } from "../play/topicOptions";
 import type { FormatId } from "../play/types";
 
 const PERIODS: { id: BoardPeriod; label: string }[] = [{ id: "week", label: "This week" }, { id: "month", label: "This month" }, { id: "all", label: "All time" }];
 const OWN_NAMES: Record<string, string> = { pinpoint: "Pinpoint", thread: "Common Thread", chain: "Six Degrees" };
 const titleOf = (game: string) => OWN_NAMES[game] ?? gameName(game);
-function topicOf(game: string, pool: string) {
-  if (game in OWN_NAMES) return CATEGORIES.find((c) => c.id === pool)?.title ?? pool;
-  try { return topicTitle(game as FormatId, [pool]) ?? pool; } catch { return pool; }
+type TitleOf = typeof import("../play/topicOptions").topicTitle;
+/** `title` knows every game's topics and decks but brings the catalogs with it, so it loads after the page. */
+function topicOf(game: string, pool: string, title: TitleOf | null) {
+  const plain = CATEGORIES.find((c) => c.id === pool)?.title ?? pool;
+  if (game in OWN_NAMES || !title) return plain;
+  try { return title(game as FormatId, [pool]) ?? pool; } catch { return pool; }
 }
 
 function Table({ rows }: { rows: BoardRank[] }) {
@@ -57,6 +59,12 @@ export function SquadBoard({ token, id }: { token: string; id?: string }) {
   const [board, setBoard] = useState<Board | null>(null);
   const [game, setGame] = useState<string | null>(null);
   const [topic, setTopic] = useState<string | null>(null);
+
+  const [title, setTitle] = useState<TitleOf | null>(null);
+  const hasTopics = !!board?.games.some((g) => g.topics.length);
+  useEffect(() => {
+    if (hasTopics) import("../play/topicOptions").then((m) => setTitle(() => m.topicTitle), () => { /* the plain titles stay */ });
+  }, [hasTopics]);
 
   useEffect(() => {
     let live = true;
@@ -129,7 +137,7 @@ export function SquadBoard({ token, id }: { token: string; id?: string }) {
               {current.topics.length > 0 && (
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Topic">
                   <Chip selected={!topic} onClick={() => setTopic(null)}>All topics</Chip>
-                  {current.topics.map((t) => <Chip key={t.pool} selected={topic === t.pool} onClick={() => setTopic(t.pool)}>{topicOf(current.game, t.pool)}</Chip>)}
+                  {current.topics.map((t) => <Chip key={t.pool} selected={topic === t.pool} onClick={() => setTopic(t.pool)}>{topicOf(current.game, t.pool, title)}</Chip>)}
                 </div>
               )}
               <Table rows={rows} />
