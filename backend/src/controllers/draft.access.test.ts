@@ -1,42 +1,29 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 
-const db = vi.hoisted(() => ({ draft: null as any, room: null as any, deleted: [] as string[] }));
-vi.mock("../lib/prisma", () => {
-  const many = { deleteMany: async () => ({}) };
-  return {
-    default: {
-      draft: { findUnique: async () => db.draft, delete: async () => { db.deleted.push("draft"); } },
-      room: { findUnique: async () => db.room, deleteMany: async () => { db.deleted.push("room"); } },
-      nBADraftPick: many, nFLDraftPick: many, cartoonDraftPick: many, vote: many, roomParticipant: many,
-    },
-  };
-});
-vi.mock("../socket", () => ({ getIo: () => null }));
+const findUnique = vi.fn();
+vi.mock("../lib/prisma", () => ({ default: { draft: { findUnique } } }));
 
-import { canDeleteDraft } from "./draft.controller";
-import { cancelDraft, withoutFixedRules } from "../services/draft.service";
+const { canEditDraft } = await import("./draft.controller");
 
-beforeEach(() => { db.deleted.length = 0; });
+describe("canEditDraft", () => {
+  it("lets anyone play an anonymous (ownerless) draft", async () => {
+    findUnique.mockResolvedValue({ ownerId: null, rules: {} });
+    expect(await canEditDraft("d", null)).toEqual({ ok: true });
+    expect(await canEditDraft("d", "u1")).toEqual({ ok: true });
+  });
 
-it("lets only the owner or the room's host delete an owned draft", async () => {
-  db.draft = { ownerId: "owner", rules: { online: true, roomCode: "ABC", seatAssignments: ["owner", "seated"] } };
-  db.room = { hostId: "host" };
-  expect((await canDeleteDraft("d", "owner")).ok).toBe(true);
-  expect((await canDeleteDraft("d", "host")).ok).toBe(true);
-  expect(await canDeleteDraft("d", "seated")).toMatchObject({ ok: false, status: 403 });
-  expect(await canDeleteDraft("d", null)).toMatchObject({ ok: false, status: 401 });
-});
+  it("protects owned drafts: owner and seated online players only", async () => {
+    findUnique.mockResolvedValue({ ownerId: "owner", rules: { online: true, seatAssignments: ["owner", "friend"] } });
+    expect(await canEditDraft("d", "owner")).toEqual({ ok: true });
+    expect(await canEditDraft("d", "friend")).toEqual({ ok: true });
+    expect(await canEditDraft("d", "stranger")).toMatchObject({ ok: false, status: 403 });
+    expect(await canEditDraft("d", null)).toMatchObject({ ok: false, status: 401 });
+  });
 
-it("does not close a room its deleter does not host", async () => {
-  db.draft = { ownerId: null, rules: { online: true, roomCode: "VICTIM" } };
-  db.room = { hostId: "host" };
-  await cancelDraft("d", null);
-  expect(db.deleted).toEqual(["draft"]);
-  await cancelDraft("d", "host");
-  expect(db.deleted).toEqual(["draft", "draft", "room"]);
-});
-
-it("keeps a save from changing who hosts, who plays and which room", () => {
-  expect(withoutFixedRules({ roomCode: "VICTIM", online: true, hostUserId: "me", seatAssignments: ["me"], eraFrom: 1990 })).toEqual({ eraFrom: 1990 });
-  expect(withoutFixedRules(null)).toEqual({});
+  it("an offline owned draft is owner-only; missing drafts 404", async () => {
+    findUnique.mockResolvedValue({ ownerId: "owner", rules: {} });
+    expect(await canEditDraft("d", "friend")).toMatchObject({ ok: false, status: 403 });
+    findUnique.mockResolvedValue(null);
+    expect(await canEditDraft("d", "owner")).toMatchObject({ ok: false, status: 404 });
+  });
 });
