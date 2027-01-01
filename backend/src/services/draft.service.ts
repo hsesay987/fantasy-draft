@@ -713,7 +713,7 @@ export async function getDraftsByOwner(ownerId: string) {
 /*                                CANCEL DRAFT                                */
 /* -------------------------------------------------------------------------- */
 
-export async function cancelDraft(id: string) {
+export async function cancelDraft(id: string, userId: string | null) {
   const draft = await prisma.draft.findUnique({ where: { id } });
   if (!draft) throw new Error("Draft not found");
 
@@ -727,8 +727,10 @@ export async function cancelDraft(id: string) {
   await prisma.vote.deleteMany({ where: { draftId: id } });
   await prisma.draft.delete({ where: { id } });
 
-  // For online drafts, reset/clean up the room as well
-  if (rules.online && roomCode) {
+  // For online drafts, reset/clean up the room as well. The code comes from the draft's rules, which a client wrote,
+  // so only the real host's delete may close the room.
+  const room = rules.online && roomCode ? await prisma.room.findUnique({ where: { code: roomCode }, select: { hostId: true } }) : null;
+  if (roomCode && room && room.hostId === userId) {
     // Tear down the room entirely so all players are ejected
     await prisma.roomParticipant.deleteMany({
       where: { room: { code: roomCode } },
@@ -752,6 +754,13 @@ export async function cancelDraft(id: string) {
 /*                               SAVE DRAFT STATE                             */
 /* -------------------------------------------------------------------------- */
 
+/** Who plays, who hosts and which room: set when the draft is made, never by a save. */
+const FIXED_RULES = ["online", "roomCode", "hostUserId", "seatAssignments", "seatDisplayNames"];
+export function withoutFixedRules(state: unknown): Record<string, unknown> {
+  if (!state || typeof state !== "object" || Array.isArray(state)) return {};
+  return Object.fromEntries(Object.entries(state).filter(([k]) => !FIXED_RULES.includes(k)));
+}
+
 export async function saveDraftState(
   id: string,
   savedState: any,
@@ -761,6 +770,7 @@ export async function saveDraftState(
   if (!draft) throw new Error("Draft not found");
 
   const rules = (draft.rules || {}) as DraftRules;
+  savedState = withoutFixedRules(savedState);
 
   const mergedRules = jsonSafe({
     ...rules,

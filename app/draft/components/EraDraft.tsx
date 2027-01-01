@@ -963,6 +963,7 @@ export default function EraDraft({ sport }: { sport: Sport }) {
 
     const res = await fetch(`${API_URL}/drafts/${draft.id}/picks/${slot}`, {
       method: "DELETE",
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     });
 
     if (!res.ok) {
@@ -1025,6 +1026,7 @@ export default function EraDraft({ sport }: { sport: Sport }) {
 
     await fetch(`${API_URL}/drafts/${draft.id}`, {
       method: "DELETE",
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     });
 
     if (draft.rules?.online && draft.rules.roomCode) {

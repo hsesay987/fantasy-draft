@@ -364,7 +364,7 @@ export default function CartoonDraftPage() {
       return;
     }
 
-    await fetch(`${API_URL}/drafts/${draft.id}`, { method: "DELETE" }).catch(
+    await fetch(`${API_URL}/drafts/${draft.id}`, { method: "DELETE", headers: token ? { Authorization: `Bearer ${token}` } : undefined }).catch(
       () => null
     );
 

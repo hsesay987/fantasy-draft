@@ -3,10 +3,11 @@ import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import prisma from "../lib/prisma";
 import { isBanned } from "../lib/bans";
+import { jwtSecret } from "../lib/jwtSecret";
 
 const BANNED = "This account has been banned.";
 
-const JWT_SECRET = process.env.JWT_SECRET || "dev-secret";
+const JWT_SECRET = jwtSecret();
 
 export interface AuthedRequest extends Request {
   userId?: string;

@@ -41,9 +41,12 @@ export async function getDraft(req: Request, res: Response) {
   return res.json(draft);
 }
 
-export async function cancelDraft(req: Request, res: Response) {
+export async function cancelDraft(req: AuthedRequest, res: Response) {
+  const userId = req.userId ?? null;
+  const allowed = await canDeleteDraft(req.params.id, userId);
+  if (!allowed.ok) return res.status(allowed.status ?? 403).json({ error: allowed.error });
   try {
-    const result = await DraftService.cancelDraft(req.params.id);
+    const result = await DraftService.cancelDraft(req.params.id, userId);
     return res.json(result);
   } catch (e: any) {
     console.error(e);
@@ -66,6 +69,19 @@ export async function canEditDraft(draftId: string, userId: string | null): Prom
   const seated = !!userId && rules.online && Array.isArray(rules.seatAssignments) && rules.seatAssignments.includes(userId);
   if (seated) return { ok: true };
   return { ok: false, status: userId ? 403 : 401, error: userId ? "Only the owner can change this draft" : "Log in to continue this draft" };
+}
+
+/** Deleting is stricter than editing: a seated player can pick, but only the owner or the room's host can delete. */
+export async function canDeleteDraft(draftId: string, userId: string | null): Promise<{ ok: boolean; status?: number; error?: string }> {
+  const draft = await prisma.draft.findUnique({ where: { id: draftId }, select: { ownerId: true, rules: true } });
+  if (!draft) return { ok: false, status: 404, error: "Draft not found" };
+  if (!draft.ownerId || draft.ownerId === userId) return { ok: true };
+  const code = ((draft.rules || {}) as any).roomCode;
+  if (userId && typeof code === "string") {
+    const room = await prisma.room.findUnique({ where: { code }, select: { hostId: true } });
+    if (room?.hostId === userId) return { ok: true };
+  }
+  return { ok: false, status: userId ? 403 : 401, error: userId ? "Only the owner can delete this draft" : "Log in to delete this draft" };
 }
 
 export async function updatePick(req: AuthedRequest, res: Response) {
@@ -132,8 +148,9 @@ export async function scoreDraft(req: Request, res: Response) {
 
 export async function voteDraft(req: Request, res: Response) {
   try {
-    const { value = 1 } = req.body;
-    const vote = await DraftService.addVote(req.params.id, Number(value) || 1);
+    const value = Number(req.body?.value ?? 1); // the team voted for, counted from 1
+    if (!Number.isInteger(value) || value < 1 || value > 20) return res.status(400).json({ error: "Invalid vote" });
+    const vote = await DraftService.addVote(req.params.id, value);
     return res.json(vote);
   } catch (e: any) {
     console.error(e);
