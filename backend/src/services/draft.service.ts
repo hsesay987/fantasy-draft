@@ -730,6 +730,8 @@ export async function cancelDraft(id: string, userId: string | null) {
   await prisma.cartoonDraftPick.deleteMany({ where: { draftId: id } });
   await prisma.vote.deleteMany({ where: { draftId: id } });
   await prisma.draft.delete({ where: { id } });
+  // Each draft is made with its own game. Keep the game if results point to it: they are players' win history.
+  await prisma.game.deleteMany({ where: { id: draft.gameId, drafts: { none: {} }, gameResults: { none: {} } } });
 
   // For online drafts, reset/clean up the room as well. The code comes from the draft's rules, which a client wrote,
   // so only the real host's delete may close the room.

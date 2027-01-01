@@ -1,11 +1,12 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
-const db = vi.hoisted(() => ({ draft: null as any, room: null as any, deleted: [] as string[] }));
+const db = vi.hoisted(() => ({ draft: null as any, room: null as any, deleted: [] as string[], gameWhere: null as any }));
 vi.mock("../lib/prisma", () => {
   const many = { deleteMany: async () => ({}) };
   return {
     default: {
       draft: { findUnique: async () => db.draft, delete: async () => { db.deleted.push("draft"); } },
+      game: { deleteMany: async ({ where }: any) => { db.gameWhere = where; } },
       room: { findUnique: async () => db.room, deleteMany: async () => { db.deleted.push("room"); } },
       nBADraftPick: many, nFLDraftPick: many, cartoonDraftPick: many, vote: many, roomParticipant: many,
     },
@@ -54,6 +55,12 @@ it("does not close a room its deleter does not host", async () => {
   expect(db.deleted).toEqual(["draft"]);
   await cancelDraft("d", "host");
   expect(db.deleted).toEqual(["draft", "draft", "room"]);
+});
+
+it("removes the deleted draft's game, unless another draft or a result uses it", async () => {
+  db.draft = { ownerId: "owner", gameId: "g1", rules: {} };
+  await cancelDraft("d", "owner");
+  expect(db.gameWhere).toEqual({ id: "g1", drafts: { none: {} }, gameResults: { none: {} } });
 });
 
 it("keeps a save from changing who hosts, who plays and which room", () => {
