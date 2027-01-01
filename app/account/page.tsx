@@ -118,6 +118,7 @@ export default function AccountPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not update password.");
+      if (data.token) setAuth(data.token, user); // the old token ended with the old password
       setStatus(data.message || "Password updated.");
       setCurrentPassword("");
       setNewPassword("");

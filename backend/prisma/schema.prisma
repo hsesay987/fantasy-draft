@@ -70,6 +70,8 @@ model User {
   /// Set when an admin bans the account: it can't sign in, and its published work is hidden.
   bannedAt          DateTime?
   banReason         String?
+  /// Sign-in tokens made before this moment no longer work. Set when the password changes.
+  sessionsFrom      DateTime?
   /// Which published games and lists the ban hid, so unbanning puts back exactly those: { games: id[], lists: id[] }.
   banHidden         Json?
 

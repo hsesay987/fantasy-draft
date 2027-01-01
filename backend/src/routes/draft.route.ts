@@ -4,6 +4,7 @@ import { authOptional, authRequired, AuthedRequest } from "../middleware/auth";
 import * as DraftController from "../controllers/draft.controller";
 import * as draftService from "../services/draft.service";
 import prisma from "../lib/prisma";
+import { guestKey } from "../lib/guestKey";
 import * as DraftStyleController from "../controllers/draftStyle.controller";
 
 import { rateLimit } from "../lib/rateLimit";
@@ -46,8 +47,8 @@ router.post("/:id/save", authOptional, async (req: AuthedRequest, res) => {
       }
     }
 
-    // If draft has no owner but user is logged in, claim ownership
-    if (!draft.ownerId && userId) {
+    // A guest who signs in keeps the drafts this browser made; nobody else can claim them.
+    if (!draft.ownerId && userId && DraftController.madeByGuest(draft, guestKey(req.headers["x-guest-id"]))) {
       await prisma.draft.update({
         where: { id: draftId },
         data: { ownerId: userId },

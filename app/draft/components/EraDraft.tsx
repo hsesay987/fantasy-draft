@@ -2,6 +2,7 @@
 
 // The spin-an-era draft board, shared by the NBA and NFL pages. What differs between them is in `Sport`.
 
+import { identityHeaders } from "@/app/lib/plan";
 import type React from "react";
 import { useEffect, useMemo, useRef, useState, memo } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -484,7 +485,7 @@ export default function EraDraft({ sport }: { sport: Sport }) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...identityHeaders(),
       },
       body: JSON.stringify(body),
     });
@@ -963,7 +964,7 @@ export default function EraDraft({ sport }: { sport: Sport }) {
 
     const res = await fetch(`${API_URL}/drafts/${draft.id}/picks/${slot}`, {
       method: "DELETE",
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      headers: identityHeaders(),
     });
 
     if (!res.ok) {
@@ -1026,7 +1027,7 @@ export default function EraDraft({ sport }: { sport: Sport }) {
 
     await fetch(`${API_URL}/drafts/${draft.id}`, {
       method: "DELETE",
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      headers: identityHeaders(),
     });
 
     if (draft.rules?.online && draft.rules.roomCode) {

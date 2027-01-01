@@ -32,6 +32,7 @@ import rankingsRoutes from "./routes/rankings.route";
 import { refresh as refreshStats } from "./services/statTuning.service";
 import { prismaStatStore } from "./services/statTuning.store";
 import { setBanned } from "./lib/bans";
+import { endSessionsBefore, TOKEN_DAYS } from "./lib/sessions";
 import { refresher } from "./lib/freshness";
 import prisma from "./lib/prisma";
 import { setRoomJudge, setNpatHistory, setNpatJudge, setResultSink, startTicker } from "./services/playRooms";
@@ -95,9 +96,15 @@ app.get("/health", (_req, res) => {
 // minute, never on a timer: an idle server sends the database no queries, so Neon can sleep (see lib/freshness.ts).
 const freshStats = refresher(() => refreshStats(prismaStatStore), 2 * 60_000);
 const freshBans = refresher(async () => setBanned((await prisma.user.findMany({ where: { bannedAt: { not: null } }, select: { id: true } })).map((u) => u.id)), 60_000);
+// Password changes of the last week; older ones don't matter, because tokens from before them have run out.
+const freshSessions = refresher(async () => {
+  const since = new Date(Date.now() - TOKEN_DAYS * 86_400_000);
+  for (const u of await prisma.user.findMany({ where: { sessionsFrom: { gt: since } }, select: { id: true, sessionsFrom: true } })) endSessionsBefore(u.id, u.sessionsFrom!);
+}, 60_000);
 void freshStats();
 void freshBans();
-app.use((_req, _res, next) => { void freshStats(); void freshBans(); next(); });
+void freshSessions();
+app.use((_req, _res, next) => { void freshStats(); void freshBans(); void freshSessions(); next(); });
 
 app.use(authOptional);
 
