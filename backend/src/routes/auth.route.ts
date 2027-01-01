@@ -30,6 +30,7 @@ router.post(
 );
 router.post(
   "/change-password",
+  strict,
   authRequired,
   authController.changePassword
 );

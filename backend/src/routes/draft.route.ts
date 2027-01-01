@@ -69,7 +69,7 @@ router.post("/:id/save", authOptional, async (req: AuthedRequest, res) => {
 router.get("/:id/suggestions", DraftController.getDraftSuggestions);
 router.get("/:id/score", DraftController.scoreDraft);
 router.delete("/:id/picks/:slot", authOptional, DraftController.undoPick);
-router.delete("/:id", DraftController.cancelDraft);
-router.post("/:id/vote", DraftController.voteDraft);
+router.delete("/:id", authOptional, DraftController.cancelDraft);
+router.post("/:id/vote", rateLimit({ max: 30 }), DraftController.voteDraft);
 
 export default router;
