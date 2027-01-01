@@ -1,6 +1,7 @@
 // src/controllers/draft.controller.ts
 import { Request, Response } from "express";
 import prisma from "../lib/prisma";
+import { guestKey } from "../lib/guestKey";
 import { AuthedRequest } from "../middleware/auth";
 import * as DraftService from "../services/draft.service";
 
@@ -25,7 +26,8 @@ export async function createDraft(req: AuthedRequest, res: Response) {
   }
 
   try {
-    const draft = await DraftService.createDraft(req.body, ownerId);
+    if (!(await canStartInRoom(rules, ownerId))) return res.status(403).json({ error: "Only the host can start a draft in this room" });
+    const draft = await DraftService.createDraft(req.body, ownerId, guestKey(req.headers["x-guest-id"]));
     res.status(201).json(draft);
   } catch (e: any) {
     console.error(e);
@@ -33,6 +35,13 @@ export async function createDraft(req: AuthedRequest, res: Response) {
     const status = message.toLowerCase().includes("premium") ? 403 : 500;
     res.status(status).json({ error: message });
   }
+}
+
+/** A draft that names a room moves everyone in that room to it, so only the room's host may make one. */
+export async function canStartInRoom(rules: any, userId: string | null): Promise<boolean> {
+  if (!rules?.online || !rules.roomCode) return true;
+  const room = await prisma.room.findUnique({ where: { code: String(rules.roomCode) }, select: { hostId: true } });
+  return !room || room.hostId === userId;
 }
 
 export async function getDraft(req: Request, res: Response) {
@@ -43,7 +52,7 @@ export async function getDraft(req: Request, res: Response) {
 
 export async function cancelDraft(req: AuthedRequest, res: Response) {
   const userId = req.userId ?? null;
-  const allowed = await canDeleteDraft(req.params.id, userId);
+  const allowed = await canDeleteDraft(req.params.id, userId, guestKey(req.headers["x-guest-id"]));
   if (!allowed.ok) return res.status(allowed.status ?? 403).json({ error: allowed.error });
   try {
     const result = await DraftService.cancelDraft(req.params.id, userId);
@@ -71,11 +80,15 @@ export async function canEditDraft(draftId: string, userId: string | null): Prom
   return { ok: false, status: userId ? 403 : 401, error: userId ? "Only the owner can change this draft" : "Log in to continue this draft" };
 }
 
-/** Deleting is stricter than editing: a seated player can pick, but only the owner or the room's host can delete. */
-export async function canDeleteDraft(draftId: string, userId: string | null): Promise<{ ok: boolean; status?: number; error?: string }> {
+/** Whether this guest made the draft. Guest drafts from before keys were kept belong to nobody. */
+export const madeByGuest = (draft: { rules: unknown }, guest: string | null) => !!guest && (draft.rules as any)?.guestKey === guest;
+
+/** Deleting is stricter than editing: only the owner, the room's host, or the browser that made a guest's draft can delete. */
+export async function canDeleteDraft(draftId: string, userId: string | null, guest: string | null = null): Promise<{ ok: boolean; status?: number; error?: string }> {
   const draft = await prisma.draft.findUnique({ where: { id: draftId }, select: { ownerId: true, rules: true } });
   if (!draft) return { ok: false, status: 404, error: "Draft not found" };
-  if (!draft.ownerId || draft.ownerId === userId) return { ok: true };
+  if (draft.ownerId && draft.ownerId === userId) return { ok: true };
+  if (!draft.ownerId) return madeByGuest(draft, guest) ? { ok: true } : { ok: false, status: 403, error: "Only the player who made this draft can delete it" };
   const code = ((draft.rules || {}) as any).roomCode;
   if (userId && typeof code === "string") {
     const room = await prisma.room.findUnique({ where: { code }, select: { hostId: true } });

@@ -145,6 +145,7 @@ export type DraftRules = {
   seatAssignments?: string[]; // index 0 → Player 1 userId, etc.
   seatDisplayNames?: string[]; // index 0 → label for Player 1
   hostUserId?: string;
+  guestKey?: string; // see lib/guestKey.ts
 
   // CARTOON DRAFTS
   cartoonMode?: string; // classic | by-channel | adult-only | kids-only | baby-shows | era | superhero | female-only
@@ -381,7 +382,7 @@ function chooseSeasonForScoring(
 /*                                CREATE DRAFT                                */
 /* -------------------------------------------------------------------------- */
 
-export async function createDraft(data: any, userId?: string) {
+export async function createDraft(data: any, userId?: string, guest?: string | null) {
   const league = (data.league || "NBA").toUpperCase();
   const isNfl = league === "NFL";
   const isCartoon = league === "CARTOON";
@@ -577,6 +578,9 @@ export async function createDraft(data: any, userId?: string) {
     (isCartoon ? rules.cartoonScoring : undefined) ||
     undefined;
 
+  // Set here only: a rematch or a made-up request may carry someone else's.
+  delete rules.guestKey;
+  if (!userId && guest) rules.guestKey = guest;
   const rulesJson = jsonSafe(rules);
   const maxPlayers = participants * playersPerTeamFinal;
 
@@ -755,7 +759,7 @@ export async function cancelDraft(id: string, userId: string | null) {
 /* -------------------------------------------------------------------------- */
 
 /** Who plays, who hosts and which room: set when the draft is made, never by a save. */
-const FIXED_RULES = ["online", "roomCode", "hostUserId", "seatAssignments", "seatDisplayNames"];
+const FIXED_RULES = ["online", "roomCode", "hostUserId", "seatAssignments", "seatDisplayNames", "guestKey"];
 export function withoutFixedRules(state: unknown): Record<string, unknown> {
   if (!state || typeof state !== "object" || Array.isArray(state)) return {};
   return Object.fromEntries(Object.entries(state).filter(([k]) => !FIXED_RULES.includes(k)));

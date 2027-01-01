@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken";
 import prisma from "../lib/prisma";
 import { isBanned } from "../lib/bans";
 import { jwtSecret } from "../lib/jwtSecret";
+import { sessionEnded } from "../lib/sessions";
 
 const BANNED = "This account has been banned.";
 
@@ -23,9 +24,9 @@ export function authOptional(
 
   const token = auth.slice("Bearer ".length);
   try {
-    const payload = jwt.verify(token, JWT_SECRET) as { userId: string };
-    // A banned account is treated as signed out.
-    if (!isBanned(payload.userId)) req.userId = payload.userId;
+    const payload = jwt.verify(token, JWT_SECRET) as { userId: string; iat?: number };
+    // A banned account, or a sign-in from before a password change, is treated as signed out.
+    if (!isBanned(payload.userId) && !sessionEnded(payload.userId, payload.iat)) req.userId = payload.userId;
   } catch {
     // ignore invalid tokens for optional middleware
   }
@@ -44,8 +45,9 @@ export function authRequired(
 
   const token = auth.slice("Bearer ".length);
   try {
-    const payload = jwt.verify(token, JWT_SECRET) as { userId: string };
+    const payload = jwt.verify(token, JWT_SECRET) as { userId: string; iat?: number };
     if (isBanned(payload.userId)) return res.status(403).json({ error: BANNED });
+    if (sessionEnded(payload.userId, payload.iat)) return res.status(401).json({ error: "Please sign in again." });
     req.userId = payload.userId;
     next();
   } catch {

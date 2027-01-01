@@ -13,8 +13,9 @@ vi.mock("../lib/prisma", () => {
 });
 vi.mock("../socket", () => ({ getIo: () => null }));
 
-import { canDeleteDraft } from "./draft.controller";
+import { canDeleteDraft, canStartInRoom } from "./draft.controller";
 import { cancelDraft, withoutFixedRules } from "../services/draft.service";
+import { guestKey } from "../lib/guestKey";
 
 beforeEach(() => { db.deleted.length = 0; });
 
@@ -25,6 +26,25 @@ it("lets only the owner or the room's host delete an owned draft", async () => {
   expect((await canDeleteDraft("d", "host")).ok).toBe(true);
   expect(await canDeleteDraft("d", "seated")).toMatchObject({ ok: false, status: 403 });
   expect(await canDeleteDraft("d", null)).toMatchObject({ ok: false, status: 401 });
+});
+
+it("lets only the browser that made a guest's draft delete it", async () => {
+  const mine = guestKey("3f0c8a52-guest-id-of-mine");
+  db.draft = { ownerId: null, rules: { guestKey: mine } };
+  expect((await canDeleteDraft("d", null, mine)).ok).toBe(true);
+  expect(await canDeleteDraft("d", "someone", guestKey("another-guest-id-here"))).toMatchObject({ ok: false, status: 403 });
+  expect(await canDeleteDraft("d", null)).toMatchObject({ ok: false, status: 403 });
+  db.draft = { ownerId: null, rules: {} };
+  expect((await canDeleteDraft("d", null, null)).ok).toBe(false);
+});
+
+it("lets only the host start a draft in a room", async () => {
+  db.room = { hostId: "host" };
+  const rules = { online: true, roomCode: "ABC" };
+  expect(await canStartInRoom(rules, "host")).toBe(true);
+  expect(await canStartInRoom(rules, "player")).toBe(false);
+  expect(await canStartInRoom(rules, null)).toBe(false);
+  expect(await canStartInRoom({}, null)).toBe(true);
 });
 
 it("does not close a room its deleter does not host", async () => {

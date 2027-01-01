@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import prisma from "../lib/prisma";
 import { jwtSecret } from "../lib/jwtSecret";
+import { endSessionsBefore, sessionCut, TOKEN_DAYS } from "../lib/sessions";
 import { sendVerificationEmail, sendPasswordResetEmail } from "../lib/email";
 import { OAuth2Client } from "google-auth-library";
 import { available, setUsername } from "../services/username.service";
@@ -33,7 +34,7 @@ const goodPassword = (p: unknown): p is string => typeof p === "string" && p.len
 const SHORT_PASSWORD = "Password must be at least 6 characters.";
 
 function signToken(userId: string) {
-  return jwt.sign({ userId }, JWT_SECRET, { expiresIn: "7d" });
+  return jwt.sign({ userId }, JWT_SECRET, { expiresIn: `${TOKEN_DAYS}d` });
 }
 
 async function createVerificationToken(userId: string) {
@@ -230,10 +231,12 @@ export async function resetPassword(req: Request, res: Response) {
 
   const hash = await bcrypt.hash(password, 10);
 
+  const cut = sessionCut();
   await prisma.user.update({
     where: { id: record.userId },
-    data: { passwordHash: hash },
+    data: { passwordHash: hash, sessionsFrom: cut },
   });
+  endSessionsBefore(record.userId, cut);
 
   await prisma.passwordResetToken.deleteMany({
     where: { userId: record.userId },
@@ -387,14 +390,17 @@ export async function changePassword(
 
   const newHash = await bcrypt.hash(newPassword, 10);
 
+  const cut = sessionCut();
   await prisma.user.update({
     where: { id: user.id },
-    data: { passwordHash: newHash },
+    data: { passwordHash: newHash, sessionsFrom: cut },
   });
+  endSessionsBefore(user.id, cut);
 
   await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
 
-  res.json({ message: "Password updated." });
+  // Other devices are signed out; this one gets a new token.
+  res.json({ message: "Password updated.", token: signToken(user.id) });
 }
 
 /** GET /auth/username?u= : whether a username is free (the signed-in player's own name counts as free). */
