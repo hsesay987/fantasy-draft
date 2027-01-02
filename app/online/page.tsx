@@ -9,6 +9,7 @@ import { useAuth } from "../hooks/useAuth";
 import Link from "next/link";
 import { GameTile, PageShell, Panel } from "../components/ui";
 import { FORMATS, PARTY_GAMES, ROOM_GAMES } from "../play/formats";
+import { PRIVATE_ONLY_FORMATS } from "../play/types";
 import { PARTY } from "../topicDraft/games";
 import { STAT_LEAGUES, statDraftHref } from "../lib/statRooms";
 import { PartyLaunch } from "../play/PartyLaunch";
@@ -198,7 +199,7 @@ function OnlinePageInner() {
       <section className="space-y-4">
         <div><h2 className="text-2xl">Online</h2><p className="text-sm text-muted-foreground">Pick a game and play it with someone new. Online is new, so few people may be searching: it can take a while or find no one.</p></div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[...PARTY_GAMES, ...ROOM_GAMES].map((f) => (
+          {[...PARTY_GAMES, ...ROOM_GAMES].filter((f) => !PRIVATE_ONLY_FORMATS.has(f.id)).map((f) => (
             <GameTile key={f.id} title={f.title} blurb={f.tagline} icon={f.icon} gradient={f.gradient} href={`/online/match/${f.id}`} />
           ))}
           {FORMATS.filter((f) => f.id !== "loadout").map((f) => (

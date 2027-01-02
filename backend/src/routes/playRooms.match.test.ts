@@ -38,6 +38,14 @@ const setup = (pool: string) => ({
 });
 
 describe("online matchmaking routes", () => {
+  it("never pairs strangers in a game for private rooms only", async () => {
+    for (const format of ["tallorder", "punchline"]) {
+      const r = await call("POST", "/match", { setup: { format, pool: format === "tallorder" ? "tallorder" : "classic", opts: {} }, name: "Ann" });
+      expect(r.status, format).toBe(400);
+      expect(r.data.error).toMatch(/private room/);
+    }
+  });
+
   it("refuses a search with no game or no name", async () => {
     expect((await call("POST", "/match", { name: "Ann" })).status).toBe(400);
     expect((await call("POST", "/match", { setup: setup("icks"), name: " " })).status).toBe(400);
