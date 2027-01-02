@@ -92,9 +92,11 @@ function Builder({ s, me, locked, ctl, partner }: { s: View; me: string; locked:
   const [error, setError] = useState<string | null>(null);
   // One at a time and in order, so an older choice can never land after a newer one.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const latest = useRef(picked); // two taps before a redraw both count
   const hidden = locked ? s.hidden : picked;
   const tap = (i: number) => {
-    const next = picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i];
+    const next = latest.current.includes(i) ? latest.current.filter((x) => x !== i) : [...latest.current, i];
+    latest.current = next;
     setPicked(next);
     setError(null);
     queue.current = queue.current.then(async () => { await ctl.dispatch({ type: "hide", by: me, cells: next }); }).catch(() => {});
@@ -103,7 +105,7 @@ function Builder({ s, me, locked, ctl, partner }: { s: View; me: string; locked:
   const lock = async () => {
     setSending(true);
     await queue.current;
-    await ctl.dispatch({ type: "hide", by: me, cells: picked });
+    await ctl.dispatch({ type: "hide", by: me, cells: latest.current });
     const r = await ctl.dispatch({ type: "lock", by: me });
     setSending(false);
     if (r && !r.ok) setError(r.error ?? "That didn't send. Try again.");
