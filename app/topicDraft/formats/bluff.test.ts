@@ -142,11 +142,29 @@ describe("Stat Bluff", () => {
   it("lets the host strike a lie but not the truth, dropping picks on it", () => {
     let s = SB.settle(lieAll(start(1)), [], 1);
     s = SB.pick(s, "Ann", at(s, "Bo"));
-    expect(SB.strike(s, truthAt(s))).toBe(s);
-    s = SB.strike(s, at(s, "Bo"));
+    expect(SB.strike(s, "TV", truthAt(s))).toBe(s); // a host who isn't playing
+    s = SB.strike(s, "TV", at(s, "Bo"));
     expect(s.picks.Ann).toBeUndefined();
     expect(SB.pick(s, "Cy", at(s, "Bo"))).toBe(s);
     expect(SB.redactFor(s, "Cy").entries[at(s, "Bo")]!.struck).toBe(true);
+  });
+
+  it("makes a playing host pick before striking, and then keeps that pick, so Strike can't find the truth", () => {
+    let s = SB.settle(lieAll(start(1)), [], 1);
+    expect(SB.strike(s, "Ann", truthAt(s))).toBe(s);
+    expect(SB.strike(s, "Ann", at(s, "Cy"))).toBe(s);
+    s = SB.pick(s, "Ann", at(s, "Bo"));
+    expect(SB.strike(s, "Ann", at(s, "Bo"))).toBe(s); // not the one they picked
+    s = SB.strike(s, "Ann", truthAt(s));
+    expect(s.struck).toEqual([]);
+    expect(SB.pick(s, "Ann", truthAt(s))).toBe(s);
+    s = SB.strike(s, "Ann", at(s, "Cy"));
+    expect(s.struck).toEqual(["Cy"]);
+  });
+
+  it("never sends the source page before the reveal", () => {
+    const s = start(1, [{ ...W(1), src: "https://en.wikipedia.org/wiki/Unicorn" }]);
+    expect(JSON.stringify(SB.redactFor(s, "Ann"))).not.toMatch(/unicorn/i);
   });
 
   it("calls a round off with fewer than two lies, and doesn't wait for players who left", () => {

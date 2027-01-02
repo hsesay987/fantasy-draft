@@ -486,7 +486,7 @@ function applyBase(setup: GameSetup, s: GameState, a: Action, now: number): Game
       if (a.type === "answer") return SB.write(x, a.by, a.text);
       // One tap, two meanings: during the pick it picks the truth, during the reveal it laughs at a lie.
       if (a.type === "choose") return x.phase === "reveal" ? SB.laugh(x, a.by, a.cell) : SB.pick(x, a.by, a.cell);
-      if (a.type === "strike") return SB.strike(x, a.cell);
+      if (a.type === "strike") return SB.strike(x, a.by, a.cell);
       if (a.type === "next") return SB.next(x, now);
       if (a.type === "tick") return SB.tick(x, now);
       return s;

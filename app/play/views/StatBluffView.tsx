@@ -23,6 +23,9 @@ export function StatBluffView({ ctl }: { ctl: GameCtl }) {
   const clock = sbClock(s);
   const last = s.phase === "reveal" ? s.history[s.history.length - 1] : undefined;
   const host = canMoveOn(ctl);
+  const locked = s.fixed.includes(me);
+  // A host who is playing picks first: an answer that won't strike is the truth.
+  const canStrike = host && !!ctl.online && (!seated || s.myPick !== null);
   const [draft, setDraft] = useState("");
   const [refused, setRefused] = useState<string | null>(null);
 
@@ -85,16 +88,16 @@ export function StatBluffView({ ctl }: { ctl: GameCtl }) {
                 const yours = s.mineAt === i;
                 return (
                   <li key={i} className="pl-answer-row">
-                    <button type="button" className={`pl-answer ${s.myPick === i ? "on" : ""} ${e.struck ? "struck" : ""}`} disabled={!seated || yours || e.struck} aria-pressed={s.myPick === i} onClick={() => ctl.dispatch({ type: "choose", by: me, cell: i })}>
+                    <button type="button" className={`pl-answer ${s.myPick === i ? "on" : ""} ${e.struck ? "struck" : ""}`} disabled={!seated || yours || e.struck || locked} aria-pressed={s.myPick === i} onClick={() => ctl.dispatch({ type: "choose", by: me, cell: i })}>
                       <span className="t">{e.text}</span>
                       {(yours || e.struck) && <span className="tag">{e.struck ? "Struck out" : "Your lie"}</span>}
                     </button>
-                    {host && ctl.online && !e.struck && !yours && <button type="button" className="pl-strike" aria-label={`Strike out "${e.text}"`} onClick={() => ctl.dispatch({ type: "strike", by: me, cell: i })}>Strike</button>}
+                    {canStrike && !e.struck && !yours && s.myPick !== i && <button type="button" className="pl-strike" aria-label={`Strike out "${e.text}"`} onClick={() => ctl.dispatch({ type: "strike", by: me, cell: i })}>Strike</button>}
                   </li>
                 );
               })}
             </ol>
-            <p className="party-status" role="status">{seated ? (s.myPick !== null ? "Picked, but you can still switch. " : "Tap the one you think is true. ") : ""}{s.picked.filter((p) => here.includes(p)).length} of {here.length} picked</p>
+            <p className="party-status" role="status">{seated ? (locked ? "Your pick is locked in. " : s.myPick !== null ? (host && ctl.online ? "Picked. You can switch until you strike a lie out. " : "Picked, but you can still switch. ") : "Tap the one you think is true. ") : ""}{s.picked.filter((p) => here.includes(p)).length} of {here.length} picked</p>
           </>
         )}
 

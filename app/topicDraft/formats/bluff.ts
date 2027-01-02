@@ -66,6 +66,8 @@ export type BluffState = {
   struck: string[];
   /** Picker to an index into `order`. */
   picks: Record<string, number>;
+  /** Players who can't change their pick: the host, once they use Strike. */
+  fixed: string[];
   /** Reveal: laugher to an index into the last round's `order`. */
   laughs: Record<string, number>;
   points: Record<string, number>;
@@ -110,7 +112,7 @@ export function deal(bank: BluffCard[], sports: BluffCard[], count: number, avoi
   return [out, s2];
 }
 
-const blank = { lies: {}, order: [], twins: {}, struck: [], picks: {}, laughs: {} };
+const blank = { lies: {}, order: [], twins: {}, struck: [], picks: {}, fixed: [], laughs: {} };
 
 export function init(o: { players: string[]; bank: BluffCard[]; sports?: BluffCard[]; rounds: number; avoid?: string[]; seed: number; now: number }): BluffState {
   const [cards, seed] = deal(o.bank, o.sports ?? [], o.rounds, o.avoid ?? [], o.seed);
@@ -179,15 +181,22 @@ export const writersOf = (r: Pick<BluffRound, "twins">, who: string): string[] =
 /** A pick, by place in the list: not your own lie, not a struck one. Changeable until the pick closes. */
 export function pick(s: BluffState, by: string, at: unknown): BluffState {
   const who = typeof at === "number" && Number.isInteger(at) ? s.order[at] : undefined;
-  if (s.done || s.phase !== "pick" || !s.players.includes(by) || who === undefined || writersOf(s, who).includes(by) || s.struck.includes(who) || own(s.picks, by) === at) return s;
+  if (s.done || s.phase !== "pick" || !s.players.includes(by) || who === undefined || s.fixed.includes(by) || writersOf(s, who).includes(by) || s.struck.includes(who) || own(s.picks, by) === at) return s;
   return { ...s, picks: { ...s.picks, [by]: at as number } };
 }
 
-/** The host strikes a lie out: it can't be picked, and picks already on it are dropped. The truth can't be struck. */
-export function strike(s: BluffState, at: unknown): BluffState {
+/**
+ * The host strikes a lie out: it can't be picked, and picks already on it are dropped. The truth can't be struck, which
+ * would tell a host who is playing which one it is, so they pick first and that pick is then final.
+ */
+export function strike(s: BluffState, by: string, at: unknown): BluffState {
   const who = typeof at === "number" && Number.isInteger(at) ? s.order[at] : undefined;
-  if (s.done || s.phase !== "pick" || who === undefined || who === TRUTH || s.struck.includes(who)) return s;
-  return { ...s, struck: [...s.struck, who], picks: Object.fromEntries(Object.entries(s.picks).filter(([, i]) => i !== at)) };
+  if (s.done || s.phase !== "pick" || who === undefined || s.struck.includes(who)) return s;
+  const plays = s.players.includes(by);
+  if (plays && (!has(s.picks, by) || s.picks[by] === at)) return s;
+  const fixed = plays && !s.fixed.includes(by) ? [...s.fixed, by] : s.fixed;
+  if (who === TRUTH) return fixed === s.fixed ? s : { ...s, fixed };
+  return { ...s, fixed, struck: [...s.struck, who], picks: Object.fromEntries(Object.entries(s.picks).filter(([, i]) => i !== at)) };
 }
 
 /** During the reveal: tap the funniest lie, not your own, not a struck one. Changeable until the reveal ends. */
@@ -277,8 +286,8 @@ export function redactFor(s: BluffState, me: string | null): BluffView {
   const { lies, order, twins, picks, laughs, cards, ...rest } = s;
   const picking = s.phase === "pick";
   const at = me === null ? -1 : order.findIndex((w) => writersOf({ twins }, w).includes(me));
-  // The current card's answer stays on the server until its reveal.
-  const dealt = cards.slice(0, s.round + 1).map((c, i) => (i === s.round && s.phase !== "reveal" && !s.done ? { ...c, answer: "", alts: [] } : c));
+  // The current card's answer, and the page that gives it away, stay on the server until its reveal.
+  const dealt = cards.slice(0, s.round + 1).map((c, i) => (i === s.round && s.phase !== "reveal" && !s.done ? { ...c, answer: "", alts: [], src: undefined } : c));
   return {
     ...rest,
     cards: dealt,
