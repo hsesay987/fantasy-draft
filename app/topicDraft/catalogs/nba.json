@@ -34,7 +34,7 @@
    "allNba": 20,
    "allStar": 20,
    "peak": {
-    "season": "2008-09",
+    "season": "2007-08",
     "team": "CLE",
     "ppg": 30,
     "rpg": 7.9,
@@ -103,7 +103,7 @@
    "allNba": 15,
    "allStar": 19,
    "peak": {
-    "season": "1971-72",
+    "season": "1970-71",
     "team": "MIL",
     "ppg": 31.7,
     "rpg": 16,
@@ -164,7 +164,7 @@
    "allNba": 14,
    "allStar": 14,
    "peak": {
-    "season": "1996-97",
+    "season": "1995-96",
     "team": "UTA",
     "ppg": 25.7,
     "rpg": 9.8,
@@ -224,7 +224,7 @@
    "allNba": 11,
    "allStar": 14,
    "peak": {
-    "season": "1987-88",
+    "season": "1986-87",
     "team": "CHI",
     "ppg": 37.1,
     "rpg": 5.2,
@@ -291,7 +291,7 @@
    "allNba": 10,
    "allStar": 13,
    "peak": {
-    "season": "1961-62",
+    "season": "1960-61",
     "team": "PHW",
     "ppg": 38.4,
     "rpg": 27.2,
@@ -360,7 +360,7 @@
    "allNba": 15,
    "allStar": 15,
    "peak": {
-    "season": "2003-04",
+    "season": "2002-03",
     "team": "SAS",
     "ppg": 23.3,
     "rpg": 12.9,
@@ -414,7 +414,7 @@
    "allNba": 12,
    "allStar": 14,
    "peak": {
-    "season": "2005-06",
+    "season": "2004-05",
     "team": "DAL",
     "ppg": 26.1,
     "rpg": 9.7,
@@ -468,7 +468,7 @@
    "allNba": 11,
    "allStar": 10,
    "peak": {
-    "season": "1989-90",
+    "season": "1988-89",
     "team": "UTA",
     "ppg": 17.1,
     "rpg": 3,
@@ -522,7 +522,7 @@
    "allNba": 15,
    "allStar": 18,
    "peak": {
-    "season": "2005-06",
+    "season": "2004-05",
     "team": "LAL",
     "ppg": 27.6,
     "rpg": 5.9,
@@ -580,7 +580,7 @@
    "allNba": 14,
    "allStar": 15,
    "peak": {
-    "season": "1998-99",
+    "season": "1997-98",
     "team": "LAL",
     "ppg": 28.3,
     "rpg": 11.4,
@@ -664,7 +664,7 @@
    "allNba": 11,
    "allStar": 12,
    "peak": {
-    "season": "2008-09",
+    "season": "2007-08",
     "team": "NOH",
     "ppg": 21.1,
     "rpg": 4,
@@ -759,7 +759,7 @@
    "allNba": 11,
    "allStar": 12,
    "peak": {
-    "season": "1963-64",
+    "season": "1962-63",
     "team": "CIN",
     "ppg": 28.3,
     "rpg": 10.4,
@@ -820,7 +820,7 @@
    "allNba": 9,
    "allStar": 15,
    "peak": {
-    "season": "2003-04",
+    "season": "2002-03",
     "team": "MIN",
     "ppg": 23,
     "rpg": 13.4,
@@ -890,7 +890,7 @@
    "allNba": 11,
    "allStar": 11,
    "peak": {
-    "season": "1990-91",
+    "season": "1989-90",
     "team": "PHI",
     "ppg": 25.2,
     "rpg": 11.5,
@@ -954,7 +954,7 @@
    "allNba": 12,
    "allStar": 14,
    "peak": {
-    "season": "1964-65",
+    "season": "1963-64",
     "team": "LAL",
     "ppg": 28.7,
     "rpg": 6,
@@ -1008,7 +1008,7 @@
    "allNba": 11,
    "allStar": 12,
    "peak": {
-    "season": "1957-58",
+    "season": "1956-57",
     "team": "BOS",
     "ppg": 14.7,
     "rpg": 19.6,
@@ -1065,7 +1065,7 @@
    "allNba": 11,
    "allStar": 14,
    "peak": {
-    "season": "2013-14",
+    "season": "2012-13",
     "team": "OKC",
     "ppg": 28.1,
     "rpg": 7.9,
@@ -1145,7 +1145,7 @@
    "allNba": 12,
    "allStar": 12,
    "peak": {
-    "season": "1992-93",
+    "season": "1991-92",
     "team": "HOU",
     "ppg": 21.6,
     "rpg": 12.1,
@@ -1204,7 +1204,7 @@
    "allNba": 10,
    "allStar": 10,
    "peak": {
-    "season": "1996-97",
+    "season": "1995-96",
     "team": "SAS",
     "ppg": 25,
     "rpg": 12.2,
@@ -1259,7 +1259,7 @@
    "allNba": 7,
    "allStar": 16,
    "peak": {
-    "season": "1975-76",
+    "season": "1974-75",
     "team": "NYA",
     "ppg": 27.9,
     "rpg": 10.9,
@@ -1323,7 +1323,7 @@
    "allNba": 10,
    "allStar": 12,
    "peak": {
-    "season": "1986-87",
+    "season": "1985-86",
     "team": "LAL",
     "ppg": 18.8,
     "rpg": 5.9,
@@ -1389,7 +1389,7 @@
    "allNba": 8,
    "allStar": 13,
    "peak": {
-    "season": "1981-82",
+    "season": "1980-81",
     "team": "HOU",
     "ppg": 27.8,
     "rpg": 14.8,
@@ -1488,7 +1488,7 @@
    "allNba": 12,
    "allStar": 12,
    "peak": {
-    "season": "1952-53",
+    "season": "1951-52",
     "team": "SYR",
     "ppg": 13.8,
     "rpg": 12.3,
@@ -1547,7 +1547,7 @@
    "allNba": 10,
    "allStar": 12,
    "peak": {
-    "season": "1987-88",
+    "season": "1986-87",
     "team": "BOS",
     "ppg": 28.1,
     "rpg": 9.2,
@@ -1601,7 +1601,7 @@
    "allNba": 11,
    "allStar": 13,
    "peak": {
-    "season": "1970-71",
+    "season": "1969-70",
     "team": "BOS",
     "ppg": 24.2,
     "rpg": 7.8,
@@ -1656,7 +1656,7 @@
    "allNba": 11,
    "allStar": 11,
    "peak": {
-    "season": "1956-57",
+    "season": "1955-56",
     "team": "STL",
     "ppg": 25.7,
     "rpg": 16.2,
@@ -1716,7 +1716,7 @@
    "allNba": 7,
    "allStar": 10,
    "peak": {
-    "season": "2018-19",
+    "season": "2017-18",
     "team": "HOU",
     "ppg": 30.4,
     "rpg": 5.4,
@@ -1793,7 +1793,7 @@
    "allNba": 9,
    "allStar": 9,
    "peak": {
-    "season": "1999-00",
+    "season": "1998-99",
     "team": "SEA",
     "ppg": 21.7,
     "rpg": 4.9,
@@ -1865,7 +1865,7 @@
    "allNba": 10,
    "allStar": 10,
    "peak": {
-    "season": "2015-16",
+    "season": "2014-15",
     "team": "GSW",
     "ppg": 23.8,
     "rpg": 4.3,
@@ -1919,7 +1919,7 @@
    "allNba": 3,
    "allStar": 5,
    "peak": {
-    "season": "1990-91",
+    "season": "1989-90",
     "team": "IND",
     "ppg": 24.6,
     "rpg": 3.6,
@@ -1979,7 +1979,7 @@
    "allNba": 8,
    "allStar": 8,
    "peak": {
-    "season": "2010-11",
+    "season": "2009-10",
     "team": "ORL",
     "ppg": 18.3,
     "rpg": 13.2,
@@ -2075,7 +2075,7 @@
    "allNba": 6,
    "allStar": 10,
    "peak": {
-    "season": "1998-99",
+    "season": "1997-98",
     "team": "PHO",
     "ppg": 11.6,
     "rpg": 6.2,
@@ -2145,7 +2145,7 @@
    "hof": true,
    "allStar": 11,
    "peak": {
-    "season": "1972-73",
+    "season": "1971-72",
     "team": "KEN",
     "ppg": 23.8,
     "rpg": 17.8,
@@ -2220,7 +2220,7 @@
    "allNba": 8,
    "allStar": 13,
    "peak": {
-    "season": "2008-09",
+    "season": "2007-08",
     "team": "MIA",
     "ppg": 24.6,
     "rpg": 4.2,
@@ -2290,7 +2290,7 @@
    "allNba": 12,
    "allStar": 13,
    "peak": {
-    "season": "1952-53",
+    "season": "1951-52",
     "team": "BOS",
     "ppg": 21.7,
     "rpg": 6.4,
@@ -2352,7 +2352,7 @@
    "allNba": 4,
    "allStar": 10,
    "peak": {
-    "season": "2005-06",
+    "season": "2004-05",
     "team": "BOS",
     "ppg": 21.6,
     "rpg": 6.6,
@@ -2423,7 +2423,7 @@
    "allNba": 7,
    "allStar": 11,
    "peak": {
-    "season": "1989-90",
+    "season": "1988-89",
     "team": "NYK",
     "ppg": 22.7,
     "rpg": 9.3,
@@ -2492,7 +2492,7 @@
    "allNba": 6,
    "allStar": 12,
    "peak": {
-    "season": "1969-70",
+    "season": "1968-69",
     "team": "OAK",
     "ppg": 34,
     "rpg": 9.4,
@@ -2573,7 +2573,7 @@
    "allNba": 7,
    "allStar": 8,
    "peak": {
-    "season": "2006-07",
+    "season": "2005-06",
     "team": "PHO",
     "ppg": 18.8,
     "rpg": 4.2,
@@ -2643,7 +2643,7 @@
    "allNba": 5,
    "allStar": 10,
    "peak": {
-    "season": "1987-88",
+    "season": "1986-87",
     "team": "POR",
     "ppg": 21.7,
     "rpg": 6.3,
@@ -2705,7 +2705,7 @@
    "allNba": 7,
    "allStar": 12,
    "peak": {
-    "season": "1977-78",
+    "season": "1976-77",
     "team": "SAS",
     "ppg": 23.1,
     "rpg": 5.5,
@@ -2771,7 +2771,7 @@
    "allNba": 7,
    "allStar": 7,
    "peak": {
-    "season": "1993-94",
+    "season": "1992-93",
     "team": "CHI",
     "ppg": 18.6,
     "rpg": 7.7,
@@ -2841,7 +2841,7 @@
    "allNba": 10,
    "allStar": 11,
    "peak": {
-    "season": "1960-61",
+    "season": "1959-60",
     "team": "MNL",
     "ppg": 29.6,
     "rpg": 16.4,
@@ -2898,7 +2898,7 @@
    "allNba": 8,
    "allStar": 8,
    "peak": {
-    "season": "2025-26",
+    "season": "2024-25",
     "team": "MIL",
     "ppg": 30.4,
     "rpg": 11.9,
@@ -2954,7 +2954,7 @@
    "allNba": 2,
    "allStar": 9,
    "peak": {
-    "season": "1980-81",
+    "season": "1979-80",
     "team": "GSW",
     "ppg": 17,
     "rpg": 10.9,
@@ -3026,7 +3026,7 @@
    "allNba": 2,
    "allStar": 10,
    "peak": {
-    "season": "2002-03",
+    "season": "2001-02",
     "team": "MIL",
     "ppg": 21.8,
     "rpg": 4.5,
@@ -3100,7 +3100,7 @@
    "allNba": 6,
    "allStar": 12,
    "peak": {
-    "season": "1976-77",
+    "season": "1975-76",
     "team": "WSB",
     "ppg": 19.8,
     "rpg": 11,
@@ -3182,7 +3182,7 @@
    "allNba": 7,
    "allStar": 9,
    "peak": {
-    "season": "1989-90",
+    "season": "1988-89",
     "team": "ATL",
     "ppg": 26.2,
     "rpg": 6.9,
@@ -3259,7 +3259,7 @@
    "allNba": 4,
    "allStar": 6,
    "peak": {
-    "season": "2006-07",
+    "season": "2005-06",
     "team": "MEM",
     "ppg": 20.4,
     "rpg": 8.9,
@@ -3337,7 +3337,7 @@
    "allNba": 9,
    "allStar": 9,
    "peak": {
-    "season": "2016-17",
+    "season": "2015-16",
     "team": "OKC",
     "ppg": 23.5,
     "rpg": 7.8,
@@ -3421,7 +3421,7 @@
    "hof": true,
    "allStar": 7,
    "peak": {
-    "season": "1972-73",
+    "season": "1971-72",
     "team": "KEN",
     "ppg": 30.6,
     "rpg": 11.2,
@@ -3478,7 +3478,7 @@
    "allNba": 6,
    "allStar": 6,
    "peak": {
-    "season": "2025-26",
+    "season": "2024-25",
     "team": "DEN",
     "ppg": 29.6,
     "rpg": 12.7,
@@ -3530,7 +3530,7 @@
    "allNba": 7,
    "allStar": 8,
    "peak": {
-    "season": "2019-20",
+    "season": "2018-19",
     "team": "POR",
     "ppg": 25.8,
     "rpg": 4.6,
@@ -3590,7 +3590,7 @@
    "allNba": 7,
    "allStar": 10,
    "peak": {
-    "season": "1963-64",
+    "season": "1962-63",
     "team": "SYR",
     "ppg": 19.5,
     "rpg": 5.7,
@@ -3650,7 +3650,7 @@
    "allNba": 6,
    "allStar": 7,
    "peak": {
-    "season": "1971-72",
+    "season": "1970-71",
     "team": "NYK",
     "ppg": 21.7,
     "rpg": 6.8,
@@ -3710,7 +3710,7 @@
    "allNba": 7,
    "allStar": 11,
    "peak": {
-    "season": "2005-06",
+    "season": "2004-05",
     "team": "PHI",
     "ppg": 30.7,
     "rpg": 4,
@@ -3789,7 +3789,7 @@
    "allNba": 6,
    "allStar": 10,
    "peak": {
-    "season": "2012-13",
+    "season": "2011-12",
     "team": "NYK",
     "ppg": 22.6,
     "rpg": 6.3,
@@ -3872,7 +3872,7 @@
    "allNba": 7,
    "allStar": 7,
    "peak": {
-    "season": "2002-03",
+    "season": "2001-02",
     "team": "ORL",
     "ppg": 25.6,
     "rpg": 7.9,
@@ -3950,7 +3950,7 @@
    "allNba": 4,
    "allStar": 10,
    "peak": {
-    "season": "1951-52",
+    "season": "1950-51",
     "team": "PHW",
     "ppg": 17.2,
     "rpg": 9.8,
@@ -4010,7 +4010,7 @@
    "allNba": 5,
    "allStar": 6,
    "peak": {
-    "season": "2022-23",
+    "season": "2021-22",
     "team": "MIA",
     "ppg": 21.4,
     "rpg": 5.9,
@@ -4090,7 +4090,7 @@
    "allNba": 2,
    "allStar": 8,
    "peak": {
-    "season": "2000-01",
+    "season": "1999-00",
     "team": "TOR",
     "ppg": 25.7,
     "rpg": 5.8,
@@ -4180,7 +4180,7 @@
    "allNba": 7,
    "allStar": 8,
    "peak": {
-    "season": "1952-53",
+    "season": "1951-52",
     "team": "BOS",
     "ppg": 10.7,
     "rpg": 3.5,
@@ -4240,7 +4240,7 @@
    "allNba": 4,
    "allStar": 6,
    "peak": {
-    "season": "2008-09",
+    "season": "2007-08",
     "team": "SAS",
     "ppg": 18.8,
     "rpg": 3.2,
@@ -4298,7 +4298,7 @@
    "allNba": 5,
    "allStar": 7,
    "peak": {
-    "season": "2017-18",
+    "season": "2016-17",
     "team": "SAS",
     "ppg": 17.3,
     "rpg": 7.3,
@@ -4367,7 +4367,7 @@
    "allNba": 3,
    "allStar": 8,
    "peak": {
-    "season": "1997-98",
+    "season": "1996-97",
     "team": "ATL",
     "ppg": 13.3,
     "rpg": 11.6,
@@ -4448,7 +4448,7 @@
    "allNba": 5,
    "allStar": 9,
    "peak": {
-    "season": "2014-15",
+    "season": "2013-14",
     "team": "NOP",
     "ppg": 20.8,
     "rpg": 10,
@@ -4515,13 +4515,13 @@
     "Detroit Pistons",
     "Los Angeles Clippers"
    ],
-   "from": 1999,
+   "from": 1997,
    "to": 2014,
    "hof": true,
    "allNba": 3,
    "allStar": 5,
    "peak": {
-    "season": "2007-08",
+    "season": "2006-07",
     "team": "DET",
     "ppg": 17,
     "rpg": 3.4,
@@ -4621,7 +4621,7 @@
    "allNba": 2,
    "allStar": 6,
    "peak": {
-    "season": "1983-84",
+    "season": "1982-83",
     "team": "UTA",
     "ppg": 30.7,
     "rpg": 6.4,
@@ -4705,7 +4705,7 @@
    "hof": true,
    "allStar": 7,
    "peak": {
-    "season": "1971-72",
+    "season": "1970-71",
     "team": "CHI",
     "ppg": 22,
     "rpg": 7.3,
@@ -4769,7 +4769,7 @@
    "allNba": 4,
    "allStar": 3,
    "peak": {
-    "season": "2021-22",
+    "season": "2020-21",
     "team": "UTA",
     "ppg": 14.3,
     "rpg": 13.5,
@@ -4831,7 +4831,7 @@
    "allNba": 5,
    "allStar": 7,
    "peak": {
-    "season": "1996-97",
+    "season": "1995-96",
     "team": "DET",
     "ppg": 20.2,
     "rpg": 9.8,
@@ -4906,7 +4906,7 @@
    "allNba": 1,
    "allStar": 11,
    "peak": {
-    "season": "2009-10",
+    "season": "2008-09",
     "team": "TOR",
     "ppg": 22.7,
     "rpg": 10,
@@ -4965,7 +4965,7 @@
    "allNba": 6,
    "allStar": 6,
    "peak": {
-    "season": "2016-17",
+    "season": "2015-16",
     "team": "SAS",
     "ppg": 21.2,
     "rpg": 6.8,
@@ -5036,7 +5036,7 @@
    "allNba": 5,
    "allStar": 7,
    "peak": {
-    "season": "1964-65",
+    "season": "1963-64",
     "team": "CIN",
     "ppg": 17.7,
     "rpg": 17.4,
@@ -5101,7 +5101,7 @@
    "allNba": 5,
    "allStar": 12,
    "peak": {
-    "season": "1984-85",
+    "season": "1983-84",
     "team": "DET",
     "ppg": 21.3,
     "rpg": 4,
@@ -5155,7 +5155,7 @@
    "allNba": 5,
    "allStar": 6,
    "peak": {
-    "season": "1956-57",
+    "season": "1955-56",
     "team": "PHW",
     "ppg": 22.1,
     "rpg": 12.5,
@@ -5209,7 +5209,7 @@
    "allNba": 1,
    "allStar": 7,
    "peak": {
-    "season": "1986-87",
+    "season": "1985-86",
     "team": "BOS",
     "ppg": 21.3,
     "rpg": 8.1,
@@ -5270,7 +5270,7 @@
    "allNba": 5,
    "allStar": 4,
    "peak": {
-    "season": "2001-02",
+    "season": "2000-01",
     "team": "DET",
     "ppg": 6.4,
     "rpg": 13.2,
@@ -5356,7 +5356,7 @@
    "allNba": 5,
    "allStar": 5,
    "peak": {
-    "season": "1982-83",
+    "season": "1981-82",
     "team": "MIL",
     "ppg": 19.8,
     "rpg": 6.7,
@@ -5415,7 +5415,7 @@
    "hof": true,
    "allStar": 8,
    "peak": {
-    "season": "1977-78",
+    "season": "1976-77",
     "team": "DET",
     "ppg": 25.3,
     "rpg": 11.6,
@@ -5477,7 +5477,7 @@
    "allNba": 3,
    "allStar": 8,
    "peak": {
-    "season": "1982-83",
+    "season": "1981-82",
     "team": "DEN",
     "ppg": 25.4,
     "rpg": 6.8,
@@ -5550,7 +5550,7 @@
    "allNba": 1,
    "allStar": 6,
    "peak": {
-    "season": "1962-63",
+    "season": "1961-62",
     "team": "DET",
     "ppg": 19.9,
     "rpg": 12.6,
@@ -5621,7 +5621,7 @@
    "allNba": 4,
    "allStar": 7,
    "peak": {
-    "season": "1952-53",
+    "season": "1951-52",
     "team": "BOS",
     "ppg": 19.2,
     "rpg": 8,
@@ -5686,7 +5686,7 @@
    "allNba": 6,
    "allStar": 9,
    "peak": {
-    "season": "2018-19",
+    "season": "2017-18",
     "team": "OKC",
     "ppg": 21.9,
     "rpg": 5.7,
@@ -5754,7 +5754,7 @@
    "hof": true,
    "allStar": 7,
    "peak": {
-    "season": "1981-82",
+    "season": "1980-81",
     "team": "SEA",
     "ppg": 18.7,
     "rpg": 10.4,
@@ -5814,7 +5814,7 @@
    "allNba": 4,
    "allStar": 5,
    "peak": {
-    "season": "1989-90",
+    "season": "1988-89",
     "team": "GSW",
     "ppg": 26.5,
     "rpg": 5.9,
@@ -5879,7 +5879,7 @@
    "allNba": 3,
    "allStar": 6,
    "peak": {
-    "season": "2016-17",
+    "season": "2015-16",
     "team": "TOR",
     "ppg": 23.5,
     "rpg": 4.5,
@@ -5948,7 +5948,7 @@
    "allNba": 3,
    "allStar": 5,
    "peak": {
-    "season": "1965-66",
+    "season": "1964-65",
     "team": "BOS",
     "ppg": 25.9,
     "rpg": 5.1,
@@ -6007,7 +6007,7 @@
    "allNba": 5,
    "allStar": 6,
    "peak": {
-    "season": "1972-73",
+    "season": "1971-72",
     "team": "CIN",
     "ppg": 28.2,
     "rpg": 2.9,
@@ -6089,7 +6089,7 @@
    "allNba": 1,
    "allStar": 5,
    "peak": {
-    "season": "1972-73",
+    "season": "1971-72",
     "team": "BAL",
     "ppg": 13,
     "rpg": 17.6,
@@ -6153,7 +6153,7 @@
    "allNba": 2,
    "allStar": 2,
    "peak": {
-    "season": "2007-08",
+    "season": "2006-07",
     "team": "SAS",
     "ppg": 16.5,
     "rpg": 4.4,
@@ -6207,7 +6207,7 @@
    "allNba": 3,
    "allStar": 8,
    "peak": {
-    "season": "1974-75",
+    "season": "1973-74",
     "team": "BOS",
     "ppg": 19,
     "rpg": 15.7,
@@ -6268,7 +6268,7 @@
    "allNba": 5,
    "allStar": 5,
    "peak": {
-    "season": "1990-91",
+    "season": "1989-90",
     "team": "GSW",
     "ppg": 14.7,
     "rpg": 3.9,
@@ -6347,7 +6347,7 @@
    "allNba": 2,
    "allStar": 4,
    "peak": {
-    "season": "2005-06",
+    "season": "2004-05",
     "team": "PHO",
     "ppg": 19.4,
     "rpg": 11.3,
@@ -6421,7 +6421,7 @@
    "allNba": 5,
    "allStar": 4,
    "peak": {
-    "season": "1950-51",
+    "season": "1949-50",
     "team": "MNL",
     "ppg": 27.4,
     "rpg": 0,
@@ -6483,7 +6483,7 @@
    "allNba": 5,
    "allStar": 6,
    "peak": {
-    "season": "1996-97",
+    "season": "1995-96",
     "team": "SAC",
     "ppg": 23.1,
     "rpg": 3.3,
@@ -6553,7 +6553,7 @@
    "allNba": 3,
    "allStar": 6,
    "peak": {
-    "season": "1990-91",
+    "season": "1989-90",
     "team": "DET",
     "ppg": 17.8,
     "rpg": 2.8,
@@ -6600,12 +6600,12 @@
    "teams": [
     "Phoenix Suns"
    ],
-   "from": 1989,
+   "from": 1987,
    "to": 2000,
    "allNba": 5,
    "allStar": 3,
    "peak": {
-    "season": "1990-91",
+    "season": "1989-90",
     "team": "PHO",
     "ppg": 22.5,
     "rpg": 3.6,
@@ -6670,7 +6670,7 @@
    "allNba": 5,
    "allStar": 7,
    "peak": {
-    "season": "1968-69",
+    "season": "1967-68",
     "team": "NYK",
     "ppg": 20.8,
     "rpg": 13.2,
@@ -6726,7 +6726,7 @@
    "allNba": 2,
    "allStar": 7,
    "peak": {
-    "season": "1999-00",
+    "season": "1998-99",
     "team": "MIA",
     "ppg": 20.1,
     "rpg": 11,
@@ -6795,7 +6795,7 @@
    "allNba": 4,
    "allStar": 6,
    "peak": {
-    "season": "1951-52",
+    "season": "1950-51",
     "team": "MNL",
     "ppg": 14.1,
     "rpg": 10.2,
@@ -6849,7 +6849,7 @@
    "allNba": 5,
    "allStar": 8,
    "peak": {
-    "season": "2006-07",
+    "season": "2005-06",
     "team": "HOU",
     "ppg": 22.3,
     "rpg": 10.2,
@@ -6911,7 +6911,7 @@
    "hof": true,
    "allStar": 4,
    "peak": {
-    "season": "1962-63",
+    "season": "1961-62",
     "team": "CHP",
     "ppg": 31.6,
     "rpg": 19,
@@ -6995,7 +6995,7 @@
    "allNba": 5,
    "allStar": 6,
    "peak": {
-    "season": "2007-08",
+    "season": "2006-07",
     "team": "PHO",
     "ppg": 20.4,
     "rpg": 9.6,
@@ -7065,7 +7065,7 @@
    "allNba": 1,
    "allStar": 5,
    "peak": {
-    "season": "2013-14",
+    "season": "2012-13",
     "team": "ATL",
     "ppg": 17.4,
     "rpg": 10.2,
@@ -7148,7 +7148,7 @@
    "allNba": 5,
    "allStar": 5,
    "peak": {
-    "season": "2000-01",
+    "season": "1999-00",
     "team": "SAC",
     "ppg": 24.5,
     "rpg": 10.5,
@@ -7236,7 +7236,7 @@
    "allNba": 4,
    "allStar": 4,
    "peak": {
-    "season": "1984-85",
+    "season": "1983-84",
     "team": "NYK",
     "ppg": 26.3,
     "rpg": 5.1,
@@ -7321,7 +7321,7 @@
    "hof": true,
    "allStar": 9,
    "peak": {
-    "season": "1971-72",
+    "season": "1970-71",
     "team": "SEA",
     "ppg": 19.8,
     "rpg": 4.5,
@@ -7392,7 +7392,7 @@
    "allNba": 1,
    "allStar": 6,
    "peak": {
-    "season": "2016-17",
+    "season": "2015-16",
     "team": "TOR",
     "ppg": 21.2,
     "rpg": 4.7,
@@ -7466,7 +7466,7 @@
    "allNba": 1,
    "allStar": 3,
    "peak": {
-    "season": "1982-83",
+    "season": "1981-82",
     "team": "NJN",
     "ppg": 15.5,
     "rpg": 12.3,
@@ -7531,7 +7531,7 @@
    "allNba": 4,
    "allStar": 5,
    "peak": {
-    "season": "1972-73",
+    "season": "1971-72",
     "team": "PHI",
     "ppg": 23.3,
     "rpg": 12.2,
@@ -7596,7 +7596,7 @@
    "allNba": 3,
    "allStar": 8,
    "peak": {
-    "season": "2019-20",
+    "season": "2018-19",
     "team": "BOS",
     "ppg": 23.8,
     "rpg": 5,
@@ -7666,7 +7666,7 @@
    "hof": true,
    "allStar": 5,
    "peak": {
-    "season": "1971-72",
+    "season": "1970-71",
     "team": "UTS",
     "ppg": 22.9,
     "rpg": 15.7,
@@ -7735,7 +7735,7 @@
    "allNba": 2,
    "allStar": 6,
    "peak": {
-    "season": "1968-69",
+    "season": "1967-68",
     "team": "DLC",
     "ppg": 18.2,
     "rpg": 6,
@@ -7795,7 +7795,7 @@
    "allNba": 1,
    "allStar": 3,
    "peak": {
-    "season": "1994-95",
+    "season": "1993-94",
     "team": "SEA",
     "ppg": 15,
     "rpg": 5.6,
@@ -7864,7 +7864,7 @@
    "allNba": 3,
    "allStar": 6,
    "peak": {
-    "season": "1998-99",
+    "season": "1997-98",
     "team": "CLE",
     "ppg": 18,
     "rpg": 9.3,
@@ -7935,7 +7935,7 @@
    "allNba": 2,
    "allStar": 5,
    "peak": {
-    "season": "1980-81",
+    "season": "1979-80",
     "team": "SEA",
     "ppg": 19,
     "rpg": 5.1,
@@ -8004,7 +8004,7 @@
    "allNba": 2,
    "allStar": 2,
    "peak": {
-    "season": "1987-88",
+    "season": "1986-87",
     "team": "DET",
     "ppg": 6.5,
     "rpg": 4.3,
@@ -8079,7 +8079,7 @@
    "hof": true,
    "allStar": 4,
    "peak": {
-    "season": "1982-83",
+    "season": "1981-82",
     "team": "PHI",
     "ppg": 11.2,
     "rpg": 3.1,
@@ -8152,7 +8152,7 @@
    "to": 2004,
    "allStar": 1,
    "peak": {
-    "season": "1991-92",
+    "season": "1990-91",
     "team": "CHI",
     "ppg": 12.8,
     "rpg": 8.4,
@@ -8231,7 +8231,7 @@
    "allNba": 2,
    "allStar": 7,
    "peak": {
-    "season": "1985-86",
+    "season": "1984-85",
     "team": "LAL",
     "ppg": 17.6,
     "rpg": 6.4,
@@ -8288,7 +8288,7 @@
    "allNba": 4,
    "allStar": 5,
    "peak": {
-    "season": "1977-78",
+    "season": "1976-77",
     "team": "PHO",
     "ppg": 21.3,
     "rpg": 2.3,
@@ -8366,7 +8366,7 @@
    "allNba": 2,
    "allStar": 5,
    "peak": {
-    "season": "1974-75",
+    "season": "1973-74",
     "team": "BUF",
     "ppg": 30.6,
     "rpg": 15.1,
@@ -8449,7 +8449,7 @@
    "to": 2002,
    "allStar": 2,
    "peak": {
-    "season": "1990-91",
+    "season": "1989-90",
     "team": "POR",
     "ppg": 17.6,
     "rpg": 3.4,
@@ -8520,7 +8520,7 @@
    "allNba": 3,
    "allStar": 6,
    "peak": {
-    "season": "1959-60",
+    "season": "1958-59",
     "team": "NYK",
     "ppg": 18.2,
     "rpg": 7.3,
@@ -8585,7 +8585,7 @@
    "allNba": 2,
    "allStar": 7,
    "peak": {
-    "season": "1953-54",
+    "season": "1952-53",
     "team": "NYK",
     "ppg": 12.4,
     "rpg": 13.1,
@@ -8647,7 +8647,7 @@
    "allNba": 3,
    "allStar": 7,
    "peak": {
-    "season": "1970-71",
+    "season": "1969-70",
     "team": "DET",
     "ppg": 22.9,
     "rpg": 4.3,
@@ -8713,7 +8713,7 @@
    "allNba": 1,
    "allStar": 2,
    "peak": {
-    "season": "2005-06",
+    "season": "2004-05",
     "team": "LAC",
     "ppg": 20,
     "rpg": 9.5,
@@ -8790,7 +8790,7 @@
    "to": 2000,
    "allStar": 1,
    "peak": {
-    "season": "1989-90",
+    "season": "1988-89",
     "team": "PHO",
     "ppg": 13.5,
     "rpg": 3.4,
@@ -8856,7 +8856,7 @@
    "allNba": 1,
    "allStar": 6,
    "peak": {
-    "season": "1973-74",
+    "season": "1972-73",
     "team": "ATL",
     "ppg": 27.1,
     "rpg": 6.2,
@@ -8920,7 +8920,7 @@
    "hof": true,
    "allStar": 5,
    "peak": {
-    "season": "1976-77",
+    "season": "1975-76",
     "team": "DNA",
     "ppg": 14.9,
     "rpg": 9.5,
@@ -8981,7 +8981,7 @@
    "allNba": 5,
    "allStar": 6,
    "peak": {
-    "season": "2013-14",
+    "season": "2012-13",
     "team": "LAC",
     "ppg": 18,
     "rpg": 8.3,
@@ -9047,7 +9047,7 @@
    "to": 1994,
    "allStar": 3,
    "peak": {
-    "season": "1986-87",
+    "season": "1985-86",
     "team": "PHO",
     "ppg": 20.2,
     "rpg": 8.5,
@@ -9107,7 +9107,7 @@
    "allNba": 3,
    "allStar": 1,
    "peak": {
-    "season": "2018-19",
+    "season": "2017-18",
     "team": "LAC",
     "ppg": 12,
     "rpg": 15.2,
@@ -9196,7 +9196,7 @@
    "to": 2013,
    "allStar": 4,
    "peak": {
-    "season": "2000-01",
+    "season": "1999-00",
     "team": "POR",
     "ppg": 16.4,
     "rpg": 7,
@@ -9276,7 +9276,7 @@
    "allNba": 2,
    "allStar": 5,
    "peak": {
-    "season": "2013-14",
+    "season": "2012-13",
     "team": "MIN",
     "ppg": 18.3,
     "rpg": 14,
@@ -9346,7 +9346,7 @@
    "allNba": 2,
    "allStar": 6,
    "peak": {
-    "season": "1958-59",
+    "season": "1957-58",
     "team": "CIN",
     "ppg": 17.2,
     "rpg": 6.4,
@@ -9407,7 +9407,7 @@
    "allNba": 1,
    "allStar": 5,
    "peak": {
-    "season": "1971-72",
+    "season": "1970-71",
     "team": "LAL",
     "ppg": 17.5,
     "rpg": 3.3,
@@ -9480,7 +9480,7 @@
    "allNba": 4,
    "allStar": 5,
    "peak": {
-    "season": "1972-73",
+    "season": "1971-72",
     "team": "SEA",
     "ppg": 26.2,
     "rpg": 12.7,
@@ -9564,7 +9564,7 @@
    "allNba": 1,
    "allStar": 1,
    "peak": {
-    "season": "2014-15",
+    "season": "2013-14",
     "team": "NYK",
     "ppg": 8.7,
     "rpg": 9.6,
@@ -9662,7 +9662,7 @@
    "hof": true,
    "allStar": 1,
    "peak": {
-    "season": "1994-95",
+    "season": "1993-94",
     "team": "LAL",
     "ppg": 14.2,
     "rpg": 10.8,
@@ -9728,7 +9728,7 @@
    "allNba": 5,
    "allStar": 7,
    "peak": {
-    "season": "2023-24",
+    "season": "2022-23",
     "team": "PHI",
     "ppg": 33.1,
     "rpg": 10.2,
@@ -9781,7 +9781,7 @@
    "allNba": 2,
    "allStar": 6,
    "peak": {
-    "season": "1974-75",
+    "season": "1973-74",
     "team": "INA",
     "ppg": 25.9,
     "rpg": 15,
@@ -9850,7 +9850,7 @@
    "allNba": 4,
    "allStar": 6,
    "peak": {
-    "season": "1961-62",
+    "season": "1960-61",
     "team": "BOS",
     "ppg": 21.3,
     "rpg": 9.9,
@@ -9902,7 +9902,7 @@
    "to": 1994,
    "allStar": 4,
    "peak": {
-    "season": "1983-84",
+    "season": "1982-83",
     "team": "DET",
     "ppg": 13.6,
     "rpg": 12.1,
@@ -9963,7 +9963,7 @@
    "allNba": 1,
    "allStar": 3,
    "peak": {
-    "season": "1998-99",
+    "season": "1997-98",
     "team": "LAL",
     "ppg": 16.9,
     "rpg": 3.8,
@@ -10044,7 +10044,7 @@
    "allNba": 2,
    "allStar": 6,
    "peak": {
-    "season": "1978-79",
+    "season": "1977-78",
     "team": "PHO",
     "ppg": 24.2,
     "rpg": 6,
@@ -10112,7 +10112,7 @@
    "to": 2026,
    "allStar": 1,
    "peak": {
-    "season": "2016-17",
+    "season": "2015-16",
     "team": "MEM",
     "ppg": 15.3,
     "rpg": 2.9,
@@ -10178,7 +10178,7 @@
    "hof": true,
    "allStar": 7,
    "peak": {
-    "season": "1967-68",
+    "season": "1966-67",
     "team": "SFW",
     "ppg": 18.7,
     "rpg": 21.3,
@@ -10250,7 +10250,7 @@
    "allNba": 2,
    "allStar": 3,
    "peak": {
-    "season": "1994-95",
+    "season": "1993-94",
     "team": "MIA",
     "ppg": 21.1,
     "rpg": 5.4,
@@ -10330,7 +10330,7 @@
    "allNba": 5,
    "allStar": 7,
    "peak": {
-    "season": "1954-55",
+    "season": "1953-54",
     "team": "MNL",
     "ppg": 9.9,
     "rpg": 2.4,
@@ -10395,7 +10395,7 @@
    "allNba": 4,
    "allStar": 4,
    "peak": {
-    "season": "1991-92",
+    "season": "1990-91",
     "team": "CLE",
     "ppg": 16.9,
     "rpg": 2.8,
@@ -10465,7 +10465,7 @@
    "allNba": 1,
    "allStar": 4,
    "peak": {
-    "season": "1975-76",
+    "season": "1974-75",
     "team": "MIL",
     "ppg": 19.9,
     "rpg": 6.9,
@@ -10528,7 +10528,7 @@
    "allNba": 2,
    "allStar": 8,
    "peak": {
-    "season": "1955-56",
+    "season": "1954-55",
     "team": "FTW",
     "ppg": 17,
     "rpg": 10,
@@ -10590,7 +10590,7 @@
    "allNba": 4,
    "allStar": 5,
    "peak": {
-    "season": "2022-23",
+    "season": "2021-22",
     "team": "BOS",
     "ppg": 26.9,
     "rpg": 8,
@@ -10646,7 +10646,7 @@
    "to": 2001,
    "allStar": 1,
    "peak": {
-    "season": "1987-88",
+    "season": "1986-87",
     "team": "SAC",
     "ppg": 18.9,
     "rpg": 10,
@@ -10744,7 +10744,7 @@
    "allNba": 2,
    "allStar": 4,
    "peak": {
-    "season": "2019-20",
+    "season": "2018-19",
     "team": "MIN",
     "ppg": 24.4,
     "rpg": 12.4,
@@ -10803,7 +10803,7 @@
    "from": 1999,
    "to": 2018,
    "peak": {
-    "season": "2008-09",
+    "season": "2007-08",
     "team": "DAL",
     "ppg": 15.5,
     "rpg": 2.5,
@@ -10881,7 +10881,7 @@
    "to": 2001,
    "allStar": 1,
    "peak": {
-    "season": "1988-89",
+    "season": "1987-88",
     "team": "LAL",
     "ppg": 11.4,
     "rpg": 8.7,
@@ -10952,12 +10952,12 @@
     "Utah Jazz",
     "Boston Celtics"
    ],
-   "from": 2003,
+   "from": 2001,
    "to": 2022,
    "allNba": 1,
    "allStar": 7,
    "peak": {
-    "season": "2022-23",
+    "season": "2021-22",
     "team": "BOS",
     "ppg": 2,
     "rpg": 0,
@@ -11050,7 +11050,7 @@
    "allNba": 1,
    "allStar": 1,
    "peak": {
-    "season": "1996-97",
+    "season": "1995-96",
     "team": "NYK",
     "ppg": 14.6,
     "rpg": 9.3,
@@ -11137,7 +11137,7 @@
    "allNba": 1,
    "allStar": 8,
    "peak": {
-    "season": "1964-65",
+    "season": "1963-64",
     "team": "DET",
     "ppg": 8.6,
     "rpg": 7,
@@ -11191,7 +11191,7 @@
    "hof": true,
    "allStar": 7,
    "peak": {
-    "season": "1968-69",
+    "season": "1967-68",
     "team": "KEN",
     "ppg": 20.7,
     "rpg": 4.6,
@@ -11253,7 +11253,7 @@
    "allNba": 2,
    "allStar": 4,
    "peak": {
-    "season": "1997-98",
+    "season": "1996-97",
     "team": "CHH",
     "ppg": 1.6,
     "rpg": 1.2,
@@ -11334,7 +11334,7 @@
    "allNba": 1,
    "allStar": 4,
    "peak": {
-    "season": "1968-69",
+    "season": "1967-68",
     "team": "BAL",
     "ppg": 24.3,
     "rpg": 5.7,
@@ -11392,7 +11392,7 @@
    "to": 2021,
    "allStar": 4,
    "peak": {
-    "season": "2011-12",
+    "season": "2010-11",
     "team": "UTA",
     "ppg": 17.3,
     "rpg": 7.6,
@@ -11468,7 +11468,7 @@
    "allNba": 2,
    "allStar": 2,
    "peak": {
-    "season": "1984-85",
+    "season": "1983-84",
     "team": "SDC",
     "ppg": 22.9,
     "rpg": 9.6,
@@ -11555,7 +11555,7 @@
    "from": 1984,
    "to": 2001,
    "peak": {
-    "season": "1985-86",
+    "season": "1984-85",
     "team": "DAL",
     "ppg": 11,
     "rpg": 7.4,
@@ -11624,7 +11624,7 @@
    "allNba": 3,
    "allStar": 5,
    "peak": {
-    "season": "1978-79",
+    "season": "1977-78",
     "team": "MIL",
     "ppg": 19.5,
     "rpg": 10.6,
@@ -11690,7 +11690,7 @@
    "allNba": 1,
    "allStar": 6,
    "peak": {
-    "season": "1960-61",
+    "season": "1959-60",
     "team": "SYR",
     "ppg": 14,
     "rpg": 5.5,
@@ -11767,7 +11767,7 @@
    "allNba": 3,
    "allStar": 6,
    "peak": {
-    "season": "2004-05",
+    "season": "2003-04",
     "team": "IND",
     "ppg": 20.1,
     "rpg": 10,
@@ -11849,7 +11849,7 @@
    "hof": true,
    "allStar": 5,
    "peak": {
-    "season": "1973-74",
+    "season": "1972-73",
     "team": "HOU",
     "ppg": 19.3,
     "rpg": 11.6,
@@ -11910,7 +11910,7 @@
    "allNba": 2,
    "allStar": 6,
    "peak": {
-    "season": "1957-58",
+    "season": "1956-57",
     "team": "FTW",
     "ppg": 21.5,
     "rpg": 10.5,
@@ -11973,7 +11973,7 @@
    "to": 2023,
    "allStar": 1,
    "peak": {
-    "season": "2007-08",
+    "season": "2006-07",
     "team": "PHI",
     "ppg": 18.2,
     "rpg": 5.7,
@@ -12047,7 +12047,7 @@
    "allNba": 2,
    "allStar": 3,
    "peak": {
-    "season": "2014-15",
+    "season": "2013-14",
     "team": "MEM",
     "ppg": 14.6,
     "rpg": 7.2,
@@ -12113,7 +12113,7 @@
    "allNba": 1,
    "allStar": 4,
    "peak": {
-    "season": "1955-56",
+    "season": "1954-55",
     "team": "MNL",
     "ppg": 18.7,
     "rpg": 11.5,
@@ -12181,7 +12181,7 @@
    "to": 2014,
    "allStar": 2,
    "peak": {
-    "season": "2006-07",
+    "season": "2005-06",
     "team": "SEA",
     "ppg": 20.1,
     "rpg": 5,
@@ -12248,7 +12248,7 @@
    "allNba": 5,
    "allStar": 5,
    "peak": {
-    "season": "2026-27",
+    "season": "2025-26",
     "team": "LAL",
     "ppg": 35.1,
     "rpg": 8.7,
@@ -12310,7 +12310,7 @@
    "allNba": 1,
    "allStar": 6,
    "peak": {
-    "season": "1968-69",
+    "season": "1967-68",
     "team": "PTP",
     "ppg": 26.8,
     "rpg": 13.5,
@@ -12383,7 +12383,7 @@
    "hof": true,
    "allStar": 1,
    "peak": {
-    "season": "1973-74",
+    "season": "1972-73",
     "team": "HOU",
     "ppg": 13,
     "rpg": 1.9,

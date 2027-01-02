@@ -13,7 +13,8 @@ import { NBA_TEAMS, teamName } from "../nba/teams";
 const POS: Record<string, string> = { PG: "point guard", SG: "shooting guard", SF: "small forward", PF: "power forward", C: "center", G: "guard", F: "forward" };
 const clamp = (x: number) => Math.max(5, Math.min(100, Math.round(x)));
 const slug = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const season = (y: number) => `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
+/** The database names a season by the year it ends, the way Basketball-Reference does: 2008 is 2007-08. */
+const season = (end: number) => `${end - 1}-${String(end % 100).padStart(2, "0")}`;
 
 async function collegeOf(name: string): Promise<string | null> {
   try {
@@ -61,7 +62,8 @@ async function collegeOf(name: string): Promise<string | null> {
       tags: [...(p.isHallOfFamer ? ["hall-of-fame"] : []), ...(allNba ? ["all-nba"] : []), `${Math.floor((peak.season) / 10) * 10}s`],
       facts: {
         heightIn: p.heightInches ?? undefined, pos: posFinal, team: teamName(main), colors: NBA_TEAMS[main]?.colors,
-        teams: order.map(teamName).filter((t, i, a) => a.indexOf(t) === i), from: rows[0]!.season, to: rows[rows.length - 1]!.season,
+        teams: order.map(teamName).filter((t, i, a) => a.indexOf(t) === i), from: p.seasonStats[0]!.season - 1, // the year it started, counting a first season split between teams
+        to: rows[rows.length - 1]!.season,
         hof: p.isHallOfFamer || undefined, allNba: allNba || undefined, allStar: allStar || undefined,
         peak: { season: season(peak.season), team: peak.team, ppg: num(peak.ppg)!, rpg: num(peak.rpg)!, apg: num(peak.apg)!, spg: num(peak.spg), bpg: num(peak.bpg), ts: num(peak.tsPct, 3) },
       },
