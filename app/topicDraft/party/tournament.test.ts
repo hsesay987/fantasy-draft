@@ -35,6 +35,15 @@ describe("awardsFor", () => {
     const a = awardsFor(setup("partytrivia", ["a", "b", "c", "d", "e", "f"]), state, ["a", "b", "c", "d", "e"]);
     expect(a).toEqual({ a: 3, b: 3, c: 5, d: 5, e: 3 });
   });
+  it("Tall Order pairs share their tower's place, and a pair alone plays the rounds", () => {
+    const six = ["a", "b", "c", "d", "e", "f"], s = setup("tallorder", six);
+    const play = (o: object) => st({ players: six, duo: false, won: [0], points: {}, ...o });
+    expect(awardsFor(s, play({ teams: [["a", "b"], ["c", "d"], ["e", "f"]], teamPoints: [30, 20, 10] }), six)).toEqual({ a: 5, b: 5, c: 3, d: 3, e: 2, f: 2 });
+    expect(awardsFor(s, play({ teams: [["a", "b"], [], ["e", "f", "c"]], teamPoints: [30, 29, 10] }), ["a", "b", "c", "e", "f"])).toEqual({ a: 5, b: 5, c: 3, e: 3, f: 3 });
+    const duo = (won: number[]) => st({ players: ["a", "b"], teams: [["a", "b"]], teamPoints: [0], points: { a: 0, b: 0 }, duo: true, won });
+    expect(awardsFor(s, duo([]), ["a", "b"])).toEqual({ a: 1, b: 1 });
+    expect(awardsFor(s, duo([0]), ["a", "b"])).toEqual({ a: 2, b: 2 });
+  });
   it("vote teams sum their players' points", () => {
     const s = setup("vote", ["a", "b", "c", "d"], { teams: 2, teamMap: { a: 0, b: 0, c: 1, d: 1 } });
     expect(awardsFor(s, st({ points: { a: 1, b: 1, c: 5, d: 0 } }), ["a", "b", "c", "d"])).toEqual({ a: 3, b: 3, c: 5, d: 5 });

@@ -10,7 +10,7 @@ import { MatchFinder } from "../../../play/views/MatchFinder";
 import { usesPartySetup } from "../../../play/topicOptions";
 import { loadPrefs, savePrefs } from "../../../play/storage";
 import { useAuth } from "../../../hooks/useAuth";
-import type { GameSetup } from "../../../play/types";
+import { PRIVATE_ONLY_FORMATS, type GameSetup } from "../../../play/types";
 
 /**
  * Online for a party game: the same setup the host sees in a room, then a search for strangers who want that game.
@@ -29,7 +29,7 @@ export default function MatchPartyPage() {
   const [setup, setSetup] = useState<GameSetup | null>(null);
   const username = user?.username ?? null;
 
-  if (!usesPartySetup(format)) {
+  if (!usesPartySetup(format) || PRIVATE_ONLY_FORMATS.has(format)) {
     return (
       <PageShell width="sm" className="text-center">
         <p>This game can&apos;t be played Online.</p>

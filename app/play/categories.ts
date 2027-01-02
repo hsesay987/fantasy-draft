@@ -265,6 +265,7 @@ export const FORMAT_WHY: Record<FormatId, string> = {
   mindlink: "Type one word that links them all, until the room thinks alike",
   degrees: "Link two people in the fewest steps, all at once",
   turncoat: "Argue your side, and find the one who is faking theirs",
+  tallorder: "Hide words from your partner, and build a tower on every right answer",
   punchline: "Write the funniest answer, then vote for the best one",
 };
 

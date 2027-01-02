@@ -37,6 +37,8 @@ import * as TC from "./formats/turncoat";
 import { TURNCOAT_QUESTIONS } from "./turncoat/questions";
 import * as PL from "./formats/punchline";
 import { PUNCH_CARDS } from "./punchline/cards";
+import * as TO from "./formats/tallorder";
+import { tallDeck } from "./tallorder/source";
 import { mixTitle } from "./party/mixTitle";
 import { dodgeDeckOf } from "./dodge/decks";
 import * as NQ from "./formats/npatQuestion";
@@ -52,7 +54,7 @@ import type { Item, State } from "./types";
 import { battle } from "./battle";
 
 export type SnakeRun = { kind: "snake"; draft: State } | { kind: "spin"; spin: spin.SpinState };
-export type GameState = SnakeRun | A.AuctionState | L.LoadoutState | P.PositionState | B.BlindState | K.KeepState | FD.FeudState | J.JeopardyState | IM.ImposterState | V.VoteState | IS.InSyncState | PT.PTState | MF.MafiaState | VP.VPState | PK.PeckState | SL.SLState | NP.NPState | DIG.DigState | DG.DodgeState | TR.TRState | ML.MLState | TC.TurncoatState | PL.PunchState | DGR.DegreesState;
+export type GameState = SnakeRun | A.AuctionState | L.LoadoutState | P.PositionState | B.BlindState | K.KeepState | FD.FeudState | J.JeopardyState | IM.ImposterState | V.VoteState | IS.InSyncState | PT.PTState | MF.MafiaState | VP.VPState | PK.PeckState | SL.SLState | NP.NPState | DIG.DigState | DG.DodgeState | TR.TRState | ML.MLState | TC.TurncoatState | PL.PunchState | TO.TallState | DGR.DegreesState;
 
 /** Every action says who is acting; the server checks that against the seat's token. */
 export type Action =
@@ -91,7 +93,8 @@ export type Action =
   | { type: "walk"; by: string }
   | { type: "lifeline"; by: string; kind: string }
   | { type: "veto"; by: string }
-  | { type: "strike"; by: string; cell: number };
+  | { type: "strike"; by: string; cell: number }
+  | { type: "hide"; by: string; cells: number[] };
 
 export type Extra = { kind: "order"; title: string; names: string[] } | null;
 
@@ -172,6 +175,9 @@ function initBase(setup: GameSetup, now: number): GameState {
     case "turncoat":
       // One question bank. Bots never act: a seat that leaves is not waited for (settle).
       return TC.init({ players: setup.players, bank: TURNCOAT_QUESTIONS, rounds: o.tcRounds ?? TC.DEFAULT_ROUNDS, avoid: o.avoid, seed: setup.seed, now });
+    case "tallorder":
+      // The engine pairs players itself, from the host's map. The deck is only on the server.
+      return TO.init({ players: setup.players, teamMap: o.teamMap ?? {}, deck: tallDeck(), avoid: o.avoid, seed: setup.seed, now });
     case "punchline":
       // One card bank. Bots never act: a seat that leaves is not waited for (settle).
       return PL.init({ players: setup.players, bank: PUNCH_CARDS, rounds: o.plRounds ?? PL.DEFAULT_ROUNDS, avoid: o.avoid, seed: setup.seed, now });
@@ -451,6 +457,15 @@ function applyBase(setup: GameSetup, s: GameState, a: Action, now: number): Game
       if (a.type === "tick") return DGR.tick(x, now);
       return s;
     }
+    case "tallorder": {
+      const x = s as TO.TallState;
+      if (a.type === "hide") return TO.hide(x, a.by, a.cells);
+      if (a.type === "lock") return TO.lock(x, a.by, now);
+      if (a.type === "guess") return TO.guess(x, a.by, a.text, now);
+      if (a.type === "next") return TO.next(x, now);
+      if (a.type === "tick") return TO.tick(x, now);
+      return s;
+    }
     case "punchline": {
       const x = s as PL.PunchState;
       if (a.type === "answer") return PL.write(x, a.by, a.text);
@@ -671,6 +686,7 @@ function buildTeamsBase(setup: GameSetup, s: GameState): { teams: JudgeTeamInput
     case "mindlink":
     case "degrees":
     case "turncoat":
+    case "tallorder":
     case "punchline":
     case "vote": {
       const pts = (s as { points: Record<string, number> }).points;

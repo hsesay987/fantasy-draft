@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { compactTeams, moveToTeam, placeTeams, splitTeams } from "./teamMoves";
+import { compactTeams, moveToTeam, placeTeams, shufflePairs, splitTeams, swapPartners, TEAM_COLORS, TEAM_NAMES, teamName } from "./teamMoves";
+import { pairUp } from "../topicDraft/formats/tallorder";
 
 const four = ["Ann", "Bob", "Cy", "Di"];
 const sizes = (map: Record<string, number>, n: number) => Array.from({ length: n }, (_, t) => Object.values(map).filter((v) => v === t).length);
@@ -50,5 +51,29 @@ describe("team picker moves", () => {
 
   it("saves no teams when everyone is on one", () => {
     expect(compactTeams(four, 2, { Ann: 1, Bob: 1, Cy: 1, Di: 1 })).toEqual({ teams: 0, teamMap: {} });
+  });
+});
+
+describe("partners", () => {
+  const five = [...four, "Ed"];
+  it("has a name and a colour for six teams", () => {
+    expect(teamName(5)).toBe("Orange");
+    expect(TEAM_COLORS).toHaveLength(TEAM_NAMES.length);
+    expect(new Set(TEAM_COLORS).size).toBe(TEAM_COLORS.length);
+  });
+
+  it("swaps two players and keeps every team its size", () => {
+    expect(pairUp(four, swapPartners(four, {}, "Ann", "Cy"))).toEqual([["Bob", "Cy"], ["Ann", "Di"]]);
+    expect(pairUp(five, swapPartners(five, {}, "Ann", "Ed")).map((t) => [...t].sort())).toEqual([["Bob", "Ed"], ["Ann", "Cy", "Di"]]);
+    for (const [a, b] of [["Ann", "Ann"], ["Ann", "Bob"], ["Ann", "Zed"]] as const) expect(pairUp(four, swapPartners(four, {}, a, b))).toEqual(pairUp(four, {}));
+  });
+
+  it("shuffles into new pairs when it can", () => {
+    for (let seed = 1; seed < 20; seed++) {
+      const map = shufflePairs(five, {}, seed), teams = pairUp(five, map);
+      expect(teams.map((t) => t.length)).toEqual([2, 3]);
+      expect(teams).not.toEqual(pairUp(five, {}));
+    }
+    expect(pairUp(["Ann", "Bob"], shufflePairs(["Ann", "Bob"], {}, 1))).toEqual([["Ann", "Bob"]]);
   });
 });

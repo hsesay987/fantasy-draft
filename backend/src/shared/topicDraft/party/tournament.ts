@@ -8,6 +8,7 @@ import type { PTState } from "../formats/partytrivia";
 import type { NPState } from "../formats/npat";
 import type { DigState } from "../formats/npatDig";
 import type { SLState } from "../formats/sayless";
+import type { TallState } from "../formats/tallorder";
 import type { VPState } from "../formats/vowelplay";
 import { winners as vowelWinners } from "../formats/vowelplay";
 import { teamsFor } from "./teams";
@@ -110,6 +111,12 @@ export function awardsFor(setup: GameSetup, state: GameState, seated: string[], 
       const t = state as unknown as NPState | DigState;
       if (t.teams) return byTeams(t.teams, t.teamPoints, seated);
       return byPoints(points(), seated);
+    }
+    case "tallorder": {
+      // Teams that dropped out are empty. One team alone plays against the rounds: it wins or it doesn't.
+      const t = state as unknown as TallState, live = t.teams.map((_, i) => i).filter((i) => t.teams[i]!.length > 0);
+      if (t.duo) return Object.fromEntries(seated.map((p) => [p, t.won.length && t.players.includes(p) ? COOP_POINTS : REST_POINTS]));
+      return byTeams(live.map((i) => t.teams[i]!), live.map((i) => t.teamPoints[i]!), seated);
     }
     case "dodge":
     case "toprung":

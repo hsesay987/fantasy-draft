@@ -82,6 +82,8 @@ const TopRungRoomView = dynamic(() => import("./views/TopRungRoomView").then((m)
 const TurncoatResults = dynamic(() => import("./views/TurncoatView").then((m) => m.TurncoatResults));
 const TurncoatView = dynamic(() => import("./views/TurncoatView").then((m) => m.TurncoatView));
 const PunchLineResults = dynamic(() => import("./views/PunchLineView").then((m) => m.PunchLineResults));
+const TallOrderResults = dynamic(() => import("./views/TallOrderView").then((m) => m.TallOrderResults));
+const TallOrderView = dynamic(() => import("./views/TallOrderView").then((m) => m.TallOrderView));
 const PunchLineView = dynamic(() => import("./views/PunchLineView").then((m) => m.PunchLineView));
 const DegreesResults = dynamic(() => import("./views/DegreesView").then((m) => m.DegreesResults));
 const DegreesView = dynamic(() => import("./views/DegreesView").then((m) => m.DegreesView));
@@ -198,6 +200,7 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
   if (done && setup.format === "toprung") return <TopRungRoomResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "degrees") return <DegreesResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "turncoat") return <TurncoatResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
+  if (done && setup.format === "tallorder") return <TallOrderResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "punchline") return <PunchLineResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "mindlink") return <MindLinkResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && npatIsQuestion(setup)) return <NpatQuestionResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
@@ -277,6 +280,8 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
       return <DegreesView ctl={ctl} />;
     case "turncoat":
       return <TurncoatView ctl={ctl} />;
+    case "tallorder":
+      return <TallOrderView ctl={ctl} />;
     case "punchline":
       return <PunchLineView ctl={ctl} />;
     case "mindlink":
