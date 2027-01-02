@@ -63,7 +63,7 @@
   - The Builder changes every round.
   - One team at 30 or more ends the game with it in `won`. Two at 31 play another round. 31 against 33 is won by 33. After 12 rounds the tallest wins. Still level after `MAX_OVERTIME` more rounds, they share it.
   - Two players: `duo` is true, 30 or more wins, and 8 rounds without it ends with `won` empty.
-  - `settle` with a Builder gone in `build`, and with the only Guesser gone in `guess`: the round finishes, that play is `voided` and its `change` is 0. At the next round the partner is on the smallest other team and the old team is in `out`. With one team left of several, it wins. With one player left, the game ends.
+  - `settle` with a Builder gone in `build`, and with the only Guesser gone in `guess`: the round finishes, that play is `voided` and its `change` is 0. At the next round the partner is on the other team with the fewest players (the shortest tower breaks a tie) and the old team is in `out`. With one team left of several, it wins. With one player left, the game ends.
   - `redactFor` for a Guesser, a watcher and `null`, in `build` and `guess`: `JSON.stringify` contains no hidden word, no answer and no full question. A Builder's view has both. `seed` is 0.
 - [ ] **Step 2:** Run `npx vitest run app/topicDraft/formats/tallorder.test.ts`. Expected: FAIL (no module).
 - [ ] **Step 3:** Implement with `shuffle` from `../rng`, `own`/`has` from `../party/own`, and `fold`/`distance`/`closestAnswer` from `../spelling`. Run again. Expected: PASS.

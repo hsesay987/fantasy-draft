@@ -19,7 +19,7 @@ The owner saved this idea twice (viability pack TOPPIC-010 and TOPPIC-110) and a
 - **The end:** the first team to 30 floors wins. If several get there in one round, the tallest wins, and a tie plays another round, at most 3, before it is shared. After 12 rounds the tallest tower wins.
 - **Two players:** one team against the clock. Reach 30 floors within 8 rounds.
 - If the Builder runs out of time, the words tapped so far are hidden, or one random word if none were.
-- If a player leaves mid-round, their team neither gains nor loses that round. From the next round their partner joins the team with the shortest tower, and the tower they left drops out.
+- If a player leaves mid-round, their team neither gains nor loses that round. From the next round their partner joins the team with the fewest players (the shortest tower breaks a tie), and the tower they left drops out.
 
 Talking is against the rules while a round is on. The screens say so, and nothing enforces it.
 
