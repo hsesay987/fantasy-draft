@@ -1,6 +1,6 @@
 # Tall Order: hide words, build a tower (design)
 
-Status: waiting for the owner's approval. The owner confirmed the core idea and that a wrong answer knocks floors off (chat, 2027-01-02).
+Approved by the owner in chat on 2027-01-02, with all teams playing at once and wrong answers knocking floors off.
 
 ## Intent
 
@@ -16,10 +16,10 @@ The owner saved this idea twice (viability pack TOPPIC-010 and TOPPIC-110) and a
 - **Right:** the tower grows by the number of hidden words. **Wrong or no answer:** it loses the same number, never going below 0.
 - Every tower starts at 10 floors. Starting at 0 would make the first gamble free.
 - Partners swap jobs every round.
-- **The end:** the first team to 30 floors wins. If several get there in one round, the tallest wins, and a tie plays one more round. After 12 rounds the tallest tower wins.
+- **The end:** the first team to 30 floors wins. If several get there in one round, the tallest wins, and a tie plays another round, at most 3, before it is shared. After 12 rounds the tallest tower wins.
 - **Two players:** one team against the clock. Reach 30 floors within 8 rounds.
 - If the Builder runs out of time, the words tapped so far are hidden, or one random word if none were.
-- If a player leaves, their partner joins another team as an extra Guesser. The tower they leave drops out.
+- If a player leaves mid-round, their team neither gains nor loses that round. From the next round their partner joins the team with the shortest tower, and the tower they left drops out.
 
 Talking is against the rules while a round is on. The screens say so, and nothing enforces it.
 
@@ -65,6 +65,6 @@ A shared screen shows the towers and who is still deciding, never the question o
 
 Topic decks, community questions, a solo or daily version, reels, drinking rules.
 
-## My calls, to confirm
+## My calls, approved with the design
 
 The name "Tall Order", 10 starting floors, 30 to win, 30-second clocks, 12 rounds at most, the two-player version, and teams of three for odd numbers.
