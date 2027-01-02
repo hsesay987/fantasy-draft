@@ -123,6 +123,7 @@ export function awardsFor(setup: GameSetup, state: GameState, seated: string[], 
     case "degrees":
     case "turncoat":
     case "punchline":
+    case "bluff":
     case "mindlink": // a tournament slot always plays points mode
     case "jeopardy":
     case "feud":

@@ -18,6 +18,7 @@ import { VOWEL_TOPICS, vowelTopicTitle } from "./vowelTopics";
 import { TURNCOAT_POOL } from "../turncoat/questions";
 import { PUNCH_POOL } from "../punchline/cards";
 import { TALL_POOL } from "../formats/tallorder";
+import { BLUFF_POOL } from "../bluff/types";
 import { ASK_POOL } from "../imposter/asks";
 
 /** Mind Link's one pool: it has no topic, its words come from the Say Less easy and medium decks. */
@@ -45,6 +46,7 @@ export function poolIdsFor(format: FormatId): string[] {
     case "turncoat": return [TURNCOAT_POOL]; // no topic: one question bank
     case "punchline": return [PUNCH_POOL]; // no topic: one card bank
     case "tallorder": return [TALL_POOL]; // no topic: one question deck
+    case "bluff": return [BLUFF_POOL]; // no topic: one fact deck
     default: return [];
   }
 }
@@ -64,6 +66,7 @@ export function poolTitleFor(format: FormatId, id: string): string {
     case "turncoat": return id === TURNCOAT_POOL ? "Everyday dilemmas" : id;
     case "punchline": return id === PUNCH_POOL ? "Classic cards" : id;
     case "tallorder": return id === TALL_POOL ? "Ten-word questions" : id;
+    case "bluff": return id === BLUFF_POOL ? "Strange but true" : id;
     case "imposter": return id === ASK_POOL ? "Questions" : CATALOG_META.find((m) => m.id === id)?.title ?? id;
     case "npat": return id === QUESTIONS_POOL ? "Questions" : id.startsWith("cat:") ? categoryOf(id.slice(4))?.title ?? id : setOf(id)?.title ?? id;
     default: return CATALOG_META.find((m) => m.id === id)?.title ?? id;

@@ -208,6 +208,12 @@ export const LANDINGS: Landing[] = [
     about: ["Punch Line deals a card, like the worst thing to hear from your pilot. Everyone writes an answer on their phone, then all the answers show up with no names on them.", "Vote for your favourite, but never your own. Every vote is a point and the room's top answer earns 2 more. Every third card asks about the people in the room instead."],
     aka: ["funny answer party game", "write the funniest answer game", "online party game for friends"],
   },
+  {
+    slug: "stat-bluff", ids: ["bluff"], seoTitle: "Stat Bluff: The Party Game Where You Lie About Facts",
+    description: "Everyone writes a believable lie for a strange but true fact, then tries to find the real one. Free party game for 3 to 12 players.",
+    about: ["Stat Bluff deals a true fact with a blank, like what a group of flamingos is called. Everyone writes a lie that sounds true, then every lie and the real answer show up together with no names.", "Find the truth for 2 points, and score 1 for every friend your lie fools. Tap the funniest lie at the reveal for a bonus, and watch the final round: it counts double."],
+    aka: ["bluffing party game", "fake answer trivia game", "lie detector party game for friends"],
+  },
 
   {
     slug: "toppic-cards", ids: ["cards"], seoTitle: "TopPic Cards: Play Your Best Character Card",

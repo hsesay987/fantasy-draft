@@ -267,6 +267,7 @@ export const FORMAT_WHY: Record<FormatId, string> = {
   turncoat: "Argue your side, and find the one who is faking theirs",
   tallorder: "Hide words from your partner, and build a tower on every right answer",
   punchline: "Write the funniest answer, then vote for the best one",
+  bluff: "Write a believable lie, then find the real fact",
 };
 
 /** Formats that make sense for a category (Loadout needs hero-ish items). */

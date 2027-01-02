@@ -36,6 +36,7 @@ export const THEMES: Record<string, GameTheme> = {
   turncoat: t("#f08a4b", "#10243f", "#58c4ff"),
   "tall-order": t("#5b4a8a", "#141a33", "#ffc93c", "stars"),
   "punch-line": t("#ff5fa2", "#2a1236", "#ffd23f"),
+  "stat-bluff": t("#3ddc97", "#0d2a22", "#ffd23f"),
   "mind-link": t("#a8e86b", "#0f3b2a", "#4cc9f0"),
 };
 

@@ -26,8 +26,8 @@ function reached(...entries: string[]): Set<string> {
 
 const isBank = (f: string) => f === "app/topicDraft/trivia/index.ts" || f === "app/topicDraft/trivia/sourced.json";
 const isHints = (f: string) => f === "app/topicDraft/party/imposterHints.json";
-/** A Guesser could look the answers up. */
-const isTallDeck = (f: string) => f === "app/topicDraft/tallorder/cards.ts";
+/** Tall Order's answers and Stat Bluff's truths: a player could look them up. */
+const isSecretDeck = (f: string) => f === "app/topicDraft/tallorder/cards.ts" || f === "app/topicDraft/bluff/cards.ts";
 const isCatalog = (f: string) => f.startsWith("app/topicDraft/catalogs/") && f !== "app/topicDraft/catalogs/provenance.json";
 const found = (test: (f: string) => boolean, ...entries: string[]) => [...reached(...entries)].filter(test);
 
@@ -45,6 +45,6 @@ describe("what pages download up front", () => {
 
   it("loads the question bank and the hints only for games that need them", () => {
     const pages = ["app/room/[code]/page.tsx", "app/play/[format]/page.tsx", "app/play/[format]/game/page.tsx", "app/daily/[game]/page.tsx", "app/trivia/page.tsx", "app/toprung/[pool]/page.tsx", "app/play/views/FeudView.tsx"];
-    expect(found((f) => isBank(f) || isHints(f) || isTallDeck(f), ...pages)).toEqual([]);
+    expect(found((f) => isBank(f) || isHints(f) || isSecretDeck(f), ...pages)).toEqual([]);
   });
 });

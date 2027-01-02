@@ -31,6 +31,8 @@ import type { PunchView } from "../topicDraft/formats/punchline";
 import { plClock, plPhase } from "./views/punchBoard";
 import type { TallView } from "../topicDraft/formats/tallorder";
 import { toClock, toPhase } from "./views/tallBoard";
+import type { BluffView } from "../topicDraft/formats/bluff";
+import { sbClock, sbPhase } from "./views/bluffBoard";
 
 /** What the big screen says above the board: whose turn it is (null when nobody's in particular) and the phase. */
 export type ScreenInfo = { turn: string | null; phase: string };
@@ -101,6 +103,8 @@ export function screenInfo(setup: GameSetup, state: GameState): ScreenInfo {
       return { turn: null, phase: toPhase(state as unknown as TallView) };
     case "punchline":
       return { turn: null, phase: plPhase(state as unknown as PunchView) };
+    case "bluff":
+      return { turn: null, phase: sbPhase(state as unknown as BluffView) };
     case "turncoat":
       return { turn: tcSpeaker(state as unknown as TurncoatView), phase: tcPhase(state as unknown as TurncoatView) };
     case "mindlink":
@@ -171,6 +175,8 @@ export function screenClock(setup: GameSetup, state: GameState): { deadline: num
       return toClock(state as unknown as TallView);
     case "punchline":
       return plClock(state as unknown as PunchView);
+    case "bluff":
+      return sbClock(state as unknown as BluffView);
     case "mindlink":
       return mlClock(state as unknown as MLView);
     case "npat":
@@ -285,6 +291,7 @@ export function screenBoard(setup: GameSetup, state: GameState, gone: string[] =
       return null; // the towers are the scoreboard
     case "turncoat":
     case "punchline":
+    case "bluff":
     case "degrees": {
       const s = state as unknown as Pick<DegreesView, "phase" | "history" | "players" | "points">;
       const h = s.phase === "reveal" && !done ? s.history[s.history.length - 1] : undefined;

@@ -85,6 +85,8 @@ const PunchLineResults = dynamic(() => import("./views/PunchLineView").then((m) 
 const TallOrderResults = dynamic(() => import("./views/TallOrderView").then((m) => m.TallOrderResults));
 const TallOrderView = dynamic(() => import("./views/TallOrderView").then((m) => m.TallOrderView));
 const PunchLineView = dynamic(() => import("./views/PunchLineView").then((m) => m.PunchLineView));
+const StatBluffResults = dynamic(() => import("./views/StatBluffView").then((m) => m.StatBluffResults));
+const StatBluffView = dynamic(() => import("./views/StatBluffView").then((m) => m.StatBluffView));
 const DegreesResults = dynamic(() => import("./views/DegreesView").then((m) => m.DegreesResults));
 const DegreesView = dynamic(() => import("./views/DegreesView").then((m) => m.DegreesView));
 const MindLinkResults = dynamic(() => import("./views/MindLinkView").then((m) => m.MindLinkResults));
@@ -202,6 +204,7 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
   if (done && setup.format === "turncoat") return <TurncoatResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "tallorder") return <TallOrderResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "punchline") return <PunchLineResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
+  if (done && setup.format === "bluff") return <StatBluffResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "mindlink") return <MindLinkResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && npatIsQuestion(setup)) return <NpatQuestionResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && npatIsDig(setup)) return <NpatDigResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
@@ -284,6 +287,8 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
       return <TallOrderView ctl={ctl} />;
     case "punchline":
       return <PunchLineView ctl={ctl} />;
+    case "bluff":
+      return <StatBluffView ctl={ctl} />;
     case "mindlink":
       return <MindLinkView setup={setup} ctl={ctl} />;
     case "npat":

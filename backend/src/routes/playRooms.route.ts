@@ -7,6 +7,7 @@ import { poolsOf } from "../shared/play/types";
 import { normalizeClue } from "../shared/topicDraft/party/clueText";
 import { cleanAnswer, MAX_ANSWER } from "../shared/topicDraft/formats/punchline";
 import { cleanGuess, MAX_GUESS } from "../shared/topicDraft/formats/tallorder";
+import { cleanLie, MAX_LIE } from "../shared/topicDraft/formats/bluff";
 import { BANK_CATEGORIES } from "../shared/topicDraft/formats/toprung";
 import { PRIVATE_FORMATS, sanitizeSetup, act, backToLobby, createRoom, getRoom, isHost, joinRoom, leaveRoom, needsQuiz, seatFor, seenIn, seenSeat, setGame, setScreen, setStatLink, snapshot, startRoom, startTournament, endTournament, hostToken, kickSeat, handHost, endGame, publicRooms, seatInfo, setListing, shouldAutoStart, roomHostInfo, type Joiner } from "../services/playRooms";
 import crypto from "crypto";
@@ -436,6 +437,13 @@ router.post("/:code/action", async (req, res) => {
     const text = req.body.action.text;
     if (typeof text !== "string" || text.length > MAX_ANSWER * 2) return res.status(400).json({ ok: false, error: "That answer is too long" });
     const mod = await moderate([cleanAnswer(text)]);
+    if (!mod.ok) return res.status(400).json({ ok: false, error: mod.reason });
+  }
+  // Stat Bluff lies are shown to the whole room too.
+  if (req.body?.action?.type === "answer" && room.setup?.format === "bluff") {
+    const text = req.body.action.text;
+    if (typeof text !== "string" || text.length > MAX_LIE * 2) return res.status(400).json({ ok: false, error: "That lie is too long" });
+    const mod = await moderate([cleanLie(text)]);
     if (!mod.ok) return res.status(400).json({ ok: false, error: mod.reason });
   }
   const r = act(room, req.body?.token, req.body?.action);

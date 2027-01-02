@@ -37,6 +37,8 @@ import * as PL from "./formats/punchline";
 import { PUNCH_CARDS } from "./punchline/cards";
 import * as TO from "./formats/tallorder";
 import { tallDeck } from "./tallorder/source";
+import * as SB from "./formats/bluff";
+import { bluffDecks } from "./bluff/source";
 import { mixTitle } from "./party/mixTitle";
 import { dodgeDeckOf } from "./dodge/decks";
 import * as NQ from "./formats/npatQuestion";
@@ -52,7 +54,7 @@ import type { Item, State } from "./types";
 import { battle } from "./battle";
 
 export type SnakeRun = { kind: "snake"; draft: State } | { kind: "spin"; spin: spin.SpinState };
-export type GameState = SnakeRun | A.AuctionState | L.LoadoutState | P.PositionState | B.BlindState | K.KeepState | FD.FeudState | J.JeopardyState | IM.ImposterState | V.VoteState | IS.InSyncState | PT.PTState | MF.MafiaState | VP.VPState | PK.PeckState | SL.SLState | NP.NPState | DIG.DigState | DG.DodgeState | TR.TRState | ML.MLState | TC.TurncoatState | PL.PunchState | TO.TallState | DGR.DegreesState;
+export type GameState = SnakeRun | A.AuctionState | L.LoadoutState | P.PositionState | B.BlindState | K.KeepState | FD.FeudState | J.JeopardyState | IM.ImposterState | V.VoteState | IS.InSyncState | PT.PTState | MF.MafiaState | VP.VPState | PK.PeckState | SL.SLState | NP.NPState | DIG.DigState | DG.DodgeState | TR.TRState | ML.MLState | TC.TurncoatState | PL.PunchState | TO.TallState | SB.BluffState | DGR.DegreesState;
 
 /** Every action says who is acting; the server checks that against the seat's token. */
 export type Action =
@@ -179,6 +181,9 @@ function initBase(setup: GameSetup, now: number): GameState {
     case "punchline":
       // One card bank. Bots never act: a seat that leaves is not waited for (settle).
       return PL.init({ players: setup.players, bank: PUNCH_CARDS, rounds: o.plRounds ?? PL.DEFAULT_ROUNDS, avoid: o.avoid, seed: setup.seed, now });
+    case "bluff":
+      // One fact deck, plus NBA number cards when the host turns them on. Bots never act: a seat that leaves is not waited for (settle).
+      return SB.init({ players: setup.players, bank: bluffDecks().written, sports: o.sbSports ? bluffDecks().sports() : [], rounds: o.sbRounds ?? SB.DEFAULT_ROUNDS, avoid: o.avoid, seed: setup.seed, now });
     case "mindlink":
       // No topic: words come from the Say Less easy and medium decks. Bots never act: a seat that leaves answers blank (settle).
       return ML.init({ players: setup.players, mode: o.mlMode ?? "team", count: o.mlWords ?? 2, start: o.mlStart ?? "random", avoid: o.avoid, seed: setup.seed, now });
@@ -474,6 +479,16 @@ function applyBase(setup: GameSetup, s: GameState, a: Action, now: number): Game
       if (a.type === "tick") return PL.tick(x, now);
       return s;
     }
+    case "bluff": {
+      const x = s as SB.BluffState;
+      if (a.type === "answer") return SB.write(x, a.by, a.text);
+      // One tap, two meanings: during the pick it picks the truth, during the reveal it laughs at a lie.
+      if (a.type === "choose") return x.phase === "reveal" ? SB.laugh(x, a.by, a.cell) : SB.pick(x, a.by, a.cell);
+      if (a.type === "strike") return SB.strike(x, a.by, a.cell);
+      if (a.type === "next") return SB.next(x, now);
+      if (a.type === "tick") return SB.tick(x, now);
+      return s;
+    }
     case "turncoat": {
       const x = s as TC.TurncoatState;
       if (a.type === "vote") return x.phase === "pick" ? TC.pick(x, a.by, a.side) : x;
@@ -686,6 +701,7 @@ function buildTeamsBase(setup: GameSetup, s: GameState): { teams: JudgeTeamInput
     case "turncoat":
     case "tallorder":
     case "punchline":
+    case "bluff":
     case "vote": {
       const pts = (s as { points: Record<string, number> }).points;
       return { extra: null, teams: setup.players.map((player) => ({ player, baseline: pts[player] ?? 0, items: [] })) };
