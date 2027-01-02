@@ -9,7 +9,7 @@ export type CostRow = CostProductDto & { uses: number };
 
 export interface CostStore {
   find(where: { country?: string; store?: string }, take: number): Promise<CostRow[]>;
-  touch(ids: string[]): Promise<void>;
+  touch(ids: string[], by?: number): Promise<void>;
 }
 
 /** Up to `n` products, least-played first so the bank rotates, shuffled within that so games differ. */
@@ -33,7 +33,54 @@ export const prismaCostStore: CostStore = {
       country: r.country, countryName: r.countryName, store: r.store, currency: r.currency, price: r.price, kind: r.kind, uses: r.uses,
     }));
   },
-  async touch(ids) {
-    if (ids.length) await db().costProduct.updateMany({ where: { id: { in: ids } }, data: { uses: { increment: 1 } } });
+  async touch(ids, by = 1) {
+    if (ids.length) await db().costProduct.updateMany({ where: { id: { in: ids } }, data: { uses: { increment: by } } });
   },
 };
+
+// Wraps a store so a game start costs no database work most of the time: reads are
+// kept in memory for readMs, and play counts are added to the copy at once (so the
+// next game already rotates) but written in one batch at most every flushMs, on the
+// next play after that. Counts not yet written when the server restarts are lost;
+// they only steer rotation.
+export function cachedCostStore(base: CostStore, opts = { readMs: 10 * 60_000, flushMs: 5 * 60_000 }, now = () => Date.now()): CostStore {
+  const reads = new Map<string, { at: number; rows: CostRow[] }>();
+  const pending = new Map<string, number>();
+  let flushedAt = now();
+
+  async function flush() {
+    if (!pending.size) return;
+    const byCount = new Map<number, string[]>();
+    for (const [id, n] of pending) byCount.set(n, [...(byCount.get(n) ?? []), id]);
+    const batch = new Map(pending);
+    pending.clear();
+    try {
+      for (const [n, ids] of byCount) await base.touch(ids, n);
+    } catch (e) {
+      for (const [id, n] of batch) pending.set(id, (pending.get(id) ?? 0) + n);
+      console.error("Costimation play counts not saved", e);
+    }
+  }
+
+  return {
+    async find(where, take) {
+      const key = `${where.country ?? ""}|${where.store ?? ""}|${take}`;
+      const hit = reads.get(key);
+      if (hit && now() - hit.at < opts.readMs) return hit.rows.map((r) => ({ ...r }));
+      const rows = (await base.find(where, take)).map((r) => ({ ...r, uses: r.uses + (pending.get(r.id) ?? 0) }));
+      reads.set(key, { at: now(), rows });
+      return rows.map((r) => ({ ...r }));
+    },
+    async touch(ids, by = 1) {
+      const set = new Set(ids);
+      for (const id of set) pending.set(id, (pending.get(id) ?? 0) + by);
+      for (const { rows } of reads.values()) for (const r of rows) if (set.has(r.id)) r.uses += by;
+      if (now() - flushedAt >= opts.flushMs) {
+        flushedAt = now();
+        await flush();
+      }
+    },
+  };
+}
+
+export const cachedPrismaCostStore = cachedCostStore(prismaCostStore);

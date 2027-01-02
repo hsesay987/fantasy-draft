@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { captureError } from "../lib/monitoring";
-import { pickProducts, prismaCostStore } from "../services/costimation.service";
+import { pickProducts, cachedPrismaCostStore } from "../services/costimation.service";
 
 const router = Router();
 
@@ -21,7 +21,7 @@ const text = (v: unknown) => (typeof v === "string" && v.length > 0 && v.length 
 router.get("/products", async (req, res) => {
   if (limited(req.ip ?? "anon")) return res.status(429).json({ error: "Slow down — try again in a minute" });
   try {
-    const products = await pickProducts(prismaCostStore, { country: code(req.query.country), store: text(req.query.store), n: Number(req.query.n) || 400 });
+    const products = await pickProducts(cachedPrismaCostStore, { country: code(req.query.country), store: text(req.query.store), n: Number(req.query.n) || 400 });
     res.json({ products });
   } catch (e) {
     captureError(e, { where: "costimation_products" });

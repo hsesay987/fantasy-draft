@@ -62,6 +62,7 @@ const ROLL_COPY: Record<FormatId, string> = {
   degrees: "",
   turncoat: "",
   punchline: "",
+  tallorder: "",
   bluff: "",
 };
 // Topics judged on a lens (what the night is for) rather than a mission, so there is no "write your own".

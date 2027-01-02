@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as FD from "../../topicDraft/formats/feud";
-import { surveysFor } from "../../topicDraft/trivia";
+import { useSurveyVocab } from "../triviaBank";
 import { useSound } from "../../components/SoundProvider";
 import { PixelBox, PixelButton, PixelScore, PixelShell } from "../../components/pixel/PixelUI";
 import { RateItem } from "../../components/pixel/RateItem";
@@ -27,7 +27,7 @@ export function FeudView({ setup, ctl }: { setup: GameSetup; ctl: GameCtl }) {
   // Spelling help: the answer a near miss was close to, now in the input. Cleared by typing or a new turn.
   const [hint, setHint] = useState<{ turn: string; answer: string } | null>(null);
   // Suggestions come from every survey answer for this topic, so they never reveal which ones are on this board.
-  const vocab = useMemo(() => [...new Set(surveysFor(setup.pool).flatMap((x) => [...x.answers, ...x.decoys]))].sort(), [setup.pool]);
+  const vocab = useSurveyVocab(setup.pool);
   // When a round ends, every answer is shown (found ones green, missed ones red) until the player moves on.
   const [review, setReview] = useState<number | null>(null);
   const roundSeen = useRef(s.round);

@@ -17,7 +17,7 @@ import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 import { teamsFor } from "../teamStandings";
 import { TeamBoard } from "./TeamBoard";
-import { DrinkCard, LeaveGame, PartyActions, playerSprite, WaterLine } from "./partyBits";
+import { DrinkCard, LeaveGame, PartyActions, PartyDrinks, playerSprite, WaterLine } from "./partyBits";
 
 const CLOCK_EVERY_MS = 200;
 const REFUSED = "Not allowed right now";
@@ -485,8 +485,7 @@ export function VowelPlayResults({ setup, ctl, onAgain, onRematch }: { setup: Ga
           )}
           <PartyActions onAgain={onAgain} onRematch={onRematch} className="vp-actions" />
         </section>
-        {s.drinks && <WaterLine />}
-        {s.drinks && s.mode !== "duel" && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} card={s.mode !== "duel"} />
       </div>
     </PixelShell>
   );

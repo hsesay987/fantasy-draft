@@ -21,7 +21,7 @@ import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 import { catTitle, ListSources } from "./npatParts";
 import { digRanked, zoneName } from "./npatDigBoard";
-import { canMoveOn, DrinkCard, LeaveGame, PartyActions, PartyClock, WaterLine } from "./partyBits";
+import { canMoveOn, LeaveGame, PartyActions, PartyClock, PartyDrinks } from "./partyBits";
 import { useTypedAnswer } from "./useTypedAnswer";
 
 type Dispatch = GameCtl["dispatch"];
@@ -105,9 +105,8 @@ export function NpatDigView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
           </PixelButton>
         )}
 
-        {s.drinks && <WaterLine />}
         {/* Sips are poured at a verdict: a card never covers the answering. */}
-        {s.drinks && s.phase !== "ask" && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} card={s.phase !== "ask"} />
         {seated && ctl.leave && <LeaveGame onLeave={ctl.leave} />}
       </div>
     </PixelShell>
@@ -264,8 +263,7 @@ export function NpatDigResults({ ctl, onAgain, onRematch }: { setup: GameSetup; 
         <Depths s={s} me={ctl.me} />
         <ListSources categories={s.categories} />
         <PartyActions onAgain={onAgain} onRematch={onRematch} />
-        {s.drinks && <WaterLine />}
-        {s.drinks && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} />
       </div>
     </PixelShell>
   );

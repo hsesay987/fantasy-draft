@@ -7,6 +7,17 @@ const nextConfig: NextConfig = {
     { source: "/daisychain/:topic*", destination: "/sixdegrees/:topic*", permanent: true },
     { source: "/games/daisy-chain", destination: "/games/six-degrees", permanent: true },
   ],
+  // No other site may show TopPic in a frame, and browsers must not guess file types.
+  headers: async () => [
+    {
+      source: "/:path*",
+      headers: [
+        { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      ],
+    },
+  ],
   images: {
     remotePatterns: [
       {

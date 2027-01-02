@@ -1,6 +1,7 @@
 // app/draft/cartoon/[id]/page.tsx
 "use client";
 
+import { identityHeaders } from "@/app/lib/plan";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { io as socketIo, type Socket } from "socket.io-client";
@@ -364,7 +365,7 @@ export default function CartoonDraftPage() {
       return;
     }
 
-    await fetch(`${API_URL}/drafts/${draft.id}`, { method: "DELETE" }).catch(
+    await fetch(`${API_URL}/drafts/${draft.id}`, { method: "DELETE", headers: identityHeaders() }).catch(
       () => null
     );
 

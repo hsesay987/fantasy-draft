@@ -29,6 +29,8 @@ import type { ChainGraph } from "../topicDraft/chain/rules";
 import { nameIn } from "../sixdegrees/ChainBoard";
 import { OwnPair, PairSettings } from "../sixdegrees/PairSettings";
 import { Stepper } from "./setupParts";
+import { PartnerPicker } from "./PartnerPicker";
+import { pairName } from "./views/tallBoard";
 import { TeamPicker } from "./TeamPicker";
 import { startPools, topicOptions } from "./topicOptions";
 import { compactTeams, splitTeams, type TeamMap } from "./teamMoves";
@@ -37,12 +39,13 @@ import { DIG_CATEGORIES, DIG_MAX_CATEGORIES, digCountOk, QUESTION_MAX_ROUNDS, QU
 import { NPAT_QUESTIONS, QUESTIONS_POOL } from "../topicDraft/npat/questions";
 import { DrinkingToggle, ShowVotesToggle } from "./views/partyBits";
 import { DEFAULT_ROUNDS as TC_ROUNDS, ROUND_CHOICES as TC_ROUND_CHOICES } from "../topicDraft/formats/turncoat";
+import { DUO_ROUNDS as TO_DUO, TARGET as TO_TARGET } from "../topicDraft/formats/tallorder";
 import { DEFAULT_ROUNDS as PL_ROUNDS, ROUND_CHOICES as PL_ROUND_CHOICES } from "../topicDraft/formats/punchline";
 import { DEFAULT_ROUNDS as SB_ROUNDS, ROUND_CHOICES as SB_ROUND_CHOICES } from "../topicDraft/formats/bluff";
 import { ASK_POOL } from "../topicDraft/imposter/asks";
 
 /** The host's setup for a party game: a topic or deck, how long, and how it ends or who plays with whom. Saves to the room. `seats` is the room's current players. */
-export function PartySetup({ format, room, seats = [], onSetup }: { format: "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink" | "degrees" | "turncoat" | "punchline" | "bluff"; room: { code: string; token: string; pool?: string; pools?: string[]; slotPools?: string[] | null; inTournament?: boolean; /** The room's last NPAT setup, if the last game picked was NPAT. */ npat?: Pick<GameSetup, "opts" | "pool" | "pools"> | null; /** The room's last game picked, so Dodge reopens on its laps. */ last?: Pick<GameSetup, "format" | "opts"> | null; onDone: () => void; onCancel: () => void }; seats?: string[]; /** Online matchmaking: hand the setup over instead of saving it to a room. */ onSetup?: (setup: GameSetup) => void }) {
+export function PartySetup({ format, room, seats = [], onSetup }: { format: "imposter" | "vote" | "insync" | "partytrivia" | "mafia" | "vowelplay" | "vowelparty" | "pecking" | "sayless" | "npat" | "dodge" | "toprung" | "mindlink" | "degrees" | "turncoat" | "punchline" | "tallorder" | "bluff"; room: { code: string; token: string; pool?: string; pools?: string[]; slotPools?: string[] | null; inTournament?: boolean; /** The room's last NPAT setup, if the last game picked was NPAT. */ npat?: Pick<GameSetup, "opts" | "pool" | "pools"> | null; /** The room's last game picked, so Dodge reopens on its laps. */ last?: Pick<GameSetup, "format" | "opts"> | null; onDone: () => void; onCancel: () => void }; seats?: string[]; /** Online matchmaking: hand the setup over instead of saving it to a room. */ onSetup?: (setup: GameSetup) => void }) {
   const meta = formatMeta(format)!;
   const decks = format === "insync" ? INSYNC_DECKS : DECKS;
   const options = topicOptions(format);
@@ -96,6 +99,8 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
   const degTeam = degGraph && degPick.team && teamsOf(degGraph).includes(degPick.team) ? degPick.team : undefined;
   const degOwn = degGraph ? degPairs.filter((p) => p.every((id) => degGraph.at.has(id))).slice(0, degRounds) : [];
   const [tcRounds, setTcRounds] = useState((room.last?.format === "turncoat" ? room.last.opts.tcRounds : undefined) ?? TC_ROUNDS);
+  /** Tall Order: who plays with whom, kept from the last game. */
+  const [partnerMap, setPartnerMap] = useState<TeamMap>((room.last?.format === "tallorder" ? room.last.opts.teamMap : undefined) ?? {});
   const [plRounds, setPlRounds] = useState((room.last?.format === "punchline" ? room.last.opts.plRounds : undefined) ?? PL_ROUNDS);
   const [sbRounds, setSbRounds] = useState((room.last?.format === "bluff" ? room.last.opts.sbRounds : undefined) ?? SB_ROUNDS);
   const [sbSports, setSbSports] = useState((room.last?.format === "bluff" ? room.last.opts.sbSports : undefined) ?? false);
@@ -149,7 +154,7 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
     setBusy(true);
     setError(null);
     const chosen = askMode ? [ASK_POOL] : asking ? [npatDeck ?? QUESTIONS_POOL] : digging ? digCats.map((id) => `${NPAT_CAT}${id}`) : custom ? npatCats.map((id) => `${NPAT_CAT}${id}`) : format === "npat" ? npatSheetPools(pools) : pools;
-    const teamOpts = teamsOpen && teams ? compactTeams(seats, teams, teamMap) : { teams: 0, teamMap: {} };
+    const teamOpts = teamsOpen && teams ? compactTeams(seats, teams, teamMap) : { teams: 0, teamMap: format === "tallorder" ? partnerMap : {} };
     const setup: GameSetup = {
       id: "", format, pool: chosen[0]!, pools: chosen, players: [], aiPlayers: [], mission: { id: "party", title: meta.title, blurb: "", weights: { fun: 1 } },
       mystery: false, loadout: null, roles: [], opts: { ...DEFAULT_OPTS, ...(format === "sayless" ? {} : { teamSize: length }), ending: askMode ? "vote" : ending, ...(format === "imposter" ? { imposterGets, ...(askMode ? { imposterMode: "question" as const, imposterTalk } : {}) } : {}), drinking, ...(ELIMINATION_FORMATS.has(format) && elimination ? { elimination: true } : {}), showVotes, vowelMode, vowelAnswer, answer: buzzable ? answer : "phones", ...(format === "pecking" ? { peckMode } : {}), ...(format === "sayless" ? { saylessRounds, saylessWords, saylessSlack, saylessGuard } : {}), ...(format === "npat" ? { npatRounds: asking ? questionRounds : npatRounds, npatSeconds, npatHard, npatStop, npatStyle } : {}), ...(format === "dodge" ? { dodgeLaps, dodgeSeconds } : {}), ...(format === "toprung" ? { trLives } : {}), ...(format === "mindlink" ? { mlMode: mlPlays, mlWords, mlStart } : {}), ...(format === "turncoat" ? { tcRounds } : {}), ...(format === "punchline" ? { plRounds } : {}), ...(format === "bluff" ? { sbRounds, sbSports } : {}), ...(format === "degrees" ? { degRounds, degSeconds, degLevel: levelOf(degPick.level), degEra: eraOf(degPick.era), ...(degTeam ? { degTeam } : {}), ...(degOwn.length ? { degPairs: degOwn } : {}) } : {}), ...teamOpts }, seed: 0,
@@ -283,6 +288,10 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
             )}
           </Panel>
         </>
+      ) : format === "tallorder" ? (
+        <Panel title="Partners" hint={seats.length < 4 ? `You all build one tower together: one hides words, the others answer, and you swap every round. Reach ${TO_TARGET} floors within ${TO_DUO} rounds.` : `One partner hides words, the other answers, and you swap every round. First tower to ${TO_TARGET} floors wins. 2 to 12 can play.`}>
+          {seats.length < 2 ? <p className="text-sm text-muted-foreground">Partners show up here once someone joins.</p> : seats.length < 4 ? <p className="text-sm">{pairName(seats)} play as one team.</p> : <PartnerPicker players={seats} map={partnerMap} onChange={setPartnerMap} />}
+        </Panel>
       ) : format === "punchline" ? (
         <Panel title="Rounds" hint={`A new card each round, and every third one is about the people in the room. About ${Math.max(1, Math.round((plRounds * 100) / 60))} minutes. 3 to 12 can play. Answers have no names on them until the round ends, and the host can strike one out.`}>
           <div className="flex flex-wrap gap-2">{PL_ROUND_CHOICES.map((n) => <Chip key={n} selected={plRounds === n} onClick={() => setPlRounds(n)}>{n}</Chip>)}</div>
@@ -292,7 +301,7 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
           <Panel title="Rounds" hint={`A new fact each round, and the last one counts double. About ${Math.max(1, Math.round((sbRounds * 90) / 60))} minutes. 3 to 12 can play. Lies have no names on them until the reveal, and the host can strike one out.`}>
             <div className="flex flex-wrap gap-2">{SB_ROUND_CHOICES.map((n) => <Chip key={n} selected={sbRounds === n} onClick={() => setSbRounds(n)}>{n}</Chip>)}</div>
           </Panel>
-          <Panel title="Sports cards" hint={sbSports ? "Every second fact is an NBA number: a player's height, rookie season, All-Star picks or best scoring year." : "Strange but true facts only. Turn on for NBA number cards too."}>
+          <Panel title="Sports cards" hint={sbSports ? "Every second fact is an NBA number: a player's height, rookie season, All-Star picks or points a game in a standout season." : "Strange but true facts only. Turn on for NBA number cards too."}>
             <div className="flex flex-wrap gap-2"><Chip selected={!sbSports} onClick={() => setSbSports(false)}>Off</Chip><Chip selected={sbSports} onClick={() => setSbSports(true)}>NBA numbers</Chip></div>
           </Panel>
         </>
@@ -423,7 +432,7 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
         </Panel>
       )}
 
-      {format === "vowelplay" || format === "mafia" || format === "mindlink" || format === "degrees" || format === "turncoat" || format === "punchline" || format === "bluff" ? null : format === "vowelparty" ? (
+      {format === "vowelplay" || format === "mafia" || format === "mindlink" || format === "degrees" || format === "turncoat" || format === "punchline" || format === "tallorder" || format === "bluff" ? null : format === "vowelparty" ? (
         <Panel title="Words">
           <p className="text-sm text-muted-foreground">{answer === "buzz" ? "10 words, 20 seconds each. First to buzz says it out loud, and the rest judge." : "10 words, 20 seconds each. Everyone types on their own phone."}</p>
         </Panel>
@@ -524,7 +533,7 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
         </Panel>
       )}
 
-      {format !== "vowelplay" && format !== "toprung" && format !== "mindlink" && format !== "degrees" && format !== "turncoat" && format !== "punchline" && format !== "bluff" && (
+      {format !== "vowelplay" && format !== "toprung" && format !== "mindlink" && format !== "degrees" && format !== "turncoat" && format !== "punchline" && format !== "tallorder" && format !== "bluff" && (
         <Panel title="Drinking mode" hint={format === "sayless" ? "A sip for giving the word away, or a wrong buzz. Off by default." : format === "dodge" ? "A sip for everyone who said the same as the chosen player. Off by default." : "Optional. Off by default."}>
           <DrinkingToggle value={drinking} onChange={setDrinking} />
         </Panel>

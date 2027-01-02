@@ -22,6 +22,16 @@ import {
   scoreCartoonShow,
 } from "../lib/scoring/cartoon";
 import { getIo } from "../socket";
+import { memoFor } from "../lib/memo";
+
+// Every NBA player with every season (about 5.4k players, 33k seasons). It only
+// changes when the data is re-seeded, so suggestions read one copy kept in memory
+// for 30 minutes instead of loading the whole table on every request. Treat it as
+// read-only: it is shared between requests.
+const nbaPlayersWithSeasons = memoFor(
+  () => prisma.nBAPlayer.findMany({ include: { seasonStats: true } }),
+  30 * 60_000
+);
 
 /* -------------------------------------------------------------------------- */
 /*                               NORMALIZE TEAM                               */
@@ -135,6 +145,7 @@ export type DraftRules = {
   seatAssignments?: string[]; // index 0 → Player 1 userId, etc.
   seatDisplayNames?: string[]; // index 0 → label for Player 1
   hostUserId?: string;
+  guestKey?: string; // see lib/guestKey.ts
 
   // CARTOON DRAFTS
   cartoonMode?: string; // classic | by-channel | adult-only | kids-only | baby-shows | era | superhero | female-only
@@ -371,7 +382,7 @@ function chooseSeasonForScoring(
 /*                                CREATE DRAFT                                */
 /* -------------------------------------------------------------------------- */
 
-export async function createDraft(data: any, userId?: string) {
+export async function createDraft(data: any, userId?: string, guest?: string | null) {
   const league = (data.league || "NBA").toUpperCase();
   const isNfl = league === "NFL";
   const isCartoon = league === "CARTOON";
@@ -567,6 +578,9 @@ export async function createDraft(data: any, userId?: string) {
     (isCartoon ? rules.cartoonScoring : undefined) ||
     undefined;
 
+  // Set here only: a rematch or a made-up request may carry someone else's.
+  delete rules.guestKey;
+  if (!userId && guest) rules.guestKey = guest;
   const rulesJson = jsonSafe(rules);
   const maxPlayers = participants * playersPerTeamFinal;
 
@@ -703,7 +717,7 @@ export async function getDraftsByOwner(ownerId: string) {
 /*                                CANCEL DRAFT                                */
 /* -------------------------------------------------------------------------- */
 
-export async function cancelDraft(id: string) {
+export async function cancelDraft(id: string, userId: string | null) {
   const draft = await prisma.draft.findUnique({ where: { id } });
   if (!draft) throw new Error("Draft not found");
 
@@ -716,9 +730,13 @@ export async function cancelDraft(id: string) {
   await prisma.cartoonDraftPick.deleteMany({ where: { draftId: id } });
   await prisma.vote.deleteMany({ where: { draftId: id } });
   await prisma.draft.delete({ where: { id } });
+  // Each draft is made with its own game. Keep the game if results point to it: they are players' win history.
+  await prisma.game.deleteMany({ where: { id: draft.gameId, drafts: { none: {} }, gameResults: { none: {} } } });
 
-  // For online drafts, reset/clean up the room as well
-  if (rules.online && roomCode) {
+  // For online drafts, reset/clean up the room as well. The code comes from the draft's rules, which a client wrote,
+  // so only the real host's delete may close the room.
+  const room = rules.online && roomCode ? await prisma.room.findUnique({ where: { code: roomCode }, select: { hostId: true } }) : null;
+  if (roomCode && room && room.hostId === userId) {
     // Tear down the room entirely so all players are ejected
     await prisma.roomParticipant.deleteMany({
       where: { room: { code: roomCode } },
@@ -742,6 +760,13 @@ export async function cancelDraft(id: string) {
 /*                               SAVE DRAFT STATE                             */
 /* -------------------------------------------------------------------------- */
 
+/** Who plays, who hosts and which room: set when the draft is made, never by a save. */
+const FIXED_RULES = ["online", "roomCode", "hostUserId", "seatAssignments", "seatDisplayNames", "guestKey"];
+export function withoutFixedRules(state: unknown): Record<string, unknown> {
+  if (!state || typeof state !== "object" || Array.isArray(state)) return {};
+  return Object.fromEntries(Object.entries(state).filter(([k]) => !FIXED_RULES.includes(k)));
+}
+
 export async function saveDraftState(
   id: string,
   savedState: any,
@@ -751,6 +776,7 @@ export async function saveDraftState(
   if (!draft) throw new Error("Draft not found");
 
   const rules = (draft.rules || {}) as DraftRules;
+  savedState = withoutFixedRules(savedState);
 
   const mergedRules = jsonSafe({
     ...rules,
@@ -1598,9 +1624,7 @@ export async function getDraftSuggestions(draftId: string, limit = 5) {
 
   const draftedPlayerIds = new Set(draft.picks.map((p) => p.playerId));
 
-  const players = await prisma.nBAPlayer.findMany({
-    include: { seasonStats: true },
-  });
+  const players = await nbaPlayersWithSeasons();
 
   const scored: any[] = [];
 

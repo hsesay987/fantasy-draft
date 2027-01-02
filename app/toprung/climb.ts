@@ -37,7 +37,7 @@ function saveSeenCats(pool: string, names: string[]) {
  * The questions for a free climb: the server's bank, avoiding what this device has climbed, or the bundled ones if the
  * server is unreachable or can't fill the ladder. A climb in progress already holds its questions, so it asks nobody.
  */
-export async function freeClimbBank(pool: string, saveKey: string, fromServer: (avoid: string[]) => Promise<TriviaCategory[] | null | undefined>, bundled: () => TriviaCategory[]): Promise<TriviaCategory[]> {
+export async function freeClimbBank(pool: string, saveKey: string, fromServer: (avoid: string[]) => Promise<TriviaCategory[] | null | undefined>, bundled: () => TriviaCategory[] | Promise<TriviaCategory[]>): Promise<TriviaCategory[]> {
   if (loadClimb(saveKey)?.questions.length) return bundled();
   const categories = await fromServer(loadSeenCats(pool));
   if (!categories || init(categories, 0).questions.length < RUNGS) return bundled();

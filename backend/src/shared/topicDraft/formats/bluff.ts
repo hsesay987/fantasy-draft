@@ -6,14 +6,14 @@
 // funniest lie: +1 to the most tapped. The final round counts double. The host can strike a lie during the pick.
 import { shuffle } from "../rng";
 import { has, own } from "../party/own";
-import type { BluffCard } from "../bluff/cards";
+import type { BluffCard } from "../bluff/types";
 
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 12;
 export const ROUND_CHOICES = [3, 5, 8] as const;
 export const DEFAULT_ROUNDS = 5;
 export const MAX_LIE = 60;
-/** Fewest lies for a pick: with one, the truth is a coin flip. */
+/** Fewest different lies for a pick: with one, the truth is a coin flip. */
 export const MIN_LIES = 2;
 /** With sports cards on, every SPORTS_EVERY-th card is one. */
 export const SPORTS_EVERY = 2;
@@ -40,6 +40,8 @@ export type BluffRound = {
   lies: Record<string, string>;
   /** Writers (and TRUTH) in the order they were shown. */
   order: string[];
+  /** A writer in `order` to the others who wrote the same lie. It shows once, and they all score for it. */
+  twins: Record<string, string[]>;
   struck: string[];
   /** Picker to the writer they picked, or TRUTH. */
   picks: Record<string, string>;
@@ -62,6 +64,7 @@ export type BluffState = {
   phaseAt: number;
   lies: Record<string, string>;
   order: string[];
+  twins: Record<string, string[]>;
   struck: string[];
   /** Picker to an index into `order`. */
   picks: Record<string, number>;
@@ -75,7 +78,7 @@ export type BluffState = {
 
 /** One answer as every phone sees it during the pick: the words, never who wrote them, and not which is true. */
 export type Entry = { text: string; struck: boolean };
-export type BluffView = Omit<BluffState, "cards" | "lies" | "order" | "picks" | "laughs"> & {
+export type BluffView = Omit<BluffState, "cards" | "lies" | "order" | "twins" | "picks" | "laughs"> & {
   /** Cards dealt so far. The current one's answer is hidden until its reveal. */
   cards: BluffCard[];
   total: number;
@@ -109,7 +112,7 @@ export function deal(bank: BluffCard[], sports: BluffCard[], count: number, avoi
   return [out, s2];
 }
 
-const blank = { lies: {}, order: [], struck: [], picks: {}, laughs: {} };
+const blank = { lies: {}, order: [], twins: {}, struck: [], picks: {}, laughs: {} };
 
 export function init(o: { players: string[]; bank: BluffCard[]; sports?: BluffCard[]; rounds: number; avoid?: string[]; seed: number; now: number }): BluffState {
   const [cards, seed] = deal(o.bank, o.sports ?? [], o.rounds, o.avoid ?? [], o.seed);
@@ -172,10 +175,13 @@ export function write(s: BluffState, by: string, text: unknown): BluffState {
   return own(s.lies, by) === t ? s : { ...s, lies: { ...s.lies, [by]: t } };
 }
 
+/** Everyone whose lie an entry is. */
+export const writersOf = (r: Pick<BluffRound, "twins">, who: string): string[] => [who, ...(own(r.twins, who) ?? [])];
+
 /** A pick, by place in the list: not your own lie, not a struck one. Changeable until the pick closes. */
 export function pick(s: BluffState, by: string, at: unknown): BluffState {
   const who = typeof at === "number" && Number.isInteger(at) ? s.order[at] : undefined;
-  if (s.done || s.phase !== "pick" || !s.players.includes(by) || who === undefined || who === by || s.struck.includes(who) || own(s.picks, by) === at) return s;
+  if (s.done || s.phase !== "pick" || !s.players.includes(by) || who === undefined || writersOf(s, who).includes(by) || s.struck.includes(who) || own(s.picks, by) === at) return s;
   return { ...s, picks: { ...s.picks, [by]: at as number } };
 }
 
@@ -190,19 +196,25 @@ export function strike(s: BluffState, at: unknown): BluffState {
 export function laugh(s: BluffState, by: string, at: unknown): BluffState {
   const h = s.history[s.history.length - 1];
   const who = h && typeof at === "number" && Number.isInteger(at) ? h.order[at] : undefined;
-  if (s.done || s.phase !== "reveal" || !h || h.calledOff || !s.players.includes(by) || who === undefined || who === TRUTH || who === by || h.struck.includes(who) || own(s.laughs, by) === at) return s;
+  if (s.done || s.phase !== "reveal" || !h || h.calledOff || !s.players.includes(by) || who === undefined || who === TRUTH || writersOf(h, who).includes(by) || h.struck.includes(who) || own(s.laughs, by) === at) return s;
   return { ...s, laughs: { ...s.laughs, [by]: at as number } };
 }
 
-/** Writing closes: the lies and the truth are shuffled for the pick, or the round is called off with too few lies. */
+/** Writing closes: the lies and the truth are shuffled for the pick, or the round is called off with too few lies. The same lie written twice shows once: a repeat would give away that it isn't the truth. */
 function closeWrite(s: BluffState, now: number): BluffState {
   const writers = s.players.filter((p) => has(s.lies, p));
-  if (writers.length < MIN_LIES) {
-    const h: BluffRound = { card: card(s), lies: s.lies, order: writers, struck: [], picks: {}, laughs: {}, funniest: [], times: 1, gained: {}, calledOff: true };
+  const first = new Map<string, string>(), twins: Record<string, string[]> = {};
+  for (const w of writers) {
+    const key = card(s).num ? s.lies[w]! : wordKey(s.lies[w]!), lead = first.get(key);
+    if (lead === undefined) first.set(key, w);
+    else twins[lead] = [...(own(twins, lead) ?? []), w];
+  }
+  if (first.size < MIN_LIES) {
+    const h: BluffRound = { card: card(s), lies: s.lies, order: writers, twins: {}, struck: [], picks: {}, laughs: {}, funniest: [], times: 1, gained: {}, calledOff: true };
     return { ...s, history: [...s.history, h], phase: "reveal", phaseAt: now };
   }
-  const [order, seed] = shuffle([...writers, TRUTH], s.seed);
-  return { ...s, order, seed, phase: "pick", phaseAt: now };
+  const [order, seed] = shuffle([...first.values(), TRUTH], s.seed);
+  return { ...s, order, twins, seed, phase: "pick", phaseAt: now };
 }
 
 const addPoints = (s: BluffState, gained: Record<string, number>) => Object.fromEntries(s.players.map((p) => [p, (own(s.points, p) ?? 0) + (own(gained, p) ?? 0)]));
@@ -213,9 +225,9 @@ function closePick(s: BluffState, now: number): BluffState {
   const picks: Record<string, string> = Object.fromEntries(Object.entries(s.picks).map(([v, i]): [string, string] => [v, s.order[i]!]).filter(([, w]) => !s.struck.includes(w)));
   for (const [picker, w] of Object.entries(picks)) {
     if (w === TRUTH) add(picker, TRUTH_POINTS);
-    else add(w, FOOL_POINTS);
+    else for (const x of writersOf(s, w)) add(x, FOOL_POINTS);
   }
-  const h: BluffRound = { card: card(s), lies: s.lies, order: s.order, struck: s.struck, picks, laughs: {}, funniest: [], times, gained };
+  const h: BluffRound = { card: card(s), lies: s.lies, order: s.order, twins: s.twins, struck: s.struck, picks, laughs: {}, funniest: [], times, gained };
   return { ...s, points: addPoints(s, gained), history: [...s.history, h], phase: "reveal", phaseAt: now };
 }
 
@@ -233,7 +245,7 @@ export function next(s: BluffState, now: number): BluffState {
   const h = s.history[s.history.length - 1]!;
   const laughs = Object.fromEntries(Object.entries(s.laughs).map(([v, i]) => [v, h.order[i]!]));
   const funniest = topOf(laughs);
-  const bonus = Object.fromEntries(funniest.map((p) => [p, LAUGH_POINTS * h.times]));
+  const bonus = Object.fromEntries(funniest.flatMap((w) => writersOf(h, w)).map((p) => [p, LAUGH_POINTS * h.times]));
   const gained = { ...h.gained };
   for (const [p, n] of Object.entries(bonus)) gained[p] = (gained[p] ?? 0) + n;
   const settled: BluffState = { ...s, points: addPoints(s, bonus), history: [...s.history.slice(0, -1), { ...h, laughs, funniest, gained }] };
@@ -264,9 +276,9 @@ export const seenKeys = (s: BluffState) => s.cards.slice(0, s.round + 1).map((c)
 
 /** What one phone may know. Who wrote what, which entry is true, and others' picks wait for the reveal. */
 export function redactFor(s: BluffState, me: string | null): BluffView {
-  const { lies, order, picks, laughs, cards, ...rest } = s;
+  const { lies, order, twins, picks, laughs, cards, ...rest } = s;
   const picking = s.phase === "pick";
-  const at = me === null ? -1 : order.indexOf(me);
+  const at = me === null ? -1 : order.findIndex((w) => writersOf({ twins }, w).includes(me));
   // The current card's answer stays on the server until its reveal.
   const dealt = cards.slice(0, s.round + 1).map((c, i) => (i === s.round && s.phase !== "reveal" && !s.done ? { ...c, answer: "", alts: [] } : c));
   return {

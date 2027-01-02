@@ -253,7 +253,7 @@ export async function ensureSeeded(pool: string, store: TriviaStore) {
 }
 export const resetSeeded = () => seeded.clear();
 
-export async function getJeopardy(pool: string, avoid: string[], store: TriviaStore = prismaStore, gen: Gen | null = liveGen(), rand = Math.random, count = 4): Promise<TriviaCategory[]> {
+export async function getJeopardy(pool: string, avoid: string[], store: TriviaStore = cachedPrismaStore, gen: Gen | null = liveGen(), rand = Math.random, count = 4): Promise<TriviaCategory[]> {
   await ensureSeeded(pool, store);
   const avoidSet = new Set(avoid);
   const seen = (c: StoredCategory) => avoidSet.has(`cat:${c.name}`);
@@ -271,7 +271,7 @@ export async function getJeopardy(pool: string, avoid: string[], store: TriviaSt
   return chosen.map(({ id, name, clues }) => ({ id, name, clues }));
 }
 
-export async function getFeud(pool: string, rounds: number, avoid: string[], store: TriviaStore = prismaStore, gen: Gen | null = liveGen(), rand = Math.random): Promise<Survey[]> {
+export async function getFeud(pool: string, rounds: number, avoid: string[], store: TriviaStore = cachedPrismaStore, gen: Gen | null = liveGen(), rand = Math.random): Promise<Survey[]> {
   await ensureSeeded(pool, store);
   const avoidSet = new Set(avoid);
   const seen = (s: StoredSurvey) => avoidSet.has(s.q);
@@ -325,6 +325,42 @@ export const prismaStore: TriviaStore = {
     if (qs.length) await db().triviaSurvey.updateMany({ where: { pool: { in: poolsOf(pool) }, q: { in: qs } }, data: { uses: { increment: 1 }, lastUsedAt: new Date() } });
   },
 };
+
+// Wraps a store so starting a Jeopardy or Feud game does not reload every category or
+// survey of the pool (clues included) from the database: each pool is kept in memory
+// for readMs. A use is applied to the copy at once and still written through. Storing
+// a new question drops every copy, since combined pools read several pools.
+export function cachedTriviaStore(base: TriviaStore, readMs = 10 * 60_000, now = () => Date.now()): TriviaStore {
+  const cats = new Map<string, { at: number; rows: StoredCategory[] }>();
+  const svs = new Map<string, { at: number; rows: StoredSurvey[] }>();
+  async function read<T>(m: Map<string, { at: number; rows: T[] }>, pool: string, load: () => Promise<T[]>): Promise<T[]> {
+    const hit = m.get(pool);
+    if (hit && now() - hit.at < readMs) return hit.rows.map((r) => ({ ...r }));
+    const rows = (await load()).map((r) => ({ ...r }));
+    m.set(pool, { at: now(), rows });
+    return rows.map((r) => ({ ...r }));
+  }
+  function used<T extends { uses: number; lastUsedAt: number | null }>(m: Map<string, { at: number; rows: T[] }>, pool: string, hit: (r: T) => boolean) {
+    for (const [key, entry] of m) {
+      if (key !== pool) {
+        // A combined pool shares rows with its member pools: reload those to see the use.
+        if (poolsOf(key).some((p) => poolsOf(pool).includes(p))) m.delete(key);
+        continue;
+      }
+      for (const r of entry.rows) if (hit(r)) { r.uses++; r.lastUsedAt = now(); }
+    }
+  }
+  const clear = () => { cats.clear(); svs.clear(); };
+  return {
+    categories: (pool) => read(cats, pool, () => base.categories(pool)),
+    surveys: (pool) => read(svs, pool, () => base.surveys(pool)),
+    async addCategory(pool, c, source) { const ok = await base.addCategory(pool, c, source); if (ok) clear(); return ok; },
+    async addSurvey(pool, s, source) { const ok = await base.addSurvey(pool, s, source); if (ok) clear(); return ok; },
+    async touchCategories(pool, names) { used(cats, pool, (r) => names.includes(r.name)); await base.touchCategories(pool, names); },
+    async touchSurveys(pool, qs) { used(svs, pool, (r) => qs.includes(r.q)); await base.touchSurveys(pool, qs); },
+  };
+}
+export const cachedPrismaStore = cachedTriviaStore(prismaStore);
 
 export function memoryStore(): TriviaStore & { cats: Map<string, StoredCategory[]>; svs: Map<string, StoredSurvey[]> } {
   const cats = new Map<string, StoredCategory[]>();

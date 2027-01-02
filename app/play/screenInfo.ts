@@ -29,6 +29,8 @@ import type { TurncoatView } from "../topicDraft/formats/turncoat";
 import { tcClock, tcPhase, tcSpeaker } from "./views/turncoatBoard";
 import type { PunchView } from "../topicDraft/formats/punchline";
 import { plClock, plPhase } from "./views/punchBoard";
+import type { TallView } from "../topicDraft/formats/tallorder";
+import { toClock, toPhase } from "./views/tallBoard";
 import type { BluffView } from "../topicDraft/formats/bluff";
 import { sbClock, sbPhase } from "./views/bluffBoard";
 
@@ -97,6 +99,8 @@ export function screenInfo(setup: GameSetup, state: GameState): ScreenInfo {
       return { turn: null, phase: trPhase(state as unknown as TR.TRView) };
     case "degrees":
       return { turn: null, phase: degPhase(state as unknown as DegreesView) };
+    case "tallorder":
+      return { turn: null, phase: toPhase(state as unknown as TallView) };
     case "punchline":
       return { turn: null, phase: plPhase(state as unknown as PunchView) };
     case "bluff":
@@ -167,6 +171,8 @@ export function screenClock(setup: GameSetup, state: GameState): { deadline: num
       return degClock(state as unknown as DegreesView);
     case "turncoat":
       return tcClock(state as unknown as TurncoatView);
+    case "tallorder":
+      return toClock(state as unknown as TallView);
     case "punchline":
       return plClock(state as unknown as PunchView);
     case "bluff":
@@ -281,6 +287,8 @@ export function screenBoard(setup: GameSetup, state: GameState, gone: string[] =
       const s = state as unknown as TR.TRView;
       return { rows: rowsFor(s.players, (p) => own(s.points, p) ?? 0) };
     }
+    case "tallorder":
+      return null; // the towers are the scoreboard
     case "turncoat":
     case "punchline":
     case "bluff":

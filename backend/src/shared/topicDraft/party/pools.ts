@@ -4,7 +4,7 @@
 import type { FormatId } from "../../play/types";
 import { CATALOG_META, getCatalog } from "../catalogs";
 import { OPTION_COUNT } from "../formats/imposter";
-import { TRIVIA_POOLS } from "../trivia";
+import { TRIVIA_POOLS } from "../trivia/pools";
 import { DECKS, deckOf } from "./decks";
 import { INSYNC_DECKS, insyncDeckOf } from "./insyncDecks";
 import { mixTitle } from "./mixTitle";
@@ -17,7 +17,8 @@ import { DODGE_DECK_IDS, dodgeDeckOf } from "../dodge/decks";
 import { VOWEL_TOPICS, vowelTopicTitle } from "./vowelTopics";
 import { TURNCOAT_POOL } from "../turncoat/questions";
 import { PUNCH_POOL } from "../punchline/cards";
-import { BLUFF_POOL } from "../bluff/cards";
+import { TALL_POOL } from "../formats/tallorder";
+import { BLUFF_POOL } from "../bluff/types";
 import { ASK_POOL } from "../imposter/asks";
 
 /** Mind Link's one pool: it has no topic, its words come from the Say Less easy and medium decks. */
@@ -44,6 +45,7 @@ export function poolIdsFor(format: FormatId): string[] {
     case "mindlink": return [MINDLINK_POOL]; // no topic: one fixed word source
     case "turncoat": return [TURNCOAT_POOL]; // no topic: one question bank
     case "punchline": return [PUNCH_POOL]; // no topic: one card bank
+    case "tallorder": return [TALL_POOL]; // no topic: one question deck
     case "bluff": return [BLUFF_POOL]; // no topic: one fact deck
     default: return [];
   }
@@ -63,6 +65,7 @@ export function poolTitleFor(format: FormatId, id: string): string {
     case "mindlink": return id === MINDLINK_POOL ? "Everyday words" : id;
     case "turncoat": return id === TURNCOAT_POOL ? "Everyday dilemmas" : id;
     case "punchline": return id === PUNCH_POOL ? "Classic cards" : id;
+    case "tallorder": return id === TALL_POOL ? "Ten-word questions" : id;
     case "bluff": return id === BLUFF_POOL ? "Strange but true" : id;
     case "imposter": return id === ASK_POOL ? "Questions" : CATALOG_META.find((m) => m.id === id)?.title ?? id;
     case "npat": return id === QUESTIONS_POOL ? "Questions" : id.startsWith("cat:") ? categoryOf(id.slice(4))?.title ?? id : setOf(id)?.title ?? id;

@@ -3,22 +3,8 @@
 // Every fact here must be checked against a source before launch: a wrong truth ruins the round. Ids never change, so a
 // room's history keeps them out of a rematch.
 import { getCatalog } from "../catalogs";
-
-export type BluffCard = {
-  id: string;
-  /** The fact, with "___" where the answer goes. */
-  text: string;
-  answer: string;
-  /** Other ways of writing the truth: a lie matching one of these is refused too. */
-  alts?: string[];
-  /** A number card: lies must be numbers. */
-  num?: boolean;
-  /** Number cards: a lie this close to the truth is refused. Unset means 5% of the truth; 0 means only the exact number. */
-  close?: number;
-};
-
-export const BLUFF_POOL = "classic";
-export const SPORTS_POOL = "nba";
+import { setBluffDecks } from "./source";
+import type { BluffCard } from "./types";
 
 type Row = [text: string, answer: string, alts?: string[]];
 type NumRow = [text: string, answer: number, close?: number];
@@ -132,19 +118,28 @@ export const BLUFF_CARDS: BluffCard[] = [
   ...NUMBERS.map(([text, answer, close], i): BluffCard => ({ id: `sb:n${pad(i + 1)}`, text, answer: String(answer), num: true, ...(close !== undefined ? { close } : {}) })),
 ];
 
-type NbaFacts = { heightIn?: number; from?: number; allStar?: number; peak?: { season?: string; ppg?: number } };
+type NbaFacts = { heightIn?: number; from?: number; to?: number; allStar?: number; peak?: { season?: string; ppg?: number } };
 
-/** Number cards from the NBA catalog's real facts: rookie year, All-Star picks, height, and best-season scoring. */
+/** Our All-Star picks run to the 2023-24 season, so a player still on a team after it may have more by now. */
+const ALL_STAR_TO = 2024;
+/** The last season our scoring numbers cover from start to finish, by the year it started. */
+const LAST_FULL_SEASON = 2024;
+/** Players who spent seasons in the ABA: their first season and All-Star picks here mix both leagues. */
+const ABA = new Set(["julius-erving", "moses-malone", "artis-gilmore", "rick-barry", "george-gervin", "dan-issel", "billy-cunningham", "zelmo-beaty", "cliff-hagan", "bobby-jones", "spencer-haywood", "george-mcginnis", "louie-dampier", "connie-hawkins"]);
+
+/** Number cards from the NBA catalog's real facts: rookie year, All-Star picks, height, and a standout season's scoring. */
 export function sportsCards(): BluffCard[] {
   const out: BluffCard[] = [];
   for (const p of getCatalog("nba")) {
     const f = (p as { facts?: NbaFacts }).facts;
     if (!f) continue;
-    const id = (k: string) => `sb:nba:${p.id}:${k}`;
-    if (f.from) out.push({ id: id("from"), text: `${p.name} played his first NBA season in ___`, answer: String(f.from), num: true, close: 0 });
-    if (f.allStar && f.allStar >= 3) out.push({ id: id("as"), text: `${p.name} was picked for ___ All-Star Games`, answer: String(f.allStar), num: true, close: 0 });
-    if (f.heightIn) out.push({ id: id("ht"), text: `${p.name} is ___ inches tall`, answer: String(f.heightIn), num: true, close: 0 });
-    if (f.peak?.ppg && f.peak.season) out.push({ id: id("ppg"), text: `In ${f.peak.season}, ${p.name} scored ___ points a game`, answer: String(f.peak.ppg), num: true });
+    const id = (k: string) => `sb:nba:${p.id}:${k}`, aba = ABA.has(p.id);
+    if (f.from && !aba) out.push({ id: id("from"), text: `${p.name}'s first NBA season started in ___`, answer: String(f.from), num: true, close: 0 });
+    if (f.allStar && f.allStar >= 3 && !aba && f.to && f.to <= ALL_STAR_TO) out.push({ id: id("as"), text: `${p.name} was picked for ___ All-Star Games`, answer: String(f.allStar), num: true, close: 0 });
+    if (f.heightIn) out.push({ id: id("ht"), text: `${p.name} was listed at ___ inches tall`, answer: String(f.heightIn), num: true, close: 0 });
+    if (f.peak?.ppg && f.peak.ppg >= 10 && Number(f.peak.season?.slice(0, 4)) <= LAST_FULL_SEASON) out.push({ id: id("ppg"), text: `In ${f.peak.season}, ${p.name} scored ___ points a game`, answer: String(f.peak.ppg), num: true });
   }
   return out;
 }
+
+setBluffDecks({ written: BLUFF_CARDS, sports: sportsCards });

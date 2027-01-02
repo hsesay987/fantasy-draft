@@ -1,5 +1,5 @@
 // Stat Bluff's pure helpers for the room screens: the phase line and clock, and what a reveal shows.
-import { FOOL_POINTS, LAUGH_POINTS, phaseMs, TRUTH, TRUTH_POINTS, truthText, type BluffRound, type BluffView } from "../../topicDraft/formats/bluff";
+import { FOOL_POINTS, LAUGH_POINTS, phaseMs, TRUTH, TRUTH_POINTS, truthText, writersOf, type BluffRound, type BluffView } from "../../topicDraft/formats/bluff";
 import { own } from "../../topicDraft/party/own";
 
 export const step = (s: Pick<BluffView, "phase">): string =>
@@ -11,15 +11,19 @@ export const sbPhase = (s: Pick<BluffView, "round" | "total" | "phase" | "done" 
 export const sbClock = (s: Pick<BluffView, "phase" | "phaseAt" | "done">): { deadline: number; total: number } | null =>
   s.done ? null : { deadline: s.phaseAt + phaseMs(s), total: phaseMs(s) };
 
-export type RevealRow = { writer: string | null; text: string; fell: string[]; gained: number; struck: boolean; funniest: boolean };
+export type RevealRow = { writer: string | null; /** Everyone who wrote it; empty for the truth. */ writers: string[]; text: string; fell: string[]; gained: number; struck: boolean; funniest: boolean };
 
 /** Every lie with who wrote it and who fell for it, most fooled first, struck ones after, and the truth last. */
 export function revealRows(r: BluffRound): RevealRow[] {
   const fell = (w: string) => Object.entries(r.picks).filter(([, x]) => x === w).map(([p]) => p);
   const lies = r.order.filter((w) => w !== TRUTH)
-    .map((w) => ({ writer: w, text: own(r.lies, w) ?? "", fell: fell(w), gained: own(r.gained, w) ?? 0, struck: r.struck.includes(w), funniest: r.funniest.includes(w) }))
+    .map((w) => {
+      const funniest = r.funniest.includes(w), fooled = fell(w);
+      // What this lie earned each writer, not what they scored in the round: finding the truth is on the truth's row.
+      return { writer: w, writers: writersOf(r, w), text: own(r.lies, w) ?? "", fell: fooled, gained: (fooled.length * FOOL_POINTS + (funniest ? LAUGH_POINTS : 0)) * r.times, struck: r.struck.includes(w), funniest };
+    })
     .sort((x, y) => Number(x.struck) - Number(y.struck) || y.fell.length - x.fell.length);
-  const truth = { writer: null, text: truthText(r.card), fell: fell(TRUTH), gained: 0, struck: false, funniest: false };
+  const truth = { writer: null, writers: [], text: truthText(r.card), fell: fell(TRUTH), gained: fell(TRUTH).length ? TRUTH_POINTS * r.times : 0, struck: false, funniest: false };
   return r.calledOff ? lies : [...lies, truth];
 }
 

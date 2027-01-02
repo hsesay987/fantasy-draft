@@ -1,5 +1,5 @@
 import type { FormatId } from "./types";
-import { hasTrivia } from "../topicDraft/trivia";
+import { hasTrivia } from "../topicDraft/trivia/pools";
 
 export type CategoryDefaults = {
   teamSize: number;
@@ -265,6 +265,7 @@ export const FORMAT_WHY: Record<FormatId, string> = {
   mindlink: "Type one word that links them all, until the room thinks alike",
   degrees: "Link two people in the fewest steps, all at once",
   turncoat: "Argue your side, and find the one who is faking theirs",
+  tallorder: "Hide words from your partner, and build a tower on every right answer",
   punchline: "Write the funniest answer, then vote for the best one",
   bluff: "Write a believable lie, then find the real fact",
 };

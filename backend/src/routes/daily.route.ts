@@ -1,9 +1,10 @@
 import { Router } from "express";
+import { memoByKey } from "../lib/memo";
 import { captureError } from "../lib/monitoring";
-import { pickProducts, prismaCostStore, type CostProductDto } from "../services/costimation.service";
+import { pickProducts, cachedPrismaCostStore, type CostProductDto } from "../services/costimation.service";
 import {
   ARCHIVE_EPOCH, chainResult, createNpatDailyCap, dayKey, dayNumber, isDailyGame, isResultGame, npatOverlay, npatPlays, npatRescore, npatPuzzle, peckingPuzzle, prismaDailyStore, puzzleFor, recordNpatDaily, statsOf,
-  submitResult, topicFor, type DailyGame, type NpatPuzzle,
+  submitResult, swapResult, topicFor, type DailyGame, type NpatPuzzle, type ResultGame,
 } from "../services/daily.service";
 import { DIG_CATEGORIES } from "../shared/topicDraft/npat/rules";
 import { cachedVerdict } from "../services/npatJudge.instance";
@@ -59,7 +60,7 @@ async function build(game: DailyGame, day: string) {
   if (game === "pecking") return peckingPuzzle(day);
   if (game === "npat") return npatPuzzle(day);
   if (game === "hotair") { const pool = topicFor(game, day); return { pool, surveys: await getFeud(pool, 5, []) }; }
-  return { products: pickFive(await pickProducts(prismaCostStore, { n: 120 })) };
+  return { products: pickFive(await pickProducts(cachedPrismaCostStore, { n: 120 })) };
 }
 
 /** Today's puzzle for a game: the same for everyone, all day. `?day=` opens a past one from the archive, as far back as the player's plan allows. */
@@ -114,6 +115,11 @@ router.post("/:game/result", async (req: AuthedRequest, res) => {
       if (real === null) return res.status(400).json({ error: "That chain doesn't link today's pair" });
       counted = real;
     }
+    if (game === "swap") {
+      const real = swapResult(day, detail);
+      if (real === null) return res.status(400).json({ error: "That ladder doesn't solve today's puzzle" });
+      counted = real;
+    }
     if (puzzle) {
       const store = npatHistory;
       let overlay = {};
@@ -122,6 +128,7 @@ router.post("/:game/result", async (req: AuthedRequest, res) => {
       counted = Math.min(score, (await npatRescore(puzzle, typed, cachedVerdict, overlay)).score);
     }
     const { added, ...result } = await submitResult(prismaDailyStore, { game, day, player, score: counted, detail, userId: req.userId });
+    if (added) scoresCopy.clear(scoresKey(game, day));
     if (added && req.userId) void recordStat(req.userId, { game: isDailyGame(game) ? `daily:${game}` : game, result: "done", score: counted });
     // Player ids are self-issued, so history writes are also capped per IP and day (see createNpatDailyCap).
     if (added && plays.length && npatCap.allow(req.ip ?? "anon", day)) await recordNpatDaily(npatHistory, day, player, plays);
@@ -132,6 +139,10 @@ router.post("/:game/result", async (req: AuthedRequest, res) => {
   }
 });
 
+/** Each day's scores, read once per 30 s however many players open the stats; a new result clears its day. */
+const scoresCopy = memoByKey((key) => { const [game, day] = JSON.parse(key) as [ResultGame, string]; return prismaDailyStore.scores(game, day); }, 30_000, { max: 100 });
+const scoresKey = (game: string, day: string) => JSON.stringify([game, day]);
+
 /** The day's stats, for a player who already played. */
 router.get("/:game/stats", async (req, res) => {
   const game = req.params.game;
@@ -139,7 +150,7 @@ router.get("/:game/stats", async (req, res) => {
   const day = typeof req.query.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.day) ? req.query.day : dayKey();
   const score = req.query.score != null ? Number(req.query.score) : undefined;
   try {
-    res.json({ day, stats: statsOf(await prismaDailyStore.scores(game, day), score != null && score >= 0 && score <= 1 ? score : undefined) });
+    res.json({ day, stats: statsOf(await scoresCopy(scoresKey(game, day)), score != null && score >= 0 && score <= 1 ? score : undefined) });
   } catch (e) {
     captureError(e, { where: "daily_stats", game });
     res.status(500).json({ error: "Couldn't load stats" });

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { BLUFF_CARDS, sportsCards, type BluffCard } from "../bluff/cards";
+import { BLUFF_CARDS, sportsCards } from "../bluff/cards";
+import { bluffDecks } from "../bluff/source";
+import type { BluffCard } from "../bluff/types";
+import { getCatalog } from "../catalogs";
+import { revealRows } from "../../play/views/bluffBoard";
 import * as SB from "./bluff";
 
 const W = (n: number): BluffCard => ({ id: `sb:w${n}`, text: `Fact ${n} is ___`, answer: "unicorn", alts: ["a horse with a horn"] });
@@ -29,6 +33,32 @@ describe("Stat Bluff cards", () => {
     expect(cards.length).toBeGreaterThan(100);
     expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
     expect(cards.every((c) => c.num && c.text.includes("___") && Number.isFinite(Number(c.answer)))).toBe(true);
+  });
+
+  it("gives every written fact a source, and only hands the deck to the server", () => {
+    for (const c of BLUFF_CARDS) expect(c.src, c.text).toMatch(/^https:\/\/\S+$/);
+    expect(bluffDecks().written).toBe(BLUFF_CARDS);
+  });
+
+  it("names each NBA season by the year it started, the way the source does", () => {
+    const card = (id: string) => sportsCards().find((c) => c.id === `sb:nba:${id}`);
+    expect(card("michael-jordan:ppg")).toMatchObject({ text: "In 1986-87, Michael Jordan scored ___ points a game", answer: "37.1" });
+    expect(card("lebron-james:ppg")).toMatchObject({ text: "In 2007-08, LeBron James scored ___ points a game", answer: "30" });
+    // A best season can't come before a player's first, and no season in the data has started later than 2025-26.
+    for (const p of getCatalog("nba")) {
+      const f = (p as { facts?: { from?: number; peak?: { season: string } } }).facts!, y = Number(f.peak!.season.slice(0, 4));
+      expect(y, p.name).toBeGreaterThanOrEqual(f.from!);
+      expect(y, p.name).toBeLessThanOrEqual(2025);
+    }
+  });
+
+  it("leaves out NBA numbers that can change or that mix in the ABA", () => {
+    const ids = new Set(sportsCards().map((c) => c.id));
+    expect(ids.has("sb:nba:lebron-james:as")).toBe(false); // still playing
+    expect(ids.has("sb:nba:luka-doncic:ppg")).toBe(false); // from a season that wasn't over
+    expect(ids.has("sb:nba:julius-erving:from")).toBe(false); // ABA first
+    expect(ids.has("sb:nba:julius-erving:as")).toBe(false);
+    expect(ids.has("sb:nba:michael-jordan:as")).toBe(true);
   });
 });
 
@@ -127,5 +157,30 @@ describe("Stat Bluff", () => {
     let t = lieAll(start(1), ["Ann", "Bo", "Cy"]);
     t = SB.settle(t, ["Di"], 1);
     expect(t.phase).toBe("pick");
+  });
+
+  it("shows a lie two players wrote once, and scores both of them", () => {
+    let s = SB.write(SB.write(SB.write(SB.write(start(2), "Ann", "Dragon"), "Bo", "the dragon!"), "Cy", "goose"), "Di", "moose");
+    s = SB.settle(s, [], 1);
+    expect(s.order).toHaveLength(4);
+    const dragon = at(s, "Ann");
+    expect(s.twins).toEqual({ Ann: ["Bo"] });
+    expect(SB.redactFor(s, "Bo").mineAt).toBe(dragon);
+    expect(SB.redactFor(s, "Bo")).not.toHaveProperty("twins");
+    expect(SB.pick(s, "Bo", dragon)).toBe(s);
+    s = SB.pick(SB.pick(SB.pick(SB.pick(s, "Ann", truthAt(s)), "Bo", at(s, "Cy")), "Cy", dragon), "Di", dragon);
+    s = SB.settle(s, [], 2);
+    expect(s.points).toEqual({ Ann: 4, Bo: 2, Cy: 1, Di: 0 });
+    expect(SB.laugh(s, "Bo", dragon)).toBe(s);
+    s = SB.next(SB.laugh(s, "Cy", dragon), 3);
+    expect(s.points).toMatchObject({ Ann: 5, Bo: 3 });
+    const row = revealRows(s.history[0]!)[0]!;
+    expect(row.writers).toEqual(["Ann", "Bo"]);
+    expect(row.gained).toBe(3); // two fooled and the laugh, not Ann's points for finding the truth
+  });
+
+  it("calls a round off when everyone wrote the same lie", () => {
+    const s = SB.settle(["Ann", "Bo", "Cy", "Di"].reduce((x, p) => SB.write(x, p, "Dragon"), start(1)), [], 1);
+    expect(s.history[0]!.calledOff).toBe(true);
   });
 });

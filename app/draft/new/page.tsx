@@ -1,6 +1,7 @@
 // app/draft/new/page.tsx
 "use client";
 
+import { identityHeaders } from "@/app/lib/plan";
 import { useRouter, useSearchParams } from "next/navigation";
 import { unlocked } from "../../topicDraft/plans";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -551,7 +552,7 @@ export default function NewDraftPage() {
 
       const res = await fetch(`${API_URL}/drafts`, {
         method: "POST",
-        headers,
+        headers: { ...identityHeaders(), ...headers },
         body: JSON.stringify({
           league,
           mode,
@@ -1632,7 +1633,7 @@ function CartoonDraftBuilder({
 
       const res = await fetch(`${API_URL}/drafts`, {
         method: "POST",
-        headers,
+        headers: { ...identityHeaders(), ...headers },
         body: JSON.stringify({
           league: "CARTOON",
           mode,

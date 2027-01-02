@@ -122,12 +122,12 @@ function Reveal({ s, r, me, seated, onLaugh }: { s: View; r: BluffRound; me: str
           <ol className="pl-results sb-results">
             {revealRows(r).map((row) => {
               const at = r.order.indexOf(row.writer ?? TRUTH);
-              const canLaugh = seated && row.writer !== null && row.writer !== me && !row.struck;
+              const canLaugh = seated && row.writer !== null && !row.writers.includes(me) && !row.struck;
               return (
-                <li key={row.writer ?? "truth"} className={`${row.writer === null ? "truth" : ""} ${row.struck ? "struck" : ""} ${row.writer === me ? "me" : ""} ${row.funniest ? "top" : ""}`}>
+                <li key={row.writer ?? "truth"} className={`${row.writer === null ? "truth" : ""} ${row.struck ? "struck" : ""} ${row.writers.includes(me) ? "me" : ""} ${row.funniest ? "top" : ""}`}>
                   <span className="t">{row.struck ? "Struck out by the host" : row.text}</span>
                   <span className="by">
-                    {row.writer === null ? "THE TRUTH" : `${row.writer}${row.writer === me ? " (you)" : ""}'s lie`}
+                    {row.writer === null ? "THE TRUTH" : `${andList(row.writers.map((w) => (w === me ? `${w} (you)` : w)))}'s lie`}
                     {" · "}{row.fell.length ? `${row.writer === null ? "found by" : "fooled"} ${andList(row.fell)}` : row.writer === null ? "nobody found it" : "fooled nobody"}
                   </span>
                   {row.gained > 0 && <b>+{row.gained}</b>}
@@ -179,7 +179,7 @@ export function StatBluffResults({ ctl, onAgain, onRematch }: { ctl: GameCtl; on
           <section className="px-box dg-card" aria-label="Best lies">
             <p className="dg-eyebrow">The best lies</p>
             <ol className="pl-best">
-              {best.map((b, i) => <li key={i}><span>{b.fact}</span><b>“{b.text}”</b><span>{b.writer}{b.fell.length ? ` fooled ${b.fell.length}` : ""}{b.funniest ? " · funniest" : ""}</span></li>)}
+              {best.map((b, i) => <li key={i}><span>{b.fact}</span><b>“{b.text}”</b><span>{andList(b.writers)}{b.fell.length ? ` fooled ${b.fell.length}` : ""}{b.funniest ? " · funniest" : ""}</span></li>)}
             </ol>
           </section>
         )}

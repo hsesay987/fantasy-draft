@@ -7,11 +7,11 @@ import { PixelButton, PixelShell } from "../../components/pixel/PixelUI";
 import { Sprite } from "../../components/pixel/Sprite";
 import { WorldScene } from "../../components/pixel/WorldScene";
 import { useSound } from "../../components/SoundProvider";
-import { LeaveGame, PartyActions, PartyClock } from "./partyBits";
+import { LeaveGame, PartyActions, PartyClock, PartyDrinks } from "./partyBits";
 import { has, own } from "../../topicDraft/party/own";
 import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
-import { BallDrinks, ENVELOPE, MaskedPlayer, SCENE, Unmasked, VotePanel, VoteResults } from "./ballBits";
+import { ENVELOPE, MaskedPlayer, SCENE, Unmasked, VotePanel, VoteResults } from "./ballBits";
 
 const shown = (a: string | undefined) => (a ? a : "no answer");
 
@@ -148,7 +148,7 @@ export function ImposterAskView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
 
         {s.phase === "vote" && <VotePanel s={s} ctl={ctl} />}
 
-        <BallDrinks s={s} />
+        <PartyDrinks s={s} />
         {ctl.leave && <LeaveGame onLeave={ctl.leave} />}
       </div>
     </PixelShell>
@@ -176,7 +176,7 @@ export function ImposterAskResults({ setup, ctl, onAgain, onRematch }: { setup: 
         })}
         <VoteResults s={s} setup={setup} me={ctl.me} />
         <PartyActions onAgain={onAgain} onRematch={onRematch} />
-        <BallDrinks s={s} />
+        <PartyDrinks s={s} />
       </div>
     </PixelShell>
   );

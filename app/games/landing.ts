@@ -112,6 +112,13 @@ export const LANDINGS: Landing[] = [
     aka: ["six degrees of separation game", "NBA teammates game", "NFL teammates game", "soccer teammates game", "connect two actors", "TV co-stars game"],
   },
   {
+    slug: "letter-swap", ids: ["letterswap"], seoTitle: "Letter Swap: A Free Daily Word Ladder",
+    description: "Turn one word into another by changing one letter at a time. Every step must be a real word. A free word ladder every day, plus unlimited practice.",
+    about: ["Letter Swap gives you a start word and a target, both four letters long. Change one letter at a time, and make a real word every time, until one becomes the other.", "Your steps are scored against the best possible. Everyone gets the same puzzle each day, so you can compare, keep a streak and share your result without giving the words away."],
+    how: ["Pick a tile on the board, then the letter to put there.", "Every step must be a real word you haven't used yet.", "Reach the target in as few steps as you can. Going back is free."],
+    aka: ["word ladder", "daily word ladder", "change one letter game", "doublets"],
+  },
+  {
     slug: "costimation", ids: ["costimation"], seoTitle: "Costimation: Guess the Price of Real Products",
     description: "Guess what real grocery products cost. Close guesses fly your ship further. A free daily price guessing game with real prices from Open Prices.",
     about: ["Costimation shows a real product and asks what it costs. Prices come from Open Prices, recorded by real shoppers.", "The closer your guess, the further your ship flies. A new set of products comes every day, the same for everyone."],
@@ -190,6 +197,12 @@ export const LANDINGS: Landing[] = [
     about: ["Turncoat starts with an everyday question, like whether to tell a friend their band is awful. Everyone secretly picks a side, then one player's phone tells them to argue the other one.", "Each player gets 20 seconds to make their case, then the room argues it out and votes for the turncoat. Spot them for 2 points, or fool everyone for 3."],
     aka: ["debate party game", "bluffing argument game", "who is lying game"],
   },  {
+    slug: "tall-order", ids: ["tallorder"], seoTitle: "Tall Order: Hide Words and Trust Your Partner",
+    description: "Hide words from a question and hope your partner can still answer it. Every hidden word is a floor on your tower. Free party game for 2 to 12.",
+    about: ["Tall Order is played in pairs. One partner sees a ten-word question with its answer and hides as many words as they dare. The other has to answer from whatever is left.", "Every hidden word is a floor. A right answer adds them all to your tower, and a wrong one knocks them off. Everyone plays the same question at once, so at the reveal you see who gambled the most."],
+    how: ["Pair up. One of you builds and the other guesses, and you swap every round.", "The Builder taps words to hide. The Guesser answers from the words still showing.", "First tower to 30 floors wins. With just two players, reach 30 within 8 rounds."],
+    aka: ["partner trivia game", "hidden words question game", "party game for couples"],
+  }, {
     slug: "punch-line", ids: ["punchline"], seoTitle: "Punch Line: The Party Game Where Everyone Writes the Joke",
     description: "Everyone writes the funniest answer to a card, then votes for the best one without knowing who wrote it. Free party game for 3 to 12 players.",
     about: ["Punch Line deals a card, like the worst thing to hear from your pilot. Everyone writes an answer on their phone, then all the answers show up with no names on them.", "Vote for your favourite, but never your own. Every vote is a point and the room's top answer earns 2 more. Every third card asks about the people in the room instead."],

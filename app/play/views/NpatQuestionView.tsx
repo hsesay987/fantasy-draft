@@ -17,7 +17,7 @@ import type { GameCtl } from "../useGame";
 import type { GameSetup } from "../types";
 import { AskDesk, TvAsk } from "./NpatDigView";
 import { digRanked } from "./npatDigBoard";
-import { canMoveOn, DrinkCard, LeaveGame, PartyActions, PartyClock, WaterLine } from "./partyBits";
+import { canMoveOn, LeaveGame, PartyActions, PartyClock, PartyDrinks } from "./partyBits";
 
 const scored = (a: DigAnswer | undefined) => !!a && (a.status === "ok" || a.status === "ai-ok");
 
@@ -90,8 +90,7 @@ export function NpatQuestionView({ ctl }: { setup: GameSetup; ctl: GameCtl }) {
           </PixelButton>
         )}
 
-        {s.drinks && <WaterLine />}
-        {s.drinks && s.phase !== "ask" && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} card={s.phase !== "ask"} />
         {seated && ctl.leave && <LeaveGame onLeave={ctl.leave} />}
       </div>
     </PixelShell>
@@ -210,8 +209,7 @@ export function NpatQuestionResults({ ctl, onAgain, onRematch }: { setup: GameSe
         <Scores s={s} me={ctl.me} />
         <Rounds s={s} />
         <PartyActions onAgain={onAgain} onRematch={onRematch} />
-        {s.drinks && <WaterLine />}
-        {s.drinks && <DrinkCard calls={s.drinks.calls} seq={s.drinks.seq} game={s.startedAt} names={s.players} />}
+        <PartyDrinks s={s} />
       </div>
     </PixelShell>
   );

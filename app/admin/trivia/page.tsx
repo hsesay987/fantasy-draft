@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ShieldOff } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
-import { TRIVIA_POOLS } from "../../topicDraft/trivia";
+import { TRIVIA_POOLS } from "../../topicDraft/trivia/pools";
 import { ItemSort, LabelManager, LEVELS, type Label } from "./Sorting";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";

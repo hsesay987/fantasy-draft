@@ -236,12 +236,14 @@ export async function webhook(req: Request, res: Response) {
   const sig = req.headers["stripe-signature"];
   if (!sig) return res.status(400).send("Missing signature");
 
+  // Without the secret a signature proves nothing: anyone can sign with an empty key.
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!webhookSecret) return res.status(503).json({ error: "Stripe webhook not configured" });
   let event: Stripe.Event;
 
   try {
     const rawBody = (req as any).rawBody || req.body;
-    event = stripe!.webhooks.constructEvent(rawBody, sig, webhookSecret || "");
+    event = stripe!.webhooks.constructEvent(rawBody, sig, webhookSecret);
   } catch (err: any) {
     console.error("Webhook signature verification failed", err.message);
     return res.status(400).send(`Webhook Error: ${err.message}`);

@@ -6,9 +6,10 @@ import { newSeed, shuffle } from "../shared/topicDraft/rng";
 import { poolsOf } from "../shared/play/types";
 import { normalizeClue } from "../shared/topicDraft/party/clueText";
 import { cleanAnswer, MAX_ANSWER } from "../shared/topicDraft/formats/punchline";
+import { cleanGuess, MAX_GUESS } from "../shared/topicDraft/formats/tallorder";
 import { cleanLie, MAX_LIE } from "../shared/topicDraft/formats/bluff";
 import { BANK_CATEGORIES } from "../shared/topicDraft/formats/toprung";
-import { sanitizeSetup, act, backToLobby, createRoom, getRoom, isHost, joinRoom, leaveRoom, needsQuiz, seatFor, seenIn, seenSeat, setGame, setScreen, setStatLink, snapshot, startRoom, startTournament, endTournament, hostToken, kickSeat, handHost, endGame, publicRooms, seatInfo, setListing, shouldAutoStart, roomHostInfo, type Joiner } from "../services/playRooms";
+import { PRIVATE_FORMATS, sanitizeSetup, act, backToLobby, createRoom, getRoom, isHost, joinRoom, leaveRoom, needsQuiz, seatFor, seenIn, seenSeat, setGame, setScreen, setStatLink, snapshot, startRoom, startTournament, endTournament, hostToken, kickSeat, handHost, endGame, publicRooms, seatInfo, setListing, shouldAutoStart, roomHostInfo, type Joiner } from "../services/playRooms";
 import crypto from "crypto";
 import * as Match from "../services/matchmaking";
 import prisma from "../lib/prisma";
@@ -194,6 +195,8 @@ router.post("/match", matches, async (req, res) => {
   const raw = req.body?.setup;
   const clean = raw ? sanitizeSetup(raw) : null;
   if (!clean) return res.status(400).json({ error: "Pick a game first." });
+  const friendsOnly = PRIVATE_FORMATS[clean.format];
+  if (friendsOnly) return res.status(400).json({ error: friendsOnly });
   const who = await joinerOf(req);
   const name = (who.username ?? String(req.body?.name ?? "")).trim().slice(0, 20);
   if (!name) return res.status(400).json({ error: "Type a name to play as." });
@@ -420,6 +423,13 @@ router.post("/:code/action", async (req, res) => {
     const text = req.body.action.text;
     if (typeof text !== "string" || text.length > 60) return res.status(400).json({ ok: false, error: "Invalid answer" });
     const mod = await moderate([normalizeClue(text)]);
+    if (!mod.ok) return res.status(400).json({ ok: false, error: mod.reason });
+  }
+  // Tall Order answers are shown to the whole room at the reveal.
+  if (req.body?.action?.type === "guess" && room.setup?.format === "tallorder") {
+    const text = req.body.action.text;
+    if (typeof text !== "string" || text.length > MAX_GUESS * 2) return res.status(400).json({ ok: false, error: "That answer is too long" });
+    const mod = await moderate([cleanGuess(text)]);
     if (!mod.ok) return res.status(400).json({ ok: false, error: mod.reason });
   }
   // Punch Line answers are shown to the whole room.

@@ -28,6 +28,7 @@ import { useSound } from "../components/SoundProvider";
 import { track } from "../lib/analytics";
 import { saveSeen } from "../lib/seenTrivia";
 import type { GameSetup } from "./types";
+import { loadTriviaBank, needsTriviaBank } from "./triviaBank";
 import { useLocalGame, type GameCtl } from "./useGame";
 import { PauseLayer } from "./views/PauseLayer";
 import { ScreenFrame } from "./views/ScreenFrame";
@@ -81,6 +82,8 @@ const TopRungRoomView = dynamic(() => import("./views/TopRungRoomView").then((m)
 const TurncoatResults = dynamic(() => import("./views/TurncoatView").then((m) => m.TurncoatResults));
 const TurncoatView = dynamic(() => import("./views/TurncoatView").then((m) => m.TurncoatView));
 const PunchLineResults = dynamic(() => import("./views/PunchLineView").then((m) => m.PunchLineResults));
+const TallOrderResults = dynamic(() => import("./views/TallOrderView").then((m) => m.TallOrderResults));
+const TallOrderView = dynamic(() => import("./views/TallOrderView").then((m) => m.TallOrderView));
 const PunchLineView = dynamic(() => import("./views/PunchLineView").then((m) => m.PunchLineView));
 const StatBluffResults = dynamic(() => import("./views/StatBluffView").then((m) => m.StatBluffResults));
 const StatBluffView = dynamic(() => import("./views/StatBluffView").then((m) => m.StatBluffView));
@@ -199,6 +202,7 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
   if (done && setup.format === "toprung") return <TopRungRoomResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "degrees") return <DegreesResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "turncoat") return <TurncoatResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
+  if (done && setup.format === "tallorder") return <TallOrderResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "punchline") return <PunchLineResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "bluff") return <StatBluffResults ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
   if (done && setup.format === "mindlink") return <MindLinkResults setup={setup} ctl={ctl} onAgain={onNew} onRematch={onRematch} />;
@@ -279,6 +283,8 @@ function GameView({ setup, ctl, serverVerdict, serverStory, onNew, onRematch }: 
       return <DegreesView ctl={ctl} />;
     case "turncoat":
       return <TurncoatView ctl={ctl} />;
+    case "tallorder":
+      return <TallOrderView ctl={ctl} />;
     case "punchline":
       return <PunchLineView ctl={ctl} />;
     case "bluff":
@@ -324,7 +330,11 @@ export default function GameScreen() {
 
   useEffect(() => {
     const s = loadSetup();
-    setSetup(s && s.format === format ? s : null);
+    if (!s || s.format !== format) return setSetup(null);
+    if (!needsTriviaBank(s)) return setSetup(s);
+    let live = true;
+    loadTriviaBank().then(() => { if (live) setSetup(s); }, () => { if (live) setSetup(null); });
+    return () => { live = false; };
   }, [format]);
   useEffect(() => {
     if (setup === null) router.replace(`/play/${format}`);
