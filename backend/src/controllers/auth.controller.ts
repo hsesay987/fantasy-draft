@@ -4,6 +4,8 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import prisma from "../lib/prisma";
+import { jwtSecret } from "../lib/jwtSecret";
+import { endSessionsBefore, sessionCut, TOKEN_DAYS } from "../lib/sessions";
 import { sendVerificationEmail, sendPasswordResetEmail } from "../lib/email";
 import { OAuth2Client } from "google-auth-library";
 import { available, setUsername } from "../services/username.service";
@@ -13,7 +15,7 @@ import { checkUsername } from "../shared/topicDraft/username";
 import { Prisma, type User } from "@prisma/client";
 import { cleanAvatar } from "../shared/topicDraft/avatar";
 
-const JWT_SECRET = process.env.JWT_SECRET || "dev-secret";
+const JWT_SECRET = jwtSecret();
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 
@@ -27,8 +29,12 @@ const PROFILE = {
 const accountOf = ({ id, email, name, emailVerified, isAdmin, isOwner, username, isFounder, subscriptionTier, subscriptionEnds }: User) =>
   ({ id, email, name, emailVerified, isAdmin, isOwner, username, isFounder, subscriptionTier, subscriptionEnds });
 
+/** Same rule as changing a password; also turns away values that are not text. */
+const goodPassword = (p: unknown): p is string => typeof p === "string" && p.length >= 6;
+const SHORT_PASSWORD = "Password must be at least 6 characters.";
+
 function signToken(userId: string) {
-  return jwt.sign({ userId }, JWT_SECRET, { expiresIn: "7d" });
+  return jwt.sign({ userId }, JWT_SECRET, { expiresIn: `${TOKEN_DAYS}d` });
 }
 
 async function createVerificationToken(userId: string) {
@@ -50,6 +56,8 @@ async function createVerificationToken(userId: string) {
 
 export async function signup(req: Request, res: Response) {
   const { email, password, name } = req.body;
+  if (typeof email !== "string" || !email) return res.status(400).json({ error: "Email is required" });
+  if (!goodPassword(password)) return res.status(400).json({ error: SHORT_PASSWORD });
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) return res.status(400).json({ error: "Email already in use" });
@@ -206,6 +214,8 @@ export async function forgotPassword(req: Request, res: Response) {
 
 export async function resetPassword(req: Request, res: Response) {
   const { token, password } = req.body;
+  if (typeof token !== "string" || !token) return res.status(400).json({ error: "Invalid or expired token" });
+  if (!goodPassword(password)) return res.status(400).json({ error: SHORT_PASSWORD });
 
   const record = await prisma.passwordResetToken.findUnique({
     where: { token },
@@ -221,10 +231,12 @@ export async function resetPassword(req: Request, res: Response) {
 
   const hash = await bcrypt.hash(password, 10);
 
+  const cut = sessionCut();
   await prisma.user.update({
     where: { id: record.userId },
-    data: { passwordHash: hash },
+    data: { passwordHash: hash, sessionsFrom: cut },
   });
+  endSessionsBefore(record.userId, cut);
 
   await prisma.passwordResetToken.deleteMany({
     where: { userId: record.userId },
@@ -252,6 +264,8 @@ export async function googleAuth(req: Request, res: Response) {
   const payload = ticket.getPayload();
   if (!payload?.email)
     return res.status(400).json({ error: "Invalid Google token" });
+  if (!payload.email_verified)
+    return res.status(400).json({ error: "Verify your email with Google first." });
 
   let user = await prisma.user.findUnique({ where: { email: payload.email } });
 
@@ -272,10 +286,14 @@ export async function googleAuth(req: Request, res: Response) {
   } else if (user.bannedAt) {
     return res.status(403).json({ error: "This account has been banned." });
   } else if (!user.emailVerified) {
+    // Whoever made this account never proved they own the email, and Google just did prove it. Drop the old password
+    // and links, or a stranger who signed up with this email first could still get in.
     user = await prisma.user.update({
       where: { id: user.id },
-      data: { emailVerified: true },
+      data: { emailVerified: true, passwordHash: null },
     });
+    await prisma.verificationToken.deleteMany({ where: { userId: user.id } });
+    await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
   }
 
   const token = signToken(user.id);
@@ -351,7 +369,7 @@ export async function changePassword(
   const { currentPassword, newPassword } = req.body;
 
   if (!req.userId) return res.status(401).json({ error: "Unauthorized" });
-  if (!newPassword || newPassword.length < 6) {
+  if (!goodPassword(newPassword)) {
     return res
       .status(400)
       .json({ error: "New password must be at least 6 characters." });
@@ -372,14 +390,17 @@ export async function changePassword(
 
   const newHash = await bcrypt.hash(newPassword, 10);
 
+  const cut = sessionCut();
   await prisma.user.update({
     where: { id: user.id },
-    data: { passwordHash: newHash },
+    data: { passwordHash: newHash, sessionsFrom: cut },
   });
+  endSessionsBefore(user.id, cut);
 
   await prisma.passwordResetToken.deleteMany({ where: { userId: user.id } });
 
-  res.json({ message: "Password updated." });
+  // Other devices are signed out; this one gets a new token.
+  res.json({ message: "Password updated.", token: signToken(user.id) });
 }
 
 /** GET /auth/username?u= : whether a username is free (the signed-in player's own name counts as free). */

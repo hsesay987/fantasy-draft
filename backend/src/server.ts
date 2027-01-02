@@ -32,6 +32,7 @@ import rankingsRoutes from "./routes/rankings.route";
 import { refresh as refreshStats } from "./services/statTuning.service";
 import { prismaStatStore } from "./services/statTuning.store";
 import { setBanned } from "./lib/bans";
+import { endSessionsBefore, TOKEN_DAYS } from "./lib/sessions";
 import { refresher } from "./lib/freshness";
 import prisma from "./lib/prisma";
 import { setRoomJudge, setNpatHistory, setNpatJudge, setResultSink, startTicker } from "./services/playRooms";
@@ -47,6 +48,15 @@ const app = express();
 
 // Behind the Fly proxy: trust one hop so req.ip is the real client, not the proxy (per-IP limits depend on it).
 app.set("trust proxy", 1);
+
+app.disable("x-powered-by");
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("Strict-Transport-Security", "max-age=31536000");
+  next();
+});
 
 const PORT = Number(process.env.PORT) || 4000;
 const corsOrigin = process.env.CORS_ORIGIN || "https://toppic.io";
@@ -86,9 +96,15 @@ app.get("/health", (_req, res) => {
 // minute, never on a timer: an idle server sends the database no queries, so Neon can sleep (see lib/freshness.ts).
 const freshStats = refresher(() => refreshStats(prismaStatStore), 2 * 60_000);
 const freshBans = refresher(async () => setBanned((await prisma.user.findMany({ where: { bannedAt: { not: null } }, select: { id: true } })).map((u) => u.id)), 60_000);
+// Password changes of the last week; older ones don't matter, because tokens from before them have run out.
+const freshSessions = refresher(async () => {
+  const since = new Date(Date.now() - TOKEN_DAYS * 86_400_000);
+  for (const u of await prisma.user.findMany({ where: { sessionsFrom: { gt: since } }, select: { id: true, sessionsFrom: true } })) endSessionsBefore(u.id, u.sessionsFrom!);
+}, 60_000);
 void freshStats();
 void freshBans();
-app.use((_req, _res, next) => { void freshStats(); void freshBans(); next(); });
+void freshSessions();
+app.use((_req, _res, next) => { void freshStats(); void freshBans(); void freshSessions(); next(); });
 
 app.use(authOptional);
 
