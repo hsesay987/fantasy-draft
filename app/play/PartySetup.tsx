@@ -30,6 +30,7 @@ import { nameIn } from "../sixdegrees/ChainBoard";
 import { OwnPair, PairSettings } from "../sixdegrees/PairSettings";
 import { Stepper } from "./setupParts";
 import { PartnerPicker } from "./PartnerPicker";
+import { pairName } from "./views/tallBoard";
 import { TeamPicker } from "./TeamPicker";
 import { startPools, topicOptions } from "./topicOptions";
 import { compactTeams, splitTeams, type TeamMap } from "./teamMoves";
@@ -285,8 +286,8 @@ export function PartySetup({ format, room, seats = [], onSetup }: { format: "imp
           </Panel>
         </>
       ) : format === "tallorder" ? (
-        <Panel title="Partners" hint={seats.length < 3 ? `You two build one tower. Reach ${TO_TARGET} floors within ${TO_DUO} rounds.` : `One partner hides words, the other answers, and you swap every round. First tower to ${TO_TARGET} floors wins. 2 to 12 can play.`}>
-          {seats.length < 2 ? <p className="text-sm text-muted-foreground">Partners show up here once someone joins.</p> : seats.length < 4 ? <p className="text-sm">{seats.join(" and ")} play together.</p> : <PartnerPicker players={seats} map={partnerMap} onChange={setPartnerMap} />}
+        <Panel title="Partners" hint={seats.length < 4 ? `You all build one tower together: one hides words, the others answer, and you swap every round. Reach ${TO_TARGET} floors within ${TO_DUO} rounds.` : `One partner hides words, the other answers, and you swap every round. First tower to ${TO_TARGET} floors wins. 2 to 12 can play.`}>
+          {seats.length < 2 ? <p className="text-sm text-muted-foreground">Partners show up here once someone joins.</p> : seats.length < 4 ? <p className="text-sm">{pairName(seats)} play as one team.</p> : <PartnerPicker players={seats} map={partnerMap} onChange={setPartnerMap} />}
         </Panel>
       ) : format === "punchline" ? (
         <Panel title="Rounds" hint={`A new card each round, and every third one is about the people in the room. About ${Math.max(1, Math.round((plRounds * 100) / 60))} minutes. 3 to 12 can play. Answers have no names on them until the round ends, and the host can strike one out.`}>

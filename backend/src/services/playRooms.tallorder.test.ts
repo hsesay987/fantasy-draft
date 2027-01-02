@@ -2,8 +2,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./judge.service", () => ({ judge: vi.fn(() => new Promise(() => {})) }));
 
-import { _rooms, act, createRoom, joinRoom, leaveRoom, publicRooms, sanitizeSetup, setListing, snapshot, startRoom, TALL_PRIVATE } from "./playRooms";
+import { _rooms, act, createRoom, joinRoom, leaveRoom, PUNCH_PRIVATE, publicRooms, sanitizeSetup, setGame, setListing, snapshot, startRoom, TALL_PRIVATE } from "./playRooms";
 import * as T from "../shared/topicDraft/formats/tallorder";
+import { setTallDeck } from "../shared/topicDraft/tallorder/source";
+
+// Made-up words: the secrecy tests search everything a phone is sent, and real ones ("first", "players") turn up there anyway.
+setTallDeck(Array.from({ length: 20 }, (_, i) => {
+  const k = "abcdefghijklmnopqrst"[i]!;
+  return { id: `to:${i}`, q: `${"zorb quiv blick framp snoot glarn twizz plonk drubb".split(" ").map((w) => w + k + "x").join(" ")} vexx${k}?`, answers: [`Wumpus${k}${k}`], src: "https://example.com" };
+}));
 
 type Made = Extract<ReturnType<typeof createRoom>, { room: unknown }>;
 type Room = Made["room"];
@@ -39,6 +46,22 @@ describe("Tall Order rooms", () => {
     expect(publicRooms({ mature: false })).toEqual([]);
   });
 
+  it("can't be picked in a room of strangers the matchmaker made", () => {
+    const made = createRoom({ format: "sayless", pool: "easy", opts: {} }, "Ann") as Made;
+    made.room.matched = true;
+    expect(setGame(made.room, made.seat.token, setup())).toEqual({ error: TALL_PRIVATE });
+    expect(setGame(made.room, made.seat.token, { format: "punchline", pool: "classic", opts: {} })).toEqual({ error: PUNCH_PRIVATE });
+    made.room.matched = false;
+    expect(setGame(made.room, made.seat.token, setup())).toEqual({ ok: true });
+  });
+
+  it("limits how fast a Builder can change their mind", () => {
+    const { r, toks } = running(["Ann", "Bo"]);
+    const sent = Array.from({ length: 12 }, (_, i) => act(r, toks.Ann!, { type: "hide", cells: [i % 9] }));
+    expect(sent.filter((x) => x.ok)).toHaveLength(10);
+    expect(sent.at(-1)).toEqual({ ok: false, error: "Slow down" });
+  });
+
   it("plays the host's pairs through a round", () => {
     const { r, toks } = running(FOUR, { teamMap: { Ann: 0, Di: 0, Bo: 1, Cy: 1 } });
     expect(state(r).teams).toEqual([["Ann", "Di"], ["Bo", "Cy"]]);
@@ -58,7 +81,7 @@ describe("Tall Order rooms", () => {
   it("sends a Guesser and a watcher nothing they could look up", () => {
     const { r, toks } = running();
     const words = state(r).cards[0]!.q.replace("?", "").split(" ");
-    const hidden = (text: string, cells: number[]) => cells.map((i) => words[i]!).filter((w) => w.length > 4 && text.includes(w));
+    const hidden = (text: string, cells: number[]) => cells.map((i) => words[i]!).filter((w) => text.includes(w));
     const all = words.map((_, i) => i);
     for (const t of [toks.Bo!, toks.Di!, null]) {
       const text = JSON.stringify(snapshot(r, t));
@@ -70,7 +93,8 @@ describe("Tall Order rooms", () => {
     const text = JSON.stringify(snapshot(r, toks.Bo!));
     expect(text).not.toContain(answer(r));
     expect(text).not.toContain(state(r).cards[0]!.q);
-    expect(hidden(text, [1, 2, 3]).filter((w) => ![0, 4, 5, 6, 7, 8, 9].some((i) => words[i]!.includes(w)))).toEqual([]);
+    expect(hidden(text, [1, 2, 3])).toEqual([]);
+    expect(hidden(text, [0, 4, 5, 6, 7, 8, 9])).toHaveLength(7);
     expect(view(r, toks.Bo!).shown!.filter((w) => w === null)).toHaveLength(3);
     expect(view(r, toks.Ann!).answer).toBe(answer(r));
   });

@@ -45,4 +45,24 @@ describe("Tall Order questions", () => {
     }
     expect(mixed).toEqual([]);
   });
+
+  // From the branch review: real guesses that were scored wrong, and other real things that passed as typos.
+  const card = (answer: string, at = 0) => TALL_CARDS.filter((c) => c.answers[0] === answer)[at]!;
+  it("takes what people really call it", () => {
+    const say: [string, string[]][] = [
+      ["Marie Curie", ["Madame Curie"]], ["Plague", ["Black plague", "the bubonic plague"]], ["Martin Luther King", ["Martin Luther King Junior", "Doctor Martin Luther King", "MLK Jr", "martin luther king jr."]],
+      ["Elizabeth II", ["Queen Elizabeth the Second", "Elizabeth 2", "Queen Elizabeth"]], ["Salt", ["Sea salt", "Table salt"]], ["Nemo", ["Finding Nemo"]], ["Santa Claus", ["St Nicholas", "St Nick", "St. Nick"]],
+      ["Michael Jackson", ["MJ"]], ["Michael Jordan", ["MJ"]], ["The Wrights", ["Orville Wright", "Wright bros"]], ["Rubik's Cube", ["Rubik", "Rubiks"]], ["Helicopter", ["chopper"]], ["Umbrella", ["brolly"]], ["Earthquake", ["quake"]],
+      ["Hamburger", ["Beefburger"]], ["Camel", ["Dromedary"]], ["Istanbul", ["Constantinople"]], ["Loch Ness", ["Lake Ness"]], ["Sushi", ["Nigiri"]], ["Orca", ["Pilot whale"]], ["Rosa Parks", ["Claudette Colvin"]], ["Owl", ["owls"]],
+    ];
+    for (const [a, texts] of say) for (const t of texts) expect(isRight(card(a), t), `${a}: ${t}`).toBe(true);
+  });
+
+  it("doesn't take something else real for a typo", () => {
+    const not: [string, string[]][] = [
+      ["Basketball", ["baseball"]], ["Curling", ["hurling"]], ["Bat", ["cat", "cats", "rats"]], ["Horse", ["house"]], ["South Africa", ["North Africa", "South America"]],
+      ["Henry VIII", ["Henry the 7th", "Henry the 6th", "Henry VII", "King Henry VII", "Henry the Seventh"]], ["Elizabeth II", ["Queen Elizabeth I", "Elizabeth the First", "Elizabeth 1", "Victoria"]], ["Bee", ["beer", "beef"]], ["Femur", ["lemur"]], ["Corn", ["acorn"]], ["Golf", ["wolf"]],
+    ];
+    for (const [a, texts] of not) for (const t of texts) expect(isRight(card(a), t), `${a}: ${t}`).toBe(false);
+  });
 });

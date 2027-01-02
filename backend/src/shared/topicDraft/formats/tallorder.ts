@@ -81,14 +81,21 @@ export type TallView = Omit<TallState, "cards" | "plays"> & {
   locked: string[];
 };
 
-/** Teams of two, and one of three for an odd number. The host's pairs are kept while they fit. */
+/** Teams of two, and one of three for an odd number. The host's pairs are kept while they fit: when seats have gone, the
+ * pair that lost someone is the one split up. */
 export function pairUp(players: string[], map: Record<string, number>): string[][] {
-  const teams: string[][] = Array.from({ length: Math.max(1, Math.floor(players.length / 2)) }, () => []);
-  const loose: string[] = [];
+  const count = Math.max(1, Math.floor(players.length / 2)), loose: string[] = [];
+  const picked: string[][] = Array.from({ length: Math.max(count, MAX_PLAYERS / 2) }, () => []);
   for (const p of players) {
-    const t = own(map, p), at = typeof t === "number" ? teams[t] : undefined;
-    if (at && at.length < 2) at.push(p);
-    else loose.push(p);
+    const t = own(map, p), at = typeof t === "number" ? picked[t] : undefined;
+    (at && at.length < 2 ? at : loose).push(p);
+  }
+  const teams = picked.slice(0, count);
+  for (const pair of picked.slice(count)) {
+    const free = pair.length === 2 ? [0, 1].map((n) => teams.findIndex((t) => t.length === n)).find((k) => k >= 0) : undefined;
+    if (free === undefined) { loose.push(...pair); continue; }
+    loose.push(...teams[free]!);
+    teams[free] = pair;
   }
   for (const p of loose) (teams.find((t) => t.length < 2) ?? teams.at(-1)!).push(p);
   return teams;
@@ -143,24 +150,30 @@ export function guess(s: TallState, by: string, text: unknown, now: number): Tal
   return advance(setPlay(s, t, { guess: { by, text: clean } }), now);
 }
 
-/** Right when it is an answer, give or take a typo. A typo closer to something else real is that, not this. */
+/** Short words are one letter away from too many others (bat and cat, corn and acorn), so those must be spelled right. */
+const TYPO_MIN = 5;
+/** "owls" for Owl, "butterfly" for Butterflies. */
+const single = (t: string) => t.replace(/ies$/, "y").replace(/([^s])s$/, "$1");
+const same = (a: string, b: string) => { const x = fold(a), y = fold(b); return x === y || single(x) === single(y); };
+
+/** Right when it is an answer, give or take a typo. A typo as close to something else real is that, not this. */
 export function isRight(card: Pick<TallCard, "answers" | "not">, text: unknown): boolean {
   const t = fold(cleanGuess(text));
   if (!t) return false;
   const not = card.not ?? [];
-  if (card.answers.some((a) => fold(a) === t)) return true;
-  if (not.some((a) => fold(a) === t)) return false;
-  // The other real things go first, so a typo as near to one of them as to the answer doesn't count.
-  const near = closestAnswer(t, [...not, ...card.answers]);
+  if (card.answers.some((a) => same(a, t))) return true;
+  if (not.some((a) => same(a, t))) return false;
+  const near = closestAnswer(t, [...not, ...card.answers.filter((a) => fold(a).replace(/ /g, "").length >= TYPO_MIN)]);
   return near !== null && card.answers.includes(near);
 }
 
-const away = (s: TallState, team: number) => guessersOf(s, team).every((p) => s.gone.includes(p));
+/** A team can play while its Builder and at least one Guesser are here. */
+const canPlay = (s: TallState, team: number) => !s.gone.includes(builderOf(s, team)) && guessersOf(s, team).some((p) => !s.gone.includes(p));
 
 /** On to guessing, or to the reveal, once every team still playing is ready. */
 function advance(s: TallState, now: number): TallState {
   if (s.done) return s;
-  const ready = (i: number) => { const p = s.plays[i]!; return !!p.voided || (s.phase === "build" ? p.locked : !!p.guess || away(s, i)); };
+  const ready = (i: number) => { const p = s.plays[i]!; return !!p.voided || (s.phase === "build" ? p.locked : !!p.guess); };
   if (s.phase === "reveal" || !liveTeams(s).every(ready)) return s;
   return s.phase === "build" ? closeBuild(s, now) : closeGuess(s, now);
 }
@@ -183,7 +196,7 @@ const withPoints = (s: TallState): TallState => ({ ...s, points: Object.fromEntr
 function closeGuess(s: TallState, now: number): TallState {
   const c = s.cards[s.round]!, teamPoints = [...s.teamPoints];
   const plays = liveTeams(s).map((team): RoundPlay => {
-    const p = s.plays[team]!, voided = p.voided || (!p.guess && away(s, team));
+    const p = s.plays[team]!, voided = !!p.voided;
     const right = !voided && !!p.guess && isRight(c, p.guess.text);
     const before = teamPoints[team]!, after = voided ? before : Math.max(0, before + (right ? 1 : -1) * p.hidden.length);
     teamPoints[team] = after;
@@ -211,7 +224,8 @@ function regroup(s: TallState): TallState {
 /** On from a reveal: the end, or the next question with the jobs swapped. */
 export function next(s: TallState, now: number): TallState {
   if (s.phase !== "reveal" || s.done) return s;
-  const played = s.history.length, live = liveTeams(s), top = Math.max(...live.map((i) => s.teamPoints[i]!));
+  const played = s.history.length, here = liveTeams(s).filter((i) => s.teams[i]!.some((p) => !s.gone.includes(p)));
+  const live = here.length ? here : liveTeams(s), top = Math.max(...live.map((i) => s.teamPoints[i]!));
   let overtime = s.overtime;
   if (s.duo) {
     if (top >= TARGET) return end(s, [0]);
@@ -227,14 +241,15 @@ export function next(s: TallState, now: number): TallState {
   return { ...g, overtime, round: s.round + 1, phase: "build", phaseAt: now, plays: newPlays(g.teams) };
 }
 
-/** Nobody waits for people who left. Their team's round is void if it needed them. */
+/** Nobody waits for people who left. A team that lost its Builder or its last Guesser sits this round out, even if they
+ * had already done their part: nothing is won or lost. */
 export function settle(s: TallState, gone: string[], now: number): TallState {
   if (s.done) return s;
   const changed = gone.length !== s.gone.length || gone.some((p) => !s.gone.includes(p));
   let x = changed ? { ...s, gone: [...gone] } : s;
   const here = x.players.filter((p) => !gone.includes(p));
   if (here.length < 2) return end(x, []);
-  if (x.phase === "build") for (const i of liveTeams(x)) if (!x.plays[i]!.locked && !x.plays[i]!.voided && gone.includes(builderOf(x, i))) x = setPlay(x, i, { voided: true });
+  if (x.phase !== "reveal") for (const i of liveTeams(x)) if (!x.plays[i]!.voided && !canPlay(x, i)) x = setPlay(x, i, { voided: true });
   return advance(x, now);
 }
 

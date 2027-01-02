@@ -11,6 +11,9 @@ import { canMoveOn, LeaveGame, PartyActions, PartyClock, WaitingForHost } from "
 import { boldest, headline, pairName, revealRows, toClock } from "./tallBoard";
 import { TallTowers } from "./TallTowers";
 
+/** How long before the clock stops a typed answer is sent by itself. */
+const LAST_CALL_MS = 1500;
+
 const floors = (n: number) => `${n} floor${n === 1 ? "" : "s"}`;
 /** A question with gaps. Every gap is the same width: how long a hidden word is would be a clue. */
 function Gapped({ words }: { words: (string | null)[] }) {
@@ -84,28 +87,39 @@ export function TallOrderView({ ctl }: { ctl: GameCtl }) {
 
 function Builder({ s, me, locked, ctl, partner }: { s: View; me: string; locked: boolean; ctl: GameCtl; partner: string }) {
   // The phone keeps the choice and the server gets each change, so what was tapped stands if the clock runs out.
-  const [hidden, setHidden] = useState<number[]>(s.hidden);
+  const [picked, setPicked] = useState<number[]>(s.hidden);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // One at a time and in order, so an older choice can never land after a newer one.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const hidden = locked ? s.hidden : picked;
   const tap = (i: number) => {
-    const next = hidden.includes(i) ? hidden.filter((x) => x !== i) : [...hidden, i];
-    setHidden(next);
-    ctl.dispatch({ type: "hide", by: me, cells: next });
+    const next = picked.includes(i) ? picked.filter((x) => x !== i) : [...picked, i];
+    setPicked(next);
+    setError(null);
+    queue.current = queue.current.then(async () => { await ctl.dispatch({ type: "hide", by: me, cells: next }); }).catch(() => {});
   };
   const bad = hidden.length < 1 || hidden.length >= WORDS;
   const lock = async () => {
-    await ctl.dispatch({ type: "hide", by: me, cells: hidden });
-    ctl.dispatch({ type: "lock", by: me });
+    setSending(true);
+    await queue.current;
+    await ctl.dispatch({ type: "hide", by: me, cells: picked });
+    const r = await ctl.dispatch({ type: "lock", by: me });
+    setSending(false);
+    if (r && !r.ok) setError(r.error ?? "That didn't send. Try again.");
   };
   return (
     <section className="to-card" aria-label="The question">
       <p className="to-kind">{locked ? "Locked in" : `Tap the words to hide from ${partner}`}</p>
       <div className="to-tiles">
-        {s.q!.map((w, i) => <button key={i} type="button" disabled={locked} aria-pressed={hidden.includes(i)} aria-label={`${w}, ${hidden.includes(i) ? "hidden" : "showing"}`} className={hidden.includes(i) ? "off" : ""} onClick={() => tap(i)}>{w}</button>)}
+        {s.q!.map((w, i) => <button key={i} type="button" disabled={locked || sending} aria-pressed={hidden.includes(i)} aria-label={`${w}, ${hidden.includes(i) ? "hidden" : "showing"}`} className={hidden.includes(i) ? "off" : ""} onClick={() => tap(i)}>{w}</button>)}
       </div>
       <p className="to-answer">Answer: <b>{s.answer}</b></p>
       <div className="to-row">
         <p className="to-stake" role="status">{hidden.length ? `${floors(hidden.length)} at stake` : "Each hidden word is a floor"}{hidden.length >= WORDS ? ". Leave at least one word" : ""}</p>
-        {!locked && <PixelButton variant="gold" disabled={bad} onClick={lock}>Lock it in</PixelButton>}
+        {!locked && <PixelButton variant="gold" disabled={bad || sending} onClick={lock}>Lock it in</PixelButton>}
       </div>
+      {error && !locked && <p className="to-error" role="alert">{error}</p>}
     </section>
   );
 }
@@ -118,6 +132,15 @@ function Guesser({ s, me, ctl }: { s: View; me: string; ctl: GameCtl }) {
     const r = await ctl.dispatch({ type: "guess", by: me, text: text.trim() });
     setError(r && !r.ok ? r.error ?? "That didn't send. Try again." : null);
   };
+  // What is typed when time runs out counts, as the Builder's taps do: it goes in just before the clock stops.
+  const late = useRef(send);
+  useEffect(() => { late.current = send; });
+  const deadline = toClock(s)?.deadline ?? 0;
+  useEffect(() => {
+    if (ctl.paused || s.myGuess !== null) return;
+    const id = setTimeout(() => void late.current(), Math.max(0, deadline - (Date.now() + ctl.offset) - LAST_CALL_MS));
+    return () => clearTimeout(id);
+  }, [deadline, ctl.offset, ctl.paused, s.myGuess]);
   return (
     <section className="to-card" aria-label="The question">
       <p className="to-kind">{floors(s.stake)} at stake</p>

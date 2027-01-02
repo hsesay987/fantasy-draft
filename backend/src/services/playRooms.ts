@@ -562,7 +562,7 @@ export function setGame(room: Room, token: unknown, input: unknown, quiz?: QuizD
   const setup = withCustom(asked, custom);
   if ("error" in setup) return setup;
   if (room.listing?.public && setup.custom?.unpublished) return { error: PRIVATE_ONLY };
-  if (room.listing?.public && PRIVATE_FORMATS[setup.format]) return { error: PRIVATE_FORMATS[setup.format]! };
+  if ((room.listing?.public || room.matched) && PRIVATE_FORMATS[setup.format]) return { error: PRIVATE_FORMATS[setup.format]! };
   resetToLobby(room);
   room.setup = { ...setup, id: `room-${Date.now()}`, players: playerNames(room), ...(quiz ? { quiz } : {}) };
   room.freshQuiz = !!quiz;
@@ -1032,6 +1032,7 @@ export function act(room: Room, token: unknown, raw: any): { ok: boolean; error?
     if (raw.text.length > ML_ANSWER_MAX) return { ok: false, error: "That answer is too long" };
     if (tooFast((room.answerAt ??= new Map()), seat.name, NPAT_ANSWERS_PER_SECOND)) return { ok: false, error: "Slow down" };
   }
+  if (format === "tallorder" && raw.type === "hide" && tooFast((room.answerAt ??= new Map()), seat.name, NPAT_ANSWERS_PER_SECOND)) return { ok: false, error: "Slow down" };
   if (format === "tallorder" && raw.type === "guess") {
     if (typeof raw.text !== "string") return { ok: false, error: "Type an answer" };
     if (raw.text.length > TO.MAX_GUESS * 2) return { ok: false, error: "That answer is too long" };

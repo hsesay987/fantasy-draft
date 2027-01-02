@@ -36,6 +36,15 @@ describe("pairing", () => {
   });
 });
 
+describe("seats that changed since the pairs were picked", () => {
+  const map = { A: 0, B: 0, C: 1, D: 1, E: 2, F: 2 };
+  it("splits up the pair that lost someone, not another one", () => {
+    expect(T.pairUp(["A", "C", "D", "E", "F"], map)).toEqual([["E", "F"], ["C", "D", "A"]]);
+    expect(T.pairUp(["C", "D", "E", "F"], map)).toEqual([["E", "F"], ["C", "D"]]);
+    expect(T.pairUp(["A", "B", "C", "D", "E", "F", "G", "H"], map)).toEqual([["A", "B"], ["C", "D"], ["E", "F"], ["G", "H"]]);
+  });
+});
+
 describe("a round", () => {
   it("starts every tower at 10 floors and deals played questions last", () => {
     const s = start(FOUR, { avoid: deck.slice(0, 10).map((c) => c.id) });
@@ -109,6 +118,9 @@ describe("answers", () => {
     expect(T.isRight(aus, "Austria")).toBe(false);
     expect(T.isRight(aus, "Austrria")).toBe(false);
     expect(T.isRight(card(["Iraq"], ["Iran"]), "iran")).toBe(false);
+    // A short word is a letter away from too many others, so it has to be spelled right; plurals are fine either way.
+    for (const [answer, other] of [["Bat", "cats"], ["Bee", "beer"], ["Corn", "acorn"], ["Golf", "wolf"], ["Rome", "rose"]]) expect(T.isRight(card([answer!]), other), other).toBe(false);
+    for (const [answer, same] of [["Owl", "owls"], ["Bats", "bat"], ["Butterfly", "butterflies"], ["Oak", "oaks"], ["Strawberries", "strawberry"]]) expect(T.isRight(card([answer!]), same), same).toBe(true);
     expect(T.isRight(card(["United States", "USA", "America"]), "usa")).toBe(true);
     for (const t of ["", "  ", null, 42, undefined, {}]) expect(T.isRight(card(["Saturn"]), t)).toBe(false);
   });
@@ -168,6 +180,32 @@ describe("someone leaves", () => {
     s = T.settle(s, ["Bo"], 1);
     s = T.tick(s, 1 + T.GUESS_MS);
     expect(s.history[0]!.plays.map((p) => p.change)).toEqual([0, -2, -2]);
+  });
+
+  it("after doing their part: the round still doesn't count for their team", () => {
+    let s = start(SIX);
+    for (const b of ["Ann", "Cy", "Ed"]) s = T.lock(T.hide(s, b, cells(7)), b, 1);
+    s = T.settle(s, ["Ann"], 1); // the Builder, once locked in
+    expect(T.guess(s, "Bo", right(s), 1)).toBe(s);
+    s = T.guess(s, "Di", "nonsense", 1);
+    s = T.settle(s, ["Ann", "Di"], 1); // the Guesser, once answered
+    s = T.guess(s, "Flo", right(s), 1);
+    expect(s.phase).toBe("reveal");
+    expect(s.history[0]!.plays.map((p) => [p.change, !!p.voided])).toEqual([[0, true], [0, true], [7, false]]);
+  });
+
+  it("leaves a team of three playing while it has a Builder and a Guesser", () => {
+    let s = start(["Ann", "Bo", "Cy", "Di", "Ed"]); // Cy, Di, Ed
+    for (const b of ["Ann", "Cy"]) s = T.lock(T.hide(s, b, [0, 1]), b, 1);
+    s = T.settle(s, ["Di"], 1);
+    for (const g of ["Bo", "Ed"]) s = T.guess(s, g, right(s), 1);
+    expect(s.teamPoints).toEqual([12, 12]);
+  });
+
+  it("can't win once the whole team has gone", () => {
+    const s = towers(round(start(SIX), [[1, true], [1, true], [1, true]]), 33, 31, 12);
+    expect(T.next(T.settle(s, ["Ann", "Bo"], 1), 1)).toMatchObject({ done: true, won: [1] });
+    expect(T.next(T.settle(s, ["Ann"], 1), 1)).toMatchObject({ done: true, won: [0] }); // one of them is still here
   });
 
   it("joins the other team with the fewest players, then the shortest tower", () => {
