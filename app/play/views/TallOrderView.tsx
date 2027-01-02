@@ -63,8 +63,16 @@ export function TallOrderView({ ctl }: { ctl: GameCtl }) {
         {s.phase !== "reveal" && (
           <p className="party-status" role="status">{s.locked.length} of {live.length} {live.length === 1 ? "team" : "teams"} ready. {s.role === "watch" ? "" : "No talking until the reveal!"}</p>
         )}
-        {last && <Reveal s={s} r={last} />}
+        {last && (
+          <section className="to-card to-reveal" aria-label="The answer">
+            <h2 role="status">{headline(last, s.teams)}</h2>
+            <p className="to-full">{last.q}</p>
+            <p className="to-answer">Answer: <b>{last.answer}</b></p>
+          </section>
+        )}
+        {/* The towers moving is the payoff, so they stay near the top of a phone. */}
         <TallTowers s={s} mine={s.team} />
+        {last && <Plays s={s} r={last} />}
         {last && (host
           ? <PixelButton variant="gold" className="dg-next" onClick={() => ctl.dispatch({ type: "next", by: me })}>Next &gt;</PixelButton>
           : <WaitingForHost ctl={ctl} />)}
@@ -126,12 +134,10 @@ function Guesser({ s, me, ctl }: { s: View; me: string; ctl: GameCtl }) {
   );
 }
 
-function Reveal({ s, r }: { s: View; r: TallRound }) {
+/** What each team showed and answered. */
+function Plays({ s, r }: { s: View; r: TallRound }) {
   return (
-    <section className="to-card to-reveal" aria-label="The reveal">
-      <h2 role="status">{headline(r, s.teams)}</h2>
-      <p className="to-full">{r.q}</p>
-      <p className="to-answer">Answer: <b>{r.answer}</b></p>
+    <section className="to-card to-reveal" aria-label="What each team did">
       <ol>
         {revealRows(r, s.teams).map((p) => (
           <li key={p.team} className={`${p.voided ? "void" : p.right ? "right" : "wrong"} ${p.team === s.team ? "me" : ""}`}>
